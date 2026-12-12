@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VANAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div id="jogo"></div>
+
+  <!-- TELA INICIAL -->
+  <div id="titulo">
+    <div class="tela" id="tela-menu">
+      <img class="logo" src="assets/logo-vanae.png" alt="VANAE">
+      <nav>
+        <button id="btn-continuar">Continuar <small></small></button>
+        <button id="btn-novo">Novo jogo</button>
+        <button id="btn-mapa">Mapa de Vanae</button>
+      </nav>
+      <footer>Protótipo v0.1 · Prólogo: O Grito</footer>
+    </div>
+    <div class="tela oculto" id="tela-classe">
+      <h2>Escolha seu aventureiro</h2>
+      <div class="classes" id="lista-classes"></div>
+      <div class="nome-linha">
+        <label for="nome">Nome</label>
+        <input id="nome" maxlength="14" placeholder="Seu nome" autocomplete="off">
+        <button id="btn-comecar" disabled>Começar</button>
+      </div>
+      <button class="voltar" id="btn-voltar">← Voltar</button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="oculto">
+    <div class="relogio">
+      <div class="dia" id="hud-dia">Dia 1</div>
+      <div class="hora" id="hud-hora">19:00</div>
+      <div class="local" id="hud-local"></div>
+    </div>
+    <div class="status">
+      <span id="hud-nome"></span>
+      <span class="pv">PV <b id="hud-pv"></b></span>
+      <span class="ouro"><i></i><b id="hud-ouro">0</b></span>
+    </div>
+  </div>
+  <div id="objetivo" class="oculto"><small>Objetivo</small><span id="obj-texto"></span></div>
+  <div id="dicas" class="oculto"><b>WASD</b> mover · <b>Shift</b> correr · <b>E</b> interagir · <b>M</b> mapa</div>
+
+  <!-- DIÁLOGO -->
+  <div id="dialogo" class="oculto">
+    <div class="retrato" id="dlg-retrato"><canvas id="retrato" width="48" height="66"></canvas></div>
+    <div class="caixa">
+      <div class="nome" id="dlg-nome"></div>
+      <div class="texto" id="dlg-texto"></div>
+      <div class="opcoes" id="dlg-opcoes"></div>
+      <div class="seta">▼</div>
+    </div>
+  </div>
+
+  <!-- CUTSCENES -->
+  <div id="grito" class="oculto"></div>
+  <div id="cartao" class="oculto"><div><h1 id="cartao-titulo"></h1><p id="cartao-sub"></p></div></div>
+  <div id="mapa-mundo" class="oculto">
+    <img src="assets/mapa-vanae.jpeg" alt="Mapa de Vanae">
+    <p><b id="mapa-local"></b> · clique, M ou Esc para fechar</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/arte.js"></script>
+  <script src="js/mapas.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/historia.js"></script>
+  <script src="js/cenas.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

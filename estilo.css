@@ -1,0 +1,130 @@
+/* VANAE — visual: preto do logo + roxo neon do site Pepino */
+:root {
+  --fundo: #1b1b1b;
+  --painel: rgba(16, 11, 24, 0.94);
+  --roxo: #a020f0;
+  --roxo-claro: #c77dff;
+  --ouro: #e8c870;
+  --texto: #ece6f5;
+  --texto-fraco: #9a8fae;
+  --titulo: 'Cinzel', Georgia, serif;
+  --corpo: 'Inter', system-ui, sans-serif;
+  --num: 'Orbitron', monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0d0912; color: var(--texto); font-family: var(--corpo); overflow: hidden; }
+#jogo { position: fixed; inset: 0; }
+#jogo canvas { image-rendering: pixelated; display: block; }
+.oculto { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- título ---------- */
+#titulo { position: fixed; inset: 0; background: var(--fundo); display: grid; place-items: center; z-index: 50; overflow: auto; }
+.tela { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 30px 20px; width: 100%; }
+.logo { width: min(720px, 92vw); filter: drop-shadow(0 0 30px rgba(160, 32, 240, 0.18)); animation: respirar 6s ease-in-out infinite; }
+@keyframes respirar { 50% { filter: drop-shadow(0 0 42px rgba(160, 32, 240, 0.38)); } }
+#tela-menu nav { display: flex; flex-direction: column; gap: 12px; width: min(320px, 80vw); }
+#tela-menu nav button, #btn-comecar {
+  background: transparent; border: 1px solid rgba(232, 228, 240, 0.35); padding: 13px 18px;
+  font-family: var(--titulo); font-weight: 700; letter-spacing: 4px; text-transform: uppercase; font-size: 0.95rem;
+  transition: 0.2s;
+}
+#tela-menu nav button small { display: block; font-family: var(--corpo); letter-spacing: 1px; text-transform: none; font-weight: 400; font-size: 0.72rem; color: var(--texto-fraco); margin-top: 3px; }
+#tela-menu nav button:hover, #btn-comecar:not(:disabled):hover {
+  border-color: var(--roxo); background: rgba(160, 32, 240, 0.12); box-shadow: 0 0 18px rgba(160, 32, 240, 0.45); text-shadow: 0 0 10px rgba(160, 32, 240, 0.8);
+}
+footer { font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase; color: var(--texto-fraco); }
+
+#tela-classe h2 { font-family: var(--titulo); letter-spacing: 6px; font-weight: 700; text-transform: uppercase; margin: 0; font-size: clamp(1.1rem, 3vw, 1.6rem); }
+.classes { display: grid; grid-template-columns: repeat(5, minmax(150px, 190px)); gap: 14px; justify-content: center; }
+@media (max-width: 1000px) { .classes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); width: 100%; } }
+.classe {
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(232, 228, 240, 0.18); padding: 14px 12px; text-align: left;
+  display: flex; flex-direction: column; gap: 6px; transition: 0.2s;
+}
+.classe:hover { border-color: rgba(160, 32, 240, 0.6); }
+.classe.sel { border-color: var(--roxo); background: rgba(160, 32, 240, 0.12); box-shadow: 0 0 22px rgba(160, 32, 240, 0.4); }
+.classe .sprite { height: 110px; display: grid; place-items: center; background: radial-gradient(circle at 50% 70%, rgba(160, 32, 240, 0.18), transparent 65%); }
+.classe .sprite canvas { width: 64px; height: 96px; image-rendering: pixelated; }
+.classe .sprite canvas.externo { width: 116px; height: 116px; image-rendering: auto; }
+.classe h3 { margin: 0; font-family: var(--titulo); letter-spacing: 3px; text-transform: uppercase; font-size: 1rem; }
+.classe .sub { margin: 0 0 4px; font-size: 0.72rem; color: var(--roxo-claro); }
+.classe .linha { font-size: 0.76rem; color: var(--texto); }
+.classe .linha b { color: var(--texto-fraco); font-weight: 500; margin-right: 4px; }
+.classe .hab { color: var(--texto-fraco); font-size: 0.7rem; line-height: 1.35; }
+.classe .attrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+.classe .attrs span { font-family: var(--num); font-size: 0.72rem; text-align: center; background: rgba(0, 0, 0, 0.3); padding: 3px 0; }
+.classe .attrs small { display: block; font-size: 0.55rem; color: var(--texto-fraco); letter-spacing: 1px; }
+.nome-linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.nome-linha label { font-family: var(--titulo); letter-spacing: 4px; text-transform: uppercase; font-size: 0.8rem; color: var(--texto-fraco); }
+#nome { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(232, 228, 240, 0.3); color: var(--texto); padding: 12px 14px; font: inherit; width: 220px; outline: none; }
+#nome:focus { border-color: var(--roxo); box-shadow: 0 0 14px rgba(160, 32, 240, 0.4); }
+#btn-comecar:disabled { opacity: 0.35; cursor: not-allowed; }
+.voltar { background: none; border: 0; color: var(--texto-fraco); letter-spacing: 2px; }
+.voltar:hover { color: var(--texto); }
+
+/* ---------- HUD (estilo Stardew, mas com a cara do VANAE) ---------- */
+.painel, #hud .relogio, #hud .status, #objetivo, #dialogo .caixa, #dialogo .retrato {
+  background: var(--painel); border: 1px solid rgba(160, 32, 240, 0.55); box-shadow: 0 0 16px rgba(160, 32, 240, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+#hud { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 10; pointer-events: none; }
+#hud .relogio { padding: 10px 16px; text-align: right; min-width: 150px; }
+#hud .dia { font-family: var(--titulo); font-weight: 700; letter-spacing: 3px; font-size: 0.8rem; color: var(--texto-fraco); text-transform: uppercase; }
+#hud .hora { font-family: var(--num); font-size: 1.5rem; font-weight: 700; text-shadow: 0 0 10px rgba(160, 32, 240, 0.7); }
+#hud .local { font-size: 0.72rem; color: var(--roxo-claro); letter-spacing: 1px; }
+#hud .status { padding: 7px 12px; display: flex; gap: 14px; align-items: center; font-size: 0.8rem; }
+#hud .status #hud-nome { font-family: var(--titulo); font-weight: 700; letter-spacing: 1px; }
+#hud .pv { color: var(--texto-fraco); } #hud .pv b { color: #ff6a7a; font-family: var(--num); }
+#hud .ouro { display: flex; align-items: center; gap: 5px; }
+#hud .ouro i { width: 10px; height: 10px; border-radius: 50%; background: var(--ouro); box-shadow: 0 0 6px var(--ouro); }
+#hud .ouro b { font-family: var(--num); color: var(--ouro); }
+#objetivo { position: fixed; top: 14px; left: 14px; padding: 9px 14px; max-width: min(380px, 60vw); z-index: 10; pointer-events: none; }
+#objetivo small { display: block; font-family: var(--titulo); letter-spacing: 3px; text-transform: uppercase; color: var(--roxo-claro); font-size: 0.66rem; margin-bottom: 2px; }
+#objetivo span { font-size: 0.86rem; }
+#objetivo.novo { animation: brilho 1.6s ease-out; }
+@keyframes brilho { 0% { box-shadow: 0 0 40px rgba(199, 125, 255, 0.95); transform: translateX(-6px); } 100% { transform: none; } }
+#dicas { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 0.72rem; color: rgba(236, 230, 245, 0.55); z-index: 5; pointer-events: none; letter-spacing: 1px; white-space: nowrap; }
+#dicas b { color: rgba(236, 230, 245, 0.85); font-weight: 600; }
+
+/* ---------- diálogo ---------- */
+#dialogo { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(900px, 94vw); display: flex; gap: 10px; z-index: 20; cursor: pointer; animation: subir 0.18s ease-out; }
+@keyframes subir { from { opacity: 0; transform: translate(-50%, 10px); } }
+#dialogo .retrato { width: 120px; flex: 0 0 120px; display: grid; place-items: center; background: radial-gradient(circle at 50% 65%, rgba(160, 32, 240, 0.22), var(--painel) 70%); }
+#dialogo .retrato canvas { width: 96px; height: 132px; image-rendering: pixelated; }
+#dialogo .caixa { flex: 1; padding: 16px 20px 22px; min-height: 140px; position: relative; }
+#dialogo .nome { display: inline-block; font-family: var(--titulo); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--ouro); font-size: 0.95rem; margin-bottom: 8px; border-bottom: 1px solid rgba(232, 200, 112, 0.35); padding-bottom: 3px; }
+#dialogo .texto { font-size: 1.02rem; line-height: 1.55; white-space: pre-wrap; }
+#dialogo.narrador .texto { font-family: var(--titulo); font-size: 1.05rem; letter-spacing: 0.5px; color: #ddd3ee; font-style: normal; }
+#dialogo .seta { position: absolute; right: 14px; bottom: 8px; color: var(--roxo-claro); font-size: 0.75rem; animation: pulo 0.9s ease-in-out infinite; }
+#dialogo.com-opcoes .seta { display: none; }
+@keyframes pulo { 50% { transform: translateY(3px); opacity: 0.5; } }
+#dialogo .opcoes { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+#dialogo .opcoes button { text-align: left; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(232, 228, 240, 0.15); padding: 8px 12px; font-size: 0.92rem; }
+#dialogo .opcoes button.sel { border-color: var(--roxo); background: rgba(160, 32, 240, 0.16); box-shadow: 0 0 12px rgba(160, 32, 240, 0.35); }
+#dialogo .opcoes button.sel::before { content: '▸ '; color: var(--roxo-claro); }
+
+/* ---------- o grito ---------- */
+#grito { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(circle, rgba(40, 0, 60, 0.35), rgba(0, 0, 0, 0.75)); transition: background 0.6s; }
+#grito span {
+  position: absolute; transform: translate(-50%, -50%); font-family: var(--titulo); font-weight: 900; letter-spacing: 0.3em; color: #f2ecff;
+  text-shadow: 0 0 18px rgba(160, 32, 240, 0.95), 0 0 40px rgba(120, 0, 40, 0.9), 3px 0 0 rgba(255, 0, 60, 0.6), -3px 0 0 rgba(80, 0, 255, 0.6);
+  animation: gritar 0.7s cubic-bezier(.2, .9, .3, 1.3) both, tremer 0.09s linear infinite;
+  white-space: nowrap;
+}
+#grito span.ultimo { color: #fff; }
+@keyframes gritar { from { opacity: 0; transform: translate(-50%, -50%) scale(2.6); filter: blur(6px); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: none; } }
+@keyframes tremer { 0% { margin-left: -2px; } 50% { margin-left: 2px; margin-top: 1px; } 100% { margin-left: 0; } }
+#grito.flash { background: #fff; }
+#grito.flash span { opacity: 0; transition: opacity 0.4s; }
+
+/* ---------- cartão de capítulo ---------- */
+#cartao { position: fixed; inset: 0; z-index: 40; background: #000; display: grid; place-items: center; text-align: center; opacity: 0; transition: opacity 0.9s; }
+#cartao.visivel { opacity: 1; }
+#cartao h1 { font-family: var(--titulo); font-weight: 900; letter-spacing: 0.4em; text-transform: uppercase; margin: 0 0 14px; font-size: clamp(1.6rem, 5vw, 3rem); text-shadow: 0 0 24px rgba(160, 32, 240, 0.7); }
+#cartao p { font-family: var(--titulo); letter-spacing: 0.25em; color: var(--texto-fraco); margin: 0; }
+
+/* ---------- mapa do mundo ---------- */
+#mapa-mundo { position: fixed; inset: 0; z-index: 60; background: rgba(5, 3, 10, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; }
+#mapa-mundo img { max-width: 92vw; max-height: 80vh; border: 1px solid rgba(160, 32, 240, 0.55); box-shadow: 0 0 40px rgba(160, 32, 240, 0.3); }
+#mapa-mundo p { margin: 0; font-size: 0.85rem; color: var(--texto-fraco); letter-spacing: 1px; }
+#mapa-mundo b { color: var(--texto); }
