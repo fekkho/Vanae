@@ -6,15 +6,50 @@
 
   const ui = (VA.ui = { ocupado: false, fechouEm: 0 });
 
+  // opções do menu (salvas no navegador, separadas do save do jogo)
+  const CHAVE_OP = 'vanae_opcoes';
+  VA.opcoes = Object.assign({ logAberto: false, textoRapido: false, dicas: true }, JSON.parse(localStorage.getItem(CHAVE_OP) || '{}'));
+  VA.salvarOpcoes = () => localStorage.setItem(CHAVE_OP, JSON.stringify(VA.opcoes));
+
   function subst(t) { return String(t).replace(/\{nome\}/g, (VA.estado && VA.estado.nome) || 'Aventureiro'); }
 
-  function desenharRetrato(charKey) {
-    const cv = $('retrato');
+  // ---------- aba de rolagens ----------
+  let novas = 0;
+  ui.alternarLog = function (abrir) {
+    const el = $('log');
+    const aberto = abrir !== undefined ? abrir : el.classList.contains('recolhido');
+    el.classList.toggle('recolhido', !aberto);
+    VA.opcoes.logAberto = aberto;
+    VA.salvarOpcoes();
+    if (aberto) { novas = 0; $('log-novas').classList.add('oculto'); const l = $('log-lista'); l.scrollTop = l.scrollHeight; }
+    const op = $('op-log'); if (op) op.checked = aberto;
+  };
+  ui.novaRolagem = function () {
+    if (!$('log').classList.contains('recolhido')) return;
+    novas++;
+    const b = $('log-novas');
+    b.textContent = novas > 99 ? '99+' : novas;
+    b.classList.remove('oculto', 'pula'); void b.offsetWidth; b.classList.add('pula');
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    $('log-lista').innerHTML = '<div class="vazio">Nenhuma rolagem ainda. Ataque algo!</div>';
+    $('log').classList.toggle('recolhido', !VA.opcoes.logAberto);
+    $('log-aba').onclick = (e) => { e.stopPropagation(); ui.alternarLog(); };
+  });
+
+  ui.desenharRetrato = desenharRetrato;
+  function desenharRetrato(charKey, cv = $('retrato')) {
     const g = cv.getContext('2d');
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, cv.width, cv.height);
     const src = VA.construirArte().chars[charKey];
-    if (src) g.drawImage(src, 0, 0, 16, 22, 0, 0, 48, 66);
+    if (!src) return;
+    const m = VA.dims(charKey);
+    if (!m.ext) return g.drawImage(src, 0, 0, 16, 22, 0, 0, 48, 66);
+    // folha externa (LPC/PixelLab): recorte centrado no corpo, na proporção do retrato
+    const sw = 18, sh = Math.round((sw * cv.height) / cv.width);
+    const sx = Math.floor((m.fw - sw) / 2), sy = Math.max(0, m.pes - (m.alt || sh) - 1);
+    g.drawImage(src, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
   }
 
   // falas: string (narrador) ou { c: charKey, n: nome, t: texto, op: [{t, v}] }
@@ -25,6 +60,7 @@
       let i = 0, escolha = null, digitando = false, timer = null, txt = '', sel = 0, opcoes = null;
       ui.ocupado = true;
       el.classList.remove('oculto');
+      document.body.classList.add('em-dialogo');
 
       const marcar = () => [...opEl.children].forEach((b, j) => b.classList.toggle('sel', j === sel));
       const renderOpcoes = () => {
@@ -65,7 +101,7 @@
           k += 1;
           textoEl.textContent = txt.slice(0, k);
           if (k >= txt.length) fimDigitar();
-        }, 20);
+        }, VA.opcoes.textoRapido ? 6 : 20);
       };
       const avancar = () => {
         if (digitando) { fimDigitar(); return; }
@@ -76,6 +112,7 @@
       const fechar = () => {
         clearInterval(timer);
         el.classList.add('oculto');
+        document.body.classList.remove('em-dialogo');
         window.removeEventListener('keydown', onKey, true);
         el.removeEventListener('click', onClick);
         ui.ocupado = false;
@@ -86,7 +123,7 @@
         const k = e.key.toLowerCase();
         if (opcoes && !digitando && (k === 'arrowup' || k === 'w')) { sel = (sel + opcoes.length - 1) % opcoes.length; marcar(); e.preventDefault(); return; }
         if (opcoes && !digitando && (k === 'arrowdown' || k === 's')) { sel = (sel + 1) % opcoes.length; marcar(); e.preventDefault(); return; }
-        if (k === 'e' || k === ' ' || k === 'enter') {
+        if (k === 'f' || k === ' ' || k === 'enter') {
           e.preventDefault();
           if (e.repeat) return;
           avancar();
@@ -110,7 +147,8 @@
   };
 
   ui.hudVisivel = function (v) {
-    ['hud', 'dicas'].forEach((id) => $(id).classList.toggle('oculto', !v));
+    ['hud', 'dicas', 'hotbar-area', 'log'].forEach((id) => $(id).classList.toggle('oculto', !v));
+    if (v && !VA.opcoes.dicas) $('dicas').classList.add('oculto');
   };
   ui.atualizarHud = function (est, local) {
     const h = Math.floor(est.min / 60), mi = est.min % 60;

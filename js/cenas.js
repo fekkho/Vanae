@@ -19,6 +19,8 @@
     constructor() { super('Boot'); }
     create() {
       VA.registrarTexturas(this);
+      VA.registrarItens(this);
+      VA.inv.garantir(VA.estado);
       const sp = VA.estado.spawnInicial || null;
       VA.estado.spawnInicial = null;
       this.scene.start('Mundo', { mapa: VA.estado.mapa, spawn: sp });
@@ -41,6 +43,9 @@
       this.emCena = false;
       this.jack = null;
       this.aura = null;
+      this.lutando = false;
+      this.desmaiando = false;
+      this.nevoaFx = null;
 
       const def = (this.def = VA.mapas[this.mapaId](est));
       this.W = def.w * 16;
@@ -66,6 +71,9 @@
 
       this.npcs = [];
       def.npcs.forEach((n) => this.criarNpc(n));
+      this.player.atacando = false;
+      VA.combate.iniciar(this);
+      VA.inv.render();
 
       // câmera estilo Stardew: segue o jogador suavemente e para nas bordas do mapa
       const cam = this.cameras.main;
@@ -84,15 +92,17 @@
       this.ultimoEscuro = -1;
       this.desenharNoite(true);
 
-      this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,SPACE');
-      // interação por evento (não perde toques rápidos de tecla)
+      this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,F,SPACE');
+      // interação (F) e pulo (Espaço) por evento: não perde toques rápidos de tecla
       this.pedidoInteracao = false;
+      this.pedidoPulo = false;
       const pedir = (ev) => { if (!ev.repeat) this.pedidoInteracao = true; };
-      this.input.keyboard.on('keydown-E', pedir);
-      this.input.keyboard.on('keydown-SPACE', pedir);
+      const pular = (ev) => { if (!ev.repeat) this.pedidoPulo = true; };
+      this.input.keyboard.on('keydown-F', pedir);
+      this.input.keyboard.on('keydown-SPACE', pular);
       this.events.once('shutdown', () => {
-        this.input.keyboard.off('keydown-E', pedir);
-        this.input.keyboard.off('keydown-SPACE', pedir);
+        this.input.keyboard.off('keydown-F', pedir);
+        this.input.keyboard.off('keydown-SPACE', pular);
       });
       this.tempoAcum = 0;
 
@@ -130,33 +140,43 @@
       return img;
     }
 
-    criarPersonagem(key, x, y, dir) {
-      const e = VA.imgExternas[key];
-      let s;
-      if (e) {
-        // sprite desenhado à mão (uma vista só; vira de lado com flip)
-        s = this.physics.add.sprite(x, y, 'ext_' + key + '_idle').setOrigin(0.5, (e.pes + 1) / e.h).setScale(e.escala);
-        const bw = 10 / e.escala, bh = 6 / e.escala;
-        s.body.setSize(bw, bh);
-        s.body.setOffset(e.w / 2 - bw / 2, e.pes + 1 - bh);
-        s.ext = e;
-      } else {
-        s = this.physics.add.sprite(x, y, 'char_' + key, VA.DIRS[dir] * 3).setOrigin(0.5, 1);
-        s.body.setSize(10, 6);
-        s.body.setOffset(3, 17);
+    atualizarPulo(p, dt) {
+      const DUR = 420, ALT = 11;
+      if (!this.sombraPulo) this.sombraPulo = this.add.ellipse(0, 0, 10, 4, 0x000000, 0.35).setVisible(false);
+      if (p.pulando) {
+        p.puloT += dt;
+        const t = Math.min(1, p.puloT / DUR);
+        p.altura = Math.round(4 * ALT * t * (1 - t));
+        if (t >= 1) { p.pulando = false; p.altura = 0; }
       }
+      const esc = p.scaleY || 1;
+      p.setDisplayOrigin(p.displayOriginX, p.baseOY + p.altura / esc);
+      p.body.offset.y = p.baseOffY + p.altura / esc;
+      const s = this.sombraPulo;
+      s.setVisible(p.altura > 0).setPosition(p.x, p.y - 1).setDepth(p.y - 1);
+      if (p.altura > 0) s.setScale(1 - p.altura / (ALT * 2.5));
+    }
+
+    criarPersonagem(key, x, y, dir) {
+      // mesma montagem para os gerados por código (16×24) e os do PixelLab (maiores, reduzidos por "esc")
+      const m = VA.dims(key);
+      const s = this.physics.add.sprite(x, y, 'char_' + key, VA.DIRS[dir] * VA.QUADROS)
+        .setOrigin(0.5, m.pes / m.fh).setScale(m.esc);
+      const bw = 10 / m.esc, bh = 6 / m.esc;
+      s.body.setSize(bw, bh);
+      s.body.setOffset(m.fw / 2 - bw / 2, m.pes - 1 / m.esc - bh);
       s.charKey = key;
       s.dir = dir;
+      // base para o pulo: sobe o desenho sem mexer na caixa de colisão dos pés
+      s.baseOY = s.displayOriginY;
+      s.baseOffY = s.body.offset.y;
+      s.altura = 0;
       s.setDepth(y);
-      if (e) s.setFlipX(dir === 'left');
       return s;
     }
 
     animarAndar(s) {
-      if (s.ext) {
-        s.setFlipX(s.dir === 'left');
-        if (s.ext.frames > 0) s.anims.play(s.charKey + '_walk', true);
-      } else s.anims.play(s.charKey + '_' + s.dir, true);
+      s.anims.play(s.charKey + '_' + s.dir, true);
     }
 
     criarNpc(n) {
@@ -184,10 +204,7 @@
     parar(s) {
       s.setVelocity(0, 0);
       s.anims.stop();
-      if (s.ext) {
-        if (s.texture.key !== 'ext_' + s.charKey + '_idle') s.setTexture('ext_' + s.charKey + '_idle');
-        s.setFlipX(s.dir === 'left');
-      } else s.setFrame(VA.DIRS[s.dir] * 3);
+      s.setFrame(VA.DIRS[s.dir] * VA.QUADROS);
     }
 
     andarAte(s, x, y, vel = 60) {
@@ -215,8 +232,9 @@
       this.parar(this.player);
       VA.estado.mapa = mapa;
       const cam = this.cameras.main;
-      cam.fadeOut(300, 0, 0, 0);
+      // fade(..., true) força o escurecer mesmo se o clarear da entrada ainda estiver rodando
       cam.once('camerafadeoutcomplete', () => this.scene.restart({ mapa, spawn }));
+      cam.fade(300, 0, 0, 0, true);
     }
 
     reiniciarNoLugar() {
@@ -230,6 +248,7 @@
       this.ultimoEscuro = alpha;
       const rt = this.noite;
       rt.clear();
+      rt.setVisible(alpha > 0.01);
       if (alpha <= 0.01) return;
       rt.fill(cor, alpha);
       for (const l of this.luzes) {
@@ -312,16 +331,31 @@
 
       this.atualizarNpcs(t, livre);
       p.setDepth(p.y);
+      VA.combate.atualizar(this, dt);
+
+      // pulo (Espaço) — continua mesmo se um diálogo abrir no meio dele
+      const pediuPulo = this.pedidoPulo;
+      this.pedidoPulo = false;
+      if (livre && pediuPulo && !p.pulando && !p.atacando && performance.now() - VA.ui.fechouEm > 250) {
+        p.pulando = true;
+        p.puloT = 0;
+      }
+      this.atualizarPulo(p, dt);
 
       if (!livre) {
-        if (!p.andando) this.parar(p);
+        this.pedidoAtaque = null;
+        if (!p.andando && !p.atacando) this.parar(p);
         return;
       }
+
+      VA.combate.processar(this);
 
       const dirX = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
       const dirY = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
       const vel = k.SHIFT.isDown ? 115 : 72;
-      if (dirX || dirY) {
+      if (p.atacando) {
+        p.setVelocity(0, 0);
+      } else if (dirX || dirY) {
         const len = Math.hypot(dirX, dirY);
         p.setVelocity((dirX / len) * vel, (dirY / len) * vel);
         p.dir = dirX ? (dirX < 0 ? 'left' : 'right') : dirY < 0 ? 'up' : 'down';
@@ -330,8 +364,10 @@
       } else {
         this.parar(p);
       }
+      // no ar: pose de pulo por cima da de andar/parado
+      if (p.pulando) { p.anims.stop(); p.setFrame('pulo' + VA.DIRS[p.dir]); }
 
-      if (pediu && performance.now() - VA.ui.fechouEm > 250) this.interagir();
+      if (pediu && !p.pulando && performance.now() - VA.ui.fechouEm > 250) this.interagir();
 
       for (const g of this.def.gatilhos) {
         if (p.x < g.x || p.x > g.x + g.w || p.y < g.y || p.y > g.y + g.h) continue;

@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VANAE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Cinzel (a fonte do VANAE) vem da pasta fontes/; as outras do Google Fonts -->
+  <link rel="preload" href="fontes/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -13,17 +15,34 @@
 
   <!-- TELA INICIAL -->
   <div id="titulo">
+    <canvas id="menu-brasas"></canvas>
+    <div class="nevoa n1"></div><div class="nevoa n2"></div>
     <div class="tela" id="tela-menu">
-      <img class="logo" src="assets/logo-vanae.png" alt="VANAE">
-      <nav>
-        <button id="btn-continuar">Continuar <small></small></button>
-        <button id="btn-novo">Novo jogo</button>
-        <button id="btn-mapa">Mapa de Vanae</button>
+      <div class="marca" id="marca">
+        <div class="simbolo"><img src="assets/logo-simbolo.png" alt=""><i class="halo"></i></div>
+        <div class="nome-jogo">
+          <h1 aria-label="VANAE"><span>V</span><span>A</span><span>N</span><span>A</span><span>E</span></h1>
+          <div class="ornamento"><i></i>⚜<i></i></div>
+          <p class="lema">Um jogo baseado em uma mesa de RPG</p>
+        </div>
+      </div>
+      <nav id="menu-nav">
+        <button id="btn-continuar"><canvas id="continuar-retrato" width="48" height="66"></canvas><span>Continuar <small></small></span></button>
+        <button id="btn-novo"><span>Novo jogo</span></button>
+        <button id="btn-mapa"><span>Mapa de Vanae</span></button>
       </nav>
-      <footer>Protótipo v0.1 · Prólogo: O Grito</footer>
+      <aside class="apoio">
+        <span class="apoio-icone">🪙</span>
+        <div>
+          <b>Quer ajudar a financiar o VANAE?</b>
+          <span>Fale com o Felipe no Discord: <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Abrir perfil</a></span>
+        </div>
+      </aside>
+      <footer><span class="versao">Pré-alpha v0.0.1</span> · Prólogo: Capítulo 1 — A Névoa sobre Tryburg</footer>
     </div>
     <div class="tela oculto" id="tela-classe">
-      <h2>Escolha seu aventureiro</h2>
+      <h2 id="classe-titulo">Escolha seu aventureiro</h2>
+      <p class="classe-aviso oculto" id="classe-aviso">Sua história continua de onde parou. O inventário e o ouro passam a ser os do novo herói.</p>
       <div class="classes" id="lista-classes"></div>
       <div class="nome-linha">
         <label for="nome">Nome</label>
@@ -48,7 +67,40 @@
     </div>
   </div>
   <div id="objetivo" class="oculto"><small>Objetivo</small><span id="obj-texto"></span></div>
-  <div id="dicas" class="oculto"><b>WASD</b> mover · <b>Shift</b> correr · <b>E</b> interagir · <b>M</b> mapa</div>
+  <div id="dicas" class="oculto"><b>Esc</b> menu e controles</div>
+  <div id="hotbar-area" class="oculto">
+    <div id="hotbar-nome"></div>
+    <div id="hotbar"></div>
+  </div>
+  <!-- rolagens de dados: aba recolhível (tecla R) -->
+  <div id="log" class="oculto recolhido">
+    <button id="log-aba" title="Mostrar/esconder rolagens (R)">
+      <span class="dado">⚄</span> Rolagens <b id="log-novas" class="oculto">0</b><span class="seta-aba">▴</span>
+    </button>
+    <div id="log-lista"></div>
+  </div>
+
+  <!-- INVENTÁRIO -->
+  <div id="inventario" class="oculto">
+    <div class="inv-janela">
+      <header><h3>Inventário</h3><span>E ou Esc para fechar</span></header>
+      <div class="inv-corpo">
+        <div>
+          <div class="inv-grade" id="inv-grade"></div>
+          <div class="inv-detalhe" id="inv-detalhe"></div>
+        </div>
+        <aside class="inv-ficha">
+          <div class="inv-topo">
+            <canvas id="inv-retrato" width="16" height="24"></canvas>
+            <div><h4 id="inv-nome"></h4><small id="inv-classe"></small></div>
+          </div>
+          <div class="inv-pv"><span>PV</span><div class="trilho"><div id="inv-pv-barra"></div></div><b id="inv-pv-txt"></b></div>
+          <div class="inv-attrs" id="inv-attrs"></div>
+          <div class="inv-ouro"><i></i><b id="inv-ouro"></b> peças de ouro</div>
+        </aside>
+      </div>
+    </div>
+  </div>
 
   <!-- DIÁLOGO -->
   <div id="dialogo" class="oculto">
@@ -59,6 +111,66 @@
       <div class="opcoes" id="dlg-opcoes"></div>
       <div class="seta">▼</div>
     </div>
+  </div>
+
+  <!-- MENU DE PAUSA (ESC) -->
+  <div id="pausa" class="oculto">
+    <div class="tocha esq"><i></i></div>
+    <div class="pausa-janela moldura">
+      <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
+      <nav class="abas" id="pausa-abas">
+        <button data-aba="jornada" class="ativa">Jornada</button>
+        <button data-aba="controles">Controles</button>
+        <button data-aba="opcoes">Opções</button>
+      </nav>
+
+      <section class="aba" data-aba="jornada">
+        <div class="pausa-heroi">
+          <canvas id="pausa-retrato" width="48" height="66"></canvas>
+          <div>
+            <h4 id="pausa-nome"></h4>
+            <small id="pausa-classe"></small>
+            <div class="pausa-pv"><div class="trilho"><div id="pausa-pv-barra"></div></div><b id="pausa-pv"></b></div>
+            <div class="pausa-info"><span id="pausa-local"></span> · <span id="pausa-hora"></span> · <span class="moeda"></span><b id="pausa-ouro"></b></div>
+          </div>
+        </div>
+        <div class="pausa-obj"><small>Objetivo</small><span id="pausa-obj"></span></div>
+        <div class="pausa-botoes" id="pausa-botoes">
+          <button id="pausa-continuar">Continuar</button>
+          <button id="pausa-mapa">Mapa de Vanae</button>
+          <button id="pausa-heroi">Trocar herói</button>
+          <button id="pausa-inicio">Tela inicial</button>
+          <a id="pausa-site" href="https://pepino-dev.github.io/SitePepino/">Voltar ao site Pepino</a>
+        </div>
+      </section>
+
+      <section class="aba oculto" data-aba="controles">
+        <div class="controles">
+          <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Andar</div>
+          <div><span><kbd>Shift</kbd></span>Correr</div>
+          <div><span><kbd>F</kbd></span>Interagir</div>
+          <div><span><kbd>Espaço</kbd></span>Pular</div>
+          <div><span><kbd>Clique</kbd></span>Atacar</div>
+          <div><span><kbd>1</kbd>–<kbd>8</kbd></span>Escolher item</div>
+          <div><span><kbd>E</kbd></span>Inventário</div>
+          <div><span><kbd>M</kbd></span>Mapa</div>
+          <div><span><kbd>R</kbd></span>Rolagens</div>
+          <div><span><kbd>Esc</kbd></span>Este menu</div>
+        </div>
+        <p class="pausa-nota">Nos diálogos: <kbd>F</kbd> ou <kbd>Enter</kbd> avança · <kbd>W</kbd><kbd>S</kbd> escolhe uma resposta.</p>
+      </section>
+
+      <section class="aba oculto" data-aba="opcoes">
+        <div class="opcoes-lista">
+          <label class="opcao"><span>Rolagens de dados abertas</span><input type="checkbox" id="op-log"><i></i></label>
+          <label class="opcao"><span>Texto dos diálogos rápido</span><input type="checkbox" id="op-texto"><i></i></label>
+          <label class="opcao"><span>Mostrar a dica "Esc menu"</span><input type="checkbox" id="op-dicas" checked><i></i></label>
+        </div>
+      </section>
+
+      <small class="pausa-rodape">⚜ Seu progresso é salvo automaticamente ⚜</small>
+    </div>
+    <div class="tocha dir"><i></i></div>
   </div>
 
   <!-- CUTSCENES -->
@@ -74,6 +186,9 @@
   <script src="js/arte.js"></script>
   <script src="js/mapas.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/itens.js"></script>
+  <script src="js/inventario.js"></script>
+  <script src="js/combate.js"></script>
   <script src="js/historia.js"></script>
   <script src="js/cenas.js"></script>
   <script src="js/main.js"></script>

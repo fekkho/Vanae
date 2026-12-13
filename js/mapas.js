@@ -70,6 +70,12 @@
     add({ tex: 'placa', x: 286, y: 356, solido: [6, 4], r: 12, acao: 'placa', raio: 14 });
     [[186, 250, 'barril'], [198, 252, 'caixa'], [612, 570, 'barril'], [700, 250, 'caixa'], [710, 252, 'barril'], [410, 676, 'caixa']].forEach(([x, y, t]) =>
       add({ tex: t, x, y, solido: [12, 6], r: 10, acao: t, raio: 12 }));
+    // campo de treino com o espantalho
+    for (let y = 18; y <= 21; y++) for (let x = 12; x <= 16; x++) if (m[y][x] !== T.PEDRA) m[y][x] = T.TERRA;
+    caminho(16, 21, 19, 21);
+    const alvos = [{ tipo: 'espantalho', x: 232, y: 326 }];
+    ocupado.push({ x: 232, y: 320, r: 40 });
+    add({ tex: 'placa', x: 200, y: 296, solido: [6, 4], r: 12, acao: 'placa_treino', raio: 14 });
     if (fl.tremor) add({ tex: 'mastro', x: 544, y: 340, solido: [10, 6], r: 30, id: 'mastro', acao: 'mastro', raio: 18 });
 
     // árvores
@@ -89,13 +95,16 @@
     // NPCs
     const npcs = [];
     const emCena = fl.tremor && !fl.grito;
-    if (!emCena) {
+    // Prólogo, Capítulo 1: a névoa sobe do rio (moradores trancados em casa, guarda na ponte)
+    const nevoa = (fl.nevoa || fl.noiteNaTaverna) && !fl.sombras;
+    if (!emCena && !nevoa) {
       npcs.push({ char: 'aldeao1', x: 380, y: 470, vagar: true, fala: 'aldeao' });
       npcs.push({ char: 'aldeao4', x: 560, y: 440, vagar: true, fala: 'aldeao' });
       npcs.push({ char: 'aldeao3', x: 200, y: 300, vagar: true, fala: 'aldeao' });
       npcs.push({ char: 'aldeao2', x: 640, y: 380, vagar: true, fala: 'aldeao' });
     }
-    npcs.push({ char: 'guarda', x: 300, y: 400, dir: 'right', fala: 'guarda' });
+    if (nevoa) npcs.push({ id: 'guarda', char: 'guarda', x: 660, y: 352, dir: 'right', fala: 'guarda_ponte' });
+    else npcs.push({ char: 'guarda', x: 300, y: 400, dir: 'right', fala: 'guarda' });
     if (emCena) {
       // multidão em volta do mastro
       const mx = 544, my = 324;
@@ -115,16 +124,17 @@
 
     const gatilhos = [{ tipo: 'porta', x: 434, y: 250, w: 28, h: 18, alvo: ['guilda', 'porta'] }];
     if (emCena) gatilhos.push({ tipo: 'evento', id: 'grito', x: 468, y: 250, w: 160, h: 170 });
+    if (nevoa) gatilhos.push({ tipo: 'evento', id: 'ponte', x: 680, y: 320, w: 60, h: 110 });
 
     return {
-      nome: 'Tryburg', w: W, h: H, chao: m, objetos, npcs, gatilhos, escuro: 'externo',
+      nome: 'Tryburg', w: W, h: H, chao: m, objetos, npcs, gatilhos, alvos, escuro: 'externo',
       spawns: { guilda_porta: { x: 448, y: 274, dir: 'down' }, oeste: { x: 24, y: 392, dir: 'right' } },
     };
   };
 
-  // ================= GUILDA SPERATUM (interior) =================
+  // ================= TAVERNA DO YOUSSEF (interior) =================
+  // (o id do mapa continua 'guilda': no futuro da história, o lugar vira a Guilda Speratum)
   VA.mapas.guilda = function (est) {
-    const fl = est.flags;
     const W = 22, H = 16;
     const m = grade(W, H, T.MADEIRA);
     for (let x = 0; x < W; x++) { m[0][x] = T.PAREDE; m[1][x] = T.PAREDE; m[2][x] = T.PAREDE_BASE; m[H - 1][x] = T.VAZIO; }
@@ -153,19 +163,22 @@
     ];
 
     const npcs = [];
-    npcs.push({ id: 'kreve', char: 'kreve', x: 264, y: 80, dir: 'down', fala: 'kreve', raio: 34 });
-    if (!fl.tremor) {
-      npcs.push({ id: 'giovanni', char: 'giovanni', x: 52, y: 150, dir: 'right', fala: 'dupla' });
-      npcs.push({ id: 'breno', char: 'breno', x: 108, y: 150, dir: 'left', fala: 'dupla' });
-      npcs.push({ id: 'maria', char: 'maria', x: 304, y: 114, dir: 'up', fala: 'maria' });
-      npcs.push({ id: 'leo', char: 'leo', x: 196, y: 116, dir: 'right', fala: 'leo' });
-      npcs.push({ char: 'aldeao2', x: 56, y: 214, dir: 'right', fala: 'patrono' });
-      npcs.push({ char: 'aldeao4', x: 304, y: 196, dir: 'left', fala: 'patrono' });
-      npcs.push({ char: 'aldeao3', x: 276, y: 172, dir: 'down', fala: 'patrono' });
-    }
+    npcs.push({ id: 'youssef', char: 'youssef', x: 264, y: 80, dir: 'down', fala: 'youssef', raio: 34 });
+    // o grupo: os heróis que você NÃO escolheu estão na taverna
+    const lugares = [
+      { x: 52, y: 150, dir: 'right' }, { x: 108, y: 150, dir: 'left' },
+      { x: 196, y: 116, dir: 'right' }, { x: 304, y: 114, dir: 'up' },
+    ];
+    Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c, i) => {
+      const l = lugares[i];
+      if (l) npcs.push({ id: c, char: c, x: l.x, y: l.y, dir: l.dir, fala: 'heroi_' + c });
+    });
+    npcs.push({ char: 'aldeao2', x: 56, y: 214, dir: 'right', fala: 'patrono' });
+    npcs.push({ char: 'aldeao4', x: 304, y: 196, dir: 'left', fala: 'patrono' });
+    npcs.push({ char: 'aldeao3', x: 276, y: 172, dir: 'down', fala: 'patrono' });
 
     return {
-      nome: 'Guilda Speratum', w: W, h: H, chao: m, objetos, npcs, escuro: 'interno',
+      nome: 'Taverna do Youssef', w: W, h: H, chao: m, objetos, npcs, escuro: 'interno',
       gatilhos: [{ tipo: 'saida', x: 156, y: 246, w: 40, h: 12, alvo: ['tryburg', 'guilda_porta'] }],
       spawns: { inicio: { x: 176, y: 200, dir: 'up' }, porta: { x: 176, y: 232, dir: 'up' } },
     };

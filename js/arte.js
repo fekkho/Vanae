@@ -81,6 +81,8 @@
     if (!semContorno) contorno(c, 0, 0, w, h, CONTORNO);
     return c;
   }
+  // ferramentas de desenho para outros arquivos (itens.js)
+  VA.desenho = { tela, R, pontos, circulo, elipse, linha, contorno, tom, obj, CONTORNO };
 
   // ---------- tileset (16x16) ----------
   const T = (VA.T = { GRAMA: 0, GRAMA2: 1, FLOR: 2, TERRA: 3, PEDRA: 4, AGUA: 5, MADEIRA: 6, PAREDE: 7, PAREDE_BASE: 8, VAZIO: 9, TAPETE: 10, DOCA: 11, MATO: 12 });
@@ -237,7 +239,7 @@
       g.font = 'bold 7px Georgia, serif';
       g.fillStyle = '#e8c870';
       g.textAlign = 'center';
-      g.fillText('SPERATUM', ox + 64, 69);
+      g.fillText('YOUSSEF', ox + 64, 69);
       // estandartes
       [24, 96].forEach((x) => {
         R(g, '#2a1a3a', ox + x, 66, 10, 24); R(g, '#2a1a3a', ox + x, 90, 3, 3); R(g, '#2a1a3a', ox + x + 7, 90, 3, 3);
@@ -361,24 +363,55 @@
       Q(6 + a, 18, 2, 4, tom(p.calca, 0.8)); Q(8 - a, 18, 2, 4, p.calca);
       Q(6 + a, 21, 2, 1, bota); Q(8 - a, 21, 2, 1, bota);
     }
-    // tronco + braços
+    // escudo (braço esquerdo): frente branca com cruz vermelha, costas de madeira
+    const escudo = (x, y, costas) => {
+      const aro = '#9aa0aa';
+      if (costas) {
+        Q(x, y, 5, 6, '#6a4224'); Q(x + 1, y + 6, 3, 1, '#6a4224'); Q(x + 2, y + 7, 1, 1, '#6a4224');
+        Q(x + 2, y + 1, 1, 4, '#3a2414'); Q(x, y, 5, 1, aro);
+        return;
+      }
+      Q(x, y, 5, 6, aro); Q(x + 1, y + 1, 3, 5, '#ecebe6'); Q(x + 1, y + 6, 3, 1, aro); Q(x + 2, y + 7, 1, 1, aro);
+      Q(x + 2, y + 1, 1, 5, '#b02020'); Q(x + 1, y + 3, 3, 1, '#b02020');
+    };
+    // tronco + braços (f === 3 é o quadro de ataque)
+    const ataque = f === 3;
     if (!lado) {
       Q(4, 11, 8, 7, p.roupa);
       if (p.roupa2) { Q(4, 11, 2, 5, p.roupa2); Q(10, 11, 2, 5, p.roupa2); }
       if (p.avental && dir === 0) Q(5, 13, 6, 5, '#e8e0d0');
       if (p.cruz) { Q(7, 12, 2, 5, '#b02020'); Q(5, 13, 6, 1, '#b02020'); }
       Q(4, 16, 8, 1, cinto);
-      const s1 = f === 1 ? -1 : 0, s2 = f === 2 ? -1 : 0;
-      Q(3, 11, 1, 5 + s1, sombraRoupa); Q(12, 11, 1, 5 + s2, sombraRoupa);
-      Q(3, 16 + s1, 1, 1, p.pele); Q(12, 16 + s2, 1, 1, p.pele);
+      if (ataque && dir === 0) {
+        // braços para a frente segurando a arma
+        Q(3, 11, 1, 3, sombraRoupa); Q(12, 11, 1, 3, sombraRoupa);
+        Q(4, 14, 2, 1, sombraRoupa); Q(10, 14, 2, 1, sombraRoupa);
+        Q(6, 14, 4, 2, p.pele);
+      } else if (ataque && dir === 3) {
+        // braços erguidos
+        Q(3, 7, 1, 6, sombraRoupa); Q(12, 7, 1, 6, sombraRoupa);
+        Q(3, 6, 1, 1, p.pele); Q(12, 6, 1, 1, p.pele);
+      } else {
+        const s1 = f === 1 ? -1 : 0, s2 = f === 2 ? -1 : 0;
+        Q(3, 11, 1, 5 + s1, sombraRoupa); Q(12, 11, 1, 5 + s2, sombraRoupa);
+        Q(3, 16 + s1, 1, 1, p.pele); Q(12, 16 + s2, 1, 1, p.pele);
+      }
+      if (p.escudo && dir === 0) escudo(11, 11 + (f === 2 ? -1 : 0));
     } else {
       Q(5, 11, 6, 7, p.roupa);
       if (p.roupa2) Q(5, 11, 2, 5, p.roupa2);
       Q(5, 16, 6, 1, cinto);
-      const a = f === 1 ? -1 : f === 2 ? 1 : 0;
-      Q(7 + a, 12, 2, 4, sombraRoupa); Q(7 + a, 16, 2, 1, p.pele);
+      if (p.escudo) escudo(ataque ? 6 : 3, 11);
+      if (ataque) {
+        // braço estendido para a frente
+        Q(2, 13, 6, 2, sombraRoupa); Q(1, 13, 1, 2, p.pele);
+      } else {
+        const a = f === 1 ? -1 : f === 2 ? 1 : 0;
+        Q(7 + a, 12, 2, 4, sombraRoupa); Q(7 + a, 16, 2, 1, p.pele);
+      }
     }
     if (p.capa && dir === 3) { Q(3, 11, 10, 9, p.capa); if (p.cruz) { Q(7, 12, 2, 6, '#b02020'); Q(5, 14, 6, 1, '#b02020'); } }
+    if (p.escudo && dir === 3) escudo(1, 11 + (f === 1 ? -1 : 0), true);
     // cabeça
     const olho = '#1a1018';
     Q(4, 3, 8, 8, p.pele);
@@ -413,19 +446,20 @@
     if (p.elmo) { Q(4, 2, 8, 4, p.elmo); Q(4, 5, 8, 1, tom(p.elmo, 0.7)); if (dir === 0) Q(7, 2, 2, 2, tom(p.elmo, 1.25)); }
   }
 
+  const QUADROS = (VA.QUADROS = 4); // parado, passo 1, passo 2, ataque
   function gerarPersonagem(p) {
-    const { c, g } = tela(48, 96);
-    for (const dir of [0, 1, 3]) for (let f = 0; f < 3; f++) desenharPersonagem(g, f * 16, dir * 24, dir, f, p);
-    for (let f = 0; f < 3; f++) {
+    const { c, g } = tela(16 * QUADROS, 96);
+    for (const dir of [0, 1, 3]) for (let f = 0; f < QUADROS; f++) desenharPersonagem(g, f * 16, dir * 24, dir, f, p);
+    for (let f = 0; f < QUADROS; f++) {
       g.save();
       g.translate(f * 16 + 16, 48);
       g.scale(-1, 1);
       g.drawImage(c, f * 16, 24, 16, 24, 0, 0, 16, 24);
       g.restore();
     }
-    for (let d = 0; d < 4; d++) for (let f = 0; f < 3; f++) contorno(c, f * 16, d * 24, 16, 24, CONTORNO);
+    for (let d = 0; d < 4; d++) for (let f = 0; f < QUADROS; f++) contorno(c, f * 16, d * 24, 16, 24, CONTORNO);
     g.globalCompositeOperation = 'destination-over';
-    for (let d = 0; d < 4; d++) for (let f = 0; f < 3; f++) R(g, 'rgba(0,0,0,0.28)', f * 16 + 3, d * 24 + 22, 10, 2);
+    for (let d = 0; d < 4; d++) for (let f = 0; f < QUADROS; f++) R(g, 'rgba(0,0,0,0.28)', f * 16 + 3, d * 24 + 22, 10, 2);
     g.globalCompositeOperation = 'source-over';
     return c;
   }
@@ -436,10 +470,11 @@
     barbaro: { pele: '#d89868', cabelo: '#d0a040', estilo: 'longo', barba: '#c09030', roupa: '#7a5a3a', roupa2: '#a08060', calca: '#3a2a1a', capa: '#5a4030' },
     paladina: { pele: '#f0c8a0', cabelo: '#e8d070', estilo: 'longo', roupa: '#c0c8d8', calca: '#6a6a7a', capa: '#2a4a8a', bota: '#5a5a6a' },
     pirata: { pele: '#d8a070', cabelo: '#2a1a10', estilo: 'longo', chapeu: '#2a2020', roupa: '#e8e0d0', roupa2: '#8a2a2a', calca: '#2a2a4a' },
-    templario: { pele: '#e8b890', cabelo: '#5a3a1a', estilo: 'curto', roupa: '#e8e8e8', cruz: true, calca: '#7a7a82', capa: '#d8d8d8' },
+    templario: { pele: '#e8b890', cabelo: '#5a3a1a', estilo: 'curto', roupa: '#e8e8e8', cruz: true, escudo: true, calca: '#7a7a82', capa: '#d8d8d8' },
     // NPCs
     jack: { pele: '#c8a080', cabelo: '#1a1010', estilo: 'longo', chapeu: '#1a1414', roupa: '#5a5050', roupa2: '#6a1a1a', calca: '#2a2a3a' },
     kreve: { pele: '#d8a070', cabelo: '#3a2a1a', estilo: 'careca', bigode: '#3a2a1a', roupa: '#6a8a5a', avental: true, calca: '#3a3a3a' },
+    youssef: { pele: '#c89068', cabelo: '#d8d8d8', estilo: 'careca', bigode: '#d8d8d8', roupa: '#8a5a3a', avental: true, calca: '#3a3a3a' },
     maria: { pele: '#e8c0a0', cabelo: '#3a1a10', capuz: '#2a1a3a', roupa: '#2a1a3a', calca: '#1a1220', capa: '#2a1a3a' },
     giovanni: { pele: '#e0b088', cabelo: '#2a1a10', estilo: 'curto', roupa: '#3a6a9a', roupa2: '#2a4a6a', calca: '#4a3a2a' },
     breno: { pele: '#c88a5a', cabelo: '#1a1010', estilo: 'curto', barba: '#1a1010', roupa: '#9a4a2a', calca: '#3a3a2a' },
@@ -464,15 +499,20 @@
     };
     VA.CORES_CASAS.forEach((cor, i) => { objetos['casa' + i] = casa(cor); });
     const chars = {};
-    for (const k in VA.PERSONAGENS) chars[k] = gerarPersonagem(VA.PERSONAGENS[k]);
+    for (const k in VA.PERSONAGENS) chars[k] = VA.folhasExternas[k] || gerarPersonagem(VA.PERSONAGENS[k]);
     VA.arte = { tiles: gerarTileset(), objetos, chars, luz: luz(), particula: particula() };
     return VA.arte;
   };
 
-  // ---------- sprites desenhados à mão (js/sprites.js, gerado por gerar-sprites.ps1) ----------
-  VA.ALTURA_SPRITE = 30; // altura do personagem no mundo, em pixels (os gerados têm ~21)
-  VA.VEL_ANIM_SPRITE = 1.8; // acelera a animação de andar para os pés acompanharem o movimento
-  VA.imgExternas = {};
+  // ---------- sprites do PixelLab (js/sprites.js, gerado por gerar-sprites.ps1) ----------
+  // Cada personagem externo vira uma folha no MESMO formato dos gerados por código:
+  // 4 linhas (baixo, esquerda, direita, cima) × quadros (0 parado, 1 passo, 2 passo, 3 ataque, 4 pulo).
+  // altura desejada no mundo, em pixels (os gerados por código têm ~21). A arte é reduzida
+  // por um fator INTEIRO (2×, 3×...) o mais perto disso, para continuar nítida no grid do jogo.
+  VA.ALTURA_SPRITE = 23;
+  // medidas de cada folha: fw/fh = tamanho do quadro, pes = linha logo abaixo dos pés, esc = escala no mundo
+  VA.DIMS = {};
+  VA.dims = (k) => VA.DIMS[k] || { fw: 16, fh: 24, pes: 24, esc: 1, ext: false };
   const carregarImg = (src) => new Promise((res) => {
     if (!src) return res(null);
     const img = new Image();
@@ -480,48 +520,201 @@
     img.onerror = () => res(null);
     img.src = src;
   });
+  // caixa dos pixels visíveis de uma imagem
+  function caixaVisivel(img) {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    return x1 < 0 ? null : { x0, y0, x1, y1 };
+  }
+  // reduz pixel art por um fator inteiro sem borrar: cada bloco f×f vira 1 pixel com a cor
+  // mais frequente do bloco (empate: a mais perto da média do bloco).
+  // O contorno escuro original é tirado antes (na metade do tamanho ele vira ruído) e o
+  // contorno do jogo é aplicado depois, igual ao dos personagens gerados por código.
+  function reduzirPixelArt(src, f) {
+    if (f <= 1) return src;
+    const W = src.width, Hh = src.height, w = W / f, h = Hh / f;
+    const d = src.getContext('2d').getImageData(0, 0, W, Hh).data;
+    const lumi = (p) => d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11;
+    const tirar = [];
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+      const p = (y * W + x) * 4;
+      if (d[p + 3] < 128 || lumi(p) > 60) continue;
+      const vazio = (xx, yy) => xx < 0 || yy < 0 || xx >= W || yy >= Hh || d[(yy * W + xx) * 4 + 3] < 128;
+      if (vazio(x - 1, y) || vazio(x + 1, y) || vazio(x, y - 1) || vazio(x, y + 1)) tirar.push(p);
+    }
+    for (const p of tirar) d[p + 3] = 0;
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const og = out.getContext('2d');
+    const od = og.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const cont = new Map();
+      let opacos = 0, mr = 0, mg = 0, mb = 0;
+      for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) {
+        const p = ((y * f + j) * W + (x * f + i)) * 4;
+        if (d[p + 3] < 128) continue;
+        opacos++;
+        mr += d[p]; mg += d[p + 1]; mb += d[p + 2];
+        const chave = (d[p] << 16) | (d[p + 1] << 8) | d[p + 2];
+        cont.set(chave, (cont.get(chave) || 0) + 1);
+      }
+      if (opacos * 2 < f * f) continue; // bloco mais vazio que cheio = transparente
+      mr /= opacos; mg /= opacos; mb /= opacos;
+      let melhor = 0, n = -1, dist = 1e9;
+      for (const [c, q] of cont) {
+        const dd = (((c >> 16) & 255) - mr) ** 2 + (((c >> 8) & 255) - mg) ** 2 + ((c & 255) - mb) ** 2;
+        if (q > n || (q === n && dd < dist)) { melhor = c; n = q; dist = dd; }
+      }
+      const o = (y * w + x) * 4;
+      od.data[o] = (melhor >> 16) & 255; od.data[o + 1] = (melhor >> 8) & 255; od.data[o + 2] = melhor & 255; od.data[o + 3] = 255;
+    }
+    og.putImageData(od, 0, 0);
+    return out;
+  }
+  VA.folhasExternas = {};
+  // reduz e contorna uma folha montada e registra as medidas
+  function finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, cols, extra) {
+    const final = reduzirPixelArt(folha, fator);
+    const cw = fw / fator, ch = fh / fator;
+    if (fator > 1) for (let lin = 0; lin < 4; lin++) for (let col = 0; col < cols; col++) contorno(final, col * cw, lin * ch, cw, ch, CONTORNO);
+    VA.folhasExternas[k] = final;
+    VA.DIMS[k] = Object.assign({ fw: cw, fh: ch, pes: pes / fator, esc: 1, alt: Math.round(alturaParado / fator), ext: true, pulo: true }, extra);
+    if (VA.arte) VA.arte.chars[k] = final; // arte já montada antes: troca a folha
+  }
+
+  // Folha do gerador LPC, já recortada por gerar-sprites.ps1: quadros 64×64,
+  // linhas 0-3 andar (9 quadros: 0 parado, 1-8 passos), 4-7 golpe (6), 8-11 pulo (5).
+  // Em cada grupo as direções vêm na ordem cima, esquerda, baixo, direita.
+  const LPC_DIR = { up: 0, left: 1, down: 2, right: 3 };
+  const LPC_PASSOS = [1, 2, 3, 4, 5, 6, 7, 8];
+  async function montarLpc(k, src) {
+    const im = await carregarImg(src);
+    if (!im) return;
+    const T = 64;
+    const cel = (grupo, d, f) => ({ x: f * T, y: (grupo * 4 + LPC_DIR[d]) * T });
+    // colunas da folha do jogo: 0 parado, 1-2 passos (para as prévias), 3 golpe, 4 pulo, 5-12 andar
+    const plano = (d) => [cel(0, d, 0), cel(0, d, 2), cel(0, d, 6), cel(1, d, 4), cel(2, d, 2), ...LPC_PASSOS.map((f) => cel(0, d, f))];
+    const tmp = document.createElement('canvas');
+    tmp.width = T; tmp.height = T;
+    const tg = tmp.getContext('2d');
+    const caixaCel = (c) => { tg.clearRect(0, 0, T, T); tg.drawImage(im, c.x, c.y, T, T, 0, 0, T, T); return caixaVisivel(tmp); };
+    let X0 = T, X1 = -1, Y0 = T, Y1 = -1;
+    for (const d in LPC_DIR) plano(d).forEach((c, i) => {
+      const b = caixaCel(c);
+      if (!b) return;
+      X0 = Math.min(X0, b.x0); X1 = Math.max(X1, b.x1);
+      if (i !== 4) { Y0 = Math.min(Y0, b.y0); Y1 = Math.max(Y1, b.y1); } // o pulo é assentado à parte
+    });
+    if (X1 < 0) return;
+    const bParado = caixaCel(cel(0, 'down', 0));
+    const alturaParado = bParado ? bParado.y1 - bParado.y0 + 1 : Y1 - Y0 + 1;
+    const fator = Math.max(1, Math.round(alturaParado / VA.ALTURA_SPRITE));
+    const pad = fator;
+    const fw = Math.ceil((X1 - X0 + 1 + pad * 2) / fator) * fator;
+    const fh = Math.ceil((Y1 - Y0 + 1 + pad * 2) / fator) * fator;
+    const pes = fh - pad;
+    const cols = 5 + LPC_PASSOS.length;
+    const folha = document.createElement('canvas');
+    folha.width = fw * cols; folha.height = fh * 4;
+    const g = folha.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    for (const d in DIRS) {
+      const lin = DIRS[d];
+      plano(d).forEach((c, col) => {
+        let base = Y1;
+        if (col === 4) { const b = caixaCel(c); if (b) base = b.y1; } // pulo: pés na mesma linha
+        g.save();
+        g.beginPath(); g.rect(col * fw, lin * fh, fw, fh); g.clip();
+        g.drawImage(im, c.x, c.y, T, T, col * fw + pad - X0, lin * fh + (pes - 1 - base), T, T);
+        g.restore();
+      });
+    }
+    finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, cols, { andar: LPC_PASSOS.length, colAndar: 5 });
+  }
+
   VA.carregarExternos = async function () {
     const ext = VA.SPRITES_EXTERNOS || {};
+    const NOMES = { down: 'south', left: 'west', right: 'east', up: 'north' };
     for (const k in ext) {
-      const [idle, walk] = await Promise.all([carregarImg(ext[k].idle), carregarImg(ext[k].walk)]);
-      if (idle) VA.imgExternas[k] = { ...ext[k], idle, walk, escala: VA.ALTURA_SPRITE / ext[k].altura };
+      if (ext[k].lpc) { await montarLpc(k, ext[k].lpc); continue; }
+      // carrega todas as poses × direções
+      const img = {};
+      for (const pose in ext[k]) {
+        img[pose] = {};
+        for (const d in ext[k][pose]) img[pose][d] = await carregarImg(ext[k][pose][d]);
+      }
+      if (!img.parado) continue;
+      const pega = (pose, d) => (img[pose] && img[pose][NOMES[d]]) || img.parado[NOMES[d]] || img.parado.south;
+      // caixas: cada pose é "assentada" na mesma linha dos pés, mantendo o x original
+      const todas = [];
+      for (const pose in img) for (const d in img[pose]) if (img[pose][d]) todas.push({ im: img[pose][d], cx: caixaVisivel(img[pose][d]) });
+      const validas = todas.filter((t) => t.cx);
+      const alturaParado = Math.max(...Object.values(img.parado).filter(Boolean).map((im) => { const c = caixaVisivel(im); return c ? c.y1 - c.y0 + 1 : 0; }));
+      const fator = Math.max(1, Math.round(alturaParado / VA.ALTURA_SPRITE));
+      const X0 = Math.min(...validas.map((t) => t.cx.x0)), X1 = Math.max(...validas.map((t) => t.cx.x1));
+      const H = Math.max(...validas.map((t) => t.cx.y1 - t.cx.y0 + 1));
+      const pad = fator; // margem; quadros com medidas múltiplas do fator
+      const fw = Math.ceil((X1 - X0 + 1 + pad * 2) / fator) * fator;
+      const fh = Math.ceil((H + pad * 2) / fator) * fator;
+      const pes = fh - pad; // linha logo abaixo dos pés
+      const folha = document.createElement('canvas');
+      folha.width = fw * 5; folha.height = fh * 4;
+      const g = folha.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      const desenhar = (im, col, lin, espelhar) => {
+        const cx = caixaVisivel(im);
+        if (!cx) return;
+        const cel = document.createElement('canvas');
+        cel.width = fw; cel.height = fh;
+        cel.getContext('2d').drawImage(im, pad - X0, pes - 1 - cx.y1); // assenta os pés
+        g.save();
+        if (espelhar) { g.translate((col + 1) * fw, lin * fh); g.scale(-1, 1); g.drawImage(cel, 0, 0); }
+        else g.drawImage(cel, col * fw, lin * fh);
+        g.restore();
+      };
+      for (const d in DIRS) {
+        const lin = DIRS[d];
+        const frente = d === 'down' || d === 'up';
+        desenhar(pega('parado', d), 0, lin);
+        desenhar(pega('andar', d), 1, lin);
+        // de frente/costas, o segundo passo é o primeiro espelhado (troca a perna)
+        desenhar(pega('andar', d), 2, lin, frente && !!(img.andar));
+        desenhar(pega('ataque', d), 3, lin);
+        desenhar(img.pulo ? pega('pulo', d) : pega('andar', d), 4, lin);
+      }
+      finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, 5);
     }
   };
 
   // registra tudo no Phaser (chamado pela cena Boot)
   VA.registrarTexturas = function (scene) {
     const a = VA.construirArte();
-    const LINEAR = Phaser.Textures.FilterMode.LINEAR;
-    for (const k in VA.imgExternas) {
-      const e = VA.imgExternas[k];
-      const ti = scene.textures.addImage('ext_' + k + '_idle', e.idle);
-      if (ti) ti.setFilter(LINEAR);
-      if (e.walk && e.frames > 0) {
-        const tw = scene.textures.addSpriteSheet('ext_' + k + '_walk', e.walk, { frameWidth: e.w, frameHeight: e.h });
-        if (tw) tw.setFilter(LINEAR);
-        scene.anims.create({
-          key: k + '_walk',
-          frames: scene.anims.generateFrameNumbers('ext_' + k + '_walk', { start: 0, end: e.frames - 1 }),
-          frameRate: (e.fps || 10) * VA.VEL_ANIM_SPRITE,
-          repeat: -1,
-        });
-      }
-    }
     scene.textures.addCanvas('tiles', a.tiles);
     scene.textures.addCanvas('luz', a.luz);
     scene.textures.addCanvas('particula', a.particula);
     for (const k in a.objetos) scene.textures.addCanvas(k, a.objetos[k]);
     for (const k in a.chars) {
+      const m = VA.dims(k);
       const tex = scene.textures.addCanvas('char_' + k, a.chars[k]);
-      for (let d = 0; d < 4; d++) for (let f = 0; f < 3; f++) tex.add(d * 3 + f, 0, f * 16, d * 24, 16, 24);
+      for (let d = 0; d < 4; d++) {
+        for (let f = 0; f < QUADROS; f++) tex.add(d * QUADROS + f, 0, f * m.fw, d * m.fh, m.fw, m.fh);
+        tex.add('pulo' + d, 0, (m.ext ? 4 : 1) * m.fw, d * m.fh, m.fw, m.fh);
+        for (let i = 0; i < (m.andar || 0); i++) tex.add('a' + d + '_' + i, 0, (m.colAndar + i) * m.fw, d * m.fh, m.fw, m.fh);
+      }
       for (const nome in DIRS) {
         const d = DIRS[nome];
-        scene.anims.create({
-          key: k + '_' + nome,
-          frames: [1, 0, 2, 0].map((f) => ({ key: 'char_' + k, frame: d * 3 + f })),
-          frameRate: 8,
-          repeat: -1,
-        });
+        // folhas com caminhada completa (LPC) usam todos os passos; as outras, 2 passos
+        const frames = m.andar
+          ? Array.from({ length: m.andar }, (_, i) => ({ key: 'char_' + k, frame: 'a' + d + '_' + i }))
+          : [1, 0, 2, 0].map((f) => ({ key: 'char_' + k, frame: d * QUADROS + f }));
+        scene.anims.create({ key: k + '_' + nome, frames, frameRate: m.andar ? 14 : 8, repeat: -1 });
       }
     }
   };

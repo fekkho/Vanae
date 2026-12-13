@@ -2,16 +2,18 @@
 (function () {
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
-  const CHAVE = 'vanae_save_v1';
+  // v2: a história passou a começar na Taverna do Youssef (saves da guilda não servem mais)
+  const CHAVE = 'vanae_save_v2';
 
-  // classes baseadas nas fichas da campanha (O RPG.pptx)
+  // classes baseadas nas fichas da campanha (O RPG.pptx); heroi = personagem da mesa
   VA.CLASSES = {
-    anao: { nome: 'Anão', sub: 'Guerreiro · como Tokinho', pv: 68, ouro: 790, arma: 'Martelo de 2 Mãos · 1d10', hab: 'Visão no Escuro · +4 contra ser derrubado', at: { FOR: 3, DES: 3, CON: 3, INT: 1, SAB: 4, CAR: 3 } },
-    barbaro: { nome: 'Bárbaro', sub: 'Fúria · como Ragnar', pv: 60, ouro: 818, arma: 'Machado · 1d12+6', hab: 'Fúria Bárbara (2x/dia) · Esquiva Excepcional', at: { FOR: 6, DES: 6, CON: 3, INT: 1, SAB: 0, CAR: 0 } },
-    paladina: { nome: 'Paladina', sub: 'Luz · como Celeste', pv: 48, ouro: 823, arma: 'Tridente · 1d10+6', hab: 'Esmagar o Mal · Cura com as Mãos', at: { FOR: 3, DES: 4, CON: 2, INT: 2, SAB: 3, CAR: 2 } },
-    pirata: { nome: 'Pirata', sub: 'Mares · como Jack', pv: 40, ouro: 793, arma: 'Faca · 1d12+5', hab: 'Ataque Surpresa (+1d6) · Evasão', at: { FOR: 2, DES: 3, CON: 3, INT: 1, SAB: 2, CAR: 3 } },
-    templario: { nome: 'Templário', sub: 'Fé · como Thomas', pv: 55, ouro: 236, arma: 'Espada · 1d8+4', hab: 'Curar Ferimentos · Afugentar Mortos-Vivos', at: { FOR: 3, DES: 3, CON: 3, INT: 2, SAB: 4, CAR: 2 } },
+    anao: { nome: 'Anão', heroi: 'Tokinho', curto: 'Tokinho', sub: 'Guerreiro', pv: 68, ouro: 790, arma: 'Martelo de 2 Mãos · 1d10', hab: 'Visão no Escuro · +4 contra ser derrubado', at: { FOR: 3, DES: 3, CON: 3, INT: 1, SAB: 4, CAR: 3 } },
+    barbaro: { nome: 'Bárbaro', heroi: 'Ragnar de Valhalla', curto: 'Ragnar', sub: 'Fúria', pv: 60, ouro: 818, arma: 'Machado · 1d12+6', hab: 'Fúria Bárbara (2x/dia) · Esquiva Excepcional', at: { FOR: 6, DES: 6, CON: 3, INT: 1, SAB: 0, CAR: 0 } },
+    paladina: { nome: 'Paladina', heroi: 'Celeste', curto: 'Celeste', sub: 'Luz', pv: 48, ouro: 823, arma: 'Tridente · 1d10+6', hab: 'Esmagar o Mal · Cura com as Mãos', at: { FOR: 3, DES: 4, CON: 2, INT: 2, SAB: 3, CAR: 2 } },
+    pirata: { nome: 'Pirata', heroi: 'Jack Pardal', curto: 'Jack', sub: 'Mares', pv: 40, ouro: 793, arma: 'Faca · 1d12+5', hab: 'Ataque Surpresa (+1d6) · Evasão', at: { FOR: 2, DES: 3, CON: 3, INT: 1, SAB: 2, CAR: 3 } },
+    templario: { nome: 'Templário', heroi: 'Thomas Berard', curto: 'Thomas', sub: 'Fé', pv: 55, ouro: 236, arma: 'Espada · 1d8+4', hab: 'Curar Ferimentos · Afugentar Mortos-Vivos', at: { FOR: 3, DES: 3, CON: 3, INT: 2, SAB: 4, CAR: 2 } },
   };
+  for (const id in VA.CLASSES) VA.CLASSES[id].sub += ' · ' + VA.CLASSES[id].heroi;
 
   VA.salvar = function () {
     const c = VA.cena;
@@ -54,9 +56,14 @@
       card.className = 'classe';
       card.dataset.id = id;
       const cv = document.createElement('canvas');
-      const ext = VA.imgExternas[id];
-      if (ext) { cv.width = ext.w; cv.height = ext.h; cv.className = 'externo'; previews.push({ cv, ext }); }
-      else { cv.width = 16; cv.height = 24; previews.push({ cv, src: arte.chars[id] }); }
+      const m = VA.dims(id);
+      // folhas externas: janela de no máximo 28 px de altura, com os pés embaixo
+      // (capa e pulo deixam alguns quadros mais altos e o card estouraria)
+      const h = m.ext ? Math.min(m.fh, 28) : m.fh;
+      cv.width = m.fw; cv.height = h;
+      // mesma escala de pixel dos outros cards (4×)
+      if (m.ext) { cv.style.width = m.fw * 4 + 'px'; cv.style.height = h * 4 + 'px'; }
+      previews.push({ cv, src: arte.chars[id], m });
       const attrs = Object.entries(c.at).map(([k, v]) => `<span><small>${k}</small>+${v}</span>`).join('');
       card.innerHTML = `<div class="sprite"></div><h3>${c.nome}</h3><p class="sub">${c.sub}</p>
         <div class="linha"><b>PV</b> ${c.pv}</div><div class="linha"><b>Arma</b> ${c.arma}</div>
@@ -64,6 +71,9 @@
       card.querySelector('.sprite').appendChild(cv);
       card.onclick = () => {
         classeEscolhida = id;
+        // nome sugerido = nome do personagem (dá pra trocar)
+        const campo = $('nome');
+        if (!campo.value.trim() || campo.dataset.auto === '1') { campo.value = c.curto; campo.dataset.auto = '1'; }
         [...lista.children].forEach((el) => el.classList.toggle('sel', el === card));
         validar();
       };
@@ -73,21 +83,38 @@
     const seq = [1, 0, 2, 0];
     setInterval(() => {
       t++;
-      if (t % 2 === 0) f = (f + 1) % 4;
-      previews.forEach(({ cv, src, ext }) => {
+      f++;
+      previews.forEach(({ cv, src, m }) => {
+        // caminhada completa (LPC) a cada tique; as outras, um passo a cada 2 tiques
+        if (!m.andar && t % 2) return;
+        const col = m.andar ? m.colAndar + (f % m.andar) : seq[Math.floor(f / 2) % 4];
+        const sy = Math.max(0, m.pes - cv.height);
         const g = cv.getContext('2d');
         g.clearRect(0, 0, cv.width, cv.height);
-        if (ext) {
-          if (ext.walk && ext.frames) g.drawImage(ext.walk, (t % ext.frames) * ext.w, 0, ext.w, ext.h, 0, 0, ext.w, ext.h);
-          else g.drawImage(ext.idle, 0, 0);
-        } else if (t % 2 === 0) g.drawImage(src, seq[f] * 16, 0, 16, 24, 0, 0, 16, 24);
+        g.drawImage(src, col * m.fw, sy, m.fw, cv.height, 0, 0, m.fw, cv.height);
       });
     }, 90);
   }
   function validar() { $('btn-comecar').disabled = !(classeEscolhida && $('nome').value.trim()); }
 
+  let modoTroca = null; // save atual quando estiver trocando de herói
+
   function novoJogo() {
     const c = VA.CLASSES[classeEscolhida];
+    if (modoTroca) {
+      // mesma história, novo herói: troca classe, PV, ouro e inventário
+      VA.estado = {
+        ...modoTroca,
+        nome: $('nome').value.trim().slice(0, 14),
+        classe: classeEscolhida,
+        pv: c.pv, pvMax: c.pv, ouro: c.ouro,
+        inv: null, sel: 0,
+        spawnInicial: null,
+      };
+      VA.salvar();
+      iniciarJogo();
+      return;
+    }
     VA.estado = {
       v: 1,
       nome: $('nome').value.trim().slice(0, 14),
@@ -103,15 +130,91 @@
 
   // ---------- menu ----------
   function mostrarTela(id) {
-    ['tela-menu', 'tela-classe'].forEach((t) => $(t).classList.toggle('oculto', t !== id));
+    ['tela-menu', 'tela-classe'].forEach((t) => {
+      const el = $(t);
+      el.classList.toggle('oculto', t !== id);
+      if (t === id) { el.classList.remove('entrando'); void el.offsetWidth; el.classList.add('entrando'); }
+    });
+    $('titulo').classList.toggle('na-classe', id === 'tela-classe');
+  }
+
+  // ---------- menu principal vivo: brasas que fogem do mouse + inclinação da marca ----------
+  function animarMenu() {
+    const titulo = $('titulo'), cv = $('menu-brasas'), g = cv.getContext('2d');
+    const mouse = { x: -999, y: -999 };
+    let brasas = [];
+    const nova = (y) => ({
+      x: Math.random() * cv.width, y: y !== undefined ? y : cv.height + 10,
+      vx: (Math.random() - 0.5) * 0.3, vy: -(0.3 + Math.random() * 0.9),
+      r: 0.8 + Math.random() * 1.8, vida: 0, max: 300 + Math.random() * 500, fase: Math.random() * 6,
+    });
+    const ajustar = () => { cv.width = innerWidth; cv.height = innerHeight; brasas = Array.from({ length: Math.round(innerWidth / 18) }, () => nova(Math.random() * innerHeight)); };
+    ajustar();
+    addEventListener('resize', ajustar);
+    addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX; mouse.y = e.clientY;
+      // a marca inclina levemente na direção do mouse
+      const dx = (e.clientX / innerWidth - 0.5), dy = (e.clientY / innerHeight - 0.5);
+      $('marca').style.transform = `rotateY(${dx * 10}deg) rotateX(${-dy * 8}deg)`;
+    });
+    const quadro = () => {
+      if (!titulo.classList.contains('oculto')) {
+        g.clearRect(0, 0, cv.width, cv.height);
+        for (const b of brasas) {
+          b.vida++; b.fase += 0.05;
+          // fogem do cursor
+          const dx = b.x - mouse.x, dy = b.y - mouse.y, d = Math.hypot(dx, dy);
+          if (d < 110) { b.vx += (dx / d) * 0.25; b.vy += (dy / d) * 0.25; }
+          b.vx *= 0.96; b.vy = b.vy * 0.97 - 0.02;
+          b.x += b.vx + Math.sin(b.fase) * 0.3; b.y += b.vy;
+          const a = Math.min(1, b.vida / 40) * Math.max(0, 1 - b.vida / b.max);
+          g.fillStyle = `rgba(255, ${150 + ((b.r * 40) | 0)}, 60, ${a})`;
+          g.shadowColor = 'rgba(255,140,40,0.9)'; g.shadowBlur = 6;
+          g.fillRect(b.x, b.y, b.r * 1.6, b.r * 1.6);
+          if (b.vida > b.max || b.y < -10) Object.assign(b, nova());
+        }
+      }
+      requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
+    // clicar no símbolo: pulso de luz e uma explosão de brasas
+    $('marca').querySelector('.simbolo').addEventListener('click', (e) => {
+      const s = e.currentTarget;
+      s.classList.remove('pulso'); void s.offsetWidth; s.classList.add('pulso');
+      const r = s.getBoundingClientRect();
+      for (let i = 0; i < 40; i++) {
+        const b = nova(r.top + r.height / 2);
+        b.x = r.left + r.width / 2; const ang = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3;
+        b.vx = Math.cos(ang) * v; b.vy = Math.sin(ang) * v; b.vida = 20;
+        brasas.push(b);
+      }
+      if (brasas.length > 260) brasas.splice(0, brasas.length - 260);
+    });
+    // teclado no menu: ↑ ↓ escolhe, Enter confirma
+    let foco = -1;
+    const botoes = () => [...document.querySelectorAll('#menu-nav button')].filter((b) => !b.classList.contains('oculto'));
+    const focar = (i) => { const bs = botoes(); foco = (i + bs.length) % bs.length; bs.forEach((b, j) => b.classList.toggle('foco', j === foco)); };
+    botoes().forEach((b) => b.addEventListener('mouseenter', () => { foco = botoes().indexOf(b); botoes().forEach((x) => x.classList.toggle('foco', x === b)); }));
+    $('menu-nav').addEventListener('mouseleave', () => botoes().forEach((x) => x.classList.remove('foco')));
+    addEventListener('keydown', (e) => {
+      if (titulo.classList.contains('oculto') || $('tela-menu').classList.contains('oculto') || VA.ui.mapaAberto) return;
+      const k = e.key.toLowerCase();
+      if (k === 'arrowdown' || k === 's') { e.preventDefault(); focar(foco + 1); }
+      else if (k === 'arrowup' || k === 'w') { e.preventDefault(); focar(foco - 1); }
+      else if ((k === 'enter' || k === ' ') && foco >= 0) { e.preventDefault(); botoes()[foco].click(); }
+    });
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
+    animarMenu();
     VA.construirArte();
     await VA.carregarExternos();
     const save = VA.carregar();
     if (!save || !save.classe) $('btn-continuar').classList.add('oculto');
-    else $('btn-continuar').querySelector('small').textContent = `${save.nome} · ${VA.CLASSES[save.classe] ? VA.CLASSES[save.classe].nome : ''}`;
+    else {
+      $('btn-continuar').querySelector('small').textContent = `${save.nome} · ${VA.CLASSES[save.classe] ? VA.CLASSES[save.classe].nome : ''}`;
+      VA.ui.desenharRetrato(save.classe, $('continuar-retrato'));
+    }
 
     $('btn-novo').onclick = () => { mostrarTela('tela-classe'); $('nome').focus(); };
     $('btn-voltar').onclick = () => mostrarTela('tela-menu');
@@ -121,17 +224,102 @@
       iniciarJogo();
     };
     $('btn-mapa').onclick = () => VA.ui.alternarMapa(true);
-    $('nome').addEventListener('input', validar);
+    $('nome').addEventListener('input', () => { $('nome').dataset.auto = ''; validar(); });
     $('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('btn-comecar').disabled) novoJogo(); });
     $('btn-comecar').onclick = novoJogo;
     $('mapa-mundo').onclick = () => VA.ui.alternarMapa(false);
     montarClasses();
+
+    // menu de pausa
+    $('pausa-continuar').onclick = () => alternarPausa(false);
+    $('pausa-inicio').onclick = () => { VA.salvar(); location.reload(); };
+    $('pausa-heroi').onclick = () => { VA.salvar(); sessionStorage.setItem('vanae_trocar', '1'); location.reload(); };
+    $('pausa-mapa').onclick = () => { alternarPausa(false); VA.ui.alternarMapa(true); };
+    $('pausa-site').onclick = () => VA.salvar();
+    $('pausa').addEventListener('mousedown', (e) => { if (e.target.id === 'pausa') alternarPausa(false); });
+    document.querySelectorAll('#pausa-abas button').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.aba); });
+    botoesPausa().forEach((b, i) => b.addEventListener('mouseenter', () => focarBotao(i)));
+    // opções
+    $('op-log').checked = VA.opcoes.logAberto;
+    $('op-texto').checked = VA.opcoes.textoRapido;
+    $('op-dicas').checked = VA.opcoes.dicas;
+    $('op-log').onchange = (e) => VA.ui.alternarLog(e.target.checked);
+    $('op-texto').onchange = (e) => { VA.opcoes.textoRapido = e.target.checked; VA.salvarOpcoes(); };
+    $('op-dicas').onchange = (e) => { VA.opcoes.dicas = e.target.checked; VA.salvarOpcoes(); $('dicas').classList.toggle('oculto', !e.target.checked); };
+
+    // voltando do "Trocar herói": abre a escolha de classe já com o herói atual
+    if (sessionStorage.getItem('vanae_trocar') && save && save.classe) {
+      sessionStorage.removeItem('vanae_trocar');
+      modoTroca = save;
+      $('classe-titulo').textContent = 'Trocar de herói';
+      $('classe-aviso').classList.remove('oculto');
+      $('btn-comecar').textContent = 'Trocar';
+      $('nome').value = save.nome;
+      const card = document.querySelector(`.classe[data-id="${save.classe}"]`);
+      if (card) card.click();
+      mostrarTela('tela-classe');
+      $('btn-voltar').onclick = () => { modoTroca = null; location.reload(); };
+    }
   });
+
+  // ---------- pausa (Esc) ----------
+  let pausaAberta = false;
+  const ABAS = ['jornada', 'controles', 'opcoes'];
+  let abaAtual = 'jornada', focoBotao = 0;
+  const botoesPausa = () => [...document.querySelectorAll('#pausa-botoes button, #pausa-botoes a')];
+
+  function mostrarAba(id) {
+    abaAtual = id;
+    document.querySelectorAll('#pausa-abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === id));
+    document.querySelectorAll('#pausa .aba').forEach((s) => s.classList.toggle('oculto', s.dataset.aba !== id));
+  }
+  function focarBotao(i) {
+    const bs = botoesPausa();
+    focoBotao = (i + bs.length) % bs.length;
+    bs.forEach((b, j) => b.classList.toggle('foco', j === focoBotao));
+  }
+  // preenche a aba "Jornada" com o herói, o lugar e o objetivo
+  function preencherPausa() {
+    const est = VA.estado, c = VA.CLASSES[est.classe];
+    $('pausa-nome').textContent = est.nome;
+    $('pausa-classe').textContent = c ? `${c.nome} · ${c.heroi}` : '';
+    $('pausa-pv').textContent = `${est.pv}/${est.pvMax}`;
+    $('pausa-pv-barra').style.width = Math.max(0, (est.pv / est.pvMax) * 100) + '%';
+    $('pausa-local').textContent = VA.cena && VA.cena.def ? VA.cena.def.nome : '';
+    $('pausa-hora').textContent = `Dia ${est.dia}, ${String(Math.floor(est.min / 60)).padStart(2, '0')}:${String(est.min % 60).padStart(2, '0')}`;
+    $('pausa-ouro').textContent = est.ouro;
+    $('pausa-obj').textContent = $('obj-texto').textContent || '—';
+    VA.ui.desenharRetrato(est.classe, $('pausa-retrato'));
+  }
+
+  function alternarPausa(abrir) {
+    if (abrir && (VA.ui.ocupado || !VA.cena)) return;
+    pausaAberta = abrir;
+    $('pausa').classList.toggle('oculto', !abrir);
+    VA.ui.ocupado = abrir;
+    if (!abrir) VA.ui.fechouEm = performance.now();
+    else { VA.salvar(); preencherPausa(); mostrarAba('jornada'); focarBotao(0); }
+  }
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-    if (k === 'escape' && VA.ui.mapaAberto) VA.ui.alternarMapa(false);
-    else if (k === 'm' && VA.jogo) VA.ui.alternarMapa();
+    if (pausaAberta && k !== 'escape') {
+      // navegação do menu pelo teclado
+      const i = ABAS.indexOf(abaAtual);
+      if (k === 'arrowright' || k === 'd' || k === 'tab') { e.preventDefault(); mostrarAba(ABAS[(i + 1) % ABAS.length]); }
+      else if (k === 'arrowleft' || k === 'a') mostrarAba(ABAS[(i + ABAS.length - 1) % ABAS.length]);
+      else if (abaAtual === 'jornada' && (k === 'arrowdown' || k === 's')) focarBotao(focoBotao + 1);
+      else if (abaAtual === 'jornada' && (k === 'arrowup' || k === 'w')) focarBotao(focoBotao - 1);
+      else if (abaAtual === 'jornada' && (k === 'enter' || k === 'f' || k === ' ')) { e.preventDefault(); botoesPausa()[focoBotao].click(); }
+      return;
+    }
+    if (k === 'escape') {
+      if (e.defaultPrevented) return; // o inventário já usou o Esc para fechar
+      if (VA.ui.mapaAberto) VA.ui.alternarMapa(false);
+      else if (pausaAberta) alternarPausa(false);
+      else if (VA.jogo) alternarPausa(true);
+    } else if (k === 'm' && VA.jogo) VA.ui.alternarMapa();
+    else if (k === 'r' && VA.jogo && !VA.ui.ocupado && !e.repeat) VA.ui.alternarLog();
   });
 })();

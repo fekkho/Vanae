@@ -1,5 +1,7 @@
-// VANAE — história do Prólogo: "O Grito".
-// Baseado nas anotações da campanha (Vanae.docx).
+// VANAE — história.
+// Começa na Taverna do Youssef, com o grupo original da mesa (O RPG.pptx).
+// As cenas da morte do Jack (tremor/grito, do Vanae.docx) ficam guardadas mais abaixo
+// para quando a história chegar nessa época; hoje nada dispara elas.
 (function () {
   const VA = window.VA;
   const H = (VA.historia = {});
@@ -7,115 +9,147 @@
   const fl = () => VA.estado.flags;
   const sorteio = (lista) => lista[(Math.random() * lista.length) | 0];
 
+  // Época: antes da Guilda Speratum. O grupo (Thomas, Celeste, Ragnar, Jack e Tokinho)
+  // ainda se encontra na taverna do velho Youssef, em Tryburg.
   const OBJ = {
-    inicio: 'Converse com o pessoal da Guilda Speratum',
-    praca: 'Siga a multidão até a praça de Tryburg',
-    fim: 'Explore Tryburg — o Capítulo I chega em breve',
+    inicio: 'Converse com o grupo na Taverna do Youssef',
+    sair: 'Saia da taverna para tomar um ar',
+    nevoa: 'Investigue a névoa perto da ponte',
+    medalhao: 'Mostre o medalhão ao Youssef',
+    fim: 'Descanse — Prólogo: Capítulo 2 chega em breve',
   };
+  // personagens que estão na taverna = heróis que o jogador não escolheu
+  const companheiros = () => Object.keys(VA.CLASSES).filter((c) => c !== VA.estado.classe);
   function objetivoAtual() {
     const f = fl();
-    if (f.grito) return OBJ.fim;
-    if (f.tremor) return OBJ.praca;
+    if (f.cap1) return OBJ.fim;
+    if (f.sombras) return OBJ.medalhao;
+    if (f.nevoa) return OBJ.nevoa;
+    if (f.noiteNaTaverna) return OBJ.sair;
     return OBJ.inicio;
   }
+  // depois da luta na ponte, o grupo comenta a noite
+  const POS_NEVOA = {
+    templario: ['Aquela névoa é igual à do meu livro. As que falam. Eu achava que era lenda.', 'Vou rezar por essa cidade hoje. Talvez duas vezes.'],
+    paladina: ['Meu bracelete não para de brilhar desde a ponte. Isso não era coisa viva.', 'O Troy rosnou pro rio a noite inteira.'],
+    barbaro: ['Era isso? Eu nem tinha aquecido o machado!', 'Fumaça que bate... Da próxima vez, eu bato primeiro.'],
+    pirata: ['Névoa que sobe do rio contra o vento... marinheiro velho tem nome pra isso. Nenhum nome bom.', 'Se isso veio do mar, o mar tá doente.'],
+    anao: ['Fumaça que bate? Agora eu já vi de tudo.', 'Amanhã eu afio o martelo. Hoje eu bebo.'],
+  };
+  // fala de um herói do grupo: primeira conversa e depois frases soltas
+  const heroi = (classe, primeira, depois) => async () => {
+    const f = fl();
+    const c = VA.CLASSES[classe];
+    const chave = 'falou_' + classe;
+    if (f.sombras) return VA.ui.falar([F(classe, c.curto, sorteio(POS_NEVOA[classe]))]);
+    if (f[chave]) return VA.ui.falar([F(classe, c.curto, sorteio(depois))]);
+    await VA.ui.falar(primeira.map((t) => (typeof t === 'string' ? F(classe, c.curto, t) : t)));
+    f[chave] = true;
+  };
 
   H.falas = {
-    // ---------- Guilda ----------
-    kreve: async () => {
+    // ---------- Taverna do Youssef ----------
+    youssef: async () => {
       const f = fl();
-      if (f.grito) return VA.ui.falar([F('kreve', 'Kreve', 'Eu servi a primeira cerveja do Jack nesse balcão.'), F('kreve', 'Kreve', 'Vai descansar, {nome}. Amanhã é o funeral.')]);
-      if (f.tremor) return VA.ui.falar([F('kreve', 'Kreve', 'Vai logo! Eu cuido do balcão.')]);
-      if (f.falouKreve) return VA.ui.falar([F('kreve', 'Kreve', sorteio(['A cerveja hoje é por conta da casa. Só não quebra nada.', 'Quer o pano de novo? Esse eu vou cobrar.', 'Os quadros dos fundadores? Pode olhar, mas não encosta.']))]);
+      if (f.sombras && !f.cap1) return H.revelacao();
+      if (f.cap1) return VA.ui.falar([F('youssef', 'Youssef', sorteio([
+        'Vai dormir, {nome}. Riverwood é longe, e a Laysa não gosta de visita cansada.',
+        'Guarda esse medalhão bem guardado. E não mostra pra ninguém.',
+        'Trinta anos sem ver aquele símbolo... e ele volta logo na minha taverna.',
+      ]))]);
+      if (f.nevoa) return VA.ui.falar([F('youssef', 'Youssef', 'Névoa no rio? Eu fecho as janelas. Vocês vão lá ver. Esse é o combinado.')]);
+      if (f.falouYoussef) return VA.ui.falar([F('youssef', 'Youssef', sorteio([
+        'A primeira rodada é por conta da casa. A última, vocês pagam.',
+        'Se for quebrar alguma coisa, quebra lá fora.',
+        'Essa parede vazia? Tô guardando pra quem fizer história aqui dentro.',
+      ]))]);
       await VA.ui.falar([
-        F('kreve', 'Kreve', 'Bem-vindo à Guilda Speratum, {nome}! Antiga taverna do Youssef, hoje a maior guilda de Tryburg.'),
-        F('kreve', 'Kreve', 'Ragnar, Jack e Maria fundaram esse lugar em memória dos que caíram na última batalha. Os quadros deles tão ali na parede.'),
-        F('kreve', 'Kreve', 'O Jack comprou um navio e vive no mar. A Maria virou guarda-costas do novo rei. E o Ragnar... sumiu numa peregrinação. Ninguém sabe pra onde.'),
-        F('kreve', 'Kreve', 'Aqui, toma um pano. Você tá parecendo que rolou num chiqueiro.'),
+        F('youssef', 'Youssef', 'Olha só quem apareceu! {nome}! Senta, senta.'),
+        F('youssef', 'Youssef', 'O resto do grupo já tá aí faz tempo. Bebendo mais do que pagando, como sempre.'),
+        F('youssef', 'Youssef', 'Fala com eles. Eu levo a cerveja.'),
       ]);
-      f.falouKreve = true;
+      f.falouYoussef = true;
     },
-    dupla: async () => {
-      const f = fl();
-      if (f.falouDupla) {
-        const extra = {
-          dragao: [F('breno', 'Breno', 'Um dragão... Tá bom. E eu sou o rei de Tryburg.')],
-          galinha: [F('giovanni', 'Giovanni', 'A galinha, {nome}! Conta de novo a parte da galinha!')],
-          humilde: [F('breno', 'Breno', 'Humildade não paga cerveja, {nome}.')],
-        }[f.respostaFera] || [F('giovanni', 'Giovanni', 'E aí, {nome}?')];
-        return VA.ui.falar(extra);
-      }
-      const v = await VA.ui.falar([
-        F('giovanni', 'Giovanni', '...e aí o troll de pedra veio pra cima de mim, e eu derrubei ele com UMA mão.'),
-        F('breno', 'Breno', 'Troll? Eu matei uma serpente do mar que tinha engolido um navio inteiro. Com a tripulação dentro.'),
-        F('giovanni', 'Giovanni', 'Mentira! Ô, você aí! {nome}, né? Desempata pra gente: qual foi a maior fera que você já abateu?', [
-          { t: 'Um dragão. Óbvio.', v: 'dragao' },
-          { t: 'Uma galinha. Ela lutou bem.', v: 'galinha' },
-          { t: 'Prefiro não me gabar.', v: 'humilde' },
-        ]),
-      ]);
-      f.respostaFera = v;
-      const resp = {
-        dragao: [F('breno', 'Breno', 'Um dragão. Claro. E cadê a cabeça dele?'), F('giovanni', 'Giovanni', 'Gostei de você. Mente melhor que o Breno.')],
-        galinha: [F('giovanni', 'Giovanni', 'HAHAHA! Finalmente alguém honesto nessa guilda!'), F('breno', 'Breno', 'Galinha brava é coisa séria. Respeito.')],
-        humilde: [F('breno', 'Breno', 'Hmm. Os quietos são os mais perigosos.'), F('giovanni', 'Giovanni', 'Ou os que nunca mataram nada.')],
-      }[v];
-      await VA.ui.falar(resp);
-      f.falouDupla = true;
-    },
-    maria: async () => {
-      const f = fl();
-      if (f.falouMaria) return VA.ui.falar([F('maria', '???', '...')]);
-      await VA.ui.falar([
-        'Todos os olhares se voltam para a figura encapuzada no balcão. Incomum, num lugar repleto de cavaleiros.',
-        'Ela não encara nenhum olhar de volta. Apenas pede uma cerveja. Impossível ver seu rosto.',
-        F('maria', '???', '...'),
-        F('maria', '???', 'Se veio puxar conversa, escolheu a noite errada.'),
-      ]);
-      f.falouMaria = true;
-    },
-    leo: async () => {
-      const f = fl();
-      if (f.falouLeo) return VA.ui.falar([F('leo', 'Léo', 'O Kreve ainda não me deu o pano. Acho que ele tá me ignorando.')]);
-      await VA.ui.falar([
-        F('leo', 'Léo', 'Opa! Foi mal, esbarrei em você. Derramei cerveja em nós dois.'),
-        F('leo', 'Léo', 'Também veio pedir um pano pro Kreve? Sou o Léo, aliás. Primeira semana na guilda.'),
-      ]);
-      f.falouLeo = true;
-    },
-    patrono: () => VA.ui.falar([F(null, 'Aventureiro', sorteio([
-      'Um dia o MEU retrato vai estar naquela parede.',
-      'Dizem que o Jack volta do mar uma vez por ano e paga uma rodada pra todo mundo.',
-      'Kreve! Mais uma! ...Kreve?',
-      'Tô esperando uma missão faz três semanas. Três!',
+    heroi_templario: heroi('templario', [
+      'Que bom que chegou, {nome}. Eu já tava rezando pra você não se perder no caminho.',
+      'Já é a terceira vez que o Youssef pergunta se eu quero vinho. Eu já disse que tô em serviço.',
+      'Mas... um copo não ofende ninguém. Não conta pra ninguém.',
+    ], [
+      'Que a luz nos guie. E que a cerveja do Youssef não nos derrube.',
+      'Esse livro sobre névoas? Comprei de um velho na estrada. Ainda não entendi metade.',
+      'Guarda bem esse rubi, ele vale mais que essa taverna inteira.',
+    ]),
+    heroi_paladina: heroi('paladina', [
+      'Até que enfim, {nome}! O Troy ficou lá fora. Ele não aguenta o cheiro de rum do Jack.',
+      'Se alguém aqui se machucar hoje, eu curo. Mas só se não for briga de bêbado.',
+    ], [
+      'Meu bracelete não brilhou a noite toda. Bom sinal.',
+      'Quem trouxe o salame? Aposto que foi o Ragnar.',
+      'O Troy sente o perigo antes de mim. Hoje ele tá tranquilo.',
+    ]),
+    heroi_barbaro: heroi('barbaro', [
+      '{nome}! HAHA! Senta aí. Hoje o hidromel é por minha conta.',
+      'Ô, lê pra mim o que tá escrito naquela placa? ...Não que eu não saiba ler. É que tá escuro.',
+    ], [
+      'Já te contei da vez que eu matei um dragão? Tenho a cabeça dele pra provar.',
+      'Mais hidromel! YOUSSEF!',
+      'Lutar de barriga vazia é coisa de elfo.',
+    ]),
+    heroi_pirata: heroi('pirata', [
+      'CAPITÃO Jack Pardal, {nome}. Capitão. Não esquece.',
+      'Essa taverna balança mais que o meu navio. Ou será que é o rum?',
+    ], [
+      'Um dia eu ainda compro um navio de verdade. Grande, com uma caveira vermelha do lado.',
+      'Quer rum? Eu sempre tenho uma garrafa no bolso.',
+      'Mar calmo nunca fez bom marinheiro.',
+    ]),
+    heroi_anao: heroi('anao', [
+      '{nome}! Chegou bem na hora. Tava explicando pro pessoal por que eu sou o mais forte do grupo.',
+      'Ninguém concordou. Mas eu tenho o martelo, então eu ganhei.',
+    ], [
+      'Esse berrante? Se eu tocar, o grupo inteiro aparece. Ou o grupo inteiro foge.',
+      'Pedra boa essa da lareira. Alvenaria de respeito.',
+      'Cerveja de anão é mais forte. Mas essa serve.',
+    ]),
+    patrono: () => VA.ui.falar([F(null, 'Freguês', sorteio([
+      'Um dia ainda vou ter uma mesa só minha aqui.',
+      'Aquele grandalhão ali é o Ragnar? Dizem que ele matou um dragão.',
+      'Youssef! Mais uma! ...Youssef?',
+      'Tô esperando trabalho faz três semanas. Três!',
     ]))]),
-    quadro_jack: () => VA.ui.falar(['Jack Pardal, o Pirata. Fundador da Guilda Speratum.', 'Dizem que ele nunca perdeu uma batalha no mar.']),
-    quadro_ragnar: () => VA.ui.falar(['Ragnar de Valhalla, o Bárbaro. Fundador da Guilda Speratum.', 'Sobreviveu à última batalha do grupo. Hoje, ninguém sabe onde ele está.']),
-    quadro_maria: () => VA.ui.falar(['Maria. Fundadora da Guilda Speratum.', 'Hoje é guarda-costas pessoal do novo rei de Tryburg.']),
-    quadro_grupo: () => VA.ui.falar(['Uma pintura antiga: Jack, Ragnar, Laysa, Ruby, Tokinho e Thomas, bebendo com o velho Youssef.', 'Todos parecem felizes.']),
+    quadro_jack: () => VA.ui.falar(['Um navio enfrentando uma tempestade.', 'Alguém riscou no canto: "J.P. esteve aqui".']),
+    quadro_ragnar: () => VA.ui.falar(['O velho Youssef, bem mais jovem. E com bem mais cabelo.']),
+    quadro_maria: () => VA.ui.falar(['Uma dama de vermelho. O Youssef nunca diz quem ela é.']),
+    quadro_grupo: () => VA.ui.falar(['Uma moldura vazia.', 'O Youssef diz que está guardando o espaço pra quem fizer história nesta taverna.']),
     lareira: () => VA.ui.falar(['O fogo crepita. Por um instante, você jura ter ouvido um sussurro nas chamas.']),
     barril: () => VA.ui.falar(['Um barril de cerveja. Cheira a hidromel barato.']),
-    caixa: () => VA.ui.falar(['Uma caixa pregada. Está escrito "NÃO ABRIR — KREVE".']),
+    caixa: () => VA.ui.falar(['Uma caixa pregada. Está escrito "NÃO ABRIR — YOUSSEF".']),
 
     // ---------- Tryburg ----------
-    aldeao: () => VA.ui.falar([F(null, 'Morador', fl().grito ? sorteio([
-      'Vanae... o que significa isso?',
-      'Eu vi. Eu vi os olhos dele. Nunca mais vou dormir.',
-      'O rei mandou dobrar a guarda. Ninguém sai da cidade sem ser visto.',
-    ]) : sorteio([
-      'Dizem que o Ragnar sumiu numa peregrinação. Ninguém sabe pra onde.',
-      'O novo rei é filho do antigo. A Maria não sai do lado dele.',
-      'Faz meses que o navio do Jack não aparece no porto.',
+    aldeao: () => VA.ui.falar([F(null, 'Morador', sorteio([
+      'A taverna do Youssef é a melhor de Tryburg. E a única que ainda tá de pé.',
+      'Aquele pirata, o tal Jack Pardal, de novo na cidade? Esconde as galinhas.',
+      'O rei anda preocupado. Dizem que tem coisa estranha vindo do mar.',
       'Riverwood fica a leste, depois da ponte. Ouvi falar de lobos estranhos por lá.',
       'Nothingland? Nem pensar. Forasteiro lá é tratado como bicho.',
     ]))]),
-    guarda: () => VA.ui.falar([F('guarda', 'Guarda', fl().grito ? 'Ninguém se aproxima do mastro. Ordens do rei.' : fl().tremor ? 'Pra trás! Pra trás! Ninguém chega perto daquilo!' : 'Tryburg está em paz. O novo rei garante isso.')]),
+    guarda: () => VA.ui.falar([F('guarda', 'Guarda', fl().sombras
+      ? 'Obrigado pela ajuda na ponte. O capitão nunca vai acreditar no meu relatório.'
+      : 'Tryburg está em paz. Vamos manter assim, certo?')]),
+    guarda_ponte: () => VA.ui.falar([F('guarda', 'Guarda', sorteio([
+      'Eu não chego perto daquilo nem por um salário dobrado. Vai você.',
+      'A névoa tá vindo da ponte. E ela... sussurra.',
+      'Eu vi umas formas lá dentro. Formas com olhos.',
+    ]))]),
     multidao: () => VA.ui.falar([F(null, 'Morador', sorteio(['É o Jack... é o Jack!', 'Ninguém consegue chegar perto!', 'Que aura é essa?', 'Chamem o rei! Chamem alguém!']))]),
     dupla_praca: () => VA.ui.falar([F('giovanni', 'Giovanni', 'Isso não é fera pra contar vantagem, {nome}...')]),
     leo_praca: () => VA.ui.falar([F('leo', 'Léo', 'Eu... eu acho que vou vomitar.')]),
     maria_praca: () => VA.ui.falar([F('maria', '???', 'Não chegue perto daquela aura.')]),
     mastro: () => VA.ui.falar([fl().grito ? 'O mastro destruído do navio de Jack. Ainda cheira a graxa... e a algo pior.' : 'Uma aura negra impede qualquer um de chegar perto.']),
-    placa: () => VA.ui.falar(['↑ Guilda Speratum   ·   ← Estrada do Oeste   ·   Ponte para Riverwood →']),
+    placa: () => VA.ui.falar(['↑ Taverna do Youssef   ·   ← Estrada do Oeste   ·   Ponte para Riverwood →']),
     casa: () => VA.ui.falar(['A porta está trancada.']),
+    espantalho: () => VA.ui.falar(['Um espantalho de treino. Alguém desenhou um alvo no peito dele.', 'Escolha uma arma na barra (1-8) e ataque com o clique do mouse.']),
+    placa_treino: () => VA.ui.falar(['CAMPO DE TREINO', '"Quebrou o espantalho? Remenda." — Youssef']),
     fonte: async () => {
       const f = fl();
       if (f.moedaFonte) return VA.ui.falar(['Você já pegou uma moeda. Melhor não abusar da sorte.']);
@@ -144,7 +178,175 @@
 
   H.verificar = async function (cena) {
     const f = fl();
-    if (cena.mapaId === 'guilda' && !f.tremor && f.falouKreve && f.falouDupla && f.falouMaria) await H.tremor(cena);
+    if (cena.mapaId !== 'guilda' || f.noiteNaTaverna) return;
+    if (!f.falouYoussef || !companheiros().every((c) => f['falou_' + c])) return;
+    // todo mundo conversou: fecha a cena de abertura
+    f.noiteNaTaverna = true;
+    await VA.ui.falar([
+      'A noite segue entre risadas, canecas vazias e histórias que crescem a cada rodada.',
+      'Por um momento, Tryburg parece o lugar mais seguro do mundo.',
+      F('youssef', 'Youssef', 'Vão tomar um ar, vocês. Amanhã eu quero essas mesas inteiras.'),
+    ]);
+    VA.ui.objetivo(OBJ.sair);
+  };
+
+  // ================= CAPÍTULO I — A NÉVOA SOBRE TRYBURG =================
+  const PONTE = { x: 784, y: 376 };
+
+  function nevoaVisual(cena) {
+    cena.nevoaFx = cena.add.particles(PONTE.x, PONTE.y, 'particula', {
+      speed: { min: 3, max: 12 }, angle: { min: 160, max: 200 },
+      lifespan: { min: 2500, max: 4200 }, scale: { start: 2.4, end: 3.4 }, alpha: { start: 0.35, end: 0 },
+      tint: [0x6a3a9a, 0x4a2a70, 0x8a6ab0], frequency: 40,
+      emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(-60, -70, 90, 140) },
+    }).setDepth(899000);
+  }
+
+  // saiu da taverna: a névoa sobe do rio
+  H.chegaNevoa = async function (cena) {
+    const f = fl();
+    cena.emCena = true;
+    cena.travado = true;
+    VA.estado.min = 22 * 60;
+    VA.ui.atualizarHud(VA.estado, cena.def.nome);
+    cena.desenharNoite(true);
+    await VA.ui.cartao('Prólogo: Capítulo 1', 'A Névoa sobre Tryburg');
+    nevoaVisual(cena);
+    await VA.ui.falar(['O ar da noite está gelado. Gelado demais para esta época do ano.']);
+    const cam = cena.cameras.main;
+    cam.stopFollow();
+    cam.pan(PONTE.x - 30, PONTE.y, 1600, 'Sine.easeInOut');
+    await VA.esperar(1700);
+    await VA.ui.falar([
+      'Do rio, sobe uma névoa roxa. Ela não se move com o vento. Ela se move CONTRA ele.',
+      F('guarda', 'Guarda', 'Ei! Vocês aí da taverna! Tem alguma coisa saindo do rio!'),
+      'Por um instante, você jura ouvir um sussurro vindo da névoa. Uma única palavra, numa língua que você não conhece.',
+    ]);
+    cam.pan(cena.player.x, cena.player.y - 12, 900, 'Sine.easeInOut');
+    await VA.esperar(950);
+    cam.startFollow(cena.player, true, 0.15, 0.15);
+    const c = companheiros().map((k) => VA.CLASSES[k].curto);
+    await VA.ui.falar([`Atrás de você, ${c.slice(0, -1).join(', ')} e ${c[c.length - 1]} ainda estão pagando a conta. Alguém precisa ver isso agora.`]);
+    f.nevoa = true;
+    VA.ui.objetivo(OBJ.nevoa);
+    cena.emCena = false;
+    cena.travado = false;
+    VA.salvar();
+  };
+
+  // chegou na ponte: as sombras tomam forma
+  H.lutaPonte = async function (cena) {
+    if (cena.lutando || cena.emCena) return;
+    cena.lutando = true;
+    cena.travado = true;
+    cena.parar(cena.player);
+    await VA.ui.falar(['A névoa se contorce... e toma forma.', 'Quatro vultos de fumaça, com olhos de brasa roxa, flutuam na sua direção!']);
+    const p = cena.player;
+    [[46, -30], [60, 8], [40, 40], [80, -6]].forEach(([dx, dy], i) => {
+      const s = VA.combate.criarSombra(cena, Math.min(PONTE.x + 30, p.x + dx), p.y + dy, { pv: 12 + i * 2, vel: 22 + i * 3 });
+      s.proximoGolpe = cena.time.now + 1200;
+    });
+    VA.combate.log('Ataque com o clique do mouse. Itens de cura: 1-8.');
+    cena.travado = false;
+  };
+
+  H.inimigoDerrotado = function (cena) {
+    if (!cena.lutando) return;
+    if (cena.alvos.some((a) => a.inimigo && !a.quebrado)) return;
+    cena.lutando = false;
+    H.fimLuta(cena);
+  };
+
+  const REACAO = {
+    barbaro: 'Era isso? Eu nem aqueci o machado ainda!',
+    pirata: 'Névoa que sai do rio... marinheiro velho tem nome pra isso. Nenhum nome bom.',
+    paladina: 'Meu bracelete... tá brilhando. Isso não era coisa viva, {nome}.',
+    templario: 'Essa névoa... é igual à descrita no meu livro. As névoas que falam.',
+    anao: 'Fumaça que bate? Agora eu já vi de tudo.',
+  };
+
+  H.fimLuta = async function (cena) {
+    const f = fl();
+    cena.emCena = true;
+    cena.travado = true;
+    await VA.esperar(900);
+    if (cena.nevoaFx) { cena.nevoaFx.stop(); }
+    await VA.ui.falar(['A última sombra se desfaz. A névoa recua para o rio, como se nunca tivesse existido.']);
+    // o grupo chega correndo da taverna
+    const p = cena.player;
+    const grupo = companheiros().map((k, i) => {
+      const n = cena.criarNpc({ id: k, char: k, x: 448 + (i - 1.5) * 12, y: 276, dir: 'down' });
+      return n;
+    });
+    await Promise.all(grupo.map((n, i) => VA.esperar(i * 180).then(() =>
+      cena.andarAte(n, p.x - 28 + (i % 2) * 10, p.y - 24 + i * 14, 95))));
+    grupo.forEach((n) => { n.dir = 'right'; cena.parar(n); });
+    const falas = companheiros().slice(0, 3).map((k) => F(k, VA.CLASSES[k].curto, REACAO[k]));
+    await VA.ui.falar(falas);
+    VA.inv.dar('medalhao');
+    await VA.ui.falar([
+      'Onde a última sombra se desfez, algo de metal brilha no chão.',
+      'Um medalhão de ferro, com uma mão negra gravada. Está gelado, mesmo na sua mão quente.',
+      '(Medalhão da Mão Negra foi para o inventário.)',
+      F(companheiros()[0], VA.CLASSES[companheiros()[0]].curto, 'O Youssef conhece todo mundo nessa cidade. Se alguém sabe o que é isso, é ele.'),
+    ]);
+    f.sombras = true;
+    VA.ui.objetivo(OBJ.medalhao);
+    await Promise.all(grupo.map((n, i) => VA.esperar(i * 150)
+      .then(() => cena.andarAte(n, 448, 280, 90))
+      .then(() => cena.removerNpc(n))));
+    cena.emCena = false;
+    cena.travado = false;
+    VA.salvar();
+  };
+
+  // Youssef reconhece o símbolo
+  H.revelacao = async function () {
+    const f = fl();
+    await VA.ui.falar([
+      F('youssef', 'Youssef', 'Sombras? Na ponte? Deixa eu ver isso aí...'),
+      'Quando você mostra o medalhão, o rosto do velho fica branco.',
+      F('youssef', 'Youssef', 'A Mão Negra. Fazia trinta anos que eu não via esse símbolo.'),
+      F('youssef', 'Youssef', 'Quando eu era moço, uma ordem de fanáticos jurava que o mundo foi construído em cima de uma coisa mais velha. Uma coisa que dorme.'),
+      F('youssef', 'Youssef', 'Eles chamavam essa coisa de... Vanae.'),
+    ]);
+    const souThomas = VA.estado.classe === 'templario';
+    const v = await VA.ui.falar([F('youssef', 'Youssef', 'E eles queriam acordar ela. Pra isso, precisavam de três coisas: uma névoa que fala, uma joia de sangue e o coração do mar.', [
+      { t: souThomas ? 'Joia de sangue? Tipo o meu rubi?' : 'Joia de sangue? Tipo o rubi do Thomas?', v: 'rubi' },
+      { t: 'O que é o coração do mar?', v: 'mar' },
+      { t: 'Isso é história pra assustar criança.', v: 'lenda' },
+    ])]);
+    const resp = {
+      rubi: [F('youssef', 'Youssef', souThomas
+        ? 'Você tem um rubi? ...Então dorme de olho aberto, {nome}. Joias assim não aparecem por acaso.'
+        : 'O Thomas tem um rubi? ...Então ele que durma de olho aberto. Joias assim não aparecem por acaso.')],
+      mar: [F('youssef', 'Youssef', 'Ninguém sabe. Uns dizem que é uma pérola. Outros, que é o coração de um marinheiro que o mar não quis levar.'),
+        VA.estado.classe === 'pirata' ? 'Por algum motivo, todo mundo olha para você.' : 'Por algum motivo, todo mundo olha para o Jack.'],
+      lenda: [F('youssef', 'Youssef', 'Também achava. Até hoje à noite. Lenda não deixa medalhão no chão.')],
+    }[v];
+    await VA.ui.falar(resp);
+    await VA.ui.falar([
+      F('youssef', 'Youssef', 'Tem uma mulher em Riverwood, a Laysa. Estudou essas coisas mais do que ninguém. Se a Mão Negra voltou, ela vai saber.'),
+      F('youssef', 'Youssef', 'Descansem. Ao amanhecer, vocês partem. E {nome}... cuidado com o que a névoa sussurra.'),
+    ]);
+    f.cap1 = true;
+    VA.ui.objetivo(OBJ.fim);
+    VA.salvar();
+    await VA.ui.cartao('Fim do Capítulo 1', 'Prólogo: Capítulo 2 — Os Lobos de Riverwood · em breve');
+  };
+
+  // PV chegou a zero: acorda na taverna
+  H.desmaio = async function (cena) {
+    if (cena.desmaiando) return;
+    cena.desmaiando = true;
+    cena.lutando = false;
+    cena.travado = true;
+    const est = VA.estado;
+    est.pv = Math.ceil(est.pvMax / 2);
+    est.flags.desmaiou = true;
+    cena.cameras.main.flash(300, 120, 0, 40);
+    await VA.esperar(500);
+    cena.irPara('guilda', 'inicio');
   };
 
   H.aoEntrar = async function (cena) {
@@ -165,14 +367,31 @@
         emitZone: { type: 'random', source: new Phaser.Geom.Circle(0, 0, 16) },
       }).setDepth(346);
     }
+    if (cena.mapaId === 'tryburg' && f.noiteNaTaverna && !f.nevoa) { await H.chegaNevoa(cena); return; }
+    if (cena.mapaId === 'tryburg' && f.nevoa && !f.sombras) nevoaVisual(cena);
+    if (cena.mapaId === 'guilda' && f.desmaiou) {
+      delete f.desmaiou;
+      cena.travado = true;
+      await VA.esperar(500);
+      VA.inv.dar('pocao_cura');
+      await VA.ui.falar([
+        'Você acorda no chão da taverna, com um pano molhado na testa.',
+        F('youssef', 'Youssef', 'Te acharam caído perto da ponte. Essa névoa não é brincadeira, {nome}.'),
+        F('youssef', 'Youssef', 'Toma, uma poção. Por conta da casa. Só dessa vez.'),
+      ]);
+      cena.travado = false;
+      VA.ui.atualizarHud(VA.estado, cena.def.nome);
+      VA.salvar();
+      return;
+    }
     if (cena.mapaId === 'guilda' && !f.intro) {
       f.intro = true;
       cena.travado = true;
       await VA.esperar(600);
       await VA.ui.falar([
-        'Tryburg. Guilda Speratum, onde um dia foi a taverna do velho Youssef.',
-        'Milhares de aventureiros passam por aqui, esperando uma chance de ter o renome que os fundadores tiveram um dia.',
-        'Você, {nome}, é um deles.',
+        'Tryburg. A taverna do velho Youssef.',
+        'Mesas tortas, cerveja quente e o fogo que nunca apaga. É aqui que o grupo sempre se encontra.',
+        'Esta noite, {nome}, todos estão aqui.',
       ]);
       cena.travado = false;
       VA.salvar();
@@ -181,6 +400,7 @@
 
   H.evento = function (cena, id) {
     if (id === 'grito') H.grito(cena);
+    if (id === 'ponte' && !fl().sombras) H.lutaPonte(cena);
   };
 
   // ---------- Cutscene: o chão treme ----------
