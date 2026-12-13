@@ -81,8 +81,33 @@
     if (!semContorno) contorno(c, 0, 0, w, h, CONTORNO);
     return c;
   }
+  // letras em pixel art (6 px de altura) para placas: a fonte do navegador fica borrada em 6–7 px
+  const LETRAS = {
+    A: ['0110', '1001', '1001', '1111', '1001', '1001'], B: ['1110', '1001', '1110', '1001', '1001', '1110'],
+    C: ['0111', '1000', '1000', '1000', '1000', '0111'], D: ['1110', '1001', '1001', '1001', '1001', '1110'],
+    E: ['1111', '1000', '1110', '1000', '1000', '1111'], F: ['1111', '1000', '1110', '1000', '1000', '1000'],
+    G: ['0111', '1000', '1011', '1001', '1001', '0111'], H: ['1001', '1001', '1111', '1001', '1001', '1001'],
+    I: ['111', '010', '010', '010', '010', '111'], L: ['1000', '1000', '1000', '1000', '1000', '1111'],
+    M: ['10001', '11011', '10101', '10001', '10001', '10001'], N: ['1001', '1101', '1101', '1011', '1011', '1001'],
+    O: ['0110', '1001', '1001', '1001', '1001', '0110'], P: ['1110', '1001', '1001', '1110', '1000', '1000'],
+    R: ['1110', '1001', '1001', '1110', '1010', '1001'], S: ['0111', '1000', '0110', '0001', '0001', '1110'],
+    T: ['11111', '00100', '00100', '00100', '00100', '00100'], U: ['1001', '1001', '1001', '1001', '1001', '0110'],
+    V: ['10001', '10001', '10001', '01010', '01010', '00100'], Y: ['10001', '10001', '01010', '00100', '00100', '00100'],
+    ' ': ['00', '00', '00', '00', '00', '00'],
+  };
+  // escreve centrado em cx, com o topo em y
+  function textoPixel(g, txt, cx, y, cor) {
+    const gl = [...txt.toUpperCase()].map((ch) => LETRAS[ch] || LETRAS[' ']);
+    const larg = gl.reduce((s, l) => s + l[0].length + 1, -1);
+    let x = Math.round(cx - larg / 2);
+    g.fillStyle = cor;
+    for (const l of gl) {
+      l.forEach((linha, dy) => { for (let dx = 0; dx < linha.length; dx++) if (linha[dx] === '1') g.fillRect(x + dx, y + dy, 1, 1); });
+      x += l[0].length + 1;
+    }
+  }
   // ferramentas de desenho para outros arquivos (itens.js)
-  VA.desenho = { tela, R, pontos, circulo, elipse, linha, contorno, tom, obj, CONTORNO };
+  VA.desenho = { tela, R, pontos, circulo, elipse, linha, contorno, tom, obj, CONTORNO, textoPixel };
 
   // ---------- tileset (16x16) ----------
   const T = (VA.T = { GRAMA: 0, GRAMA2: 1, FLOR: 2, TERRA: 3, PEDRA: 4, AGUA: 5, MADEIRA: 6, PAREDE: 7, PAREDE_BASE: 8, VAZIO: 9, TAPETE: 10, DOCA: 11, MATO: 12 });
@@ -236,10 +261,7 @@
       R(g, '#e0c060', ox + 61, 86); R(g, '#e0c060', ox + 66, 86);
       // placa
       R(g, '#2a1810', ox + 38, 62, 52, 8);
-      g.font = 'bold 7px Georgia, serif';
-      g.fillStyle = '#e8c870';
-      g.textAlign = 'center';
-      g.fillText('YOUSSEF', ox + 64, 69);
+      textoPixel(g, 'YOUSSEF', ox + 64, 63, '#ffe08a');
       // estandartes
       [24, 96].forEach((x) => {
         R(g, '#2a1a3a', ox + x, 66, 10, 24); R(g, '#2a1a3a', ox + x, 90, 3, 3); R(g, '#2a1a3a', ox + x + 7, 90, 3, 3);
@@ -498,6 +520,7 @@
       quadro_grupo: quadroGrupo(),
     };
     VA.CORES_CASAS.forEach((cor, i) => { objetos['casa' + i] = casa(cor); });
+    if (VA.moveis) Object.assign(objetos, VA.moveis()); // js/moveis.js
     const chars = {};
     for (const k in VA.PERSONAGENS) chars[k] = VA.folhasExternas[k] || gerarPersonagem(VA.PERSONAGENS[k]);
     VA.arte = { tiles: gerarTileset(), objetos, chars, luz: luz(), particula: particula() };
@@ -590,17 +613,25 @@
   }
 
   // Folha do gerador LPC, já recortada por gerar-sprites.ps1: quadros 64×64,
-  // linhas 0-3 andar (9 quadros: 0 parado, 1-8 passos), 4-7 golpe (6), 8-11 pulo (5).
+  // linhas 0-3 andar (9 quadros: 0 parado, 1-8 passos), 4-7 golpe (6), 8-11 pulo (5),
+  // 12-15 sentar (não usado) e 16 ferido (quadro 5 = deitado).
   // Em cada grupo as direções vêm na ordem cima, esquerda, baixo, direita.
+  // O AGACHAR (estilo Minecraft) não existe no LPC: é montado a partir do parado e da
+  // caminhada, tirando uma fatia das coxas (o corpo desce, os pés ficam no lugar).
   const LPC_DIR = { up: 0, left: 1, down: 2, right: 3 };
   const LPC_PASSOS = [1, 2, 3, 4, 5, 6, 7, 8];
+  const COL_AGACHAR = 5 + LPC_PASSOS.length, COL_DEITADO = COL_AGACHAR + 1, COL_AG_ANDAR = COL_DEITADO + 1;
   async function montarLpc(k, src) {
     const im = await carregarImg(src);
     if (!im) return;
     const T = 64;
+    const temPoses = im.height >= 17 * T; // folhas antigas (sem agachar/deitar) continuam funcionando
     const cel = (grupo, d, f) => ({ x: f * T, y: (grupo * 4 + LPC_DIR[d]) * T });
-    // colunas da folha do jogo: 0 parado, 1-2 passos (para as prévias), 3 golpe, 4 pulo, 5-12 andar
-    const plano = (d) => [cel(0, d, 0), cel(0, d, 2), cel(0, d, 6), cel(1, d, 4), cel(2, d, 2), ...LPC_PASSOS.map((f) => cel(0, d, f))];
+    const deitado = { x: 5 * T, y: 16 * T };
+    // colunas da folha do jogo: 0 parado, 1-2 passos (para as prévias), 3 golpe, 4 pulo, 5-12 andar,
+    // 13 agachado parado, 14 deitado, 15-22 andando agachado (13 e 15-22 são refeitas depois)
+    const plano = (d) => [cel(0, d, 0), cel(0, d, 2), cel(0, d, 6), cel(1, d, 4), cel(2, d, 2), ...LPC_PASSOS.map((f) => cel(0, d, f)),
+      cel(0, d, 0), ...(temPoses ? [deitado] : [])];
     const tmp = document.createElement('canvas');
     tmp.width = T; tmp.height = T;
     const tg = tmp.getContext('2d');
@@ -608,7 +639,7 @@
     let X0 = T, X1 = -1, Y0 = T, Y1 = -1;
     for (const d in LPC_DIR) plano(d).forEach((c, i) => {
       const b = caixaCel(c);
-      if (!b) return;
+      if (!b || i === COL_DEITADO) return; // deitado é largo e baixo: desenhado centralizado à parte
       X0 = Math.min(X0, b.x0); X1 = Math.max(X1, b.x1);
       if (i !== 4) { Y0 = Math.min(Y0, b.y0); Y1 = Math.max(Y1, b.y1); } // o pulo é assentado à parte
     });
@@ -620,7 +651,7 @@
     const fw = Math.ceil((X1 - X0 + 1 + pad * 2) / fator) * fator;
     const fh = Math.ceil((Y1 - Y0 + 1 + pad * 2) / fator) * fator;
     const pes = fh - pad;
-    const cols = 5 + LPC_PASSOS.length;
+    const cols = COL_AG_ANDAR + LPC_PASSOS.length;
     const folha = document.createElement('canvas');
     folha.width = fw * cols; folha.height = fh * 4;
     const g = folha.getContext('2d');
@@ -628,15 +659,35 @@
     for (const d in DIRS) {
       const lin = DIRS[d];
       plano(d).forEach((c, col) => {
-        let base = Y1;
-        if (col === 4) { const b = caixaCel(c); if (b) base = b.y1; } // pulo: pés na mesma linha
+        let base = Y1, dx = pad - X0;
+        if (col === 4) { const b = caixaCel(c); if (b) base = b.y1; } // pés na mesma linha
+        if (col === COL_DEITADO) { const b = caixaCel(c); if (b) { base = b.y1; dx = Math.round((fw - (b.x1 - b.x0 + 1)) / 2) - b.x0; } }
         g.save();
         g.beginPath(); g.rect(col * fw, lin * fh, fw, fh); g.clip();
-        g.drawImage(im, c.x, c.y, T, T, col * fw + pad - X0, lin * fh + (pes - 1 - base), T, T);
+        g.drawImage(im, c.x, c.y, T, T, col * fw + dx, lin * fh + (pes - 1 - base), T, T);
         g.restore();
       });
     }
-    finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, cols, { andar: LPC_PASSOS.length, colAndar: 5 });
+    // agachar estilo Minecraft: corta uma fatia na altura das coxas, o tronco desce
+    // e inclina um pouquinho para a frente nas vistas de lado
+    const quadril = pes - Math.round(alturaParado * 0.36);
+    const desce = 3 * fator;
+    const agachar = (lin, src, dst, incl) => {
+      const sx = src * fw, dx = dst * fw, y0 = lin * fh;
+      g.clearRect(dx, y0, fw, fh);
+      g.drawImage(folha, sx, y0 + quadril + desce, fw, fh - quadril - desce, dx, y0 + quadril + desce, fw, fh - quadril - desce);
+      g.save();
+      g.beginPath(); g.rect(dx, y0, fw, fh); g.clip();
+      g.drawImage(folha, sx, y0, fw, quadril, dx + incl, y0 + desce, fw, quadril);
+      g.restore();
+    };
+    for (const d in DIRS) {
+      const lin = DIRS[d], incl = d === 'left' ? -fator : d === 'right' ? fator : 0;
+      agachar(lin, 0, COL_AGACHAR, incl);
+      LPC_PASSOS.forEach((_, i) => agachar(lin, 5 + i, COL_AG_ANDAR + i, incl));
+    }
+    finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, cols,
+      { andar: LPC_PASSOS.length, colAndar: 5, colAgachar: COL_AGACHAR, colAgAndar: COL_AG_ANDAR, ...(temPoses ? { colDeitado: COL_DEITADO } : {}) });
   }
 
   VA.carregarExternos = async function () {
@@ -707,7 +758,16 @@
         for (let f = 0; f < QUADROS; f++) tex.add(d * QUADROS + f, 0, f * m.fw, d * m.fh, m.fw, m.fh);
         tex.add('pulo' + d, 0, (m.ext ? 4 : 1) * m.fw, d * m.fh, m.fw, m.fh);
         for (let i = 0; i < (m.andar || 0); i++) tex.add('a' + d + '_' + i, 0, (m.colAndar + i) * m.fw, d * m.fh, m.fw, m.fh);
+        // sem pose própria, agachar usa o quadro parado
+        tex.add('agachar' + d, 0, (m.colAgachar !== undefined ? m.colAgachar : 0) * m.fw, d * m.fh, m.fw, m.fh);
+        if (m.colAgAndar !== undefined) for (let i = 0; i < m.andar; i++) tex.add('ag' + d + '_' + i, 0, (m.colAgAndar + i) * m.fw, d * m.fh, m.fw, m.fh);
       }
+      // andando agachado
+      if (m.colAgAndar !== undefined) for (const nome in DIRS) {
+        const d = DIRS[nome];
+        scene.anims.create({ key: k + '_ag_' + nome, frames: Array.from({ length: m.andar }, (_, i) => ({ key: 'char_' + k, frame: 'ag' + d + '_' + i })), frameRate: 9, repeat: -1 });
+      }
+      if (m.colDeitado !== undefined) tex.add('deitado', 0, m.colDeitado * m.fw, 0, m.fw, m.fh);
       for (const nome in DIRS) {
         const d = DIRS[nome];
         // folhas com caminhada completa (LPC) usam todos os passos; as outras, 2 passos

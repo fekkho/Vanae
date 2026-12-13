@@ -104,7 +104,7 @@
   // ---------- catálogo ----------
   // estilo: corte (balança), impacto (balança pesado), perfurar (estocada), distancia (projétil)
   VA.ITENS = {
-    desarmado: { nome: 'Desarmado', tipo: 'arma', estilo: 'impacto', dano: '1d3', crit: [20, 2], icone: 'punhos', desc: 'Seus próprios punhos.' },
+    desarmado: { nome: 'Soco', tipo: 'arma', estilo: 'impacto', soco: true, dano: '1d1', crit: [20, 2], icone: 'punhos', desc: 'Seus próprios punhos: 1 de dano.' },
     martelo: { nome: 'Martelo de Duas Mãos', tipo: 'arma', estilo: 'impacto', dano: '1d10+5', crit: [20, 3], icone: 'martelo', desc: 'O martelo dourado do clã. Lento, mas devastador.' },
     picareta: { nome: 'Picareta', tipo: 'arma', estilo: 'impacto', dano: '1d4+2', crit: [20, 4], icone: 'picareta', desc: 'Ferramenta de mineração. Crítico ×4.' },
     besta: { nome: 'Besta Pesada', tipo: 'arma', estilo: 'distancia', dano: '1d10', crit: [19, 2], icone: 'besta', proj: 'virote', desc: 'Dispara virotes. Lenta para recarregar.' },

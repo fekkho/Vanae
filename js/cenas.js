@@ -15,6 +15,11 @@
     return { cor, alpha: a };
   };
 
+  // Roda uma parte do quadro protegida: se der erro, mostra na tela e o resto do jogo continua.
+  function seguro(nome, fn) {
+    try { return fn(); } catch (e) { VA.mostrarErro(e, nome); }
+  }
+
   class Boot extends Phaser.Scene {
     constructor() { super('Boot'); }
     create() {
@@ -38,6 +43,7 @@
     create() {
       const est = VA.estado;
       VA.cena = this;
+      if (VA.som) VA.som.tocarMapa(this.mapaId);
       this.travado = false;
       this.saindo = false;
       this.emCena = false;
@@ -60,8 +66,10 @@
       this.solidos = [];
       this.interativos = [];
       this.luzes = [];
+      this.janelas = [];
       this.objs = {};
       def.objetos.forEach((o) => this.criarObjeto(o));
+      this.atualizarJanelas();
 
       const sp = this.spawnId ? def.spawns[this.spawnId] : { x: est.x, y: est.y, dir: est.dir };
       this.player = this.criarPersonagem(est.classe, sp.x, sp.y, sp.dir || 'down');
@@ -73,6 +81,7 @@
       def.npcs.forEach((n) => this.criarNpc(n));
       this.player.atacando = false;
       VA.combate.iniciar(this);
+      if (VA.xp) VA.xp.iniciar(this);
       VA.inv.render();
 
       // câmera estilo Stardew: segue o jogador suavemente e para nas bordas do mapa
@@ -92,19 +101,34 @@
       this.ultimoEscuro = -1;
       this.desenharNoite(true);
 
-      this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,F,SPACE');
-      // interação (F) e pulo (Espaço) por evento: não perde toques rápidos de tecla
+      this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,F,SPACE,CTRL,C');
+      // interação (F), pulo (Espaço) e agachar (Ctrl ou C) por evento: não perde toques rápidos.
+      // Agachar é liga/desliga: segurar Ctrl + W fecharia a aba do navegador.
       this.pedidoInteracao = false;
       this.pedidoPulo = false;
+      this.pedidoAgachar = false;
       const pedir = (ev) => { if (!ev.repeat) this.pedidoInteracao = true; };
       const pular = (ev) => { if (!ev.repeat) this.pedidoPulo = true; };
+      const agachar = (ev) => { if (!ev.repeat) this.pedidoAgachar = true; };
       this.input.keyboard.on('keydown-F', pedir);
       this.input.keyboard.on('keydown-SPACE', pular);
+      this.input.keyboard.on('keydown-CTRL', agachar);
+      this.input.keyboard.on('keydown-C', agachar);
       this.events.once('shutdown', () => {
         this.input.keyboard.off('keydown-F', pedir);
         this.input.keyboard.off('keydown-SPACE', pular);
+        this.input.keyboard.off('keydown-CTRL', agachar);
+        this.input.keyboard.off('keydown-C', agachar);
+        VA.ui.dicaInteracao(null);
       });
       this.tempoAcum = 0;
+      // estamina: correr, pular e golpes corpo a corpo gastam; recupera parado ou andando
+      if (est.estamina === undefined) est.estamina = 100;
+      this.player.exausto = false;
+      this.ultimoGasto = 0;
+      this.cama = null;
+      this.estaminaMostrada = est.estamina;
+      VA.ui.estamina(est.estamina, 100, false);
 
       VA.ui.hudVisivel(true);
       VA.ui.atualizarHud(est, def.nome);
@@ -128,16 +152,45 @@
       const img = this.add.image(o.x, o.y, o.tex).setOrigin(0.5, 1);
       img.setDepth(o.plano ? 1 : o.y);
       const tlx = o.x - img.width / 2, tly = o.y - img.height;
-      if (o.solido) {
-        const [sw, sh] = o.solido;
-        const z = this.add.zone(o.x, o.y - 2 - sh / 2, sw, sh);
+      const solido = (cx, cy, sw, sh) => {
+        const z = this.add.zone(cx, cy, sw, sh);
         this.physics.add.existing(z, true);
         this.solidos.push(z);
-      }
+      };
+      if (o.solido) { const [sw, sh] = o.solido; solido(o.x, o.y - 2 - sh / 2, sw, sh); }
+      // vários blocos sólidos, relativos ao canto de cima-esquerda (ex.: corrimãos da escada)
+      (o.solidos || []).forEach(([dx, dy, sw, sh]) => solido(tlx + dx + sw / 2, tly + dy + sh / 2, sw, sh));
       (o.luzes || []).forEach(([dx, dy, r]) => this.luzes.push({ x: tlx + dx, y: tly + dy, r }));
-      if (o.acao) this.interativos.push({ x: o.ax !== undefined ? o.ax : o.x, y: o.ay !== undefined ? o.ay : o.y - 6, raio: o.raio || 18, acao: o.acao });
+      if (o.acao || o.cama) {
+        this.interativos.push({
+          x: o.ax !== undefined ? o.ax : o.x, y: o.ay !== undefined ? o.ay : o.y - 6, raio: o.raio || 18, acao: o.acao,
+          topo: tly, rotulo: o.rotulo,
+          cama: o.cama ? { x: o.x, y: o.y, topo: tly, cor: o.cama, saida: o.saida || { x: o.x + 20, y: o.y } } : null,
+        });
+      }
       if (o.id) this.objs[o.id] = img;
+      // janela: troca o céu conforme a hora e projeta um feixe de luz no chão
+      if (o.janela) {
+        const chao = o.janela === 'chao';
+        const fx = this.add.image(o.x, chao ? o.y - 8 : o.y - 4, 'feixe')
+          .setOrigin(0.5, chao ? 1 : 0).setFlipY(chao).setFlipX(!!o.espelhar).setBlendMode(Phaser.BlendModes.ADD).setDepth(900001)
+          .setScale(chao ? 1.3 : 1.15, chao ? 1.3 : 1.6);
+        this.janelas.push({ img, fx, base: chao ? 'janela_chao' : o.semAstro ? 'janela_sem' : 'janela' });
+      }
       return img;
+    }
+
+    // dia: sol amarelo; fim de tarde/amanhecer: laranja; noite: luar azulado
+    atualizarJanelas() {
+      if (!this.janelas.length) return;
+      const h = VA.estado.min / 60;
+      const fase = h >= 7 && h < 17 ? 'dia' : (h >= 17 && h < 19.5) || (h >= 5 && h < 7) ? 'tarde' : 'noite';
+      const LUZ = { dia: [0xffe08a, 0.3], tarde: [0xff9a50, 0.24], noite: [0x8aa0ff, 0.14] };
+      const [cor, alpha] = LUZ[fase];
+      for (const j of this.janelas) {
+        j.img.setTexture(fase === 'noite' ? j.base : j.base + '_' + fase);
+        j.fx.setTint(cor).setAlpha(alpha);
+      }
     }
 
     atualizarPulo(p, dt) {
@@ -243,7 +296,10 @@
     }
 
     desenharNoite(forcar) {
-      const { cor, alpha } = this.def.escuro === 'interno' ? { cor: 0x160a12, alpha: 0.34 } : VA.escuridao(VA.estado.min);
+      // dentro de casa é sempre um pouco escuro, mas de dia a luz das janelas clareia o ambiente
+      const { cor, alpha } = this.def.escuro === 'interno'
+        ? { cor: 0x160a12, alpha: 0.2 + VA.escuridao(VA.estado.min).alpha * 0.4 }
+        : VA.escuridao(VA.estado.min);
       if (!forcar && Math.abs(alpha - this.ultimoEscuro) < 0.005) return;
       this.ultimoEscuro = alpha;
       const rt = this.noite;
@@ -257,13 +313,14 @@
       }
     }
 
-    interagir() {
+    // o que está na frente do jogador e pode receber o F (NPC ou objeto)
+    alvoInteracao() {
       const p = this.player;
       const v = VETOR[p.dir];
       const fx = p.x + v[0] * 12, fy = p.y - 4 + v[1] * 12;
       let melhor = null, md = 1e9;
       for (const n of this.npcs) {
-        if (!n.dados.fala) continue;
+        if (!n.dados.fala || !n.active) continue;
         const d = Math.hypot(n.x - fx, n.y - 4 - fy);
         if (d < (n.dados.raio || 14) && d < md) { md = d; melhor = { npc: n }; }
       }
@@ -271,7 +328,113 @@
         const d = Math.hypot(it.x - fx, it.y - fy);
         if (d < it.raio && d < md) { md = d; melhor = { it }; }
       }
+      return melhor;
+    }
+
+    // balãozinho "F Interagir" em cima do alvo
+    atualizarDica(livre) {
+      const p = this.player;
+      let alvo = null, texto = '';
+      if (this.cama) { alvo = { x: this.cama.x, y: this.cama.topo - 2 }; texto = 'Levantar'; }
+      else if (livre && !p.pulando && !p.atacando) {
+        const m = this.alvoInteracao();
+        if (m && m.npc) { alvo = { x: m.npc.x, y: m.npc.y - 30 }; texto = 'Falar'; }
+        else if (m) { alvo = { x: m.it.x, y: Math.min(m.it.topo, m.it.y - 8) - 2 }; texto = m.it.rotulo || (m.it.cama ? 'Deitar' : 'Interagir'); }
+      }
+      if (!alvo) return VA.ui.dicaInteracao(null);
+      const cam = this.cameras.main;
+      const r = this.game.canvas.getBoundingClientRect();
+      const sx = r.left + (alvo.x - cam.worldView.x) * cam.zoom * (r.width / this.scale.width);
+      const sy = r.top + (alvo.y - cam.worldView.y) * cam.zoom * (r.height / this.scale.height);
+      VA.ui.dicaInteracao(texto, sx, sy);
+    }
+
+    // ---------- estamina ----------
+    gastarEstamina(n) {
+      const est = VA.estado;
+      if (this.player.exausto || est.estamina < n) { VA.ui.estamina(est.estamina, 100, true, true); return false; }
+      est.estamina = Math.max(0, est.estamina - n);
+      this.ultimoGasto = this.time.now;
+      if (est.estamina <= 0) this.player.exausto = true;
+      return true;
+    }
+    atualizarEstamina(dt, correndo) {
+      const est = VA.estado, p = this.player;
+      if (correndo) {
+        est.estamina = Math.max(0, est.estamina - 22 * dt / 1000);
+        this.ultimoGasto = this.time.now;
+        if (est.estamina <= 0) { p.exausto = true; VA.combate.flutuarNoJogador('Cansado!', '#e8c860'); }
+      } else if (this.time.now - this.ultimoGasto > 700) {
+        est.estamina = Math.min(100, est.estamina + (this.cama ? 45 : p.agachado ? 30 : 20) * dt / 1000);
+      }
+      // exausto: só volta a correr com 30% recuperado
+      if (p.exausto && est.estamina >= 30) p.exausto = false;
+      // compara com o que a barra MOSTRA (pulo e golpe gastam fora daqui: antes a barra
+      // só era redesenhada quando a recuperação começava, e parecia "cair tudo de uma vez")
+      if (Math.abs(this.estaminaMostrada - est.estamina) > 0.01 || p.exausto !== this.exaustoMostrado) {
+        this.estaminaMostrada = est.estamina;
+        this.exaustoMostrado = p.exausto;
+        VA.ui.estamina(est.estamina, 100, p.exausto);
+      }
+    }
+
+    // ---------- deitar na cama ----------
+    deitar(cama) {
+      const p = this.player;
+      this.parar(p);
+      p.agachado = false;
+      this.cama = cama;
+      p.body.enable = false;
+      p.anims.stop();
+      if (p.texture.has('deitado')) { p.setFrame('deitado'); p.setFlipY(true); }
+      else { p.setFrame(0); p.setAngle(-90); }
+      p.setOrigin(0.5, 0);
+      p.setPosition(cama.x, cama.topo + 4);
+      p.setDepth(cama.y + 1);
+      this.coberta = this.add.image(cama.x, cama.y, 'coberta_' + cama.cor).setOrigin(0.5, 1).setDepth(cama.y + 2);
+      this.regenAcum = 0;
+      this.zzz = this.add.particles(cama.x + 4, cama.topo + 4, 'particula', {
+        speedY: { min: -10, max: -6 }, speedX: { min: 2, max: 6 }, lifespan: 1600, frequency: 700,
+        scale: { start: 0.9, end: 0.3 }, alpha: { start: 0.8, end: 0 }, tint: 0xd8d0ff,
+      }).setDepth(950000);
+    }
+    levantar() {
+      const p = this.player, cama = this.cama, m = VA.dims(p.charKey);
+      this.cama = null;
+      if (this.coberta) { this.coberta.destroy(); this.coberta = null; }
+      if (this.zzz) { this.zzz.destroy(); this.zzz = null; }
+      p.setFlipY(false).setAngle(0);
+      p.setOrigin(0.5, m.pes / m.fh);
+      p.baseOY = p.displayOriginY;
+      p.setPosition(cama.saida.x, cama.saida.y);
+      p.body.enable = true;
+      p.body.reset(cama.saida.x, cama.saida.y);
+      p.dir = 'down';
+      this.parar(p);
+      VA.ui.atualizarHud(VA.estado, this.def.nome);
+      VA.salvar();
+    }
+    atualizarDeitado(dt, k, pediu) {
+      const est = VA.estado;
+      // deitado: recupera 1 PV a cada 0,6 s
+      this.regenAcum += dt;
+      while (this.regenAcum >= 600) {
+        this.regenAcum -= 600;
+        if (est.pv < est.pvMax) {
+          est.pv++;
+          VA.combate.flutuar(this, this.cama.x, this.cama.topo + 2, '+1', '#7dff8a');
+          VA.ui.atualizarHud(est, this.def.nome);
+        }
+      }
+      const mexeu = k.W.isDown || k.A.isDown || k.S.isDown || k.D.isDown || k.UP.isDown || k.DOWN.isDown || k.LEFT.isDown || k.RIGHT.isDown;
+      if ((mexeu || pediu) && performance.now() - VA.ui.fechouEm > 250) this.levantar();
+    }
+
+    interagir() {
+      const p = this.player;
+      const melhor = this.alvoInteracao();
       if (!melhor) return;
+      if (melhor.it && melhor.it.cama) return this.deitar(melhor.it.cama);
       this.parar(p);
       if (melhor.npc) {
         const n = melhor.npc;
@@ -309,6 +472,10 @@
     }
 
     update(t, dt) {
+      seguro('quadro', () => this.quadro(t, dt));
+    }
+
+    quadro(t, dt) {
       const est = VA.estado;
       const k = this.keys;
       const p = this.player;
@@ -317,34 +484,54 @@
       this.pedidoInteracao = false;
       const livre = !VA.ui.ocupado && !this.travado && !this.saindo;
 
-      // relógio: 10 minutos de jogo a cada 7 segundos
+      // relógio: 10 minutos de jogo a cada 7 segundos (dormindo, a cada 1 segundo)
       this.tempoAcum += dt;
-      if (this.tempoAcum >= 7000) {
-        this.tempoAcum -= 7000;
+      const passo = this.cama ? 1000 : 7000;
+      if (this.tempoAcum >= passo) {
+        this.tempoAcum -= passo;
         if (livre) {
           est.min += 10;
           if (est.min >= 1440) { est.min -= 1440; est.dia++; }
           VA.ui.atualizarHud(est, this.def.nome);
           this.desenharNoite();
+          this.atualizarJanelas();
         }
       }
 
-      this.atualizarNpcs(t, livre);
-      p.setDepth(p.y);
-      VA.combate.atualizar(this, dt);
+      seguro('npcs', () => this.atualizarNpcs(t, livre));
+      seguro('combate', () => VA.combate.atualizar(this, dt));
+      if (VA.xp) seguro('xp', () => VA.xp.atualizar(this, dt));
+      seguro('dica', () => this.atualizarDica(livre));
 
-      // pulo (Espaço) — continua mesmo se um diálogo abrir no meio dele
+      const pediuAgachar = this.pedidoAgachar;
+      this.pedidoAgachar = false;
       const pediuPulo = this.pedidoPulo;
       this.pedidoPulo = false;
+
+      // na cama: não anda, só recupera
+      if (this.cama) {
+        this.pedidoAtaque = null;
+        this.atualizarEstamina(dt, false);
+        if (livre) this.atualizarDeitado(dt, k, pediu || pediuPulo);
+        return;
+      }
+      p.setDepth(p.y);
+
+      // agachar (Ctrl ou C) liga/desliga
+      if (livre && pediuAgachar && !p.pulando && !p.atacando) p.agachado = !p.agachado;
+
+      // pulo (Espaço) gasta estamina — continua mesmo se um diálogo abrir no meio dele
       if (livre && pediuPulo && !p.pulando && !p.atacando && performance.now() - VA.ui.fechouEm > 250) {
-        p.pulando = true;
-        p.puloT = 0;
+        if (p.agachado) p.agachado = false;
+        else if (this.gastarEstamina(12)) { p.pulando = true; p.puloT = 0; }
+        else VA.combate.flutuarNoJogador('Sem fôlego!', '#e8c860');
       }
       this.atualizarPulo(p, dt);
 
       if (!livre) {
         this.pedidoAtaque = null;
         if (!p.andando && !p.atacando) this.parar(p);
+        this.atualizarEstamina(dt, false);
         return;
       }
 
@@ -352,7 +539,9 @@
 
       const dirX = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
       const dirY = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
-      const vel = k.SHIFT.isDown ? 115 : 72;
+      const correndo = k.SHIFT.isDown && (dirX || dirY) && !p.exausto && !p.agachado && !p.atacando;
+      const vel = p.agachado ? 34 : correndo ? 115 : 72;
+      this.atualizarEstamina(dt, correndo);
       if (p.atacando) {
         p.setVelocity(0, 0);
       } else if (dirX || dirY) {
@@ -360,9 +549,15 @@
         p.setVelocity((dirX / len) * vel, (dirY / len) * vel);
         p.dir = dirX ? (dirX < 0 ? 'left' : 'right') : dirY < 0 ? 'up' : 'down';
         this.animarAndar(p);
-        p.anims.timeScale = k.SHIFT.isDown ? 1.6 : 1;
+        p.anims.timeScale = correndo ? 1.6 : 1;
       } else {
         this.parar(p);
+      }
+      // agachado (estilo Minecraft): pose própria parado e caminhada agachada
+      if (p.agachado && !p.atacando) {
+        const anim = p.charKey + '_ag_' + p.dir;
+        if ((dirX || dirY) && this.anims.exists(anim)) p.anims.play(anim, true);
+        else { p.anims.stop(); p.setFrame('agachar' + VA.DIRS[p.dir]); }
       }
       // no ar: pose de pulo por cima da de andar/parado
       if (p.pulando) { p.anims.stop(); p.setFrame('pulo' + VA.DIRS[p.dir]); }
@@ -371,9 +566,9 @@
 
       for (const g of this.def.gatilhos) {
         if (p.x < g.x || p.x > g.x + g.w || p.y < g.y || p.y > g.y + g.h) continue;
-        if (g.tipo === 'porta' && p.dir === 'up') this.irPara(g.alvo[0], g.alvo[1]);
+        if (g.tipo === 'porta' && p.dir === (g.dir || 'up')) this.irPara(g.alvo[0], g.alvo[1]);
         else if (g.tipo === 'saida') this.irPara(g.alvo[0], g.alvo[1]);
-        else if (g.tipo === 'evento') VA.historia.evento(this, g.id);
+        else if (g.tipo === 'evento') seguro('evento ' + g.id, () => VA.historia.evento(this, g.id));
       }
     }
   }

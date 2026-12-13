@@ -11,6 +11,28 @@
   VA.opcoes = Object.assign({ logAberto: false, textoRapido: false, dicas: true }, JSON.parse(localStorage.getItem(CHAVE_OP) || '{}'));
   VA.salvarOpcoes = () => localStorage.setItem(CHAVE_OP, JSON.stringify(VA.opcoes));
 
+  // ---------- erros: aparecem num aviso no canto, para o jogador poder mandar print ----------
+  const errosVistos = new Set();
+  VA.mostrarErro = function (e, onde) {
+    const msg = (e && (e.message || e.reason && e.reason.message)) || String(e);
+    const chave = (onde || '') + msg;
+    console.error('[VANAE]', onde || '', e);
+    if (errosVistos.has(chave)) return; // o mesmo erro a cada quadro só aparece uma vez
+    errosVistos.add(chave);
+    const pilha = ((e && e.stack) || '').split('\n').slice(1, 3).map((l) => l.trim().replace(/^at /, '').replace(/\(?(file|https?):\/\/[^)]*\/(js\/[^)]+)\)?/, '$2')).join(' · ');
+    let el = document.getElementById('erro-aviso');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'erro-aviso';
+      document.body.appendChild(el);
+      el.addEventListener('click', () => el.classList.add('oculto'));
+    }
+    el.innerHTML = `<b>Ops, deu um erro${onde ? ` (${onde})` : ''}</b><span>${msg.replace(/</g, '&lt;')}</span><small>${pilha.replace(/</g, '&lt;')}</small><i>Tire um print e mande pro Felipe · clique para fechar</i>`;
+    el.classList.remove('oculto');
+  };
+  window.addEventListener('error', (ev) => VA.mostrarErro(ev.error || ev.message));
+  window.addEventListener('unhandledrejection', (ev) => VA.mostrarErro(ev.reason || 'promessa recusada'));
+
   function subst(t) { return String(t).replace(/\{nome\}/g, (VA.estado && VA.estado.nome) || 'Aventureiro'); }
 
   // ---------- aba de rolagens ----------
@@ -150,6 +172,27 @@
     ['hud', 'dicas', 'hotbar-area', 'log'].forEach((id) => $(id).classList.toggle('oculto', !v));
     if (v && !VA.opcoes.dicas) $('dicas').classList.add('oculto');
   };
+  // balãozinho "F Interagir" em cima do NPC/objeto (posição em pixels da tela)
+  let dicaTexto = null;
+  ui.dicaInteracao = function (texto, x, y) {
+    const el = $('dica-f');
+    if (!el) return;
+    if (!texto || ui.ocupado) { el.classList.remove('visivel'); dicaTexto = null; return; }
+    if (texto !== dicaTexto) { el.querySelector('span').textContent = texto; dicaTexto = texto; }
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+    el.classList.add('visivel');
+  };
+
+  // barra de estamina (perto da barra de itens)
+  ui.estamina = function (v, max, exausto, negado) {
+    const el = $('estamina');
+    if (!el) return;
+    el.querySelector('i').style.width = Math.max(0, Math.min(100, (v / max) * 100)) + '%';
+    el.classList.toggle('exausto', !!exausto);
+    el.classList.toggle('cheia', v >= max);
+    if (negado) { el.classList.remove('negado'); void el.offsetWidth; el.classList.add('negado'); }
+  };
+
   ui.atualizarHud = function (est, local) {
     const h = Math.floor(est.min / 60), mi = est.min % 60;
     $('hud-dia').textContent = 'Dia ' + est.dia;

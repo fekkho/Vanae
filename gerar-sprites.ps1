@@ -28,13 +28,14 @@ function Get-Pose([string]$nome) {
 function ConvertTo-Uri([byte[]]$bytes) { 'data:image/png;base64,' + [Convert]::ToBase64String($bytes) }
 
 # Folha do gerador LPC (Universal LPC Spritesheet Generator): quadros de 64x64.
-# Só as linhas usadas pelo jogo são guardadas: andar (8-11), golpe (12-15) e pulo (26-29).
+# Só as linhas usadas pelo jogo são guardadas: andar (8-11), golpe (12-15), pulo (26-29),
+# sentar/agachar (30-33) e "ferido" (20, o último quadro é a pose deitada).
 Add-Type -AssemblyName System.Drawing
 function Get-LpcRecorte([string]$arquivo) {
   $src = [Drawing.Bitmap]::FromFile($arquivo)
   try {
-    if ($src.Width -lt 576 -or $src.Height -lt 1920 -or ($src.Width % 64) -or ($src.Height % 64)) { return $null }
-    $linhas = @(8..15) + @(26..29)
+    if ($src.Width -lt 576 -or $src.Height -lt 2176 -or ($src.Width % 64) -or ($src.Height % 64)) { return $null }
+    $linhas = @(8..15) + @(26..29) + @(30..33) + @(20)
     $dst = New-Object Drawing.Bitmap 576, ($linhas.Count * 64), ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [Drawing.Graphics]::FromImage($dst)
     $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half'; $g.CompositingMode = 'SourceCopy'

@@ -50,6 +50,7 @@
     cena.recargaAte = 0;
     cena.pedidoAtaque = null;
     cena.ultimoGolpeSofrido = 0;
+    cena.contorno = null; // recriado na nova cena (as imagens antigas morreram com a cena anterior)
     (cena.def.alvos || []).forEach((a) => { if (a.tipo === 'espantalho') criarEspantalho(cena, a.x, a.y); });
 
     cena.input.mouse && cena.input.mouse.disableContextMenu();
@@ -78,7 +79,7 @@
     const barra = cena.add.graphics().setDepth(950000).setVisible(false);
     const a = {
       img, x, y, cy: y - 11, raio: 9, pv: opc.pv || 14, pvMax: opc.pv || 14, ca: opc.ca || 11,
-      nome: 'Sombra da Névoa', palha, barra, barraAte: 0, inimigo: true,
+      nome: 'Sombra da Névoa', palha, barra, barraAte: 0, inimigo: true, xp: opc.xp || 8,
       vel: opc.vel || 26, dano: opc.dano || '1d4', bonus: 3, fase: Math.random() * 6, proximoGolpe: 0, alerta: opc.alerta || 150,
     };
     cena.alvos.push(a);
@@ -121,7 +122,8 @@
   function golpeInimigo(cena, a) {
     const est = VA.estado;
     const c = VA.CLASSES[est.classe];
-    const ca = 10 + (c ? c.at.DES : 0);
+    // agachado fica mais difícil de acertar (+2 na CA)
+    const ca = 10 + (c ? c.at.DES : 0) + (cena.player.agachado ? 2 : 0);
     const d20 = VA.dados.d(20);
     const total = d20 + a.bonus;
     cena.tweens.add({ targets: a.img, scaleX: 1.25, scaleY: 0.85, duration: 90, yoyo: true });
@@ -163,6 +165,19 @@
     if (it && it.tipo === 'consumivel') { VA.inv.usar(it.slot); return; }
     if (it && it.tipo !== 'arma') { C.flutuar(cena, p.x, p.y - 26, 'Isso não é uma arma', '#9a8fae'); return; }
     if (!it) it = { ...VA.ITENS.desarmado, id: 'desarmado' };
+    // agachado não ataca (nem corpo a corpo nem à distância): agachar é só para se defender
+    if (p.agachado) {
+      if (cena.time.now > (cena.avisoAgachado || 0)) {
+        cena.avisoAgachado = cena.time.now + 900;
+        C.flutuar(cena, p.x, p.y - 26, 'Levante para atacar (Ctrl/C)', '#e8c860');
+      }
+      return;
+    }
+    // golpes corpo a corpo gastam estamina (armas de fogo/arco não)
+    if (it.estilo !== 'distancia') {
+      const custo = it.soco ? 5 : it.estilo === 'impacto' ? 14 : 10;
+      if (!cena.gastarEstamina(custo)) { C.flutuar(cena, p.x, p.y - 26, 'Sem fôlego!', '#e8c860'); return; }
+    }
     // vira para o mouse
     if (!ped.tecla) {
       const dx = ped.x - p.x, dy = ped.y - (p.y - 10);
@@ -186,6 +201,25 @@
     const k = m.alt ? m.alt / 21 : 1;
     const mao = { down: [3, -9], up: [-3, -12], left: [-4, -9], right: [4, -9] }[p.dir];
     const hx = p.x + mao[0] * k, hy = p.y + mao[1] * k;
+
+    // soco (mão vazia): nada aparece na mão; o herói dá um tranco curto para a frente
+    if (it.soco) {
+      const x0 = p.x, y0 = p.y;
+      cena.recargaAte = cena.time.now + 380;
+      let bateu = false; // onYoyo dispara uma vez por propriedade (x e y): só um golpe
+      cena.tweens.add({
+        targets: p, x: x0 + vx * 3, y: y0 + vy * 3, duration: 70, ease: 'Quad.easeOut', yoyo: true,
+        onYoyo: () => {
+          if (bateu) return;
+          bateu = true;
+          golpe(cena, it, x0 + vx * 11, y0 - 9 + vy * 10);
+          const fx = cena.add.circle(x0 + vx * 10, y0 - 9 + vy * 9, 2.5, 0xffffff, 0.8).setDepth(p.depth + 1);
+          cena.tweens.add({ targets: fx, alpha: 0, scale: 2.2, duration: 140, onComplete: () => fx.destroy() });
+        },
+        onComplete: () => { p.atacando = false; if (p.active) cena.parar(p); },
+      });
+      return;
+    }
     const arma = cena.add.image(hx, hy, 'icone_' + it.icone).setOrigin(2 / 16, 13 / 16).setScale(0.9 * k);
     arma.setDepth(p.dir === 'up' ? p.depth - 1 : p.depth + 1);
     const rot = (a) => Phaser.Math.DegToRad(a + 45);
@@ -219,15 +253,19 @@
     } else if (it.estilo === 'perfurar') {
       arma.rotation = rot(base);
       arma.x -= vx * 4; arma.y -= vy * 4;
+      let furou = false; // onYoyo dispara uma vez por propriedade (x e y): só um golpe
       cena.tweens.add({
         targets: arma, x: hx + vx * 12, y: hy + vy * 12, duration: 110, ease: 'Quad.easeOut', yoyo: true, hold: 60,
-        onYoyo: () => golpe(cena, it, p.x + vx * 22, p.y - 9 + vy * 18),
+        onYoyo: () => { if (!furou) { furou = true; golpe(cena, it, p.x + vx * 22, p.y - 9 + vy * 18); } },
         onComplete: terminar,
       });
     } else {
-      // à distância: mira, dispara, recua
-      arma.rotation = rot(base);
-      arma.setOrigin(4 / 16, 9 / 16);
+      // à distância: mira, dispara, recua. Os ícones de pistola/espingarda/besta/arco
+      // apontam para a direita (não na diagonal): giram só o ângulo da direção e,
+      // para a esquerda, são espelhados na vertical para não ficarem de ponta-cabeça.
+      arma.rotation = Phaser.Math.DegToRad(base);
+      arma.setFlipY(p.dir === 'left');
+      arma.setOrigin(4 / 16, p.dir === 'left' ? 7 / 16 : 9 / 16);
       cena.time.delayedCall(90, () => {
         disparar(cena, it, hx + vx * 10, hy + vy * 10, vx, vy);
         if (it.proj === 'bala') {
@@ -253,9 +291,51 @@
     cena.projeteis.push({ spr, vx: vx * vel, vy: vy * vel, resta: ALCANCE.distancia, it });
   }
 
+  // ---------- mira: contorno vermelho no alvo sob o mouse ----------
+  // Quatro cópias da silhueta pintadas de vermelho, 1 px para cada lado, atrás do alvo.
+  const LADOS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  function contorno(cena) {
+    if (!cena.contorno) {
+      cena.contorno = LADOS.map(() => cena.add.image(0, 0, '__WHITE').setVisible(false).setTintFill(0xff3030));
+      cena.contornoAlvo = null;
+    }
+    return cena.contorno;
+  }
+  function alvoSobMouse(cena) {
+    const ptr = cena.input.activePointer;
+    if (!ptr || VA.ui.ocupado || cena.travado || cena.cama) return null;
+    const pt = cena.cameras.main.getWorldPoint(ptr.x, ptr.y);
+    let melhor = null, dMelhor = Infinity;
+    for (const a of cena.alvos) {
+      if (a.quebrado || !a.img.active || a.img.alpha < 0.3) continue;
+      const b = a.img.getBounds();
+      Phaser.Geom.Rectangle.Inflate(b, 2, 2);
+      if (!b.contains(pt.x, pt.y)) continue;
+      const d = Math.hypot(pt.x - a.x, pt.y - a.cy);
+      if (d < dMelhor) { dMelhor = d; melhor = a; }
+    }
+    return melhor;
+  }
+  function atualizarMira(cena) {
+    const partes = contorno(cena);
+    const a = alvoSobMouse(cena);
+    cena.contornoAlvo = a;
+    cena.game.canvas.style.cursor = a ? 'crosshair' : '';
+    if (!a) { partes.forEach((p) => p.setVisible(false)); return; }
+    const img = a.img;
+    // o contorno pulsa de leve para chamar atenção
+    const brilho = 0.88 + Math.sin(cena.time.now / 140) * 0.12;
+    partes.forEach((p, i) => {
+      if (p.texture.key !== img.texture.key || p.frame.name !== img.frame.name) p.setTexture(img.texture.key, img.frame.name);
+      p.setOrigin(img.originX, img.originY).setScale(img.scaleX, img.scaleY).setFlip(img.flipX, img.flipY).setAngle(img.angle)
+        .setPosition(img.x + LADOS[i][0], img.y + LADOS[i][1]).setDepth(img.depth - 0.01).setAlpha(brilho).setVisible(true);
+    });
+  }
+
   C.atualizar = function (cena, dt) {
     const s = dt / 1000;
     moverInimigos(cena, dt);
+    atualizarMira(cena);
     for (const pj of cena.projeteis) {
       if (pj.morto) continue;
       pj.spr.x += pj.vx * s;
@@ -307,9 +387,21 @@
 
   function reagir(cena, a, critico) {
     const img = a.img;
-    img.setTintFill(0xffffff);
-    cena.time.delayedCall(70, () => img.active && img.clearTint());
-    cena.tweens.killTweensOf(img);
+    // levou dano: fica levemente avermelhado e volta ao normal aos poucos
+    if (a.tintTween) a.tintTween.stop();
+    const forca = critico ? 0.55 : 0.38; // quanto tira de verde/azul (0 = nada, 1 = vermelho puro)
+    const t = { k: forca };
+    const pintar = () => {
+      if (!img.active) return;
+      const gb = Math.round(255 * (1 - t.k));
+      img.setTint((0xff << 16) | (gb << 8) | gb);
+    };
+    pintar();
+    a.tintTween = cena.tweens.add({
+      targets: t, k: 0, delay: critico ? 140 : 90, duration: critico ? 380 : 260, ease: 'Sine.easeIn',
+      onUpdate: pintar, onComplete: () => { if (img.active) img.clearTint(); a.tintTween = null; },
+    });
+    cena.tweens.getTweensOf(img).forEach((tw) => tw.stop());
     img.angle = 0;
     cena.tweens.add({ targets: img, angle: critico ? 14 : 8, duration: 60, yoyo: true, repeat: 1, ease: 'Sine.easeOut', onComplete: () => { img.angle = 0; } });
     a.palha.explode(critico ? 14 : 6, a.x, a.cy);
@@ -326,6 +418,7 @@
       C.flutuar(cena, a.x, a.cy - 16, 'Dissipada!', '#c77dff', true);
       C.log(`${a.nome} se desfez em fumaça.`);
       cena.tweens.add({ targets: a.img, alpha: 0, scaleY: 0.2, duration: 400, onComplete: () => a.img.destroy() });
+      if (VA.xp && a.xp) VA.xp.soltar(cena, a.x, a.cy, a.xp);
       if (VA.historia.inimigoDerrotado) VA.historia.inimigoDerrotado(cena, a);
       return;
     }

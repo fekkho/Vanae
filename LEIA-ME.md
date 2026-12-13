@@ -1,4 +1,6 @@
-# VANAE — o jogo (pré-alpha v0.0.1)
+# VANAE — o jogo (pré-alpha v0.0.2)
+
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Pré-alpha v0.0.2 · notas".
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -8,15 +10,18 @@ RPG 2D em pixel art com câmera de cima no estilo Stardew Valley, baseado na cam
 - **Jeito fácil:** dê dois cliques em `index.html` (precisa de internet para carregar o Phaser e as fontes).
 - **Servidor local (opcional):** no PowerShell, dentro desta pasta: `powershell -ExecutionPolicy Bypass -File servidor.ps1` e abra http://localhost:8137
 
-**Controles:** WASD/setas para mover · Shift para correr · F para interagir e avançar diálogos (Espaço e Enter também avançam) · Espaço para pular · Clique para atacar/usar o item · 1-8 ou rodinha para trocar de item · E (ou I/Tab) para o inventário · Esc para o menu · M para o mapa de Vanae
+**Controles:** WASD/setas para mover · Shift para correr · F para interagir e avançar diálogos (Espaço e Enter também avançam) · Espaço para pular · Ctrl ou C para agachar (liga/desliga) · F numa cama para deitar e recuperar PV · Clique para atacar/usar o item · 1-8 ou rodinha para trocar de item · E (ou I/Tab) para o inventário · Esc para o menu · M para o mapa de Vanae
 
-**Combate:** cada ataque rola d20 + bônus (FOR para corpo a corpo, DES à distância) contra a CA do alvo. Acertando, rola o dano da arma; dá crítico na faixa da arma (ex.: 19–20 ×2). As armas e itens iniciais de cada classe vêm das fichas (`js/itens.js`). O espantalho de treino fica a oeste da praça de Tryburg.
+**Combate:** cada ataque rola d20 + bônus (FOR para corpo a corpo, DES à distância) contra a CA do alvo. Acertando, rola o dano da arma; dá crítico na faixa da arma (ex.: 19–20 ×2). As armas e itens iniciais de cada classe vêm das fichas (`js/itens.js`). Os espantalhos ficam no Campo de Treinamento, ao lado da taverna (`treino` em `js/mapas.js`): tutorial com o Mestre Hálvar, livro de invocação (criaturas já enfrentadas na história) e cristal de cura. Os baús dos quartos têm 32 espaços (`js/bau.js`); o dos amigos só abre forçando o cadeado (3 erros = 3 minutos de espera).
+
+Música: `assets/musica/` (taverna.mp3 na taverna e nos quartos, area_treinamento.mp3 no campo de treino). Para pôr música em outro mapa, edite `MUSICAS` em `js/som.js`. Volume na aba "Sons" do menu (começa em 5%).
 
 O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial).
 
 ## O que já tem
-- **Prólogo: A Taverna do Youssef**: o grupo original da mesa — Thomas Berard (templário), Celeste (paladina), Ragnar de Valhalla (bárbaro), Jack Pardal (pirata) e Tokinho (anão) — se encontra na taverna do velho Youssef, em Tryburg. Você joga com um deles; os outros estão nas mesas. Depois de conversar com todos, Tryburg fica livre para explorar.
-- **Prólogo: Capítulo 1 — A Névoa sobre Tryburg**: ao sair da taverna, uma névoa roxa sobe do rio. Na ponte, quatro Sombras da Névoa atacam (elas batem de volta; se o PV zerar, você acorda na taverna). Uma delas deixa o Medalhão da Mão Negra, e o Youssef conta a lenda de Vanae.
+- **Prólogo: A Taverna do Youssef**: o grupo original da mesa — Thomas Berard (templário), Celeste (paladina), Ragnar de Valhalla (bárbaro), Jack Pardal (pirata) e Tokinho (anão) — mora no andar de cima da taverna do velho Youssef, em Tryburg, um quarto para cada um (`js/mapas.js`, mapa `quartos`; móveis em `js/moveis.js`). Você começa no quarto do seu herói e desce a escada; os outros estão nas mesas.
+- **Estamina:** correr, pular e golpes corpo a corpo gastam; a barra fica acima dos itens. Depois de conversar com todos, Tryburg fica livre para explorar.
+- **Prólogo: Capítulo 1 — A Névoa sobre Tryburg**: ao sair da taverna, uma névoa roxa sobe do rio. Na ponte, quatro Sombras da Névoa atacam (elas batem de volta; se o PV zerar, você acorda na sua cama). Uma delas deixa o Medalhão da Mão Negra, e o Youssef conta a lenda de Vanae.
 - O roteiro completo (capítulos II a V e o final) está em `VANAE GAME\historia-plano.md`.
 - As cenas do futuro (morte do Jack, "O Grito", do `Vanae.docx`) estão guardadas em `js/historia.js` para o final da história.
 - 5 classes tiradas das fichas: Anão, Bárbaro, Paladina, Pirata e Templário.

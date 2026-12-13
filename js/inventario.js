@@ -42,6 +42,8 @@
     if (ic) g.drawImage(ic, 0, 0);
   }
 
+  inv.desenharIcone = desenharIcone; // usado pelos baús (js/bau.js)
+
   function criarSlot(i, comTecla) {
     const el = document.createElement('div');
     el.className = 'slot';

@@ -38,7 +38,73 @@
           <span>Fale com o Felipe no Discord: <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Abrir perfil</a></span>
         </div>
       </aside>
-      <footer><span class="versao">Pré-alpha v0.0.1</span> · Prólogo: Capítulo 1 — A Névoa sobre Tryburg</footer>
+      <footer><button class="versao" id="btn-notas" title="Notas da versão">Pré-alpha v0.0.2</button> · Prólogo: Capítulo 1 — A Névoa sobre Tryburg</footer>
+      <!-- notas da versão: sempre comparando com a versão anterior -->
+      <aside id="notas" class="notas">
+        <header>
+          <b>Notas da versão</b>
+          <button id="notas-fechar" title="Fechar">✕</button>
+        </header>
+        <div class="notas-abas">
+          <button data-v="v002" class="ativa">v0.0.2</button>
+          <button data-v="v001">v0.0.1</button>
+        </div>
+        <div class="notas-corpo" data-v="v002">
+          <h3>Pré-alpha v0.0.2</h3>
+          <p class="notas-sub">O que mudou desde a v0.0.1</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Andar de cima da taverna:</b> uma escada leva a seis quartos, um para cada herói e um para o Youssef.</li>
+            <li><b>Cada quarto tem a cara do dono:</b> a armadura do Thomas, a caminha do Troy, a cabeça de dragão do Ragnar, o baú do tesouro do Jack, a bigorna do Tokinho e o retrato da dama de vermelho do Youssef.</li>
+            <li><b>Começo novo:</b> o jogo começa no quarto do seu herói, e não mais no salão.</li>
+            <li><b>Camas:</b> deite com <kbd>F</kbd> para recuperar PV; o tempo passa mais rápido enquanto você dorme.</li>
+            <li><b>Agachar:</b> <kbd>Ctrl</kbd> ou <kbd>C</kbd> liga e desliga. O herói abaixa e anda devagar, com animação própria. Agachado, fica mais difícil de ser acertado (+2 na CA), mas não dá para atacar.</li>
+            <li><b>Pose deitada</b> para todos os heróis.</li>
+            <li><b>Estamina:</b> correr, pular e golpes corpo a corpo gastam. A barra fica logo acima dos itens; se zerar, você fica exausto até recuperar.</li>
+            <li><b>Baús nos quartos:</b> 32 espaços cada, para guardar itens. Só o seu abre direto.</li>
+            <li><b>Forçar cadeado:</b> no baú de um amigo dá pra tentar forçar, num minigame de gazua bem difícil: 5 pinos (7 no do Youssef), a marca é pequena e escorrega, e cada erro derruba um pino. Errou 3 vezes, só dá para tentar de novo depois de 3 minutos.</li>
+            <li><b>Campo de Treinamento</b> ao lado da taverna, a céu aberto e cercado por paliçada, com tutorial de combate do Mestre Hálvar.</li>
+            <li><b>Baia dos espantalhos</b> e <b>baia de invocação</b>: escolha a criatura no livro do atril e entre na baia; a magia a invoca no círculo. Só aparecem criaturas que você já enfrentou na história. Por enquanto, a Sombra da Névoa, depois do Capítulo 1.</li>
+            <li><b>Janelas com luz do sol e da lua</b> nos quartos e na taverna: de dia entra sol amarelo, no fim de tarde a luz fica laranja e de noite entra o luar. O céu da janela muda junto, e o interior fica mais claro de dia.</li>
+            <li><b>Música:</b> tema da Taverna do Youssef (também nos quartos) e do Campo de Treinamento.</li>
+            <li><b>Aba "Sons"</b> no menu (<kbd>Esc</kbd>), com volume geral, música e silenciar. O volume começa em 5%.</li>
+            <li><b>Experiência e níveis:</b> inimigos derrotados soltam bolinhas azuis de XP. Chegue perto e elas vêm até você; se ninguém pegar, somem em 15 segundos (piscam antes). A barra azul fica embaixo dos itens. O nível máximo é 500, e cada nível pede mais XP que o anterior. Os inimigos do treino dão só um pouquinho. Durante o Prólogo: Capítulo 1 o nível fica travado no 3.</li>
+            <li><b>Botão "Zerar save"</b> na aba Opções do menu, com confirmação, para recomeçar do zero.</li>
+            <li><b>Cristal de cura:</b> fique no círculo verde para recuperar PV e estamina.</li>
+            <li><b>Aviso "F":</b> ao chegar perto de alguém ou de algo, aparece "F Falar", "F Interagir" ou "F Deitar".</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Taverna do Youssef mais bonita:</b> escada com arco de pedra, passadeira vermelha e corrimão com pomos dourados, janela com a lua, estandarte de Vanae, arandelas, plantas e uma mesa de dados.</li>
+            <li><b>Menu de pausa novo:</b> abas na vertical, ficha do herói ao lado (com nível e XP), a versão do jogo no topo e um cartão "Está gostando?" para apoiar o VANAE.</li>
+            <li>A <b>música</b> começa em 50% (o volume geral continua em 5%).</li>
+            <li>O <b>mapa na parede</b> da taverna abre o Mapa de Vanae.</li>
+            <li>Cada porta dos quartos tem uma <b>plaquinha com o símbolo do dono</b> (aperte <kbd>F</kbd> para ler).</li>
+            <li>Se desmaiar, você <b>acorda na sua cama</b>, com um bilhete do Youssef.</li>
+            <li>Inimigos e espantalhos <b>ficam levemente vermelhos</b> ao levar dano.</li>
+            <li><b>Mira:</b> passe o mouse sobre um inimigo ou espantalho e ele ganha um contorno vermelho, para saber em quem você vai bater.</li>
+            <li><b>Soco mais fraco:</b> de mão vazia o herói soca sem nada aparecendo na mão, dá só 1 de dano e gasta pouca estamina.</li>
+            <li>O espantalho saiu da praça e foi para o Campo de Treinamento.</li>
+            <li>Tela inicial com estas <b>notas da versão</b>.</li>
+          </ul>
+          <h4>Corrigido</h4>
+          <ul>
+            <li>A pistola e a espingarda do Jack não ficam mais de ponta-cabeça ao atirar.</li>
+            <li>Estocadas (tridente, lanças) contavam o golpe duas vezes; agora é um acerto só.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v001">
+          <h3>Pré-alpha v0.0.1</h3>
+          <p class="notas-sub">A primeira versão</p>
+          <ul>
+            <li>Abertura na <b>Taverna do Youssef</b> com o grupo original: Thomas, Celeste, Ragnar, Jack e Tokinho.</li>
+            <li><b>Prólogo: Capítulo 1 — A Névoa sobre Tryburg:</b> as Sombras da Névoa na ponte e o Medalhão da Mão Negra.</li>
+            <li>Combate com rolagens de d20 contra CA, críticos e aba de rolagens recolhível (<kbd>R</kbd>).</li>
+            <li>Interface medieval: menu de pausa com abas (Jornada, Controles, Opções).</li>
+            <li>Logo nova, fonte Cinzel e menu principal animado.</li>
+          </ul>
+        </div>
+      </aside>
     </div>
     <div class="tela oculto" id="tela-classe">
       <h2 id="classe-titulo">Escolha seu aventureiro</h2>
@@ -70,8 +136,11 @@
   <div id="dicas" class="oculto"><b>Esc</b> menu e controles</div>
   <div id="hotbar-area" class="oculto">
     <div id="hotbar-nome"></div>
+    <div id="estamina" title="Estamina: correr, pular e golpes corpo a corpo gastam"><span class="raio">⚡</span><div class="trilho"><i></i></div></div>
+    <div id="xp" title="Experiência"><span class="xp-nivel">1</span><div class="trilho"><i></i><span class="xp-num"></span></div></div>
     <div id="hotbar"></div>
   </div>
+  <div id="dica-f"><kbd>F</kbd><span>Interagir</span></div>
   <!-- rolagens de dados: aba recolhível (tecla R) -->
   <div id="log" class="oculto recolhido">
     <button id="log-aba" title="Mostrar/esconder rolagens (R)">
@@ -102,6 +171,30 @@
     </div>
   </div>
 
+  <!-- BAÚ (32 espaços) -->
+  <div id="bau" class="oculto">
+    <div class="inv-janela bau-janela">
+      <header><h3 id="bau-titulo">Baú</h3><span><b id="bau-cont">0/32</b> · E ou Esc para fechar <button id="bau-fechar" title="Fechar">✕</button></span></header>
+      <div class="bau-corpo">
+        <section><h4>Baú</h4><div class="inv-grade" id="bau-grade"></div></section>
+        <section><h4>Seu inventário</h4><div class="inv-grade" id="bau-inv"></div></section>
+      </div>
+      <div class="bau-info" id="bau-info"></div>
+    </div>
+  </div>
+
+  <!-- MINIGAME: FORÇAR O CADEADO -->
+  <div id="cadeado" class="oculto">
+    <div class="cad-janela inv-janela">
+      <h3>Forçar o cadeado</h3>
+      <p id="cad-sub"></p>
+      <div class="cad-pinos" id="cad-pinos"></div>
+      <div class="cad-trilho" id="cad-trilho"><div class="cad-zona" id="cad-zona"></div><div class="cad-gazua" id="cad-gazua"></div></div>
+      <div class="cad-rodape"><span id="cad-vidas"></span><button id="cad-botao">Destravar</button></div>
+      <p class="cad-dica">Aperte <kbd>Espaço</kbd> ou <kbd>F</kbd> (ou clique) quando a gazua estiver na marca dourada · <kbd>Esc</kbd> desiste</p>
+    </div>
+  </div>
+
   <!-- DIÁLOGO -->
   <div id="dialogo" class="oculto">
     <div class="retrato" id="dlg-retrato"><canvas id="retrato" width="48" height="66"></canvas></div>
@@ -117,23 +210,17 @@
   <div id="pausa" class="oculto">
     <div class="tocha esq"><i></i></div>
     <div class="pausa-janela moldura">
-      <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
+      <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span><em id="pausa-versao" class="pausa-versao"></em></div>
+      <div class="pausa-corpo">
       <nav class="abas" id="pausa-abas">
-        <button data-aba="jornada" class="ativa">Jornada</button>
-        <button data-aba="controles">Controles</button>
-        <button data-aba="opcoes">Opções</button>
+        <button data-aba="jornada" class="ativa"><i>⚔</i>Jornada</button>
+        <button data-aba="controles"><i>⌨</i>Controles</button>
+        <button data-aba="sons"><i>♫</i>Sons</button>
+        <button data-aba="opcoes"><i>⚙</i>Opções</button>
       </nav>
 
+      <div class="pausa-conteudo">
       <section class="aba" data-aba="jornada">
-        <div class="pausa-heroi">
-          <canvas id="pausa-retrato" width="48" height="66"></canvas>
-          <div>
-            <h4 id="pausa-nome"></h4>
-            <small id="pausa-classe"></small>
-            <div class="pausa-pv"><div class="trilho"><div id="pausa-pv-barra"></div></div><b id="pausa-pv"></b></div>
-            <div class="pausa-info"><span id="pausa-local"></span> · <span id="pausa-hora"></span> · <span class="moeda"></span><b id="pausa-ouro"></b></div>
-          </div>
-        </div>
         <div class="pausa-obj"><small>Objetivo</small><span id="pausa-obj"></span></div>
         <div class="pausa-botoes" id="pausa-botoes">
           <button id="pausa-continuar">Continuar</button>
@@ -150,6 +237,7 @@
           <div><span><kbd>Shift</kbd></span>Correr</div>
           <div><span><kbd>F</kbd></span>Interagir</div>
           <div><span><kbd>Espaço</kbd></span>Pular</div>
+          <div><span><kbd>Ctrl</kbd>/<kbd>C</kbd></span>Agachar (não ataca)</div>
           <div><span><kbd>Clique</kbd></span>Atacar</div>
           <div><span><kbd>1</kbd>–<kbd>8</kbd></span>Escolher item</div>
           <div><span><kbd>E</kbd></span>Inventário</div>
@@ -157,7 +245,15 @@
           <div><span><kbd>R</kbd></span>Rolagens</div>
           <div><span><kbd>Esc</kbd></span>Este menu</div>
         </div>
-        <p class="pausa-nota">Nos diálogos: <kbd>F</kbd> ou <kbd>Enter</kbd> avança · <kbd>W</kbd><kbd>S</kbd> escolhe uma resposta.</p>
+        <p class="pausa-nota">Nos diálogos: <kbd>F</kbd> ou <kbd>Enter</kbd> avança · <kbd>W</kbd><kbd>S</kbd> escolhe uma resposta.<br>Correr, pular e golpes corpo a corpo gastam estamina. Deite numa cama (<kbd>F</kbd>) para recuperar PV.</p>
+      </section>
+
+      <section class="aba oculto" data-aba="sons">
+        <div class="sons-lista">
+          <label class="volume"><span>Volume geral</span><input type="range" id="som-geral" min="0" max="100" step="1"><b id="som-geral-v"></b></label>
+          <label class="volume"><span>Música</span><input type="range" id="som-musica" min="0" max="100" step="1"><b id="som-musica-v"></b></label>          <label class="opcao"><span>Silenciar tudo</span><input type="checkbox" id="som-mudo"><i></i></label>
+        </div>
+        <p class="pausa-nota">O jogo começa com o volume geral em 5% e a música em 50%, para não assustar ninguém. Aumente aos poucos.<br>Músicas: Taverna do Youssef e Campo de Treinamento.</p>
       </section>
 
       <section class="aba oculto" data-aba="opcoes">
@@ -166,7 +262,34 @@
           <label class="opcao"><span>Texto dos diálogos rápido</span><input type="checkbox" id="op-texto"><i></i></label>
           <label class="opcao"><span>Mostrar a dica "Esc menu"</span><input type="checkbox" id="op-dicas" checked><i></i></label>
         </div>
+        <div class="zerar">
+          <div class="zerar-texto"><b>Zerar o save</b><span>Apaga todo o progresso: herói, história, itens, baús e nível. Não dá para desfazer.</span></div>
+          <button id="zerar-btn">Zerar save</button>
+          <div class="zerar-confirma oculto" id="zerar-confirma">
+            <span>Tem certeza? Tudo será apagado.</span>
+            <button id="zerar-sim">Sim, apagar tudo</button>
+            <button id="zerar-nao">Cancelar</button>
+          </div>
+        </div>
       </section>
+      </div>
+
+      <aside class="pausa-lado">
+        <div class="pausa-heroi">
+          <canvas id="pausa-retrato" width="48" height="66"></canvas>
+          <h4 id="pausa-nome"></h4>
+          <small id="pausa-classe"></small>
+          <div class="pausa-nivel"><span>Nível <b id="pausa-nivel">1</b></span><div class="trilho"><div id="pausa-xp-barra"></div></div><em id="pausa-xp"></em></div>
+          <div class="pausa-pv"><span>PV</span><div class="trilho"><div id="pausa-pv-barra"></div></div><b id="pausa-pv"></b></div>
+          <div class="pausa-info"><span id="pausa-local"></span><span id="pausa-hora"></span><span><span class="moeda"></span><b id="pausa-ouro"></b></span></div>
+        </div>
+        <div class="pausa-apoio">
+          <b>Está gostando?</b>
+          <span>O VANAE é feito por uma pessoa só. Se quiser ajudar financeiramente o jogo a crescer, fale com o Felipe no Discord.</span>
+          <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">🪙 Apoiar o VANAE</a>
+        </div>
+      </aside>
+      </div>
 
       <small class="pausa-rodape">⚜ Seu progresso é salvo automaticamente ⚜</small>
     </div>
@@ -184,11 +307,15 @@
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/arte.js"></script>
+  <script src="js/moveis.js"></script>
   <script src="js/mapas.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/itens.js"></script>
   <script src="js/inventario.js"></script>
+  <script src="js/bau.js"></script>
+  <script src="js/som.js"></script>
   <script src="js/combate.js"></script>
+  <script src="js/xp.js"></script>
   <script src="js/historia.js"></script>
   <script src="js/cenas.js"></script>
   <script src="js/main.js"></script>

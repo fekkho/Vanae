@@ -12,7 +12,7 @@
   // Época: antes da Guilda Speratum. O grupo (Thomas, Celeste, Ragnar, Jack e Tokinho)
   // ainda se encontra na taverna do velho Youssef, em Tryburg.
   const OBJ = {
-    inicio: 'Converse com o grupo na Taverna do Youssef',
+    inicio: 'Desça para a taverna e converse com o grupo',
     sair: 'Saia da taverna para tomar um ar',
     nevoa: 'Investigue a névoa perto da ponte',
     medalhao: 'Mostre o medalhão ao Youssef',
@@ -45,6 +45,178 @@
     if (f[chave]) return VA.ui.falar([F(classe, c.curto, sorteio(depois))]);
     await VA.ui.falar(primeira.map((t) => (typeof t === 'string' ? F(classe, c.curto, t) : t)));
     f[chave] = true;
+  };
+
+  // Quartos do andar de cima: cada objeto tem um texto se o quarto é seu e outro se é de alguém do grupo.
+  function quartos() {
+    const nome = (dono) => (dono === 'youssef' ? 'Youssef' : VA.CLASSES[dono].curto);
+    const meu = (dono) => VA.estado.classe === dono;
+    const q = (dono, seu, deles) => () => VA.ui.falar((meu(dono) ? seu : deles).map((t) => t.replace(/\{dono\}/g, nome(dono))));
+    const f = {
+      q_estandarte: q('templario', ['O estandarte da sua ordem. Você trouxe ele de casa, dobrado no fundo da mochila.'], ['O estandarte da ordem do {dono}. Branco, sem uma mancha. Ele lava toda semana.']),
+      q_armadura: q('templario', ['Sua armadura reserva. Polida ontem à noite, antes de dormir. Como toda noite.'], ['A armadura reserva do {dono}. Brilha até no escuro.']),
+      q_altar: q('templario', ['Seu pequeno altar. As velas nunca apagam: você troca antes de acabar.', 'O livro sobre névoas está aberto numa página marcada.'], ['O altarzinho do {dono}. Tem um livro aberto sobre névoas que falam.', 'Na margem, a letra dele: "Lenda? Verificar."']),
+      q_sol: q('paladina', ['O símbolo do sol, presente da sua mãe. Você reza pra ele toda manhã.'], ['Um símbolo do sol, todo dourado. A {dono} diz que foi presente da mãe.']),
+      q_penteadeira: q('paladina', ['Sua penteadeira. O espelho é velho, mas é o único que não mente.', 'Tem flores frescas. O Troy sempre derruba o vaso.'], ['A penteadeira da {dono}. Flores frescas e um bracelete de prata guardado num pano.']),
+      q_troy: q('paladina', ['A caminha do Troy. Ele roeu o osso até a metade e escondeu a bolinha de novo.'], ['A caminha do Troy, o cachorro da {dono}. Tem um osso roído e uma bolinha vermelha.']),
+      q_dragao: q('barbaro', ['A cabeça do dragão. SEU dragão. Ninguém acredita, mas taí a prova.'], ['Uma cabeça de dragão empalhada. O {dono} jura que matou ele sozinho.', 'O Youssef jura que ele comprou de um mascate.']),
+      q_machados: q('barbaro', ['Seus machados de reserva e o escudo do clã. Um guerreiro nunca tem machados demais.'], ['Dois machados cruzados e um escudo redondo. O {dono} chama eles de "os gêmeos".']),
+      q_hidromel: q('barbaro', ['Seu estoque particular de hidromel. O Youssef finge que não sabe.'], ['Um barril de hidromel escondido no quarto do {dono}. O Youssef finge que não sabe.']),
+      q_mapa: q('pirata', ['Seu mapa do tesouro. O X tá certo. Você só não sabe ainda de qual ilha.'], ['Um mapa do tesouro, cheio de setas e um X vermelho. O {dono} diz que é "quase certeza".']),
+      q_leme: q('pirata', ['O leme do seu primeiro barco. O barco afundou. O leme, não.'], ['Um leme de navio pendurado na parede. O {dono} não tem navio. Ainda.']),
+      q_tesouro: q('pirata', ['Seu baú do tesouro. Tem mais moeda falsa do que verdadeira, mas brilha bonito.'], ['Um baú aberto, cheio de moedas. Metade parece falsa.', 'Melhor não mexer nas coisas do {dono}.']),
+      q_navio: q('pirata', ['Um navio na garrafa. Você montou ele numa noite de calmaria, há muitos anos.'], ['Um navio dentro de uma garrafa. A vela tem uma caveira pintada.']),
+      q_picaretas: q('anao', ['Suas picaretas de mina. A de cabo dourado era do seu avô.'], ['Duas picaretas cruzadas na parede do {dono}. Uma tem cabo dourado.']),
+      q_bigorna: q('anao', ['Sua bigorna. Você subiu ela pela escada sozinho. O Youssef ainda não perdoou o degrau quebrado.'], ['Uma bigorna no meio do quarto. Ninguém sabe como o {dono} subiu isso pela escada.']),
+      q_carrinho: q('anao', ['Seu carrinho de minério. Umas pedras ali valem mais que a taverna. Não conta pro Jack.'], ['Um carrinho de mina cheio de pedras. Algumas brilham demais pra serem só pedra.']),
+      q_dama: () => VA.ui.falar(['Um retrato grande da dama de vermelho, o mesmo do salão, só que maior.', 'Embaixo, escrito à mão: "Para sempre. — Y."']),
+      q_escrivaninha: () => VA.ui.falar(['O livro-caixa do Youssef. A coluna "fiado" ocupa três páginas.', 'O nome do Jack aparece em quase todas as linhas.']),
+      q_guarda_roupa: () => VA.ui.falar(['O guarda-roupa do Youssef. Seis aventais iguais e um casaco de viagem coberto de poeira.']),
+    };
+    for (const dono in VA.QUARTOS) {
+      f['porta_' + dono] = () => VA.ui.falar([meu(dono) ? 'Seu quarto. Sua plaquinha, com seu nome gravado.' : dono === 'youssef' ? 'Quarto do Youssef. "Bata antes. Duas vezes."' : `Quarto de ${VA.CLASSES[dono].heroi}.`]);
+      // baú: o seu abre direto; o dos outros só forçando o cadeado (minigame)
+      f['q_bau_' + dono] = async () => {
+        const est = VA.estado;
+        if (meu(dono) || (est.bausForcados || {})[dono]) return VA.bau.abrir(dono);
+        const youssef = dono === 'youssef';
+        const espera = VA.bau.espera(dono);
+        if (espera > 0) {
+          const min = Math.floor(espera / 60000), seg = Math.ceil((espera % 60000) / 1000);
+          return VA.ui.falar([`Sua gazua ainda está torta da última tentativa. Desentortar leva tempo.`,
+            `Tente de novo em ${min ? min + ' min ' : ''}${seg} s.`]);
+        }
+        const v = await VA.ui.falar([{ t: youssef ? 'O baú do Youssef. Três cadeados, um em cima do outro.' : `O baú de ${nome(dono)}. Está trancado com um cadeado.`,
+          op: [{ t: 'Tentar forçar o cadeado', v: 1 }, { t: 'Deixar quieto', v: 0 }] }]);
+        if (v !== 1) return;
+        const ok = await VA.bau.forcar(dono);
+        if (!ok) return VA.ui.falar(VA.bau.espera(dono) > 0
+          ? ['A gazua escorrega e entorta de vez. Vai levar uns minutos até dar pra tentar de novo.']
+          : ['Você guarda a gazua antes que alguém apareça.']);
+        est.bausForcados = est.bausForcados || {};
+        est.bausForcados[dono] = true;
+        await VA.ui.falar([youssef ? 'Clique. Clique. Clique. Os três cadeados se abrem.' : 'Clique. O cadeado se abre.',
+          youssef ? 'Se o Youssef descobrir, a sua próxima cerveja vai ter gosto de vinagre.' : `Se ${nome(dono)} descobrir, você vai ouvir sobre isso por uma semana.`]);
+        return VA.bau.abrir(dono);
+      };
+    }
+    return f;
+  }
+
+  // o que se vê pela janela, conforme a hora
+  function vistaJanela(lugar) {
+    const h = VA.estado.min / 60;
+    if (h >= 5 && h < 7) return `O sol nasce devagar atrás dos morros. Lá embaixo, ${lugar} começa a acordar.`;
+    if (h >= 7 && h < 12) return `Um sol gostoso de manhã entra pela janela. Lá fora, ${lugar} já está cheia de gente.`;
+    if (h >= 12 && h < 17) return `O sol da tarde esquenta o parapeito. Dá pra ouvir o movimento d${lugar === 'Tryburg' ? 'e' : 'a'} ${lugar}.`;
+    if (h >= 17 && h < 19.5) return 'O céu está laranja e roxo. Os lampiões da rua começam a ser acesos.';
+    return `Lá fora, ${lugar === 'Tryburg' ? 'Tryburg dorme' : 'a praça está vazia'}. A lua se reflete no rio.`;
+  }
+
+  // ---------- Campo de Treinamento ----------
+  // Criaturas que o livro de invocação pode chamar: só as que você já enfrentou na história.
+  const INVOCAVEIS = [
+    { id: 'sombra', nome: 'Sombra da Névoa', libera: (f) => f.sombras, criar: (cena, x, y) => VA.combate.criarSombra(cena, x, y, { pv: 14, alerta: 520, vel: 26, xp: 4 }) },
+    { id: 'lobo', nome: 'Lobo da Névoa', libera: () => false, onde: 'Prólogo: Capítulo 2' },
+    { id: 'guardiao', nome: 'Guardião de Pedra', libera: () => false, onde: 'Prólogo: Capítulo 3' },
+  ];
+  const CIRCULO = { x: 344, y: 150 };
+  const INSTRUTOR = 'Mestre Hálvar';
+  const TUTORIAL = [
+    'Bem-vindo ao Campo de Treinamento, {nome}. Aqui ninguém morre. No máximo, sai com o orgulho ferido.',
+    'Escolha uma arma na barra com as teclas 1 a 8, ou com a rodinha do mouse. O clique ataca na direção do cursor.',
+    'Cada golpe rola um d20 + o seu bônus contra a CA do alvo. Tirou 20? Crítico, dano dobrado ou mais. Tirou 1? ...Acontece.',
+    'Golpes corpo a corpo, correr e pular gastam estamina: a barra verde em cima dos seus itens. Cansou? Respira um pouco.',
+    'Agachado, com Ctrl ou C, você vira um alvo menor e os inimigos erram mais. Mas agachado ninguém ataca: levante antes de golpear.',
+    'Poções e comida também vão na barra. Selecione e clique para usar quando o PV estiver baixo.',
+    'À esquerda, a baia dos espantalhos, pra treinar à vontade. À direita, a baia de invocação: o livro no atril chama criaturas que vocês já enfrentaram.',
+    'E se apanhar demais, fica um pouco no círculo verde do cristal, lá no fundo. Ele cura.',
+  ];
+  const vivos = (cena) => cena.alvos.filter((a) => a.inimigo && !a.quebrado);
+  function dissipar(cena) {
+    cena.invocacaoPendente = null;
+    if (cena.brilhoInvocacao) { cena.brilhoInvocacao.destroy(); cena.brilhoInvocacao = null; }
+    vivos(cena).forEach((a) => {
+      a.quebrado = true;
+      a.palha.explode(20, a.x, a.cy);
+      a.barra.setVisible(false);
+      cena.tweens.add({ targets: a.img, alpha: 0, duration: 300, onComplete: () => a.img.destroy() });
+    });
+  }
+  async function invocar(cena, inim, qtd) {
+    // magia: faíscas saem do livro e vão até o círculo, que brilha e solta as criaturas
+    const raio = cena.add.particles(300, 228, 'particula', {
+      speed: { min: 30, max: 80 }, lifespan: 600, scale: { start: 1.2, end: 0 }, alpha: { start: 1, end: 0 },
+      tint: [0x8a50c0, 0xc8a0ff, 0xffffff], frequency: 15, blendMode: 'ADD',
+    }).setDepth(950000);
+    cena.tweens.add({ targets: raio, x: CIRCULO.x, y: CIRCULO.y, duration: 650, ease: 'Sine.easeInOut' });
+    await VA.esperar(700);
+    raio.stop();
+    cena.time.delayedCall(700, () => raio.destroy());
+    const flash = cena.add.particles(CIRCULO.x, CIRCULO.y, 'particula', {
+      speed: { min: 40, max: 130 }, lifespan: { min: 400, max: 900 }, scale: { start: 1.6, end: 0 }, alpha: { start: 1, end: 0 },
+      tint: [0x4a2470, 0x8a50c0, 0xc8a0ff], emitting: false, blendMode: 'ADD',
+    }).setDepth(950000);
+    flash.explode(60);
+    cena.cameras.main.flash(220, 90, 40, 140);
+    cena.time.delayedCall(1000, () => flash.destroy());
+    for (let i = 0; i < qtd; i++) {
+      const ang = (i / qtd) * Math.PI * 2;
+      const s = inim.criar(cena, Math.round(CIRCULO.x + Math.cos(ang) * (qtd > 1 ? 18 : 0)), Math.round(CIRCULO.y + Math.sin(ang) * (qtd > 1 ? 10 : 0)));
+      s.proximoGolpe = cena.time.now + 1200;
+      s.invocado = true;
+    }
+    VA.combate.log(`Invocação: ${qtd}× ${inim.nome}.`);
+  }
+  function prepararInvocacao(cena, inim, qtd) {
+    if (cena.brilhoInvocacao) cena.brilhoInvocacao.destroy();
+    cena.invocacaoPendente = { inim, qtd };
+    // o círculo fica soltando faíscas roxas enquanto espera o herói entrar
+    cena.brilhoInvocacao = cena.add.particles(CIRCULO.x, CIRCULO.y + 8, 'particula', {
+      speedY: { min: -30, max: -12 }, speedX: { min: -6, max: 6 }, lifespan: 900, scale: { start: 1, end: 0 },
+      alpha: { start: 0.8, end: 0 }, tint: [0x8a50c0, 0xc8a0ff], frequency: 60, blendMode: 'ADD',
+      emitZone: { type: 'random', source: new Phaser.Geom.Ellipse(0, 0, 60, 30) },
+    }).setDepth(2);
+  }
+  H.campoInvocacao = function (cena) {
+    const pend = cena.invocacaoPendente;
+    if (!pend || cena.invocando) return;
+    cena.invocacaoPendente = null;
+    cena.invocando = true;
+    if (cena.brilhoInvocacao) { cena.brilhoInvocacao.destroy(); cena.brilhoInvocacao = null; }
+    invocar(cena, pend.inim, pend.qtd).then(() => { cena.invocando = false; });
+  };
+  H.cura = function (cena) {
+    // círculo de cura: 2 PV a cada meio segundo, com faíscas verdes
+    const est = VA.estado, p = cena.player;
+    if (cena.time.now < (cena.proximaCura || 0)) return;
+    cena.proximaCura = cena.time.now + 500;
+    if (!cena.fxCura) {
+      cena.fxCura = cena.add.particles(0, 0, 'particula', {
+        speedY: { min: -40, max: -20 }, speedX: { min: -8, max: 8 }, lifespan: 700, scale: { start: 1, end: 0 },
+        alpha: { start: 0.9, end: 0 }, tint: [0x5ad890, 0x9affc8, 0xffffff], emitting: false, blendMode: 'ADD',
+        emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(-7, -20, 14, 20) },
+      }).setDepth(950000);
+    }
+    est.estamina = 100;
+    if (est.pv >= est.pvMax) return;
+    const ganho = Math.min(2, est.pvMax - est.pv);
+    est.pv += ganho;
+    cena.fxCura.explode(10, p.x, p.y);
+    VA.combate.flutuar(cena, p.x, p.y - 26, '+' + ganho, '#7dff8a');
+    VA.ui.atualizarHud(est, cena.def.nome);
+  };
+  H.desmaioTreino = async function (cena) {
+    if (cena.desmaiando) return;
+    cena.desmaiando = true;
+    const est = VA.estado;
+    est.pv = Math.ceil(est.pvMax / 2);
+    cena.cameras.main.flash(300, 120, 0, 40);
+    dissipar(cena);
+    cena.parar(cena.player);
+    VA.ui.atualizarHud(est, cena.def.nome);
+    await H.interagir(cena, 'instrutor_resgate');
+    cena.desmaiando = false;
   };
 
   H.falas = {
@@ -124,6 +296,62 @@
     lareira: () => VA.ui.falar(['O fogo crepita. Por um instante, você jura ter ouvido um sussurro nas chamas.']),
     barril: () => VA.ui.falar(['Um barril de cerveja. Cheira a hidromel barato.']),
     caixa: () => VA.ui.falar(['Uma caixa pregada. Está escrito "NÃO ABRIR — YOUSSEF".']),
+    mapa_parede: () => { VA.ui.alternarMapa(true); },
+    janela: () => VA.ui.falar([vistaJanela('Tryburg')]),
+    q_janela: () => VA.ui.falar([vistaJanela('a praça')]),
+    mesa_dados: () => VA.ui.falar([
+      'Uma mesa de jogo, com fichas de personagem rabiscadas e um dado de vinte lados vermelho.',
+      'Alguém deixou anotado num canto: "Ragnar — 3 críticos seguidos. ROUBOU."',
+    ]),
+
+    // ---------- Andar de cima: os quartos ----------
+    ...quartos(),
+
+    // ---------- Campo de Treinamento ----------
+    instrutor: async () => {
+      const v = await VA.ui.falar([F('guarda', INSTRUTOR, 'Precisa de alguma coisa, {nome}?', [
+        { t: 'Me explica o combate de novo', v: 'tut' },
+        { t: 'Como funciona o livro de invocação?', v: 'livro' },
+        { t: 'Nada, só treinando', v: 0 },
+      ])]);
+      if (v === 'tut') return VA.ui.falar(TUTORIAL.map((t) => F('guarda', INSTRUTOR, t)));
+      if (v === 'livro') return VA.ui.falar([
+        F('guarda', INSTRUTOR, 'Aquele livro foi presente de uma maga que passou por aqui. Ele lembra de toda criatura que vocês enfrentaram.'),
+        F('guarda', INSTRUTOR, 'Escolha uma página e o círculo acende. Quando você pisar dentro da baia, a criatura aparece. Cópia de fumaça e magia: bate igual, mas não é de verdade.'),
+        F('guarda', INSTRUTOR, 'Ainda tem páginas em branco. Conforme vocês viverem novas aventuras, elas se preenchem.'),
+      ]);
+      return VA.ui.falar([F('guarda', INSTRUTOR, 'Então vai lá. E segura a arma direito.')]);
+    },
+    instrutor_resgate: () => VA.ui.falar([
+      'Antes de você cair, uma mão forte te puxa pela gola para fora do círculo.',
+      F('guarda', INSTRUTOR, 'Chega por hoje! Eu dissipei as criaturas. Vai pro cristal e recupera esse fôlego.'),
+    ]),
+    livro_invocar: async (cena) => {
+      const f = fl();
+      const ativos = vivos(cena).length;
+      const op = [];
+      INVOCAVEIS.forEach((inim) => {
+        if (inim.libera(f)) { op.push({ t: `Invocar ${inim.nome}`, v: inim.id + ':1' }); op.push({ t: `Invocar 3× ${inim.nome}`, v: inim.id + ':3' }); }
+        else op.push({ t: `??? — página em branco (${inim.onde || 'continue a história'})`, v: 'bloq' });
+      });
+      if (ativos) op.push({ t: `Dissipar as invocações (${ativos})`, v: 'dissipar' });
+      else if (cena.invocacaoPendente) op.push({ t: 'Cancelar a invocação preparada', v: 'dissipar' });
+      op.push({ t: 'Fechar o livro', v: 0 });
+      const v = await VA.ui.falar([{ t: 'O Livro das Criaturas. As páginas brilham com um roxo fraco.', op }]);
+      if (!v) return;
+      if (v === 'bloq') return VA.ui.falar(['A página está em branco. Algo ainda precisa acontecer na história para ela se preencher.']);
+      if (v === 'dissipar') { dissipar(cena); return VA.ui.falar(['Você fecha o livro com força. As criaturas se desfazem em fumaça.']); }
+      const [id, q] = v.split(':');
+      const inim = INVOCAVEIS.find((i) => i.id === id);
+      if (ativos + +q > 6) return VA.ui.falar(['O círculo já está cheio demais. Derrote ou dissipe as criaturas antes.']);
+      // o livro só prepara a magia: as criaturas aparecem quando você pisar dentro da baia
+      prepararInvocacao(cena, inim, +q);
+      await VA.ui.falar([`O círculo de runas começa a brilhar. Entre na baia de invocação para chamar ${+q > 1 ? q + '× ' : 'a '}${inim.nome}.`]);
+    },
+    cristal_cura: () => VA.ui.falar(['Um cristal verde, morno ao toque. Fique dentro do círculo em volta dele para se curar.']),
+    placa_espantalho: () => VA.ui.falar(['BAIA DOS ESPANTALHOS', 'Bata à vontade. Eles se remendam sozinhos.', '"Quebrou? Remenda." — Youssef']),
+    placa_invocar: () => VA.ui.falar(['BAIA DE INVOCAÇÃO', 'Use o livro no atril para chamar criaturas que você já enfrentou.', 'Só entre no círculo armado e com poções na barra.']),
+    suporte_armas: () => VA.ui.falar(['Um suporte com armas de treino. As lâminas estão cegas de propósito.']),
 
     // ---------- Tryburg ----------
     aldeao: () => VA.ui.falar([F(null, 'Morador', sorteio([
@@ -337,6 +565,7 @@
 
   // PV chegou a zero: acorda na taverna
   H.desmaio = async function (cena) {
+    if (cena.mapaId === 'treino') return H.desmaioTreino(cena);
     if (cena.desmaiando) return;
     cena.desmaiando = true;
     cena.lutando = false;
@@ -346,7 +575,7 @@
     est.flags.desmaiou = true;
     cena.cameras.main.flash(300, 120, 0, 40);
     await VA.esperar(500);
-    cena.irPara('guilda', 'inicio');
+    cena.irPara('quartos', 'quarto_' + est.classe);
   };
 
   H.aoEntrar = async function (cena) {
@@ -369,36 +598,61 @@
     }
     if (cena.mapaId === 'tryburg' && f.noiteNaTaverna && !f.nevoa) { await H.chegaNevoa(cena); return; }
     if (cena.mapaId === 'tryburg' && f.nevoa && !f.sombras) nevoaVisual(cena);
-    if (cena.mapaId === 'guilda' && f.desmaiou) {
+    if ((cena.mapaId === 'quartos' || cena.mapaId === 'guilda') && f.desmaiou) {
       delete f.desmaiou;
       cena.travado = true;
       await VA.esperar(500);
       VA.inv.dar('pocao_cura');
       await VA.ui.falar([
-        'Você acorda no chão da taverna, com um pano molhado na testa.',
-        F('youssef', 'Youssef', 'Te acharam caído perto da ponte. Essa névoa não é brincadeira, {nome}.'),
-        F('youssef', 'Youssef', 'Toma, uma poção. Por conta da casa. Só dessa vez.'),
+        'Você acorda na sua cama, com um pano molhado na testa.',
+        'Na mesinha, um bilhete com a letra torta do Youssef:',
+        F('youssef', 'Youssef', '"Te acharam caído perto da ponte. Essa névoa não é brincadeira, {nome}."'),
+        F('youssef', 'Youssef', '"Deixei uma poção. Por conta da casa. Só dessa vez."'),
       ]);
       cena.travado = false;
       VA.ui.atualizarHud(VA.estado, cena.def.nome);
       VA.salvar();
       return;
     }
-    if (cena.mapaId === 'guilda' && !f.intro) {
+    // primeira vez no Campo de Treinamento: o instrutor dá o tutorial de combate
+    if (cena.mapaId === 'treino' && !f.tutorialTreino) {
+      f.tutorialTreino = true;
+      cena.travado = true;
+      await VA.esperar(500);
+      await VA.ui.falar([F('guarda', INSTRUTOR, 'Opa, gente nova! Eu sou o Hálvar. Cuido deste campo faz vinte anos.'), ...TUTORIAL.map((t) => F('guarda', INSTRUTOR, t))]);
+      cena.travado = false;
+      VA.salvar();
+      return;
+    }
+    // começo do jogo: acorda no próprio quarto, no andar de cima da taverna
+    if (cena.mapaId === 'quartos' && !f.intro) {
       f.intro = true;
       cena.travado = true;
       await VA.esperar(600);
       await VA.ui.falar([
-        'Tryburg. A taverna do velho Youssef.',
-        'Mesas tortas, cerveja quente e o fogo que nunca apaga. É aqui que o grupo sempre se encontra.',
-        'Esta noite, {nome}, todos estão aqui.',
+        'Tryburg. O andar de cima da taverna do velho Youssef.',
+        'Faz anos que este quarto é seu. O grupo inteiro mora aqui: um quarto pra cada um, e o do Youssef no meio.',
+        'Lá embaixo, dá pra ouvir risadas e canecas batendo. Todos já estão lá, {nome}.',
       ]);
+      cena.travado = false;
+      VA.salvar();
+      return;
+    }
+    if (cena.mapaId === 'guilda' && !f.desceu) {
+      f.desceu = true;
+      if (f.intro) return VA.salvar(); // save antigo: já viu a abertura
+      f.intro = true;
+      cena.travado = true;
+      await VA.esperar(600);
+      await VA.ui.falar(['Mesas tortas, cerveja quente e o fogo que nunca apaga. É aqui que o grupo sempre se encontra.']);
       cena.travado = false;
       VA.salvar();
     }
   };
 
   H.evento = function (cena, id) {
+    if (id === 'cura') return H.cura(cena);
+    if (id === 'campo_invocacao') return H.campoInvocacao(cena);
     if (id === 'grito') H.grito(cena);
     if (id === 'ponte' && !fl().sombras) H.lutaPonte(cena);
   };

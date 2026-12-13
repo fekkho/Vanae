@@ -16,6 +16,7 @@
   for (const id in VA.CLASSES) VA.CLASSES[id].sub += ' · ' + VA.CLASSES[id].heroi;
 
   VA.salvar = function () {
+    if (VA.zerando) return; // o save acabou de ser apagado
     const c = VA.cena;
     if (c && c.player && c.player.active && !c.saindo) {
       VA.estado.x = Math.round(c.player.x);
@@ -108,7 +109,7 @@
         nome: $('nome').value.trim().slice(0, 14),
         classe: classeEscolhida,
         pv: c.pv, pvMax: c.pv, ouro: c.ouro,
-        inv: null, sel: 0,
+        inv: null, sel: 0, nivel: 1, xp: 0,
         spawnInicial: null,
       };
       VA.salvar();
@@ -119,8 +120,8 @@
       v: 1,
       nome: $('nome').value.trim().slice(0, 14),
       classe: classeEscolhida,
-      pv: c.pv, pvMax: c.pv, ouro: c.ouro,
-      mapa: 'guilda', spawnInicial: 'inicio', x: 0, y: 0, dir: 'up',
+      pv: c.pv, pvMax: c.pv, ouro: c.ouro, nivel: 1, xp: 0,
+      mapa: 'quartos', spawnInicial: 'quarto_' + classeEscolhida, x: 0, y: 0, dir: 'down', estamina: 100,
       min: 19 * 60, dia: 1,
       flags: {},
     };
@@ -207,6 +208,17 @@
 
   window.addEventListener('DOMContentLoaded', async () => {
     animarMenu();
+    // notas da versão: abertas em telas largas, fechadas em telas estreitas
+    const notas = $('notas');
+    if (window.innerWidth < 1100) notas.classList.add('fechada');
+    $('btn-notas').onclick = () => notas.classList.toggle('fechada');
+    $('notas-fechar').onclick = () => notas.classList.add('fechada');
+    notas.querySelectorAll('.notas-abas button').forEach((b) => {
+      b.onclick = () => {
+        notas.querySelectorAll('.notas-abas button').forEach((x) => x.classList.toggle('ativa', x === b));
+        notas.querySelectorAll('.notas-corpo').forEach((c) => c.classList.toggle('oculto', c.dataset.v !== b.dataset.v));
+      };
+    });
     VA.construirArte();
     await VA.carregarExternos();
     const save = VA.carregar();
@@ -238,6 +250,15 @@
     $('pausa-site').onclick = () => VA.salvar();
     $('pausa').addEventListener('mousedown', (e) => { if (e.target.id === 'pausa') alternarPausa(false); });
     document.querySelectorAll('#pausa-abas button').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.aba); });
+    // zerar o save: pede confirmação; não salva antes de recarregar (as preferências de som ficam)
+    $('zerar-btn').onclick = () => $('zerar-confirma').classList.remove('oculto');
+    $('zerar-nao').onclick = () => $('zerar-confirma').classList.add('oculto');
+    $('zerar-sim').onclick = () => {
+      VA.zerando = true;
+      localStorage.removeItem(CHAVE);
+      sessionStorage.removeItem('vanae_trocar');
+      location.reload();
+    };
     botoesPausa().forEach((b, i) => b.addEventListener('mouseenter', () => focarBotao(i)));
     // opções
     $('op-log').checked = VA.opcoes.logAberto;
@@ -264,7 +285,7 @@
 
   // ---------- pausa (Esc) ----------
   let pausaAberta = false;
-  const ABAS = ['jornada', 'controles', 'opcoes'];
+  const ABAS = ['jornada', 'controles', 'sons', 'opcoes'];
   let abaAtual = 'jornada', focoBotao = 0;
   const botoesPausa = () => [...document.querySelectorAll('#pausa-botoes button, #pausa-botoes a')];
 
@@ -290,6 +311,18 @@
     $('pausa-ouro').textContent = est.ouro;
     $('pausa-obj').textContent = $('obj-texto').textContent || '—';
     VA.ui.desenharRetrato(est.classe, $('pausa-retrato'));
+    // versão: copiada do botão da tela inicial (fonte única)
+    $('pausa-versao').textContent = ($('btn-notas') && $('btn-notas').textContent) || '';
+    // nível e experiência
+    if (VA.xp) {
+      VA.xp.garantir(est);
+      const max = est.nivel >= VA.xp.MAX, travado = !max && VA.xp.travado();
+      const precisa = VA.xp.necessario(est.nivel);
+      $('pausa-nivel').textContent = est.nivel;
+      $('pausa-xp-barra').style.width = (max || travado ? 100 : Math.min(100, (est.xp / precisa) * 100)) + '%';
+      $('pausa-xp').textContent = max ? 'MÁX' : travado ? 'Limite do ' + VA.xp.nomeLimite() : `${est.xp}/${precisa} XP`;
+      document.querySelector('.pausa-nivel').classList.toggle('travado', travado);
+    }
   }
 
   function alternarPausa(abrir) {
@@ -307,8 +340,10 @@
     if (pausaAberta && k !== 'escape') {
       // navegação do menu pelo teclado
       const i = ABAS.indexOf(abaAtual);
-      if (k === 'arrowright' || k === 'd' || k === 'tab') { e.preventDefault(); mostrarAba(ABAS[(i + 1) % ABAS.length]); }
-      else if (k === 'arrowleft' || k === 'a') mostrarAba(ABAS[(i + ABAS.length - 1) % ABAS.length]);
+      // abas na vertical: fora da Jornada, cima/baixo também trocam de aba
+      const outra = abaAtual !== 'jornada';
+      if (k === 'arrowright' || k === 'd' || k === 'tab' || (outra && (k === 'arrowdown' || k === 's'))) { e.preventDefault(); mostrarAba(ABAS[(i + 1) % ABAS.length]); }
+      else if (k === 'arrowleft' || k === 'a' || (outra && (k === 'arrowup' || k === 'w'))) { e.preventDefault(); mostrarAba(ABAS[(i + ABAS.length - 1) % ABAS.length]); }
       else if (abaAtual === 'jornada' && (k === 'arrowdown' || k === 's')) focarBotao(focoBotao + 1);
       else if (abaAtual === 'jornada' && (k === 'arrowup' || k === 'w')) focarBotao(focoBotao - 1);
       else if (abaAtual === 'jornada' && (k === 'enter' || k === 'f' || k === ' ')) { e.preventDefault(); botoesPausa()[focoBotao].click(); }
