@@ -144,13 +144,22 @@
       const vw = w / z, vh = h / z;
       // se o mapa for menor que a tela, centraliza
       const bx = this.W < vw ? (this.W - vw) / 2 : 0;
-      const by = this.H < vh ? (this.H - vh) / 2 : 0;
-      cam.setBounds(bx, by, Math.max(this.W, vw), Math.max(this.H, vh));
+      // a barra de itens (com estamina, XP e nome do item) cobre ~165 px de baixo da tela: a câmera
+      // pode descer além do mapa para que portas e saídas na borda de baixo nunca fiquem escondidas
+      const hud = Math.ceil(165 / z);
+      const by = this.H + hud < vh ? (this.H + hud - vh) / 2 : 0;
+      cam.setBounds(bx, by, Math.max(this.W, vw), Math.max(this.H + hud, vh));
     }
 
     criarObjeto(o) {
       const img = this.add.image(o.x, o.y, o.tex).setOrigin(0.5, 1);
       img.setDepth(o.plano ? 1 : o.y);
+      // marcador que pula no lugar (ex.: seta da saída): fica por cima de tudo, até da escuridão
+      if (o.flutuar) {
+        img.setDepth(900003);
+        this.tweens.add({ targets: img, y: o.y + 4, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.tweens.add({ targets: img, alpha: 0.65, duration: 1040, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
       const tlx = o.x - img.width / 2, tly = o.y - img.height;
       const solido = (cx, cy, sw, sh) => {
         const z = this.add.zone(cx, cy, sw, sh);

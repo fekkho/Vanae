@@ -452,8 +452,25 @@
     linha(g, 14, 7, 19, 3, MAD2); R(g, '#e8e0c8', 19, 2, 2, 2);
   });
 
+  // ---------- saída da taverna: capacho e seta ----------
+  const tapetePorta = () => obj(34, 12, (g) => {
+    R(g, '#6a1420', 1, 1, 32, 10); R(g, '#a02a3a', 2, 2, 30, 8);
+    R(g, OURO, 3, 3, 28, 1); R(g, OURO, 3, 8, 28, 1); R(g, OURO, 3, 3, 1, 6); R(g, OURO, 30, 3, 1, 6);
+    for (let x = 2; x < 33; x += 3) { R(g, '#d8c8a0', x, 0, 1, 1); R(g, '#d8c8a0', x, 11, 1, 1); } // franjas
+    VA.desenho.textoPixel(g, 'SAIDA', 17, 3, '#ffe08a');
+  }, true);
+  const setaSaida = () => obj(11, 11, (g) => {
+    // seta para baixo, dourada, com contorno escuro (desenhada sem o contorno automático)
+    const forma = ['00011111000', '00012221000', '00012221000', '00012221000', '11112221111', '12222222221', '01222222210', '00122222100', '00012221000', '00001210000', '00000100000'];
+    forma.forEach((l, y) => [...l].forEach((ch, x) => {
+      if (ch === '1') R(g, '#1a1220', x, y);
+      if (ch === '2') R(g, y < 5 ? '#fff0a0' : '#f2c040', x, y);
+    }));
+  }, true);
+
   VA.moveis = function () {
     const o = {
+      tapete_porta: tapetePorta(), seta_saida: setaSaida(),
       escada: escada(), escada_desce: escadaDesce(), janela: janela(), arandela: arandela(), vaso: vaso(),
       mapa_parede: mapaParede(), mesa_dados: mesaDados(), cabeca_dragao: cabecaDragao(), quadro_dama: quadroDama(),
       tapete_vermelho: tapete('#7a1e2e', '#c8a050'), tapete_azul: tapete('#2a3a6a', '#c8c0b0'), tapete_verde: tapete('#2a4a2a', '#a08050'),

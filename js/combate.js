@@ -383,6 +383,7 @@
     C.flutuar(cena, a.x, a.cy - 10, critico ? dano + '!' : dano, critico ? '#ffd54a' : '#ffffff', critico);
     C.log(`${it.nome}: ${rolagem} → ${partes.join(' + ')} = ${dano}${critico ? ` (CRÍTICO ×${mult})` : ''}`);
     reagir(cena, a, critico);
+    if (VA.historia.acertou) VA.historia.acertou(cena, a);
   }
 
   function reagir(cena, a, critico) {

@@ -175,12 +175,20 @@
       { tex: 'mesa', x: 80, y: 152, solido: [30, 10], luzes: [[16, 4, 46]] },
       { tex: 'mesa', x: 80, y: 216, solido: [30, 10], luzes: [[16, 4, 46]] },
       { tex: 'mesa', x: 276, y: 196, solido: [30, 10], luzes: [[16, 4, 46]] },
+      // saída bem marcada: capacho com luz da rua e uma seta dourada pulando em cima
+      { tex: 'tapete_porta', x: 176, y: 252, plano: true, luzes: [[17, 2, 52]] },
+      { tex: 'seta_saida', x: 176, y: 232, flutuar: true },
     ];
 
     const npcs = [];
     npcs.push({ id: 'youssef', char: 'youssef', x: 264, y: 80, dir: 'down', fala: 'youssef', raio: 34 });
     // o grupo: os heróis que você NÃO escolheu estão na taverna
-    const lugares = [
+    // depois da luta na ponte (antes de mostrar o medalhão), o grupo espera em volta do Youssef, no balcão
+    const fl = est.flags || {};
+    const lugares = fl.sombras && !fl.cap1 ? [
+      { x: 202, y: 100, dir: 'right' }, { x: 240, y: 128, dir: 'up' },
+      { x: 290, y: 128, dir: 'up' }, { x: 326, y: 104, dir: 'left' },
+    ] : [
       { x: 52, y: 150, dir: 'right' }, { x: 108, y: 150, dir: 'left' },
       { x: 196, y: 116, dir: 'right' }, { x: 304, y: 114, dir: 'up' },
     ];

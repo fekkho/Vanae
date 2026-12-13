@@ -3,7 +3,10 @@
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
   // v2: a história passou a começar na Taverna do Youssef (saves da guilda não servem mais)
-  const CHAVE = 'vanae_save_v2';
+  // v3 (Pré-alpha v0.0.2): todo mundo recomeça do zero, por causa do treino obrigatório,
+  // do XP e dos baús. Para zerar os saves de todos de novo no futuro, é só trocar o número.
+  const CHAVE = 'vanae_save_v3';
+  ['vanae_save', 'vanae_save_v1', 'vanae_save_v2'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ok */ } });
 
   // classes baseadas nas fichas da campanha (O RPG.pptx); heroi = personagem da mesa
   VA.CLASSES = {

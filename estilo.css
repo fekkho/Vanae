@@ -208,7 +208,7 @@ footer .versao:hover { background: rgba(217, 178, 90, 0.18); color: var(--ouro-c
 #objetivo span { font-size: 0.98rem; color: var(--texto); }
 #objetivo.novo { animation: brilho 1.6s ease-out; }
 @keyframes brilho { 0% { filter: brightness(1.7) drop-shadow(0 0 14px rgba(255, 200, 100, 0.9)); transform: translateX(-6px); } 100% { transform: none; } }
-#dicas { position: fixed; bottom: 124px; left: 50%; transform: translateX(-50%); font-family: var(--titulo); font-size: 0.72rem; color: rgba(241, 230, 204, 0.55); z-index: 5; pointer-events: none; letter-spacing: 2px; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+#dicas { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); font-family: var(--titulo); font-size: 0.72rem; color: rgba(241, 230, 204, 0.55); z-index: 5; pointer-events: none; letter-spacing: 2px; white-space: nowrap; text-shadow: 0 1px 2px #000; }
 #dicas b { color: var(--ouro-claro); font-family: var(--num); letter-spacing: 0; }
 
 /* ---------- diálogo em pergaminho ---------- */
@@ -230,14 +230,13 @@ footer .versao:hover { background: rgba(217, 178, 90, 0.18); color: var(--ouro-c
   font-family: var(--titulo); font-weight: 900; letter-spacing: 3px; text-transform: uppercase; color: var(--ouro-claro); font-size: 0.85rem;
   background: linear-gradient(180deg, var(--madeira2), var(--madeira3)); border: 2px solid var(--borda); box-shadow: inset 0 0 0 1px var(--ouro-escuro), 0 3px 6px rgba(0, 0, 0, 0.5);
 }
-#dialogo .texto { font-size: 1.15rem; line-height: 1.5; white-space: pre-wrap; font-weight: 500; }
-#dialogo.narrador .texto { font-style: italic; font-size: 1.15rem; color: #4a2e18; }
-#dialogo.narrador .texto::first-letter { font-family: var(--deco); font-style: normal; font-size: 1.6em; color: var(--sangue); line-height: 0.8; }
+#dialogo .texto { font-size: 1.38rem; line-height: 1.45; white-space: pre-wrap; font-weight: 500; }
+#dialogo.narrador .texto { font-style: italic; font-size: 1.38rem; color: #4a2e18; }
 #dialogo .seta { position: absolute; right: 16px; bottom: 8px; color: var(--sangue); font-size: 0.8rem; animation: pulo 0.9s ease-in-out infinite; }
 #dialogo.com-opcoes .seta { display: none; }
 @keyframes pulo { 50% { transform: translateY(3px); opacity: 0.5; } }
 #dialogo .opcoes { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
-#dialogo .opcoes button { text-align: left; background: rgba(90, 60, 25, 0.08); border: 1px solid rgba(90, 60, 25, 0.25); padding: 7px 12px 7px 28px; font-size: 1.02rem; color: var(--tinta); position: relative; transition: 0.12s; }
+#dialogo .opcoes button { text-align: left; background: rgba(90, 60, 25, 0.08); border: 1px solid rgba(90, 60, 25, 0.25); padding: 7px 12px 7px 28px; font-size: 1.22rem; color: var(--tinta); position: relative; transition: 0.12s; }
 #dialogo .opcoes button.sel { background: rgba(156, 42, 34, 0.12); border-color: var(--sangue); color: #5a1610; font-weight: 700; padding-left: 32px; }
 #dialogo .opcoes button.sel::before { content: '❧'; position: absolute; left: 10px; color: var(--sangue); }
 

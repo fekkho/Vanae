@@ -16,12 +16,22 @@
     sair: 'Saia da taverna para tomar um ar',
     nevoa: 'Investigue a névoa perto da ponte',
     medalhao: 'Mostre o medalhão ao Youssef',
+    tutorial: 'Treine com o Mestre Hálvar no Campo de Treinamento (ao lado da taverna)',
+    tutEspantalho: 'Treino: acerte o espantalho da baia da esquerda 3 vezes',
+    tutSombra: 'Treino: entre na baia de invocação e derrote a Sombra',
     fim: 'Descanse — Prólogo: Capítulo 2 chega em breve',
   };
   // personagens que estão na taverna = heróis que o jogador não escolheu
   const companheiros = () => Object.keys(VA.CLASSES).filter((c) => c !== VA.estado.classe);
   function objetivoAtual() {
     const f = fl();
+    // depois do Capítulo 1, o treino de combate é obrigatório
+    if (f.cap1 && !f.tutorialFeito) {
+      const noTreino = VA.cena && VA.cena.mapaId === 'treino';
+      if (noTreino && f.tutPasso === 1) return OBJ.tutEspantalho;
+      if (noTreino && f.tutPasso === 2) return OBJ.tutSombra;
+      return OBJ.tutorial;
+    }
     if (f.cap1) return OBJ.fim;
     if (f.sombras) return OBJ.medalhao;
     if (f.nevoa) return OBJ.nevoa;
@@ -127,7 +137,8 @@
     'Escolha uma arma na barra com as teclas 1 a 8, ou com a rodinha do mouse. O clique ataca na direção do cursor.',
     'Cada golpe rola um d20 + o seu bônus contra a CA do alvo. Tirou 20? Crítico, dano dobrado ou mais. Tirou 1? ...Acontece.',
     'Golpes corpo a corpo, correr e pular gastam estamina: a barra verde em cima dos seus itens. Cansou? Respira um pouco.',
-    'Agachado, com Ctrl ou C, você vira um alvo menor e os inimigos erram mais. Mas agachado ninguém ataca: levante antes de golpear.',
+    'Agora a esquiva: aperte Ctrl ou C para se abaixar. Abaixado, você vira um alvo menor e se esquiva melhor: os golpes inimigos erram bem mais (+2 na sua CA). Quando errarem, vai aparecer "Esquivou".',
+    'Mas abaixado ninguém ataca. Esquive, levante com Ctrl ou C de novo e golpeie. Esquivar e contra-atacar: é assim que se vence uma luta.',
     'Poções e comida também vão na barra. Selecione e clique para usar quando o PV estiver baixo.',
     'À esquerda, a baia dos espantalhos, pra treinar à vontade. À direita, a baia de invocação: o livro no atril chama criaturas que vocês já enfrentaram.',
     'E se apanhar demais, fica um pouco no círculo verde do cristal, lá no fundo. Ele cura.',
@@ -217,6 +228,9 @@
     VA.ui.atualizarHud(est, cena.def.nome);
     await H.interagir(cena, 'instrutor_resgate');
     cena.desmaiando = false;
+    // no meio do treino obrigatório: o Hálvar prepara outra Sombra
+    const f = fl();
+    if (f.cap1 && !f.tutorialFeito && f.tutPasso === 2) prepararInvocacao(cena, INVOCAVEIS[0], 1);
   };
 
   H.falas = {
@@ -309,6 +323,10 @@
 
     // ---------- Campo de Treinamento ----------
     instrutor: async () => {
+      const ft = fl();
+      if (ft.cap1 && !ft.tutorialFeito && ft.tutPasso) return VA.ui.falar([F('guarda', INSTRUTOR, ft.tutPasso === 1
+        ? 'Conversa depois! Primeiro, três golpes certeiros no espantalho da baia da esquerda.'
+        : 'A Sombra te espera na baia da direita. Entra lá e mostra o que aprendeu.')]);
       const v = await VA.ui.falar([F('guarda', INSTRUTOR, 'Precisa de alguma coisa, {nome}?', [
         { t: 'Me explica o combate de novo', v: 'tut' },
         { t: 'Como funciona o livro de invocação?', v: 'livro' },
@@ -478,7 +496,66 @@
     cena.travado = false;
   };
 
+  // ---------- treino de combate obrigatório (depois do Capítulo 1) ----------
+  const emTutorial = () => { const f = fl(); return f.cap1 && !f.tutorialFeito; };
+  async function tutorialPratico(cena) {
+    const f = fl();
+    cena.travado = true;
+    await VA.esperar(500);
+    if (!f.tutPasso) {
+      const abertura = f.tutorialTreino
+        ? [F('guarda', INSTRUTOR, 'Voltou, {nome}! O Youssef me contou da ponte. Antes de ir pra Riverwood, quero ver você lutar de verdade.')]
+        : [F('guarda', INSTRUTOR, 'Opa, gente nova! Eu sou o Hálvar. Cuido deste campo faz vinte anos.'),
+          F('guarda', INSTRUTOR, 'O Youssef me mandou recado: vocês vão pra Riverwood. Ninguém sai daqui sem treinar.'),
+          ...TUTORIAL.map((t) => F('guarda', INSTRUTOR, t))];
+      await VA.ui.falar([...abertura, F('guarda', INSTRUTOR, 'Primeiro: três golpes certeiros no espantalho da baia da esquerda. Vai!')]);
+      f.tutorialTreino = true;
+      f.tutPasso = 1;
+      f.tutAcertos = 0;
+    } else {
+      await VA.ui.falar([F('guarda', INSTRUTOR, f.tutPasso === 1
+        ? 'De volta ao treino! Três golpes no espantalho da esquerda.'
+        : 'De volta! A Sombra te espera no círculo da baia da direita.')]);
+    }
+    if (f.tutPasso === 2) prepararInvocacao(cena, INVOCAVEIS[0], 1);
+    cena.travado = false;
+    VA.ui.objetivo(objetivoAtual());
+    VA.salvar();
+  }
+  // acertou um golpe (chamado pelo combate)
+  H.acertou = async function (cena, a) {
+    const f = fl();
+    if (cena.mapaId !== 'treino' || a.inimigo || !emTutorial() || f.tutPasso !== 1) return;
+    f.tutAcertos = (f.tutAcertos || 0) + 1;
+    VA.combate.flutuar(cena, a.x, a.cy - 26, `Treino ${Math.min(3, f.tutAcertos)}/3`, '#e8c860');
+    if (f.tutAcertos < 3) return;
+    f.tutPasso = 2;
+    VA.salvar();
+    await VA.esperar(500);
+    await VA.ui.falar([
+      F('guarda', INSTRUTOR, 'Isso! Espantalho não revida, mas a névoa sim.'),
+      F('guarda', INSTRUTOR, 'Preparei uma Sombra da Névoa no círculo da baia da direita. Entre quando estiver pronto. Se apanhar demais, o cristal verde cura.'),
+    ]);
+    prepararInvocacao(cena, INVOCAVEIS[0], 1);
+    VA.ui.objetivo(objetivoAtual());
+  };
+  async function fimTutorial(cena) {
+    const f = fl();
+    if (f.tutPasso !== 2 || vivos(cena).length || cena.invocacaoPendente || cena.invocando) return;
+    f.tutorialFeito = true;
+    delete f.tutPasso; delete f.tutAcertos;
+    VA.salvar();
+    await VA.esperar(900);
+    await VA.ui.falar([
+      F('guarda', INSTRUTOR, 'Muito bem, {nome}! Golpe firme, pé no chão. Você tá pronto pro que vier.'),
+      F('guarda', INSTRUTOR, 'O campo fica aberto. Volta quando quiser treinar: o livro chama as criaturas que vocês já enfrentaram.'),
+    ]);
+    VA.ui.objetivo(objetivoAtual());
+    VA.salvar();
+  }
+
   H.inimigoDerrotado = function (cena) {
+    if (cena.mapaId === 'treino') { if (emTutorial()) fimTutorial(cena); return; }
     if (!cena.lutando) return;
     if (cena.alvos.some((a) => a.inimigo && !a.quebrado)) return;
     cena.lutando = false;
@@ -558,9 +635,19 @@
       F('youssef', 'Youssef', 'Descansem. Ao amanhecer, vocês partem. E {nome}... cuidado com o que a névoa sussurra.'),
     ]);
     f.cap1 = true;
-    VA.ui.objetivo(OBJ.fim);
+    f.avisoTreino = true; // ao voltar do escuro, o Youssef manda treinar
     VA.salvar();
+    // a tela escurece devagar, o cartão aparece no escuro e o salão volta ao normal:
+    // cada um na sua mesa de sempre
+    const cena = VA.cena;
+    cena.emCena = true;
+    cena.travado = true;
+    cena.parar(cena.player);
+    const cam = cena.cameras.main;
+    await new Promise((r) => { cam.once('camerafadeoutcomplete', r); cam.fade(1200, 0, 0, 0, true); });
+    await VA.esperar(400);
     await VA.ui.cartao('Fim do Capítulo 1', 'Prólogo: Capítulo 2 — Os Lobos de Riverwood · em breve');
+    cena.reiniciarNoLugar();
   };
 
   // PV chegou a zero: acorda na taverna
@@ -614,6 +701,23 @@
       VA.salvar();
       return;
     }
+    // fim do Capítulo 1: o salão volta do escuro e o Youssef manda treinar antes da viagem
+    if (cena.mapaId === 'guilda' && f.avisoTreino) {
+      delete f.avisoTreino;
+      cena.travado = true;
+      await VA.esperar(1200);
+      await VA.ui.falar([
+        'O salão volta ao normal: canecas, risadas baixas e cada um na sua mesa de sempre.',
+        F('youssef', 'Youssef', 'Antes de partir pra Riverwood, passa no Campo de Treinamento, aqui do lado da taverna.'),
+        F('youssef', 'Youssef', 'O Hálvar é meu amigo. Ele não deixa ninguém sair da cidade sem saber segurar uma arma.'),
+      ]);
+      cena.travado = false;
+      VA.ui.objetivo(objetivoAtual());
+      VA.salvar();
+      return;
+    }
+    // depois do Capítulo 1: treino de combate obrigatório, com passos
+    if (cena.mapaId === 'treino' && f.cap1 && !f.tutorialFeito) { await tutorialPratico(cena); return; }
     // primeira vez no Campo de Treinamento: o instrutor dá o tutorial de combate
     if (cena.mapaId === 'treino' && !f.tutorialTreino) {
       f.tutorialTreino = true;
