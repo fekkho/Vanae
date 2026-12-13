@@ -62,3 +62,4 @@ Se a pasta tiver uma folha LPC (`.png`), ela tem prioridade sobre os `.zip` do P
 3. Inventário e as peças de ouro, prata e cobre.
 4. Arte própria: substituir os sprites gerados por desenhos do grupo.
 5. Co-op online para jogar com os amigos.
+   
