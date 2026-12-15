@@ -93,6 +93,8 @@
     R: ['1110', '1001', '1001', '1110', '1010', '1001'], S: ['0111', '1000', '0110', '0001', '0001', '1110'],
     T: ['11111', '00100', '00100', '00100', '00100', '00100'], U: ['1001', '1001', '1001', '1001', '1001', '0110'],
     V: ['10001', '10001', '10001', '01010', '01010', '00100'], Y: ['10001', '10001', '01010', '00100', '00100', '00100'],
+    W: ['10001', '10001', '10001', '10101', '11011', '10001'], K: ['1001', '1010', '1100', '1010', '1001', '1001'],
+    '>': ['100', '010', '001', '001', '010', '100'], '<': ['001', '010', '100', '100', '010', '001'],
     ' ': ['00', '00', '00', '00', '00', '00'],
   };
   // escreve centrado em cx, com o topo em y
@@ -110,11 +112,11 @@
   VA.desenho = { tela, R, pontos, circulo, elipse, linha, contorno, tom, obj, CONTORNO, textoPixel };
 
   // ---------- tileset (16x16) ----------
-  const T = (VA.T = { GRAMA: 0, GRAMA2: 1, FLOR: 2, TERRA: 3, PEDRA: 4, AGUA: 5, MADEIRA: 6, PAREDE: 7, PAREDE_BASE: 8, VAZIO: 9, TAPETE: 10, DOCA: 11, MATO: 12 });
-  VA.TILES_SOLIDOS = [T.AGUA, T.PAREDE, T.PAREDE_BASE, T.VAZIO];
+  const T = (VA.T = { GRAMA: 0, GRAMA2: 1, FLOR: 2, TERRA: 3, PEDRA: 4, AGUA: 5, MADEIRA: 6, PAREDE: 7, PAREDE_BASE: 8, VAZIO: 9, TAPETE: 10, DOCA: 11, MATO: 12, CAVERNA: 13, ROCHA: 14, CAVERNA2: 15, CAVERNA3: 16, ROCHA_FACE: 17 });
+  VA.TILES_SOLIDOS = [T.AGUA, T.PAREDE, T.PAREDE_BASE, T.VAZIO, T.ROCHA, T.ROCHA_FACE];
 
   function gerarTileset() {
-    const N = 13;
+    const N = 18;
     const { c, g } = tela(N * 16, 16);
     const r = VA.rng(7);
     const grama = (ox) => {
@@ -185,6 +187,33 @@
       const x = 192 + ((r() * 15) | 0), y = ((r() * 13) | 0) + 2;
       R(g, '#5aa040', x, y - 2, 1, 3); R(g, '#3a7028', Math.min(207, x + 1), y - 1, 1, 2);
     }
+    // chão de caverna (pedra escura, com cascalho)
+    R(g, '#6a6070', 208, 0, 16, 16);
+    pontos(g, 208, 0, 16, 16, ['#62586a', '#726878'], 40, r);
+    pontos(g, 208, 0, 16, 16, ['#8a8094'], 7, r);
+    R(g, '#544a5a', 208 + 3, 9, 5, 1); R(g, '#544a5a', 208 + 10, 4, 4, 1);
+    // parede de rocha (sólida)
+    R(g, '#141018', 224, 0, 16, 16);
+    for (let i = 0; i < 5; i++) { const x = 224 + ((r() * 12) | 0), y = (r() * 12) | 0; R(g, '#221c28', x, y, 4, 3); R(g, '#2e2836', x, y, 4, 1); }
+    pontos(g, 224, 0, 16, 16, ['#0a080c'], 14, r);
+    // chão de caverna 2: lajes rachadas
+    R(g, '#665c6c', 240, 0, 16, 16);
+    pontos(g, 240, 0, 16, 16, ['#5e5466', '#6e6476'], 34, r);
+    [[1, 5, 7], [9, 2, 6], [4, 11, 8]].forEach(([x, y, w]) => { R(g, '#4a4050', 240 + x, y, w, 1); R(g, '#7e7488', 240 + x, y + 1, w, 1); });
+    R(g, '#4a4050', 240 + 8, 5, 1, 6);
+    // chão de caverna 3: musgo roxo-azulado e cascalho
+    R(g, '#62586a', 256, 0, 16, 16);
+    pontos(g, 256, 0, 16, 16, ['#5a5064', '#6a6072'], 30, r);
+    for (let i = 0; i < 9; i++) { const x = 256 + ((r() * 13) | 0), y = (r() * 13) | 0; R(g, '#4e5a6e', x, y, 3, 2); R(g, '#6a7a90', x + 1, y, 1, 1); }
+    pontos(g, 256, 0, 16, 16, ['#9a90a6'], 5, r);
+    // face da parede de rocha (sólida): topo escuro e a pedra iluminada embaixo, com rachaduras
+    R(g, '#141018', 272, 0, 16, 5);
+    R(g, '#2e2836', 272, 5, 16, 11);
+    R(g, '#3c3446', 272, 6, 16, 3);
+    R(g, '#4a4254', 272, 6, 16, 1);
+    pontos(g, 272, 9, 16, 6, ['#262030', '#363040'], 18, r);
+    R(g, '#1c1622', 272 + 4, 7, 1, 7); R(g, '#1c1622', 272 + 11, 9, 1, 5); R(g, '#1c1622', 272 + 5, 10, 3, 1);
+    R(g, '#0e0a12', 272, 15, 16, 1);
     return c;
   }
 
@@ -506,6 +535,10 @@
     aldeao2: { pele: '#b87a4a', cabelo: '#1a1010', estilo: 'curto', roupa: '#6a6a3a', roupa2: '#4a4a2a', calca: '#3a3020' },
     aldeao3: { pele: '#f0d0b0', cabelo: '#c8c8c8', estilo: 'careca', barba: '#d8d8d8', roupa: '#4a5a7a', calca: '#3a3a4a' },
     aldeao4: { pele: '#d8a878', cabelo: '#e0b050', estilo: 'longo', roupa: '#5a8a8a', calca: '#4a4a3a' },
+    // Capítulo 2: Riverwood
+    laysa: { pele: '#c88a5a', cabelo: '#1a1010', estilo: 'longo', roupa: '#2a5a5a', roupa2: '#d8b048', calca: '#1a2a2a', capa: '#1a3a4a' },
+    nana: { pele: '#d8a878', cabelo: '#e8e8e8', estilo: 'longo', roupa: '#6a4a7a', avental: true, calca: '#3a2a3a' },
+    pipo: { pele: '#f0c8a0', cabelo: '#8a5a2a', estilo: 'curto', roupa: '#c8a050', calca: '#5a4a3a' },
   };
 
   VA.construirArte = function () {
@@ -521,6 +554,7 @@
     };
     VA.CORES_CASAS.forEach((cor, i) => { objetos['casa' + i] = casa(cor); });
     if (VA.moveis) Object.assign(objetos, VA.moveis()); // js/moveis.js
+    Object.assign(objetos, desenharTroy()); // o Troy novo substitui o antigo (troy_0/troy_1)
     const chars = {};
     for (const k in VA.PERSONAGENS) chars[k] = VA.folhasExternas[k] || gerarPersonagem(VA.PERSONAGENS[k]);
     VA.arte = { tiles: gerarTileset(), objetos, chars, luz: luz(), particula: particula() };
@@ -742,7 +776,181 @@
       }
       finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, 5);
     }
+    await montarLobos();
   };
+
+  // ---------- lobos LPC (js/lobo-lpc-dados.js: folha do Redshrike, CC-BY/GPL) ----------
+  // A folha tem: à esquerda, quadros de cima (32×64), de frente (colunas 0-4) e de costas (5-9);
+  // à direita, quadros de lado (64×32), olhando para a direita (linhas 0-5) e para a esquerda (6-11).
+  // Cada quadro vira uma textura 'lobo|<dir>|<anim>|<i>' (dir: b baixo, c cima, e esquerda, d direita),
+  // reduzida 2× (mesmo fator dos personagens LPC) e recolorida para a névoa.
+  const LOBO_ANIMS = {
+    // [linha de cima, quadros]  /  [linha de lado, quadros]
+    cima: { andar: [3, 5], correr: [3, 5], morder: [4, 5], uivar: [2, 4], cair: [1, 4] },
+    lado: { cair: [0, 4], uivar: [2, 4], andar: [3, 5], correr: [4, 5], morder: [5, 5] },
+  };
+  const LOBO_CORES = {
+    // cinza-azulado da matilha / quase preto arroxeado do Alfa; os olhos brilham roxo
+    lobo: { m: [1.3, 1.3, 1.4], s: [16, 18, 30], olho: [200, 150, 255] },
+    // o Alfa é quase preto, com o contorno escuro normal: sólido e bem marcado no chão cinza da Toca
+    // (k = contraste: sombras mais escuras e o brilho do pelo mais claro, para não virar uma mancha)
+    lobo_alfa: { m: [0.5, 0.44, 0.62], s: [0, 0, 6], k: 1.6, olho: [255, 120, 255] },
+    // o Troy (cachorro da Celeste) usa a mesma base, caramelo com olhos escuros, e aparece menor no jogo
+  };
+
+  // ---------- Troy: cachorrinho desenhado à mão no estilo LPC (cabeça grande, olhões, orelhas caídas) ----------
+  // O contorno, olhos com brilho, focinho, língua e coleira são pixel a pixel; as patas são animadas por código.
+  const TROY_COR = {
+    O: '#2a1810', B: '#c8863e', D: '#8a5426', L: '#e8b070', C: '#f6e2c0',
+    E: '#1a1014', W: '#ffffff', N: '#1a1014', T: '#e86a7a', R: '#c83a3a', G: '#f0c040',
+  };
+  // de lado, olhando para a direita (a esquerda é espelhada); linhas 0-12 = corpo, as patas vêm depois
+  const TROY_LADO = [
+    '......................',
+    '.............OOOOO....',
+    '............OBBBBBO...',
+    '..OO.......OBBBBLLLO..',
+    '.OBO......ODBBBLWELO..',
+    '.OBO......ODDBBLEELCOO',
+    '..OBO.....ODDBBLLLCCNO',
+    '..OBOOOOOOODDBBBLCCTCO',
+    '...OBBBBBBBRRGBBBOOOO.',
+    '...OBBBBBBBBRRBBBO....',
+    '...OBBBBBBBBBBBBCO....',
+    '...ODBBBBBBBBBBCCO....',
+    '...ODDBBBBBBBBCCO.....',
+  ];
+  const TROY_FRENTE = [
+    '................',
+    '..OO........OO..',
+    '.ODDO......ODDO.',
+    '.ODDOOOOOOOODDO.',
+    '.ODDBBBBBBBBDDO.',
+    '.ODBBBBBBBBBBDO.',
+    '.ODBWEBLLBWEBDO.',
+    '.ODBEEBLLBEEBDO.',
+    '..OBBLCCCCLBBO..',
+    '...OBCCNNCCBO...',
+    '...OBCCTTCCBO...',
+    '...ORRRGGRRRO...',
+    '...OBBCCCCBBO...',
+    '...OBBCCCCBBO...',
+  ];
+  const TROY_COSTAS = [
+    '................',
+    '..OO........OO..',
+    '.ODDO......ODDO.',
+    '.ODDOOOOOOOODDO.',
+    '.ODDBBBBBBBBDDO.',
+    '.ODBBBBBBBBBBDO.',
+    '.ODBBBBBBBBBBDO.',
+    '.ODBBBBBBBBBBDO.',
+    '..OBBBBBBBBBBO..',
+    '...ORRRRRRRRO...',
+    '...OBBBBBBBBO...',
+    '...OBBBOOBBBO...',
+    '...OBBOLLOBBO...',
+    '...ODBOLLOBDO...',
+  ];
+  function desenharTroy() {
+    const px = (g, x, y, k) => { if (k && k !== '.') { g.fillStyle = TROY_COR[k]; g.fillRect(x, y, 1, 1); } };
+    const mapa = (g, linhas, espelhar, w) => linhas.forEach((l, y) => [...l].forEach((k, x) => px(g, espelhar ? w - 1 - x : x, y, k)));
+    const quadros = {};
+    for (let i = 0; i < 5; i++) {
+      const o = Math.round(Math.sin((i / 5) * Math.PI * 2)); // passo: -1, 0 ou 1
+      // de lado: 22×16; patas (x de cada uma, cor) com par diagonal andando junto
+      for (const dir of ['d', 'e']) {
+        const { c, g } = tela(22, 16);
+        const esp = dir === 'e';
+        [[4, 'D', o], [8, 'B', -o], [12, 'D', -o], [15, 'C', o]].forEach(([x, cor, d]) => {
+          const lx = x + d;
+          for (let y = 13; y <= 14; y++) { px(g, esp ? 21 - lx : lx, y, cor); px(g, esp ? 21 - (lx - 1) : lx - 1, y, 'O'); px(g, esp ? 21 - (lx + 1) : lx + 1, y, 'O'); }
+          for (let dx = -1; dx <= 1; dx++) px(g, esp ? 21 - (lx + dx) : lx + dx, 15, 'O');
+        });
+        mapa(g, TROY_LADO, esp, 22);
+        quadros[`troy|${dir}|andar|${i}`] = c;
+      }
+      // de frente e de costas: 16×17; uma pata sobe de cada vez
+      for (const [dir, linhas, pata] of [['b', TROY_FRENTE, 'C'], ['c', TROY_COSTAS, 'B']]) {
+        const { c, g } = tela(16, 17);
+        mapa(g, linhas, false, 16);
+        [[3, o > 0 ? 1 : 0], [9, o < 0 ? 1 : 0]].forEach(([x, sobe]) => {
+          for (let y = 14; y <= 15 - sobe; y++) { px(g, x, y, 'O'); px(g, x + 1, y, pata); px(g, x + 2, y, pata); px(g, x + 3, y, 'O'); }
+          for (let dx = 0; dx < 4; dx++) px(g, x + dx, 16 - sobe, 'O');
+        });
+        quadros[`troy|${dir}|andar|${i}`] = c;
+      }
+    }
+    for (const k in quadros) if (k.includes('|andar|')) quadros[k.replace('|andar|', '|correr|')] = quadros[k];
+    quadros.troy_0 = quadros['troy|d|andar|0'];
+    quadros.troy_1 = quadros['troy|d|andar|1'];
+    return quadros;
+  }
+  async function montarLobos() {
+    if (!VA.LOBO_LPC_PNG || !VA.arte) return;
+    const img = await carregarImg(VA.LOBO_LPC_PNG);
+    if (!img) return;
+    for (const tex in LOBO_CORES) {
+      const cor = LOBO_CORES[tex];
+      const base = document.createElement('canvas');
+      base.width = img.width; base.height = img.height;
+      const bg = base.getContext('2d');
+      bg.drawImage(img, 0, 0);
+      const dados = bg.getImageData(0, 0, base.width, base.height), d = dados.data;
+      for (let p = 0; p < d.length; p += 4) {
+        if (d[p + 3] < 20) continue;
+        const r = d[p], g = d[p + 1], b = d[p + 2];
+        if (b > r + 50 && g > r + 30) { d[p] = cor.olho[0]; d[p + 1] = cor.olho[1]; d[p + 2] = cor.olho[2]; continue; }
+        let L = r * 0.3 + g * 0.59 + b * 0.11;
+        if (cor.k) L = Math.max(0, (L - 128) * cor.k + 128);
+        for (let c = 0; c < 3; c++) d[p + c] = Math.min(255, Math.round(L * cor.m[c] + cor.s[c]));
+      }
+      bg.putImageData(dados, 0, 0);
+      const f = cor.f || 2;
+      const cortar = (x, y, w, h) => {
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(w / f) * f; c.height = Math.ceil(h / f) * f;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        g.drawImage(base, x, y, w, h, 0, c.height - h, w, h); // sobra (se houver) fica em cima: pés no chão
+        // onde estão os olhos (na redução, 1 pixel de olho some; aqui ele é garantido)
+        const dd = g.getImageData(0, 0, c.width, c.height).data, olhos = [];
+        for (let p = 0; p < dd.length; p += 4) {
+          if (dd[p + 3] > 20 && dd[p] === cor.olho[0] && dd[p + 1] === cor.olho[1] && dd[p + 2] === cor.olho[2]) {
+            const px = (p / 4) % c.width, py = Math.floor(p / 4 / c.width);
+            olhos.push([Math.floor(px / f), Math.floor(py / f)]);
+          }
+        }
+        const final = reduzirPixelArt(c, f);
+        const fg = final.getContext('2d');
+        const [or, og, ob] = cor.olho;
+        for (const [ex, ey] of olhos) {
+          fg.fillStyle = `rgb(${or},${og},${ob})`; fg.fillRect(ex, ey, 1, 1);
+        }
+        contorno(final, 0, 0, final.width, final.height, cor.contorno || CONTORNO);
+        return final;
+      };
+      const obj = VA.arte.objetos;
+      for (const anim in LOBO_ANIMS.cima) {
+        const [lin, n] = LOBO_ANIMS.cima[anim];
+        for (let i = 0; i < n; i++) {
+          obj[`${tex}|b|${anim}|${i}`] = cortar(i * 32, lin * 64, 32, 64);
+          obj[`${tex}|c|${anim}|${i}`] = cortar((5 + i) * 32, lin * 64, 32, 64);
+        }
+      }
+      for (const anim in LOBO_ANIMS.lado) {
+        const [lin, n] = LOBO_ANIMS.lado[anim];
+        for (let i = 0; i < n; i++) {
+          obj[`${tex}|d|${anim}|${i}`] = cortar(320 + i * 64, lin * 32, 64, 32);
+          obj[`${tex}|e|${anim}|${i}`] = cortar(320 + i * 64, (lin + 6) * 32, 64, 32);
+        }
+      }
+      // nomes antigos (cenas, emboscada, fuga): de lado, olhando para a direita
+      obj[tex + '_0'] = obj[`${tex}|d|andar|0`];
+      obj[tex + '_1'] = obj[`${tex}|d|andar|2`];
+    }
+    VA.loboLpc = true;
+  }
 
   // registra tudo no Phaser (chamado pela cena Boot)
   VA.registrarTexturas = function (scene) {

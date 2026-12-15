@@ -19,9 +19,10 @@
   // Quando o Capítulo 2 existir, ele deve ligar VA.estado.flags.capitulo2 = true para destravar.
   X.limite = function () {
     const f = (VA.estado && VA.estado.flags) || {};
-    return f.capitulo2 ? X.MAX : 3;
+    if (f.capitulo3) return X.MAX; // ainda não existe: quando existir, ganha o seu limite aqui
+    return f.capitulo2 ? 6 : 3;
   };
-  X.nomeLimite = () => 'Prólogo: Capítulo 1';
+  X.nomeLimite = () => (((VA.estado && VA.estado.flags) || {}).capitulo2 ? 'Prólogo: Capítulo 2' : 'Prólogo: Capítulo 1');
   X.travado = function () {
     const est = VA.estado;
     return !!est && est.nivel >= X.limite() && est.nivel < X.MAX;
@@ -34,6 +35,30 @@
     if (typeof est.xp !== 'number' || est.xp < 0) est.xp = 0;
   };
 
+  // medalhão do nível em pixel art (canvas 30x30 ampliado 2x): aro de ouro, anel de XP que enche
+  // no sentido do relógio a partir do topo, e a bola azul no meio (o número fica por cima, no HTML)
+  function pintarMedalha(cv, frac, dourado) {
+    if (!cv || !cv.getContext) return;
+    const g = cv.getContext('2d'), N = cv.width, c = (N - 1) / 2;
+    const anel = dourado ? ['#fff0a0', '#f2c040', '#b08010'] : ['#c0ecff', '#4aa8ff', '#1e5ad0'];
+    g.clearRect(0, 0, N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const dx = x - c, dy = y - c, d = Math.sqrt(dx * dx + dy * dy);
+      let ang = Math.atan2(dx, -dy) / (Math.PI * 2); if (ang < 0) ang += 1;
+      const luz = (-dx - dy) / (c * 1.4); // claro em cima à esquerda
+      let cor = null;
+      if (d > 14.6) continue;
+      else if (d > 13.6) cor = '#120a05';
+      else if (d > 11.8) cor = luz > 0.35 ? '#f6d880' : luz < -0.35 ? '#7a5210' : '#c8901a';
+      else if (d > 11) cor = '#120a05';
+      else if (d > 8) cor = ang <= frac && frac > 0 ? (d > 10.2 ? anel[0] : d > 9 ? anel[1] : anel[2]) : (d > 10.2 ? '#141c38' : '#0a1028');
+      else if (d > 7.2) cor = '#120a05';
+      else if (d > 6.3) cor = luz > 0.2 ? '#f6d880' : '#a87010';
+      else cor = luz > 0.45 ? '#8ac8ff' : luz > 0 ? '#3a88e8' : luz > -0.45 ? '#2258c0' : '#163a8a';
+      g.fillStyle = cor; g.fillRect(x, y, 1, 1);
+    }
+  }
+
   // barra de XP no HUD
   X.hud = function () {
     const est = VA.estado;
@@ -44,7 +69,7 @@
     const travado = !max && X.travado();
     const precisa = X.necessario(est.nivel);
     const frac = max || travado ? 1 : est.xp / precisa;
-    el.querySelector('i').style.width = Math.max(0, Math.min(100, frac * 100)) + '%';
+    pintarMedalha(el.querySelector('.xp-medalha'), frac, max || travado);
     el.querySelector('.xp-nivel').textContent = est.nivel;
     el.querySelector('.xp-num').textContent = max ? 'MÁX' : travado ? 'LIMITE' : est.xp + '/' + precisa;
     el.classList.toggle('maximo', max);

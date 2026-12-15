@@ -79,6 +79,8 @@
 
       this.npcs = [];
       def.npcs.forEach((n) => this.criarNpc(n));
+      this.troy = null;
+      if (est.flags && est.flags.troy && !def.semTroy) this.criarTroy(sp.x - 14, sp.y + 4);
       this.player.atacando = false;
       VA.combate.iniciar(this);
       if (VA.xp) VA.xp.iniciar(this);
@@ -132,6 +134,7 @@
 
       VA.ui.hudVisivel(true);
       VA.ui.atualizarHud(est, def.nome);
+      if (VA.grupo) seguro('grupo', () => VA.grupo.iniciar(this));
       VA.historia.aoEntrar(this);
       VA.salvar();
     }
@@ -253,7 +256,7 @@
         this.physics.add.collider(s, this.solidos);
         s.setCollideWorldBounds(true);
       }
-      this.physics.add.collider(this.player, s);
+      s.colPlayer = this.physics.add.collider(this.player, s);
       this.npcs.push(s);
       return s;
     }
@@ -306,7 +309,7 @@
 
     desenharNoite(forcar) {
       // dentro de casa é sempre um pouco escuro, mas de dia a luz das janelas clareia o ambiente
-      const { cor, alpha } = this.def.escuro === 'interno'
+      const { cor, alpha } = this.def.escuro === 'caverna' ? { cor: 0x08040e, alpha: 0.42 } : this.def.escuro === 'interno'
         ? { cor: 0x160a12, alpha: 0.2 + VA.escuridao(VA.estado.min).alpha * 0.4 }
         : VA.escuridao(VA.estado.min);
       if (!forcar && Math.abs(alpha - this.ultimoEscuro) < 0.005) return;
@@ -361,6 +364,7 @@
     // ---------- estamina ----------
     gastarEstamina(n) {
       const est = VA.estado;
+      if (VA.testes && VA.testes.ativo('deusEstamina')) { est.estamina = 100; this.player.exausto = false; return true; }
       if (this.player.exausto || est.estamina < n) { VA.ui.estamina(est.estamina, 100, true, true); return false; }
       est.estamina = Math.max(0, est.estamina - n);
       this.ultimoGasto = this.time.now;
@@ -406,6 +410,47 @@
         speedY: { min: -10, max: -6 }, speedX: { min: 2, max: 6 }, lifespan: 1600, frequency: 700,
         scale: { start: 0.9, end: 0.3 }, alpha: { start: 0.8, end: 0 }, tint: 0xd8d0ff,
       }).setDepth(950000);
+      if (VA.historia.aoDeitar) VA.historia.aoDeitar(this);
+    }
+
+    // ---------- Troy, o cachorro da Celeste: segue o herói no Capítulo 2 ----------
+    criarTroy(x, y) {
+      if (!this.textures.exists('troy_0')) return;
+      this.troy = { img: this.add.image(x, y, 'troy_0').setOrigin(0.5, 1).setDepth(y), x, y, anda: 0, latiu: 0, dir: 'd' };
+    }
+    // quadro do Troy LPC; devolve false se não houver (usa o desenho antigo)
+    quadroTroy(t, anim, i) {
+      const k = `troy|${t.dir}|${anim}|${i}`;
+      if (!this.textures.exists(k)) return false;
+      if (t.img.texture.key !== k) t.img.setTexture(k);
+      t.img.setFlipX(false);
+      return true;
+    }
+    atualizarTroy(dt) {
+      const t = this.troy, p = this.player;
+      if (!t || !t.img.active) return;
+      if (this.cama) { t.img.setVisible(false); return; }
+      t.img.setVisible(true);
+      const atras = { up: [0, 14], down: [0, -10], left: [16, 0], right: [-16, 0] }[p.dir] || [0, 12];
+      const ax = p.x + atras[0], ay = p.y + atras[1];
+      const dx = ax - t.x, dy = ay - t.y, d = Math.hypot(dx, dy);
+      if (d > 4) {
+        const vel = Math.min(260, 40 + d * 4) * dt / 1000;
+        const s = Math.min(1, vel / d);
+        t.x += dx * s; t.y += dy * s;
+        t.anda += dt;
+        t.dir = Math.abs(dx) >= Math.abs(dy) * 0.9 ? (dx < 0 ? 'e' : 'd') : (dy < 0 ? 'c' : 'b');
+        if (!this.quadroTroy(t, vel * 1000 / dt > 90 ? 'correr' : 'andar', Math.floor(t.anda / 90) % 5)) {
+          if (Math.abs(dx) > 1) t.img.setFlipX(dx < 0);
+          t.img.setTexture(Math.floor(t.anda / 110) % 2 ? 'troy_1' : 'troy_0');
+        }
+      } else {
+        t.anda = 0;
+        if (!this.quadroTroy(t, 'andar', 0)) t.img.setTexture('troy_0');
+      }
+      // muito longe (ex.: depois de um teleporte): aparece do lado
+      if (d > 140) { t.x = ax; t.y = ay; }
+      t.img.setPosition(Math.round(t.x), Math.round(t.y)).setDepth(t.y);
     }
     levantar() {
       const p = this.player, cama = this.cama, m = VA.dims(p.charKey);
@@ -508,6 +553,9 @@
       }
 
       seguro('npcs', () => this.atualizarNpcs(t, livre));
+      if (this.troy) seguro('troy', () => this.atualizarTroy(dt));
+      if (VA.grupo) seguro('grupo', () => VA.grupo.atualizar(this, dt, livre));
+      if (VA.historia.atualizar) seguro('historia', () => VA.historia.atualizar(this, dt, livre));
       seguro('combate', () => VA.combate.atualizar(this, dt));
       if (VA.xp) seguro('xp', () => VA.xp.atualizar(this, dt));
       seguro('dica', () => this.atualizarDica(livre));
@@ -549,7 +597,7 @@
       const dirX = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
       const dirY = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
       const correndo = k.SHIFT.isDown && (dirX || dirY) && !p.exausto && !p.agachado && !p.atacando;
-      const vel = p.agachado ? 34 : correndo ? 115 : 72;
+      const vel = (p.agachado ? 34 : correndo ? 115 : 72) * (VA.testes && VA.testes.ativo('deusRapido') ? 2.2 : 1);
       this.atualizarEstamina(dt, correndo);
       if (p.atacando) {
         p.setVelocity(0, 0);

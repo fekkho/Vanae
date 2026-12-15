@@ -7,6 +7,46 @@
   const RECARGA = { corte: 360, impacto: 520, perfurar: 420, distancia: 750 };
   const ALCANCE = { corte: 20, impacto: 20, perfurar: 28, distancia: 170 };
 
+  // dificuldade (Opções do menu). lobo: vida dos lobos · solo: vida das sombras (Capítulo 1, sem grupo)
+  // dano/bonus: força dos golpes dos inimigos · grupo: força dos companheiros
+  const DIFICULDADES = {
+    facil: { lobo: 0.85, solo: 0.8, dano: 0.7, bonus: -2, bonusSolo: -2, grupo: 0.85, recarga: 1.25 },
+    medio: { lobo: 1.3, solo: 1, dano: 1, bonus: 1, bonusSolo: 0, grupo: 0.6, recarga: 1 },
+    dificil: { lobo: 1.7, solo: 1.3, dano: 1.35, bonus: 2, bonusSolo: 2, grupo: 0.45, recarga: 0.8 },
+  };
+  C.dificuldade = () => DIFICULDADES[(VA.opcoes && VA.opcoes.dificuldade) || 'medio'] || DIFICULDADES.medio;
+
+  // o inimigo foge correndo (ex.: quando o chefe cai), para longe de (ox, oy)
+  C.fugir = function (cena, b, ox, oy) {
+    if (b.quebrado) return;
+    b.quebrado = true;
+    b.fugiu = true;
+    b.barra.setVisible(false);
+    if (b.mira) b.mira.destroy();
+    if (b.tintTween) { b.tintTween.stop(); b.tintTween = null; }
+    cena.tweens.getTweensOf(b.img).forEach((tw) => tw.stop());
+    b.img.clearTint().setAngle(0).setScale(b.escala || 1);
+    const dx = b.x - ox, dy = b.y - oy, d = Math.hypot(dx, dy) || 1;
+    const fx = b.x + (dx / d) * 240, fy = b.y + (dy / d) * 240;
+    C.flutuar(cena, b.x, (b.cy || b.y) - 12, '?!', '#e8e0f0');
+    const tex = b.tex || null;
+    const lpc = !!(tex && b.lobo && VA.loboLpc);
+    if (lpc) virarLobo(b, dx, dy); else if (tex) b.img.setFlipX(dx < 0);
+    let t = 0;
+    cena.time.delayedCall(Math.random() * 250, () => {
+      cena.tweens.add({
+        targets: b.img, x: fx, y: fy, duration: 1300, ease: 'Quad.easeIn',
+        onUpdate: () => {
+          t++;
+          if (lpc) quadroLobo(b, 'correr', Math.floor(t / 3) % 5);
+          else if (tex) b.img.setTexture(tex + (Math.floor(t / 5) % 2 ? '_1' : '_0'));
+          b.img.setDepth(b.img.y);
+        },
+      });
+      cena.tweens.add({ targets: b.img, alpha: 0, delay: 900, duration: 400, onComplete: () => b.img.destroy() });
+    });
+  };
+
   C.bonusAtaque = function (it) {
     const c = VA.CLASSES[VA.estado.classe];
     const atr = it.estilo === 'distancia' ? 'DES' : 'FOR';
@@ -32,7 +72,7 @@
   // ---------- números flutuantes ----------
   C.flutuar = function (cena, x, y, txt, cor, grande) {
     const t = cena.add.text(x, y, String(txt), {
-      fontFamily: '"Pixelify Sans", monospace', fontStyle: 'bold', fontSize: grande ? '11px' : '8px',
+      fontFamily: '"Jersey 10", "Pixelify Sans", monospace', fontSize: grande ? '13px' : '10px',
       color: cor || '#ffffff', stroke: '#120a1a', strokeThickness: 3, resolution: 4,
     }).setOrigin(0.5, 1).setDepth(950000);
     cena.tweens.add({ targets: t, y: y - (grande ? 22 : 16), x: x + (Math.random() * 10 - 5), duration: 300, ease: 'Back.easeOut' });
@@ -77,8 +117,9 @@
       scale: { start: 1.2, end: 0 }, alpha: { start: 0.9, end: 0 }, tint: [0x1a0a26, 0x4a2470, 0x8a50c0], emitting: false,
     }).setDepth(900);
     const barra = cena.add.graphics().setDepth(950000).setVisible(false);
+    const pvS = Math.max(1, Math.round((opc.pv || 14) * C.dificuldade().solo));
     const a = {
-      img, x, y, cy: y - 11, raio: 9, pv: opc.pv || 14, pvMax: opc.pv || 14, ca: opc.ca || 11,
+      img, x, y, cy: y - 11, raio: 9, pv: pvS, pvMax: pvS, ca: opc.ca || 11,
       nome: 'Sombra da Névoa', palha, barra, barraAte: 0, inimigo: true, xp: opc.xp || 8,
       vel: opc.vel || 26, dano: opc.dano || '1d4', bonus: 3, fase: Math.random() * 6, proximoGolpe: 0, alerta: opc.alerta || 150,
     };
@@ -86,11 +127,204 @@
     return a;
   };
 
+  // ---------- Lobos da Névoa (Capítulo 2) ----------
+  // Correm até o herói, param, se abaixam (aviso: "!" e tremida) e dão um BOTE em linha reta.
+  // Dá para sair da frente ou se abaixar (Ctrl/C: +2 na CA). Depois do bote, recuam um pouco.
+  C.criarLobo = function (cena, x, y, opc = {}) {
+    const alfa = !!opc.alfa;
+    const tex = alfa ? 'lobo_alfa' : 'lobo';
+    const esc = opc.escala || 1;
+    const img = cena.add.image(x, y, tex + '_0').setOrigin(0.5, 1).setDepth(y).setAlpha(0).setScale(esc);
+    cena.tweens.add({ targets: img, alpha: 1, duration: 400 });
+    const palha = cena.add.particles(0, 0, 'particula', {
+      speed: { min: 20, max: 70 }, angle: { min: 0, max: 360 }, lifespan: { min: 300, max: 700 },
+      scale: { start: 1.2, end: 0 }, alpha: { start: 0.9, end: 0 }, tint: [0x4a2470, 0x8a50c0, 0x6a6a78], emitting: false,
+    }).setDepth(900);
+    const barra = cena.add.graphics().setDepth(950000).setVisible(false);
+    const dif = C.dificuldade();
+    const pvL = Math.max(1, Math.round((opc.pv || 18) * dif.lobo));
+    const a = {
+      img, x, y, cy: y - (alfa ? 12 : 8) * esc, raio: (alfa ? 13 : 10) * esc, pv: pvL, pvMax: pvL, ca: opc.ca || 12,
+      nome: opc.nome || 'Lobo da Névoa', palha, barra, barraAte: 0, inimigo: true, lobo: true, tex, xp: opc.xp || 12,
+      vel: opc.vel || 58, dano: opc.dano || '1d6', bonus: (opc.bonus || 3) + dif.bonus, lider: !!opc.lider, proximoGolpe: cena.time.now + 600 + Math.random() * 900,
+      alerta: opc.alerta || 420, escala: esc, estado: 'perseguir', t: 0, passo: 0, alvoBote: null, textoMorte: 'Libertado!',
+      tPrep: opc.tPrep || 480, tBote: opc.tBote || 300, velBote: opc.velBote || 230,
+    };
+    // chefe (Lobo-Alfa): uiva chamando a matilha, investida com linha de aviso no chão e fúria na metade da vida
+    if (opc.chefe) {
+      a.chefe = true;
+      a.aoUivar = opc.aoUivar;
+      a.proximoUivo = cena.time.now + 8000;
+      a.mira = cena.add.graphics().setDepth(2);
+      a.textoMorte = 'A névoa saiu!';
+    }
+    cena.alvos.push(a);
+    return a;
+  };
+
+  // comportamento só do chefe; devolve true quando ele está uivando (não anda)
+  function chefe(cena, a, dt) {
+    const agora = cena.time.now;
+    if (!a.fase2 && a.pv <= a.pvMax / 2) {
+      a.fase2 = true;
+      a.vel *= 1.35; a.tPrep = 520; a.velBote = 360;
+      C.flutuar(cena, a.x, a.cy - 22, 'FÚRIA!', '#ff4a5a', true);
+      cena.cameras.main.shake(300, 0.0018);
+      a.estado = 'uivar'; a.t = 0; a.uivou = false;
+    }
+    if (a.estado === 'perseguir' && agora > a.proximoUivo) { a.estado = 'uivar'; a.t = 0; a.uivou = false; }
+    if (a.estado === 'preparar') {
+      // linha vermelha no chão: o caminho da investida
+      const bx = a.alvoBote.x - a.x, by = a.alvoBote.y - a.y, bd = Math.hypot(bx, by) || 1;
+      const alcance = (a.velBote * a.tBote) / 1000;
+      a.mira.clear();
+      a.mira.lineStyle(10, 0xff3040, 0.18 + 0.25 * Math.min(1, a.t / a.tPrep));
+      a.mira.lineBetween(a.x, a.y - 3, a.x + (bx / bd) * alcance, a.y - 3 + (by / bd) * alcance);
+    } else a.mira.clear();
+    if (a.estado !== 'uivar') return false;
+    a.img.setTint(0xc080ff);
+    a.img.x = a.x;
+    // ergue a cabeça, segura o uivo e abaixa de novo
+    quadroLobo(a, 'uivar', a.t < 900 ? Math.min(3, Math.floor(a.t / 110)) : Math.max(0, 3 - Math.floor((a.t - 900) / 90)));
+    if (!a.uivou && a.t > 300) {
+      a.uivou = true;
+      C.flutuar(cena, a.x, a.cy - 24, 'AUUUUUU!', '#c8a0ff', true);
+      cena.cameras.main.shake(450, 0.0015);
+      a.palha.explode(24, a.x, a.cy);
+      if (a.aoUivar) a.aoUivar(cena, a);
+    }
+    if (a.t > 1200) {
+      a.img.clearTint();
+      a.estado = 'perseguir'; a.t = 0;
+      a.proximoUivo = agora + (a.fase2 ? 9000 : 13000);
+      a.proximoGolpe = agora + 600;
+    }
+    return true;
+  }
+
+  // ---------- quadros do lobo LPC (4 direções; ver montarLobos em arte.js) ----------
+  // vira o lobo para (fx, fy): de lado quando o movimento é mais horizontal, senão frente/costas
+  function virarLobo(a, fx, fy) {
+    if (Math.abs(fx) < 0.01 && Math.abs(fy) < 0.01) return;
+    a.dirLobo = Math.abs(fx) >= Math.abs(fy) * 0.9 ? (fx < 0 ? 'e' : 'd') : (fy < 0 ? 'c' : 'b');
+  }
+  function quadroLobo(a, anim, i) {
+    if (!VA.loboLpc || !a.img.active) return false;
+    const k = `${a.tex}|${a.dirLobo || 'd'}|${anim}|${i}`;
+    if (!a.img.scene.textures.exists(k)) return false;
+    if (a.img.texture.key !== k) a.img.setTexture(k);
+    a.img.setFlipX(false);
+    return true;
+  }
+  C.quadroLobo = quadroLobo;
+
+  // o corpo do lobo (as patas e as laterais) cabe nesse ponto sem encostar em tile sólido?
+  function livreParaLobo(cena, a, x, y) {
+    if (!cena.layer) return true;
+    const lx = 6 * (a.escala || 1), ly = 3 * (a.escala || 1);
+    const pontos = [[x - lx, y - 1], [x + lx, y - 1], [x, y - ly - 2], [x - lx, y - ly - 2], [x + lx, y - ly - 2]];
+    for (const [px, py] of pontos) {
+      const t = cena.layer.getTileAtWorldXY(px, py);
+      if (!t || t.collides) return false;
+    }
+    // objetos sólidos (cercas, paliçadas, barris...): o lobo também não atravessa.
+    // Caixa inteira dos pés do lobo, não pontos: uma cerca tem só 4 px e passaria entre eles
+    const x0 = x - lx, x1 = x + lx, y0 = y - ly - 2, y1 = y - 1;
+    for (const z of cena.solidos || []) {
+      const b = z.body;
+      if (b && x1 > b.x && x0 < b.x + b.width && y1 > b.y && y0 < b.y + b.height) return false;
+    }
+    return true;
+  }
+
+  function moverLobo(cena, a, dt, livre) {
+    const p = cena.player, agora = cena.time.now;
+    a.img.setDepth(a.y);
+    if (!livre) return;
+    const dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+    let mx = 0, my = 0, vel = a.vel;
+    a.t += dt;
+    if (a.chefe && chefe(cena, a, dt)) return;
+    if (a.estado === 'perseguir') {
+      if (d < a.alerta) {
+        // chega até ~30 px e dá voltas devagar em volta do herói
+        if (d > 34) { mx = dx / d; my = dy / d; }
+        else { mx = -dy / d * 0.5; my = dx / d * 0.5; vel = a.vel * 0.6; }
+        if (d < (a.chefe ? 90 : 52) && agora > a.proximoGolpe) {
+          a.estado = 'preparar'; a.t = 0;
+          a.alvoBote = { x: p.x, y: p.y };
+          C.flutuar(cena, a.x, a.cy - 14, '!', '#ff6a7a', true);
+          a.img.setTint(0xd8a0ff);
+        }
+      }
+    } else if (a.estado === 'preparar') {
+      // se abaixa e treme: é o aviso do bote
+      a.img.x = a.x + (Math.random() < 0.5 ? -1 : 1);
+      a.img.setScale(1.08 * a.escala, 0.86 * a.escala);
+      if (a.t > a.tPrep) {
+        a.estado = 'bote'; a.t = 0; a.mordeu = false;
+        a.img.clearTint(); a.img.setScale(a.escala);
+        const bx = a.alvoBote.x - a.x, by = a.alvoBote.y - a.y, bd = Math.hypot(bx, by) || 1;
+        a.boteDir = { x: bx / bd, y: by / bd };
+      }
+    } else if (a.estado === 'bote') {
+      mx = a.boteDir.x; my = a.boteDir.y; vel = a.velBote;
+      if (!a.mordeu && d < 15) { a.mordeu = true; golpeInimigo(cena, a); }
+      if (a.t > a.tBote) { a.estado = 'recuar'; a.t = 0; a.proximoGolpe = agora + (1700 + Math.random() * 1100) * C.dificuldade().recarga; }
+    } else if (a.estado === 'recuar') {
+      mx = -dx / d; my = -dy / d; vel = a.vel * 0.7;
+      if (a.t > 420) { a.estado = 'perseguir'; a.t = 0; }
+    }
+    // não se amontoam
+    for (const b of cena.alvos) {
+      if (b === a || !b.inimigo || b.quebrado) continue;
+      const ex = a.x - b.x, ey = a.y - b.y, e = Math.hypot(ex, ey) || 0.01;
+      if (e < 18) { mx += (ex / e) * (18 - e) / 9; my += (ey / e) * (18 - e) / 9; }
+    }
+    if (mx || my) {
+      const s = (vel * dt) / 1000;
+      // não entra em parede/rocha/água: tenta andar nos dois eixos, senão só em um; o bote para na parede
+      const nx = Phaser.Math.Clamp(a.x + mx * s, 8, cena.W - 8), ny = Phaser.Math.Clamp(a.y + my * s, 16, cena.H - 4);
+      if (livreParaLobo(cena, a, nx, ny)) { a.x = nx; a.y = ny; }
+      else if (livreParaLobo(cena, a, nx, a.y)) a.x = nx;
+      else if (livreParaLobo(cena, a, a.x, ny)) a.y = ny;
+      else if (a.estado === 'bote') { a.estado = 'recuar'; a.t = 0; a.proximoGolpe = agora + 1400 * C.dificuldade().recarga; }
+      if (a.estado !== 'preparar') a.img.x = a.x;
+      a.img.y = a.y; a.cy = a.y - (a.tex === 'lobo_alfa' ? 12 : 8) * a.escala;
+      a.passo += dt * (vel / 60);
+      if (VA.loboLpc) {
+        // no bote morde na direção do salto; recuando continua de cara para o herói
+        if (a.estado === 'bote') { virarLobo(a, a.boteDir.x, a.boteDir.y); quadroLobo(a, 'morder', Math.min(4, Math.floor((a.t / a.tBote) * 5))); }
+        else {
+          if (a.estado === 'recuar') virarLobo(a, dx, dy); else virarLobo(a, mx, my);
+          quadroLobo(a, vel > a.vel * 1.05 ? 'correr' : 'andar', Math.floor(a.passo / 90) % 5);
+        }
+      } else {
+        if (Math.abs(mx) > 0.05) a.img.setFlipX(mx < 0);
+        a.img.setTexture(a.tex + (Math.floor(a.passo / 120) % 2 ? '_1' : '_0'));
+      }
+      if (a.barra.visible) desenharBarra(a);
+    } else if (VA.loboLpc) {
+      // parado: de cara para o herói; preparando o bote, já de boca aberta
+      virarLobo(a, a.estado === 'preparar' && a.alvoBote ? a.alvoBote.x - a.x : dx, a.estado === 'preparar' && a.alvoBote ? a.alvoBote.y - a.y : dy);
+      quadroLobo(a, a.estado === 'preparar' ? 'morder' : 'andar', a.estado === 'preparar' ? 1 : 0);
+    } else a.img.setTexture(a.tex + '_0');
+  }
+
+  // dano vindo de fora do ataque do herói (ex.: os companheiros na fogueira)
+  C.ferir = function (cena, a, dano, cor) {
+    if (a.quebrado) return;
+    a.pv = Math.max(0, a.pv - dano);
+    C.flutuar(cena, a.x, a.cy - 10, dano, cor || '#ffd080');
+    reagir(cena, a, false);
+  };
+
   function moverInimigos(cena, dt) {
     const livre = !VA.ui.ocupado && !cena.travado && !cena.saindo;
     const p = cena.player;
     for (const a of cena.alvos) {
       if (!a.inimigo || a.quebrado) continue;
+      if (a.lobo) { moverLobo(cena, a, dt, livre); continue; }
       a.fase += dt / 300;
       a.img.y = a.y + Math.sin(a.fase) * 1.5;
       a.img.setDepth(a.y);
@@ -124,27 +358,36 @@
     const c = VA.CLASSES[est.classe];
     // agachado fica mais difícil de acertar (+2 na CA)
     const ca = 10 + (c ? c.at.DES : 0) + (cena.player.agachado ? 2 : 0);
+    const dif = C.dificuldade();
     const d20 = VA.dados.d(20);
-    const total = d20 + a.bonus;
+    // os lobos já têm o bônus da dificuldade; as sombras ganham aqui
+    const total = d20 + a.bonus + (a.lobo ? 0 : dif.bonusSolo);
     cena.tweens.add({ targets: a.img, scaleX: 1.25, scaleY: 0.85, duration: 90, yoyo: true });
     if (d20 !== 20 && total < ca) {
       C.flutuarNoJogador('Esquivou', '#9a8fae');
       C.log(`${a.nome}: d20(${d20}) +${a.bonus} = ${total} vs CA ${ca} → errou`);
       return;
     }
+    if (VA.testes && VA.testes.ativo('deus')) {
+      C.flutuarNoJogador('Deus', '#f2d48a');
+      C.log(`${a.nome}: d20(${d20}) +${a.bonus} = ${total} vs CA ${ca} → acertou, mas o modo deus está ligado`);
+      return;
+    }
     const r = VA.dados.rolar(a.dano);
-    est.pv = Math.max(0, est.pv - r.total);
-    C.flutuarNoJogador('-' + r.total, '#ff6a7a');
-    C.log(`${a.nome}: d20(${d20}) +${a.bonus} = ${total} vs CA ${ca} → ${r.texto} = ${r.total} de dano`);
+    const dano = Math.max(1, Math.round(r.total * dif.dano));
+    est.pv = Math.max(0, est.pv - dano);
+    C.flutuarNoJogador('-' + dano, '#ff6a7a');
+    C.log(`${a.nome}: d20(${d20}) = ${total} vs CA ${ca} → ${r.texto}${dif.dano !== 1 ? ' (dificuldade)' : ''} = ${dano} de dano`);
     const p = cena.player;
     p.setTintFill(0xff4a5a);
     cena.time.delayedCall(90, () => p.active && p.clearTint());
-    cena.cameras.main.shake(120, 0.003);
+    if (!a.lobo) cena.cameras.main.shake(120, 0.003); // nas lutas contra lobos a tela não treme (atrapalha)
     VA.ui.atualizarHud(est, cena.def.nome);
     if (est.pv <= 0 && VA.historia.desmaio) VA.historia.desmaio(cena);
   }
 
   function desenharBarra(a) {
+    if (a.chefe) return; // o chefe usa a barra grande no topo da tela
     const g = a.barra;
     g.clear();
     const w = 20, x = a.x - w / 2, y = a.cy - 28;
@@ -360,7 +603,8 @@
 
   // ---------- rolagem: d20 + bônus vs CA ----------
   function acertar(cena, a, it) {
-    const d20 = VA.dados.d(20);
+    const golpeDeus = VA.testes && VA.testes.ativo('deusGolpe');
+    const d20 = golpeDeus ? 20 : VA.dados.d(20);
     const bonus = C.bonusAtaque(it);
     const total = d20 + bonus;
     const [critMin, mult] = it.crit || [20, 2];
@@ -379,6 +623,7 @@
     let dano = 0;
     const partes = [];
     for (let i = 0; i < (critico ? mult : 1); i++) { const r = VA.dados.rolar(it.dano); dano += r.total; partes.push(r.texto); }
+    if (golpeDeus) { dano = Math.max(dano, a.pv); partes.push('modo deus'); }
     a.pv = Math.max(0, a.pv - dano);
     C.flutuar(cena, a.x, a.cy - 10, critico ? dano + '!' : dano, critico ? '#ffd54a' : '#ffffff', critico);
     C.log(`${it.nome}: ${rolagem} → ${partes.join(' + ')} = ${dano}${critico ? ` (CRÍTICO ×${mult})` : ''}`);
@@ -416,9 +661,33 @@
     if (a.inimigo) {
       a.palha.explode(30, a.x, a.cy);
       a.barra.setVisible(false);
-      C.flutuar(cena, a.x, a.cy - 16, 'Dissipada!', '#c77dff', true);
-      C.log(`${a.nome} se desfez em fumaça.`);
-      cena.tweens.add({ targets: a.img, alpha: 0, scaleY: 0.2, duration: 400, onComplete: () => a.img.destroy() });
+      C.flutuar(cena, a.x, a.cy - 16, a.textoMorte || 'Dissipada!', '#c77dff', true);
+      if (a.lobo) {
+        // a névoa sai do corpo e o lobo cai, livre (some devagar)
+        C.log(`${a.nome}: a névoa saiu do corpo dele.`);
+        if (a.mira) a.mira.destroy();
+        cena.tweens.getTweensOf(a.img).forEach((tw) => tw.stop());
+        if (a.tintTween) { a.tintTween.stop(); a.tintTween = null; }
+        a.img.clearTint().setScale(a.escala || 1).setAngle(0);
+        if (VA.loboLpc) {
+          // deita de lado (o quadro de lado deita melhor que o de frente)
+          if (a.dirLobo === 'b' || a.dirLobo === 'c' || !a.dirLobo) a.dirLobo = cena.player.x < a.x ? 'e' : 'd';
+          for (let i = 0; i < 4; i++) cena.time.delayedCall(i * 110, () => quadroLobo(a, 'cair', i));
+        } else {
+          a.img.setTexture(a.tex + '_0');
+          cena.tweens.add({ targets: a.img, angle: a.img.flipX ? -90 : 90, y: a.y - 2, duration: 300, ease: 'Quad.easeIn' });
+        }
+        cena.tweens.add({ targets: a.img, alpha: 0, delay: 1600, duration: 900, onComplete: () => a.img.destroy() });
+        const fumaca = cena.add.particles(a.x, a.cy, 'particula', {
+          speedY: { min: -40, max: -15 }, speedX: { min: -10, max: 10 }, lifespan: { min: 700, max: 1300 },
+          scale: { start: 1.4, end: 0 }, alpha: { start: 0.8, end: 0 }, tint: [0x4a2470, 0x8a50c0, 0xc8a0ff], frequency: 40,
+        }).setDepth(a.y + 1);
+        cena.time.delayedCall(700, () => fumaca.stop());
+        cena.time.delayedCall(2200, () => fumaca.destroy());
+      } else {
+        C.log(`${a.nome} se desfez em fumaça.`);
+        cena.tweens.add({ targets: a.img, alpha: 0, scaleY: 0.2, duration: 400, onComplete: () => a.img.destroy() });
+      }
       if (VA.xp && a.xp) VA.xp.soltar(cena, a.x, a.cy, a.xp);
       if (VA.historia.inimigoDerrotado) VA.historia.inimigoDerrotado(cena, a);
       return;

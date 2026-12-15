@@ -183,11 +183,51 @@
     el.classList.add('visivel');
   };
 
+  // ---------- barras em pixel art (vida e estamina) ----------
+  // desenhadas num canvas de 98x10 ampliado 2x: moldura de ouro com contorno escuro, losango na ponta de fora
+  // e o líquido em 4 faixas de cor (brilho, cor, sombra, fundo). A vida usa o mesmo desenho espelhado no CSS.
+  const PALETAS = {
+    vida: { c: ['#ffa088', '#e8402c', '#b02418', '#6a100a'], vazio: ['#3a120c', '#240806'] },
+    estamina: { c: ['#fff4a8', '#f2c030', '#c88a10', '#7a4a08'], vazio: ['#3a2a0a', '#221806'] },
+    exausto: { c: ['#ffc898', '#e86030', '#a83018', '#601408'], vazio: ['#3a1a0a', '#221006'] },
+  };
+  ui.pintarBarra = function (cv, frac, nome) {
+    if (!cv || !cv.getContext) return;
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height, pal = PALETAS[nome] || PALETAS.estamina;
+    const px = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+    g.clearRect(0, 0, W, H);
+    const bw = W - 4; // corpo da barra; o losango fica nos últimos pixels
+    // contorno escuro com os cantos cortados
+    px(1, 0, bw - 2, H, '#120a05'); px(0, 1, bw, H - 2, '#120a05');
+    // moldura de ouro: friso claro em cima, sombra embaixo
+    px(1, 1, bw - 2, H - 2, '#b88418'); px(2, 1, bw - 4, 1, '#f6d880'); px(2, H - 2, bw - 4, 1, '#6a4a10');
+    // poço escuro onde fica o líquido
+    px(2, 2, bw - 4, H - 4, '#120a05');
+    const fx = 3, fy = 3, fw = bw - 6, fh = H - 6;
+    const n = Math.round(Math.max(0, Math.min(1, frac)) * fw);
+    // parte vazia
+    px(fx, fy, fw, fh, pal.vazio[1]); px(fx, fy, fw, 1, '#0a0503');
+    if (n < fw) px(fx + n, fy + fh - 1, fw - n, 1, pal.vazio[0]);
+    // líquido em faixas
+    if (n > 0) {
+      for (let r = 0; r < fh; r++) px(fx, fy + r, n, 1, pal.c[Math.min(3, Math.round(r * 3 / (fh - 1)))]);
+      // divisões a cada 8 px, como gomos
+      for (let x = fx + 8; x < fx + n - 1; x += 8) px(x, fy + 1, 1, fh - 1, pal.c[2]);
+      // ponta do líquido um pouco mais clara
+      if (n > 1) px(fx + n - 1, fy, 1, fh - 1, pal.c[0]);
+    }
+    // losango de ouro na ponta de fora
+    const cx = W - 5, cy = Math.floor(H / 2);
+    for (let r = -4; r <= 4; r++) { const h = 4 - Math.abs(r); px(cx - h, cy + r, 2 * h + 1, 1, '#120a05'); }
+    for (let r = -3; r <= 3; r++) { const h = 3 - Math.abs(r); px(cx - h, cy + r, 2 * h + 1, 1, r < 0 ? '#f6d880' : r === 0 ? '#e0a830' : '#a87010'); }
+    px(cx - 1, cy - 1, 1, 1, '#fff6c8');
+  };
+
   // barra de estamina (perto da barra de itens)
   ui.estamina = function (v, max, exausto, negado) {
     const el = $('estamina');
     if (!el) return;
-    el.querySelector('i').style.width = Math.max(0, Math.min(100, (v / max) * 100)) + '%';
+    ui.pintarBarra(el.querySelector('canvas'), v / max, exausto ? 'exausto' : 'estamina');
     el.classList.toggle('exausto', !!exausto);
     el.classList.toggle('cheia', v >= max);
     if (negado) { el.classList.remove('negado'); void el.offsetWidth; el.classList.add('negado'); }
@@ -201,6 +241,16 @@
     $('hud-ouro').textContent = est.ouro;
     $('hud-pv').textContent = est.pv + '/' + est.pvMax;
     $('hud-nome').textContent = est.nome;
+    // barra de vida (ao lado da bola do nível): treme quando perde vida, pisca quando está baixa
+    const vida = $('vida');
+    if (vida) {
+      const frac = Math.max(0, Math.min(1, est.pv / est.pvMax));
+      ui.pintarBarra(vida.querySelector('canvas'), frac, 'vida');
+      $('vida-num').textContent = est.pv + '/' + est.pvMax;
+      vida.classList.toggle('baixa', frac <= 0.3);
+      if (ui.pvMostrado !== undefined && est.pv < ui.pvMostrado) { vida.classList.remove('ferido'); void vida.offsetWidth; vida.classList.add('ferido'); }
+      ui.pvMostrado = est.pv;
+    }
   };
 
   // o grito: "VANAE" sete vezes
@@ -226,6 +276,36 @@
     el.classList.add('oculto');
     el.classList.remove('flash');
     el.innerHTML = '';
+  };
+
+  // barra de vida de chefe, no topo da tela. ui.chefe(null) esconde.
+  ui.chefe = function (a) {
+    let el = $('chefe');
+    if (!a) { if (el) el.classList.add('oculto'); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'chefe';
+      el.innerHTML = '<span id="chefe-nome"></span><div class="chefe-barra"><i id="chefe-vida"></i><b id="chefe-rastro"></b></div>';
+      document.body.appendChild(el);
+    }
+    el.classList.remove('oculto');
+    el.classList.toggle('furia', !!a.fase2);
+    $('chefe-nome').textContent = a.nome;
+    const pct = Math.max(0, (a.pv / a.pvMax) * 100) + '%';
+    $('chefe-vida').style.width = pct;
+    $('chefe-rastro').style.width = pct;
+  };
+
+  // aviso curto no topo da tela (ex.: "Nova página no Diário"); vários se empilham
+  ui.aviso = function (texto) {
+    let caixa = $('avisos');
+    if (!caixa) { caixa = document.createElement('div'); caixa.id = 'avisos'; document.body.appendChild(caixa); }
+    const a = document.createElement('div');
+    a.className = 'aviso';
+    a.textContent = texto;
+    caixa.appendChild(a);
+    setTimeout(() => a.classList.add('sai'), 3200);
+    setTimeout(() => a.remove(), 3700);
   };
 
   // cartão preto de capítulo. `noEscuro` roda enquanto a tela está preta.

@@ -1,6 +1,6 @@
-# VANAE — o jogo (pré-alpha v0.0.2)
+# VANAE — o jogo (pré-alpha v0.0.3)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Pré-alpha v0.0.2 · notas".
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Pré-alpha v0.0.3 · notas".
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -62,4 +62,3 @@ Se a pasta tiver uma folha LPC (`.png`), ela tem prioridade sobre os `.zip` do P
 3. Inventário e as peças de ouro, prata e cobre.
 4. Arte própria: substituir os sprites gerados por desenhos do grupo.
 5. Co-op online para jogar com os amigos.
-   

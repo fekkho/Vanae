@@ -452,6 +452,231 @@
     linha(g, 14, 7, 19, 3, MAD2); R(g, '#e8e0c8', 19, 2, 2, 2);
   });
 
+  // ---------- floresta (Capítulo 2: Estrada da Floresta) ----------
+  // pinheiro em camadas, mais escuro que as árvores da cidade
+  const pinheiro = (v) => obj(30, 52, (g) => {
+    R(g, '#4a2e1a', 13, 40, 5, 11); R(g, '#5e3a20', 14, 40, 2, 11); R(g, '#3a2414', 10, 50, 11, 2);
+    const cores = [['#1c3a26', '#24503a', '#2e6444'], ['#1e3622', '#284c2c', '#346038']][v];
+    [[44, 14], [34, 12], [24, 10], [14, 7]].forEach(([base, meia], i) => {
+      for (let y = 0; y < 13; y++) {
+        const w = Math.round((meia * (y + 2)) / 14);
+        R(g, cores[0], 15 - w, base - 13 + y, w * 2 + 1, 1);
+        if (w > 1) R(g, cores[1], 15 - w + 1, base - 13 + y, w, 1);
+        if (w > 2 && y % 3 !== 2) R(g, cores[2], 15 - Math.round(w / 2), base - 13 + y, Math.max(1, Math.round(w / 2)), 1);
+      }
+      if (i < 3) for (let x = 15 - meia + 2; x < 15 + meia - 1; x += 3) R(g, '#12261a', x, base - 1, 2, 1);
+    });
+    R(g, cores[2], 14, 0, 2, 3);
+  });
+  // fogueira: lenha cruzada, pedras em volta; a chama é desenhada só na versão acesa
+  const fogueira = (acesa) => obj(24, 22, (g) => {
+    [[2, 15], [5, 19], [11, 20], [17, 19], [20, 15], [6, 12], [17, 12]].forEach(([x, y]) => { R(g, '#6a6a70', x, y, 4, 3); R(g, '#8a8a92', x, y, 3, 1); });
+    linha(g, 6, 18, 17, 13, '#5a3a22'); linha(g, 6, 13, 17, 18, '#4a2e1a'); linha(g, 7, 19, 18, 14, '#3a2414');
+    if (!acesa) { R(g, '#2a2a2a', 9, 14, 6, 3); R(g, '#4a4a4a', 10, 15, 2, 1); return; }
+    R(g, '#c83a1a', 7, 9, 10, 7); R(g, '#e86a1a', 8, 6, 8, 8); R(g, '#f8a828', 9, 4, 6, 8); R(g, '#ffe070', 10, 7, 4, 6);
+    R(g, '#f8a828', 11, 1, 2, 4); R(g, '#e86a1a', 7, 4, 2, 3); R(g, '#e86a1a', 15, 3, 2, 3); R(g, '#fff6c0', 11, 10, 2, 3);
+  });
+  // barraca de lona
+  const barraca = (cor) => obj(36, 28, (g) => {
+    for (let y = 0; y < 24; y++) { const w = Math.round(y * 0.72); R(g, tom(cor, 0.85), 17 - w, 2 + y, w, 1); R(g, cor, 18, 2 + y, w, 1); }
+    R(g, '#2a1a10', 15, 12, 6, 14); R(g, tom(cor, 0.6), 17, 12, 1, 14);
+    R(g, MAD3, 17, 0, 2, 4); R(g, '#3a2414', 0, 26, 36, 2);
+    linha(g, 1, 26, 0, 27, MAD); linha(g, 34, 26, 35, 27, MAD);
+  });
+  // tronco para sentar
+  const tronco = () => obj(28, 12, (g) => {
+    R(g, '#5a3a22', 2, 2, 24, 8); R(g, '#7a5232', 2, 2, 24, 2); R(g, '#3a2414', 2, 9, 24, 1);
+    elipse(g, 3, 6, 2, 4, '#c8a070'); elipse(g, 3, 6, 1, 2, '#9a7448'); R(g, '#3a2414', 10, 4, 6, 1); R(g, '#3a2414', 18, 6, 4, 1);
+  });
+  // carroça quebrada do caçador
+  const carroca = () => obj(48, 30, (g) => {
+    R(g, MAD3, 4, 8, 36, 12); R(g, MAD, 5, 9, 34, 9); for (let x = 8; x < 38; x += 7) R(g, MAD3, x, 9, 1, 9);
+    R(g, MAD2, 4, 8, 36, 2);
+    linha(g, 38, 18, 47, 24, MAD3); // lança partida
+    circulo(g, 10, 22, 6, '#3a2414'); circulo(g, 10, 22, 4, MAD); R(g, '#3a2414', 9, 17, 2, 10); R(g, '#3a2414', 5, 21, 10, 2);
+    // roda solta, caída de lado
+    elipse(g, 34, 26, 7, 3, '#3a2414'); elipse(g, 34, 26, 5, 2, MAD);
+    // sacos e pele rasgada
+    R(g, '#c8b088', 12, 3, 8, 6); R(g, '#a89068', 12, 7, 8, 2); R(g, '#8a6a4a', 22, 4, 10, 5); R(g, '#6a4a2a', 24, 5, 2, 3);
+    [[16, 12], [26, 14], [31, 11]].forEach(([x, y]) => linha(g, x, y, x + 3, y + 4, '#d8d0c0'));
+  });
+  // placa de estrada com seta
+  const placaEstrada = (txt, seta) => obj(44, 24, (g) => {
+    R(g, MAD3, 20, 10, 4, 14);
+    const x0 = seta === '>' ? 2 : 4;
+    R(g, MAD3, x0, 1, 38, 12); R(g, MAD, x0 + 1, 2, 36, 10); R(g, MAD2, x0 + 1, 2, 36, 1);
+    if (seta === '>') { R(g, MAD3, 40, 3, 2, 8); R(g, MAD, 39, 4, 2, 6); R(g, MAD3, 42, 5, 1, 4); }
+    else { R(g, MAD3, 2, 3, 2, 8); R(g, MAD, 3, 4, 2, 6); R(g, MAD3, 1, 5, 1, 4); }
+    VA.desenho.textoPixel(g, txt, 22, 4, '#ffe08a');
+  });
+  // pedra com musgo e arbusto
+  const pedra = () => obj(18, 12, (g) => { elipse(g, 9, 7, 8, 5, '#6a6a72'); elipse(g, 8, 6, 6, 3, '#8a8a94'); R(g, '#3a6a2a', 4, 3, 5, 2); R(g, '#4a8a3a', 5, 3, 3, 1); });
+  const arbusto = () => obj(20, 14, (g) => { circulo(g, 6, 8, 5, '#24503a'); circulo(g, 13, 8, 6, '#2a5a30'); circulo(g, 10, 5, 4, '#36763c'); R(g, '#c03040', 8, 6); R(g, '#c03040', 14, 9); });
+  // saco de dormir
+  const sacoDormir = (cor) => obj(14, 26, (g) => { R(g, tom(cor, 0.7), 1, 1, 12, 24); R(g, cor, 2, 2, 10, 22); R(g, '#e8e0d0', 3, 2, 8, 5); R(g, tom(cor, 0.8), 2, 12, 10, 1); });
+
+  // ---------- Riverwood ----------
+  // torre de pedra da Laysa: alta, com janelas acesas, telhado cônico e uma luneta no topo
+  const torreLaysa = () => obj(52, 104, (g) => {
+    const P = '#7a7a84', P2 = '#5a5a64', P3 = '#9a9aa4';
+    R(g, P2, 8, 30, 36, 72); R(g, P, 10, 30, 32, 72);
+    for (let y = 32; y < 100; y += 6) for (let x = 10 + ((y / 6) % 2) * 4; x < 42; x += 8) { R(g, P2, x, y, 1, 6); R(g, P3, x + 1, y, 6, 1); }
+    R(g, P2, 10, 30, 32, 1);
+    // telhado cônico
+    for (let y = 0; y < 30; y++) { const w = Math.round((y + 2) * 0.82); R(g, y % 4 === 0 ? '#2a3a5a' : '#3a4a6a', 26 - w, y, w * 2, 1); }
+    R(g, '#2a3a5a', 4, 28, 44, 3); R(g, '#d8b048', 25, 0, 2, 3);
+    // luneta saindo pela janela de cima
+    R(g, '#3a2a1a', 20, 36, 12, 10); R(g, '#f2d27a', 21, 37, 10, 8); linha(g, 30, 40, 46, 33, '#c8a050'); R(g, '#d8b048', 45, 32, 3, 3);
+    // janelas com luz
+    [[14, 58], [30, 70]].forEach(([x, y]) => { R(g, '#3a2a1a', x, y, 8, 10); R(g, '#f2d27a', x + 1, y + 1, 6, 8); R(g, '#3a2a1a', x + 4, y + 1, 1, 8); });
+    // porta em arco
+    R(g, '#3a2414', 19, 82, 14, 20); R(g, MAD, 21, 84, 10, 18); for (let y = 0; y < 3; y++) R(g, '#3a2414', 20 + y, 81 - y, 12 - y * 2, 1);
+    R(g, OURO, 29, 92); R(g, P2, 6, 100, 40, 3);
+    // runas gravadas em volta da porta
+    [[15, 86], [36, 86], [15, 94], [36, 94]].forEach(([x, y]) => { R(g, '#40e0d0', x, y, 1, 3); R(g, '#40e0d0', x - 1, y + 1, 3, 1); });
+  });
+  // poço de pedra com telhadinho
+  const poco = () => obj(28, 34, (g) => {
+    R(g, MAD3, 4, 6, 2, 20); R(g, MAD3, 22, 6, 2, 20);
+    // telhadinho de duas águas: estreito em cima (cumeeira), largo embaixo (beiral)
+    for (let y = 0; y < 7; y++) { const k = 6 - y; R(g, y % 2 ? '#8a3a2a' : '#9a4a32', 1 + k, y, 26 - k * 2, 1); }
+    R(g, '#6a2a1e', 1, 6, 26, 1); R(g, '#b8644a', 7, 0, 14, 1);
+    R(g, MAD, 6, 12, 16, 2); R(g, '#c8b088', 13, 13, 1, 8); R(g, MAD2, 11, 20, 5, 4);
+    elipse(g, 14, 27, 12, 5, '#6a6a72'); elipse(g, 14, 26, 10, 3, '#1a2a3a'); R(g, '#8a8a94', 2, 27, 24, 6); R(g, '#6a6a72', 2, 31, 24, 2);
+    for (let x = 4; x < 26; x += 6) R(g, '#5a5a64', x, 27, 1, 6);
+  });
+  // erva-da-lua: brilha azul-claro
+  const ervaLua = () => obj(14, 14, (g) => {
+    [[3, 12, 6, 4], [7, 13, 7, 2], [10, 12, 12, 5]].forEach(([x0, y0, x1, y1]) => linha(g, x0, y0, x1, y1, '#3a7a5a'));
+    [[6, 4], [7, 2], [12, 5]].forEach(([x, y]) => { circulo(g, x, y, 2, '#a8f0ff'); R(g, '#ffffff', x, y); });
+    R(g, '#2a5a3a', 4, 12, 8, 2);
+  });
+  // barquinho a remo (no rio, perto da doca)
+  const barco = () => obj(36, 16, (g) => {
+    for (let y = 0; y < 8; y++) R(g, y < 2 ? MAD2 : MAD, 2 + y, 6 + y, 32 - y * 2, 1);
+    R(g, MAD3, 2, 6, 32, 1); R(g, MAD3, 12, 7, 2, 6); R(g, MAD3, 22, 7, 2, 6);
+    linha(g, 6, 2, 16, 11, '#c8a070'); R(g, '#e8e0d0', 26, 3, 3, 3);
+  });
+
+  // ---------- Toca do Alfa ----------
+  const estalagmite = (v) => obj(v ? 18 : 14, v ? 30 : 22, (g) => {
+    const w = v ? 18 : 14, h = v ? 30 : 22;
+    for (let y = 0; y < h; y++) { const l = Math.round((y + 1) * (w / 2) / h); R(g, '#3a3644', w / 2 - l, y, l, 1); R(g, '#4e4a5a', w / 2, y, l, 1); R(g, '#5e5a6a', w / 2, y, 1, 1); }
+    R(g, '#24202a', 0, h - 2, w, 2);
+  });
+  // cristal de névoa: roxo, brilha
+  const cristalNevoa = () => obj(16, 22, (g) => {
+    [[3, 10, 4, 12], [7, 2, 5, 20], [11, 8, 4, 14]].forEach(([x, y, w, h]) => {
+      for (let k = 0; k < h; k++) { const ww = k < 3 ? Math.max(1, Math.round(w * (k + 1) / 3)) : w; R(g, '#6a3a9a', x + (w - ww) / 2, y + k, ww, 1); }
+      R(g, '#c8a0ff', x + 1, y + 3, 1, h - 5); R(g, '#e8d0ff', x + 1, y + 3);
+    });
+    R(g, '#2a2630', 1, 20, 14, 2);
+  });
+  // altar de pedra com a vela negra (chama roxa) e marcas de mão
+  const velaNegra = (acesa) => obj(30, 30, (g) => {
+    R(g, '#2a2630', 2, 16, 26, 14); R(g, '#3a3644', 3, 16, 24, 3); R(g, '#1a161e', 2, 28, 26, 2);
+    [[6, 21], [20, 22]].forEach(([x, y]) => { R(g, '#0a0608', x, y, 4, 4); R(g, '#0a0608', x, y - 2, 1, 2); R(g, '#0a0608', x + 2, y - 3, 1, 3); });
+    R(g, '#0e0a10', 12, 6, 6, 11); R(g, '#2a2430', 12, 6, 1, 11); R(g, '#0e0a10', 11, 15, 8, 2); // a vela
+    if (!acesa) { R(g, '#6a6a72', 14, 2, 1, 3); R(g, '#8a8a92', 15, 0, 1, 2); return; }
+    R(g, '#6a20a0', 13, 0, 4, 6); R(g, '#a050e0', 14, 1, 2, 4); R(g, '#e8c0ff', 14, 3, 1, 2);
+  });
+  // o espírito da Dama: mulher de névoa, de vestido longo, com uma coroa de galhos secos
+  const damaEspirito = () => obj(24, 44, (g) => {
+    // coroa de galhos (marrom-acinzentado, galhos tortos para cima)
+    const GALHO = '#b09070', GALHO2 = '#e0c8a0'; // galho seco, claro para aparecer no escuro
+    [[6, 8, 4, 1], [9, 7, 8, 0], [12, 6, 12, 0], [15, 7, 16, 1], [18, 8, 20, 2]].forEach(([x0, y0, x1, y1]) => linha(g, x0, y0 + 2, x1, y1, GALHO));
+    R(g, GALHO2, 4, 2); R(g, GALHO2, 20, 3); R(g, GALHO2, 12, 0); R(g, GALHO, 7, 9, 11, 2); R(g, GALHO2, 7, 9, 11, 1);
+    // rosto e cabelo de névoa
+    circulo(g, 12, 13, 4, '#b898e0'); R(g, '#e8d8ff', 10, 13, 1, 1); R(g, '#e8d8ff', 14, 13, 1, 1);
+    R(g, '#8a60c0', 7, 12, 2, 10); R(g, '#8a60c0', 16, 12, 2, 10);
+    // vestido que vira fumaça embaixo
+    for (let y = 17; y < 44; y++) {
+      const w = Math.round(3 + (y - 17) * 0.36);
+      for (let x = -w; x <= w; x++) {
+        if (y > 36 && (x + y) % 3 === 0) continue;
+        R(g, Math.abs(x) > w - 2 ? '#7a50b0' : y % 6 < 3 ? '#a080d8' : '#9670cc', 12 + x, y);
+      }
+    }
+    R(g, '#c8b0f0', 12, 18, 1, 16);
+  });
+  // mochila rasgada de um caçador
+  const mochila = () => obj(16, 13, (g) => {
+    R(g, '#6a4a2a', 2, 3, 12, 10); R(g, '#7e5a34', 3, 3, 10, 2); R(g, '#4a3018', 2, 12, 12, 1);
+    R(g, '#5a3a20', 4, 5, 8, 3); R(g, '#c8a050', 7, 6, 2, 1);
+    R(g, '#3a2414', 0, 6, 2, 1); R(g, '#3a2414', 14, 7, 2, 1); // alças soltas
+    R(g, '#2a1a10', 10, 9, 3, 3); R(g, '#e8d8a0', 11, 10, 1, 1); // rasgo com algo brilhando
+    R(g, '#4a3018', 5, 1, 6, 2);
+  });
+  const ossos = () => obj(18, 8, (g) => {
+    linha(g, 1, 6, 12, 2, '#d8d0c0'); R(g, '#e8e0d0', 0, 5, 2, 2); R(g, '#e8e0d0', 11, 1, 2, 2);
+    circulo(g, 14, 5, 2, '#d8d0c0'); R(g, '#2a2630', 13, 5); R(g, '#2a2630', 15, 5);
+  });
+  // cogumelos que brilham azul-esverdeado no escuro
+  const cogumelosLuz = () => obj(16, 12, (g) => {
+    [[3, 6, 3], [8, 3, 4], [12, 7, 2]].forEach(([x, y, r]) => {
+      R(g, '#c8e8e0', x, y + r - 1, 1, 11 - y - r); // talo
+      for (let k = 0; k < r; k++) R(g, k === 0 ? '#e0fff8' : '#5ad8c8', x - k - 1, y + k, k * 2 + 3, 1); // chapéu
+      R(g, '#2a9a90', x - r, y + r - 1, r * 2 + 1, 1);
+      R(g, '#ffffff', x - 1, y + 1);
+    });
+    R(g, '#2a2630', 0, 11, 16, 1);
+  });
+  // poça d'água escura no chão da caverna (com reflexo roxo)
+  const pocaCaverna = () => obj(30, 12, (g) => {
+    elipse(g, 15, 6, 14, 5, '#3a3444'); elipse(g, 15, 6, 12, 4, '#1a2030'); elipse(g, 14, 5, 9, 2, '#22283a');
+    R(g, '#8a70c0', 8, 4, 4, 1); R(g, '#5a6a90', 18, 7, 5, 1); R(g, '#c8b0ff', 9, 4);
+  });
+  // pedregulho: pedras soltas caídas do teto
+  const pedregulho = () => obj(22, 12, (g) => {
+    [[2, 6, 6, 5], [7, 3, 8, 8], [14, 6, 6, 5], [11, 8, 4, 3]].forEach(([x, y, w, h]) => {
+      R(g, '#3e3848', x, y, w, h); R(g, '#5a5266', x + 1, y, w - 2, 1); R(g, '#6a6278', x + 1, y, 1, 1); R(g, '#24202a', x, y + h - 1, w, 1);
+    });
+  });
+  // marcas de garra no chão
+  const garras = () => obj(16, 10, (g) => {
+    [[2, 1], [6, 0], [10, 1]].forEach(([x, y]) => { linha(g, x, y, x + 4, y + 8, '#3a3240'); linha(g, x + 1, y, x + 5, y + 8, '#7a7088'); });
+  });
+  // monte de ossos com crânio de animal (presas da matilha)
+  const monteOssos = () => obj(26, 12, (g) => {
+    linha(g, 1, 10, 14, 6, '#c8c0b0'); linha(g, 6, 11, 20, 8, '#d8d0c0'); linha(g, 10, 4, 22, 10, '#b8b0a0');
+    [[1, 10], [14, 6], [6, 11], [20, 8], [10, 4], [22, 10]].forEach(([x, y]) => R(g, '#e8e0d0', x - 1, y - 1, 2, 2));
+    // crânio comprido (de cervo)
+    R(g, '#e0d8c8', 13, 2, 7, 4); R(g, '#e0d8c8', 19, 3, 4, 2); R(g, '#2a2630', 15, 3, 1, 1); R(g, '#2a2630', 21, 4, 1, 1);
+    linha(g, 14, 2, 11, 0, '#c8c0b0'); linha(g, 18, 2, 20, 0, '#c8c0b0');
+  });
+  // teia de aranha num canto
+  const teia = () => obj(16, 16, (g) => {
+    const C = 'rgba(220,220,235,0.55)';
+    [[0, 0, 15, 15], [0, 0, 15, 6], [0, 0, 6, 15], [0, 0, 15, 0], [0, 0, 0, 15]].forEach(([a, b, c2, d]) => linha(g, a, b, c2, d, C));
+    [4, 8, 12].forEach((k) => { linha(g, k, 0, 0, k, C); linha(g, k, Math.round(k * 0.4), Math.round(k * 0.4), k, C); });
+  }, true);
+
+  // ---------- animais de 4 patas (vista de lado, olhando para a direita; espelha para a esquerda) ----------
+  // quadro 0/1 = passos alternados. c = { corpo, escuro, claro, barriga, olho, brilho, orelha: 'caida'|'pontuda', juba }
+  function quadrupede(c, quadro, grande) {
+    const w = grande ? 30 : 22, h = grande ? 21 : 16, k = grande ? 1.35 : 1;
+    return obj(w, h, (g) => {
+      const S = (x, y, ww, hh, cor) => R(g, cor, Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(ww * k)), Math.max(1, Math.round(hh * k)));
+      // pernas (as de trás mais escuras)
+      const passo = quadro ? 1 : -1;
+      [[5, -passo, c.escuro], [14, passo, c.escuro], [7, passo, c.corpo], [16, -passo, c.corpo]].forEach(([x, d, cor]) => S(x + d, 11, 2, 4, cor));
+      // corpo, dorso e barriga
+      S(4, 6, 14, 6, c.corpo); S(5, 6, 12, 1, c.claro); S(6, 10, 10, 2, c.barriga);
+      if (c.juba) { S(13, 4, 5, 7, c.escuro); S(14, 4, 3, 1, c.claro); }
+      // rabo
+      if (quadro) { S(1, 4, 3, 2, c.corpo); S(0, 3, 2, 2, c.claro); } else { S(1, 5, 3, 2, c.corpo); S(0, 5, 2, 2, c.claro); }
+      // cabeça e focinho
+      S(16, 3, 5, 5, c.corpo); S(20, 5, 2, 3, c.corpo); S(21, 5, 1, 1, '#1a1220'); S(17, 7, 4, 1, c.barriga);
+      if (c.orelha === 'pontuda') { S(16, 0, 2, 3, c.escuro); S(19, 1, 1, 2, c.escuro); }
+      else { S(15, 3, 2, 4, c.escuro); }
+      S(19, 4, 1, 1, c.olho);
+      if (c.brilho) S(20, 4, 1, 1, c.brilho);
+    });
+  }
+  const TROY = { corpo: '#a8743a', escuro: '#6a4220', claro: '#d8a868', barriga: '#f0e0c0', olho: '#1a1220', orelha: 'caida' };
+  const LOBO = { corpo: '#6a6a78', escuro: '#3a3a48', claro: '#9a9aa8', barriga: '#b8b8c4', olho: '#c070ff', brilho: '#f0d0ff', orelha: 'pontuda' };
+  const ALFA = { corpo: '#3a3444', escuro: '#1a1624', claro: '#6a5a7a', barriga: '#7a6a8a', olho: '#e080ff', brilho: '#ffffff', orelha: 'pontuda', juba: true };
+
   // ---------- saída da taverna: capacho e seta ----------
   const tapetePorta = () => obj(34, 12, (g) => {
     R(g, '#6a1420', 1, 1, 32, 10); R(g, '#a02a3a', 2, 2, 30, 8);
@@ -471,6 +696,20 @@
   VA.moveis = function () {
     const o = {
       tapete_porta: tapetePorta(), seta_saida: setaSaida(),
+      troy_0: quadrupede(TROY, 0), troy_1: quadrupede(TROY, 1),
+      lobo_0: quadrupede(LOBO, 0), lobo_1: quadrupede(LOBO, 1),
+      lobo_alfa_0: quadrupede(ALFA, 0, true), lobo_alfa_1: quadrupede(ALFA, 1, true),
+      pinheiro0: pinheiro(0), pinheiro1: pinheiro(1), fogueira: fogueira(true), fogueira_apagada: fogueira(false),
+      barraca_verde: barraca('#5a7a4a'), barraca_creme: barraca('#c8b890'), tronco: tronco(), carroca: carroca(),
+      placa_riverwood: placaEstrada('RIVERWOOD', '>'), placa_tryburg: placaEstrada('TRYBURG', '<'),
+      torre_laysa: torreLaysa(), poco: poco(), erva_lua: ervaLua(), barco: barco(),
+      placa_toca: placaEstrada('TOCA', '>'),
+      estalagmite0: estalagmite(0), estalagmite1: estalagmite(1), cristal_nevoa: cristalNevoa(),
+      vela_negra: velaNegra(true), vela_apagada: velaNegra(false), ossos: ossos(),
+      dama_espirito: damaEspirito(), mochila: mochila(),
+      cogumelos_luz: cogumelosLuz(), poca_caverna: pocaCaverna(), pedregulho: pedregulho(), garras: garras(),
+      monte_ossos: monteOssos(), teia: teia(),
+      pedra: pedra(), arbusto: arbusto(), saco_vermelho: sacoDormir('#8a2a2a'), saco_azul: sacoDormir('#2a4a7a'),
       escada: escada(), escada_desce: escadaDesce(), janela: janela(), arandela: arandela(), vaso: vaso(),
       mapa_parede: mapaParede(), mesa_dados: mesaDados(), cabeca_dragao: cabecaDragao(), quadro_dama: quadroDama(),
       tapete_vermelho: tapete('#7a1e2e', '#c8a050'), tapete_azul: tapete('#2a3a6a', '#c8c0b0'), tapete_verde: tapete('#2a4a2a', '#a08050'),

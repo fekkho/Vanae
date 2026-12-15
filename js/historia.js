@@ -19,12 +19,13 @@
     tutorial: 'Treine com o Mestre Hálvar no Campo de Treinamento (ao lado da taverna)',
     tutEspantalho: 'Treino: acerte o espantalho da baia da esquerda 3 vezes',
     tutSombra: 'Treino: entre na baia de invocação e derrote a Sombra',
-    fim: 'Descanse — Prólogo: Capítulo 2 chega em breve',
+    fim: 'Durma no seu quarto: ao amanhecer, o grupo parte para Riverwood',
   };
   // personagens que estão na taverna = heróis que o jogador não escolheu
   const companheiros = () => Object.keys(VA.CLASSES).filter((c) => c !== VA.estado.classe);
   function objetivoAtual() {
     const f = fl();
+    if (f.capitulo2 && H.objetivoCap2) return H.objetivoCap2();
     // depois do Capítulo 1, o treino de combate é obrigatório
     if (f.cap1 && !f.tutorialFeito) {
       const noTreino = VA.cena && VA.cena.mapaId === 'treino';
@@ -51,6 +52,7 @@
     const f = fl();
     const c = VA.CLASSES[classe];
     const chave = 'falou_' + classe;
+    if (f.capitulo2 && H.falaCap2) return H.falaCap2(classe);
     if (f.sombras) return VA.ui.falar([F(classe, c.curto, sorteio(POS_NEVOA[classe]))]);
     if (f[chave]) return VA.ui.falar([F(classe, c.curto, sorteio(depois))]);
     await VA.ui.falar(primeira.map((t) => (typeof t === 'string' ? F(classe, c.curto, t) : t)));
@@ -127,7 +129,20 @@
   // Criaturas que o livro de invocação pode chamar: só as que você já enfrentou na história.
   const INVOCAVEIS = [
     { id: 'sombra', nome: 'Sombra da Névoa', libera: (f) => f.sombras, criar: (cena, x, y) => VA.combate.criarSombra(cena, x, y, { pv: 14, alerta: 520, vel: 26, xp: 4 }) },
-    { id: 'lobo', nome: 'Lobo da Névoa', libera: () => false, onde: 'Prólogo: Capítulo 2' },
+    // lobos: liberados depois do ataque da matilha na estrada (Capítulo 2); o Alfa, depois de vencê-lo na Toca
+    { id: 'lobo', nome: 'Lobo da Névoa', art: 'o ', libera: (f) => f.cap2 || f.c2 >= 5, onde: 'Prólogo: Capítulo 2',
+      criar: (cena, x, y) => VA.combate.criarLobo(cena, x, y, { pv: 16, alerta: 520, xp: 6 }) },
+    { id: 'alfa', nome: 'Lobo-Alfa', art: 'o ', unico: true, libera: (f) => f.cap2 || f.c2 >= 9, onde: 'Prólogo: Capítulo 2',
+      criar: (cena, x, y) => VA.combate.criarLobo(cena, x, y, {
+        alfa: true, chefe: true, escala: 1.25, pv: 120, ca: 13, dano: '1d8+1', bonus: 4, xp: 30, vel: 60, alerta: 520,
+        tPrep: 720, tBote: 420, velBote: 290, nome: 'Lobo-Alfa (invocação)',
+        // uiva e chama um lobo de fumaça, no máximo dois de cada vez
+        aoUivar: (c) => {
+          if (c.alvos.filter((b) => b.inimigo && !b.quebrado && !b.chefe).length >= 2) return;
+          const l = VA.combate.criarLobo(c, CIRCULO.x + (Math.random() < 0.5 ? -50 : 50), CIRCULO.y + 20, { pv: 12, alerta: 520, xp: 3 });
+          l.invocado = true;
+        },
+      }) },
     { id: 'guardiao', nome: 'Guardião de Pedra', libera: () => false, onde: 'Prólogo: Capítulo 3' },
   ];
   const CIRCULO = { x: 344, y: 150 };
@@ -136,7 +151,7 @@
     'Bem-vindo ao Campo de Treinamento, {nome}. Aqui ninguém morre. No máximo, sai com o orgulho ferido.',
     'Escolha uma arma na barra com as teclas 1 a 8, ou com a rodinha do mouse. O clique ataca na direção do cursor.',
     'Cada golpe rola um d20 + o seu bônus contra a CA do alvo. Tirou 20? Crítico, dano dobrado ou mais. Tirou 1? ...Acontece.',
-    'Golpes corpo a corpo, correr e pular gastam estamina: a barra verde em cima dos seus itens. Cansou? Respira um pouco.',
+    'Golpes corpo a corpo, correr e pular gastam estamina: a barra amarela em cima dos seus itens, à direita. Cansou? Respira um pouco.',
     'Agora a esquiva: aperte Ctrl ou C para se abaixar. Abaixado, você vira um alvo menor e se esquiva melhor: os golpes inimigos erram bem mais (+2 na sua CA). Quando errarem, vai aparecer "Esquivou".',
     'Mas abaixado ninguém ataca. Esquive, levante com Ctrl ou C de novo e golpeie. Esquivar e contra-atacar: é assim que se vence uma luta.',
     'Poções e comida também vão na barra. Selecione e clique para usar quando o PV estiver baixo.',
@@ -151,6 +166,7 @@
       a.quebrado = true;
       a.palha.explode(20, a.x, a.cy);
       a.barra.setVisible(false);
+      if (a.mira) a.mira.destroy(); // linha de aviso do bote do Alfa
       cena.tweens.add({ targets: a.img, alpha: 0, duration: 300, onComplete: () => a.img.destroy() });
     });
   }
@@ -235,8 +251,9 @@
 
   H.falas = {
     // ---------- Taverna do Youssef ----------
-    youssef: async () => {
+    youssef: async (cena) => {
       const f = fl();
+      if (f.capitulo2 && H.youssefCap2) return H.youssefCap2(cena);
       if (f.sombras && !f.cap1) return H.revelacao();
       if (f.cap1) return VA.ui.falar([F('youssef', 'Youssef', sorteio([
         'Vai dormir, {nome}. Riverwood é longe, e a Laysa não gosta de visita cansada.',
@@ -349,7 +366,7 @@
       const ativos = vivos(cena).length;
       const op = [];
       INVOCAVEIS.forEach((inim) => {
-        if (inim.libera(f)) { op.push({ t: `Invocar ${inim.nome}`, v: inim.id + ':1' }); op.push({ t: `Invocar 3× ${inim.nome}`, v: inim.id + ':3' }); }
+        if (inim.libera(f)) { op.push({ t: `Invocar ${inim.nome}`, v: inim.id + ':1' }); if (!inim.unico) op.push({ t: `Invocar 3× ${inim.nome}`, v: inim.id + ':3' }); }
         else op.push({ t: `??? — página em branco (${inim.onde || 'continue a história'})`, v: 'bloq' });
       });
       if (ativos) op.push({ t: `Dissipar as invocações (${ativos})`, v: 'dissipar' });
@@ -362,9 +379,10 @@
       const [id, q] = v.split(':');
       const inim = INVOCAVEIS.find((i) => i.id === id);
       if (ativos + +q > 6) return VA.ui.falar(['O círculo já está cheio demais. Derrote ou dissipe as criaturas antes.']);
+      if (inim.unico && vivos(cena).some((a) => a.chefe)) return VA.ui.falar(['O Lobo-Alfa já está no círculo. Um de cada vez!']);
       // o livro só prepara a magia: as criaturas aparecem quando você pisar dentro da baia
       prepararInvocacao(cena, inim, +q);
-      await VA.ui.falar([`O círculo de runas começa a brilhar. Entre na baia de invocação para chamar ${+q > 1 ? q + '× ' : 'a '}${inim.nome}.`]);
+      await VA.ui.falar([`O círculo de runas começa a brilhar. Entre na baia de invocação para chamar ${+q > 1 ? q + '× ' : inim.art || 'a '}${inim.nome}.`]);
     },
     cristal_cura: () => VA.ui.falar(['Um cristal verde, morno ao toque. Fique dentro do círculo em volta dele para se curar.']),
     placa_espantalho: () => VA.ui.falar(['BAIA DOS ESPANTALHOS', 'Bata à vontade. Eles se remendam sozinhos.', '"Quebrou? Remenda." — Youssef']),
@@ -554,7 +572,8 @@
     VA.salvar();
   }
 
-  H.inimigoDerrotado = function (cena) {
+  H.inimigoDerrotado = function (cena, a) {
+    if (H.inimigoDerrotadoCap2 && H.inimigoDerrotadoCap2(cena, a)) return;
     if (cena.mapaId === 'treino') { if (emTutorial()) fimTutorial(cena); return; }
     if (!cena.lutando) return;
     if (cena.alvos.some((a) => a.inimigo && !a.quebrado)) return;
@@ -646,13 +665,14 @@
     const cam = cena.cameras.main;
     await new Promise((r) => { cam.once('camerafadeoutcomplete', r); cam.fade(1200, 0, 0, 0, true); });
     await VA.esperar(400);
-    await VA.ui.cartao('Fim do Capítulo 1', 'Prólogo: Capítulo 2 — Os Lobos de Riverwood · em breve');
+    await VA.ui.cartao('Fim do Capítulo 1', 'A seguir: Prólogo: Capítulo 2 — Os Lobos de Riverwood');
     cena.reiniciarNoLugar();
   };
 
   // PV chegou a zero: acorda na taverna
   H.desmaio = async function (cena) {
     if (cena.mapaId === 'treino') return H.desmaioTreino(cena);
+    if (H.desmaioCap2 && H.desmaioCap2(cena)) return;
     if (cena.desmaiando) return;
     cena.desmaiando = true;
     cena.lutando = false;
@@ -668,6 +688,7 @@
   H.aoEntrar = async function (cena) {
     const f = fl();
     VA.ui.objetivo(objetivoAtual());
+    if (f.capitulo2 && H.aoEntrarCap2 && await H.aoEntrarCap2(cena)) return;
     if (cena.mapaId === 'tryburg' && f.tremor && !f.grito) {
       // o corpo de Jack no mastro + aura do vazio
       cena.jack = cena.add.image(541, 320, 'char_jack', 0).setOrigin(0.5, 1).setTint(0xb8a0c8).setDepth(345);
@@ -754,7 +775,14 @@
     }
   };
 
+  // ferramentas para o capítulo 2 (capitulo2.js)
+  H.F = F;
+  H.companheiros = companheiros;
+  H.objetivoAtual = objetivoAtual;
+  H.INSTRUTOR = INSTRUTOR;
+
   H.evento = function (cena, id) {
+    if (H.eventoCap2 && H.eventoCap2(cena, id)) return;
     if (id === 'cura') return H.cura(cena);
     if (id === 'campo_invocacao') return H.campoInvocacao(cena);
     if (id === 'grito') H.grito(cena);

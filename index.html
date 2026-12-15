@@ -7,10 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <!-- Cinzel (a fonte do VANAE) vem da pasta fontes/; as outras do Google Fonts -->
   <link rel="preload" href="fontes/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;600;700&family=Jersey+10&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+  <!-- aviso para quem abre no celular ou tablet, na tela inicial (main.js mostra só nesses aparelhos) -->
+  <div id="aviso-mobile" class="aviso-mobile oculto" role="alertdialog" aria-labelledby="aviso-mobile-titulo">
+    <button id="aviso-mobile-fechar" class="aviso-mobile-x" aria-label="Fechar aviso">✕</button>
+    <b id="aviso-mobile-titulo">🖱️ ⌨️ Conecte um mouse e um teclado</b>
+    <span>Conecte um mouse e um teclado no seu dispositivo. Ainda estamos desenvolvendo os controles para celular e para controle de videogame.</span>
+    <i>Obrigado pela compreensão!</i>
+  </div>
   <div id="jogo"></div>
 
   <!-- TELA INICIAL -->
@@ -26,10 +33,18 @@
           <p class="lema">Um jogo baseado em uma mesa de RPG</p>
         </div>
       </div>
+      <!-- menu principal -->
       <nav id="menu-nav">
+        <button id="btn-historia"><span>História <small>Singleplayer e co-op</small></span></button>
+        <button id="btn-multi" disabled title="Ainda não disponível"><span>Multiplayer <small>Em breve</small></span></button>
+        <button id="btn-opcoes"><span>Opções <small>Controles, sons e jogo</small></span></button>
+      </nav>
+      <!-- submenu História -->
+      <nav id="menu-historia" class="oculto">
         <button id="btn-continuar"><canvas id="continuar-retrato" width="48" height="66"></canvas><span>Continuar <small></small></span></button>
-        <button id="btn-novo"><span>Novo jogo</span></button>
-        <button id="btn-mapa"><span>Mapa de Vanae</span></button>
+        <button id="btn-novo"><span>Singleplayer <small>Novo jogo</small></span></button>
+        <button id="btn-coop" disabled title="Ainda não disponível"><span>Co-op <small>Em breve</small></span></button>
+        <button id="btn-hist-voltar" class="voltar"><span>Voltar</span></button>
       </nav>
       <aside class="apoio">
         <span class="apoio-icone">🪙</span>
@@ -38,7 +53,7 @@
           <span>Fale com o Felipe no Discord: <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Abrir perfil</a></span>
         </div>
       </aside>
-      <footer><button class="versao" id="btn-notas" title="Notas da versão">Pré-alpha v0.0.2</button> · Prólogo: Capítulo 1 — A Névoa sobre Tryburg</footer>
+      <footer><button class="versao" id="btn-notas" title="Notas da versão">Pré-alpha v0.0.3</button> · Prólogo: Capítulos 1 e 2</footer>
       <!-- notas da versão: sempre comparando com a versão anterior -->
       <aside id="notas" class="notas">
         <header>
@@ -46,11 +61,86 @@
           <button id="notas-fechar" title="Fechar">✕</button>
         </header>
         <div class="notas-abas">
-          <button data-v="v002" class="ativa">v0.0.2</button>
+          <button data-v="v003" class="ativa">v0.0.3</button>
+          <button data-v="v002">v0.0.2</button>
           <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="notas-corpo" data-v="v002">
+        <div class="notas-corpo" data-v="v003">
+          <h3>Pré-alpha v0.0.3</h3>
+          <p class="notas-data">Lançada em 14 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v0.0.2</p>
+          <h4>Novo: Prólogo: Capítulo 2, "Os Lobos de Riverwood"</h4>
+          <ul>
+            <li><b>O Capítulo 2 inteiro:</b> depois do treino, durma no seu quarto. Ao amanhecer, o grupo parte de Tryburg para Riverwood. São quatro partes: a manhã na taverna, a Estrada da Floresta, Riverwood e a Toca do Alfa.</li>
+            <li><b>O que veio antes:</b> de manhã, o Youssef conta a história do mundo: os deuses do norte, Hugnir, a Corte da Mão Negra, Vanae e a dama de vermelho. Cada parte aparece numa tela cheia, com ilustração.</li>
+            <li><b>Diário de Lore:</b> aba nova no menu (<kbd>Esc</kbd>), com as páginas da história que você já descobriu, separadas em Mundo, Grupo e Lugares. Cada página tem ilustração em pixel art.</li>
+            <li><b>Troy entrou no grupo:</b> o cachorro da Celeste agora te segue pelo mapa.</li>
+            <li><b>Lojinha do Youssef:</b> poções, pão, carne e hidromel para a estrada antes de partir.</li>
+            <li><b>Estrada da Floresta:</b> mapa novo de mata de pinheiros, com riacho, carroça abandonada, placas e uma clareira para acampar.</li>
+            <li><b>A caçadora Bruna:</b> encurralada por lobos no meio da estrada. Salve ela e ganhe poção, carne e a primeira página sobre os lobos.</li>
+            <li><b>Lobos da Névoa:</b> inimigo novo, mais esperto que as Sombras. Eles rodeiam você e, antes do bote, se abaixam e tremem com um "!". Saia da frente. Quando caem, a névoa sai deles e eles ficam livres.</li>
+            <li><b>A fogueira:</b> à noite, cada herói conta uma história que nunca contou (o rubi, o bracelete, a Freya, o primeiro navio e o berrante), e cada uma vira página no Diário. No fim, você conta a sua.</li>
+            <li><b>Defesa do acampamento:</b> de madrugada os lobos atacam em três ondas, e na última vem o Lobo Grande da Névoa. Perto de você, o grupo ajuda a bater.</li>
+            <li><b>Riverwood:</b> vila nova na beira do rio, com praça de pedra, poço, doca, ferreiro e a torre de pedra da Laysa. Ela lê o medalhão e conta o que tem nos papéis da Isadora.</li>
+            <li><b>Personagens novos:</b> a Laysa, a curandeira Nana, a Rosa e o pequeno Pipo, além do pescador e do ferreiro.</li>
+            <li><b>Missões dos moradores:</b> colha as três ervas-da-lua para a Nana e resgate o Pipo dos lobos na mata. As duas dão ouro e XP.</li>
+            <li><b>A Toca do Alfa:</b> caverna nova na montanha, com cristais roxos que brilham, estalagmites e uma emboscada numa câmara lateral.</li>
+            <li><b>Primeiro chefe: o Lobo-Alfa.</b> Ele uiva chamando a matilha, mostra uma linha vermelha no chão antes da investida e entra em fúria na metade da vida: fica mais rápido e avisa menos.</li>
+            <li><b>Barra de vida de chefe</b> no topo da tela, que fica vermelha na fúria.</li>
+            <li><b>Final do Capítulo 2:</b> a Dama, a vela negra, a joia de sangue e alguém de capuz observando da mata. Depois do final, você pode continuar explorando.</li>
+            <li><b>O grupo anda com você:</b> na estrada para Riverwood e dentro da Toca, os companheiros vêm atrás de você, espalhados e cada um no seu ritmo. Quando você para, eles se ajeitam em volta.</li>
+            <li><b>O grupo luta junto:</b> cada um escolhe um lobo, cerca pelos lados e ataca com a sua arma (espada, tridente, machado, martelo), e o Jack atira de longe com a pistola. Eles também ajudam contra o Lobo-Alfa.</li>
+            <li><b>As barracas:</b> depois das histórias na fogueira, cada um vai para a sua barraca e um, sorteado, fica de vigia. Quando os lobos chegam, todos saem das barracas para lutar.</li>
+            <li><b>Os lobos fogem:</b> quando o líder da matilha cai, os lobos que sobraram saem correndo para a mata.</li>
+            <li><b>O grupo em Riverwood:</b> cada um fica num canto que combina com ele (o Jack na doca, o Tokinho no ferreiro…). Fale com alguém para pedir ajuda nas missões, e ele vai junto com você. Quando você fala com a Laysa, todos vão para perto dela.</li>
+            <li><b>Dificuldade</b> na aba Opções: Fácil, Médio e Difícil. Muda a vida e a força dos inimigos e a força do grupo.</li>
+            <li><b>Aba "História"</b> no menu (<kbd>Esc</kbd>): volte para 18 momentos da história, do começo do Capítulo 1 ao fim do Capítulo 2, e jogue de novo dali. Seu herói, ouro e itens continuam. Clique duas vezes para confirmar.</li>
+            <li><b>Modo deus</b> na aba História, para testar: Invencível, Estamina infinita, Golpe que mata e Andar rápido. Ligado, aparece "MODO DEUS" no topo da tela.</li>
+            <li><b>Avisos na tela:</b> mensagens curtas no topo quando você encontra ou ganha alguma coisa.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Limite de nível:</b> sobe de 3 para 6 no Capítulo 2.</li>
+            <li>O fim do Capítulo 1 agora diz que o Capítulo 2 vem em seguida, e o objetivo pede para dormir no quarto.</li>
+            <li>Se o PV zerar numa luta contra lobos, você não volta para a taverna: os lobos recuam, você levanta com metade do PV e a luta recomeça ali mesmo.</li>
+            <li>A tela inicial mostra "Prólogo: Capítulos 1 e 2".</li>
+            <li>Na manhã do Capítulo 2 você anda livre pelo salão: a conversa do Youssef só começa quando você chega perto do grupo.</li>
+            <li>No acampamento, a tarde passa e o céu escurece antes de o texto falar do anoitecer, e a roda da fogueira já é de noite.</li>
+            <li>Em Riverwood, você já pode andar enquanto o grupo vai para os seus cantos.</li>
+            <li>Quando o Alfa cai, a câmera vai até ele e a Dama aparece no meio da tela.</li>
+            <li>O telhado do poço de Riverwood estava de ponta-cabeça.</li>
+            <li>Na luta contra o Alfa, o grupo não fica mais na frente dele (antes ele sumia atrás dos companheiros).</li>
+            <li>Nas lutas contra lobos a tela não treme mais quando você leva dano.</li>
+            <li>Os lobos (e o Alfa) não entram mais nas paredes durante o bote: batem na rocha e recuam.</li>
+            <li>Lobos com sprite novo no estilo LPC: andam, correm e mordem em 4 direções, o Alfa ergue a cabeça para uivar e eles deitam ao ser libertados. O Alfa agora é um lobo preto sólido de olhos roxos, que se destaca no chão da Toca.</li>
+            <li>Tela inicial nova: <b>História</b> (Continuar, Singleplayer e Co-op em breve), <b>Multiplayer</b> (em breve) e <b>Opções</b>, que abre Controles, Sons e Opções sem precisar entrar no jogo.</li>
+            <li>Menu do jogo (<kbd>Esc</kbd>) reorganizado:
+              <ul>
+                <li>A Jornada mostra a missão principal e as missões secundárias ativas, com o progresso de cada uma.</li>
+                <li>O Continuar ficou verde, e os botões abaixo dele são Mapa, Trocar herói e Sair.</li>
+                <li>A aba História virou uma linha do tempo, com o progresso da história e os capítulos recolhidos. Você abre o capítulo que quiser.</li>
+                <li>O modo deus foi para Opções, numa caixa que vem fechada.</li>
+                <li>Nova opção <b>Esconder a HUD</b>, em Opções: some com vida, objetivo, relógio, itens, rolagens e avisos, deixando só o jogo na tela. Os diálogos continuam aparecendo.</li>
+                <li>O VANAE ficou centralizado e a versão foi para o canto inferior direito.</li>
+              </ul>
+            </li>
+            <li>Barras novas em cima da barra de itens, desenhadas em pixel art como o resto do jogo: <b>vida</b> à esquerda, com os pontos em cima (pisca quando está baixa), o <b>medalhão do nível</b> no centro com o anel de experiência em volta e a <b>estamina</b> à direita, do mesmo tamanho da vida.</li>
+            <li>Campo de Treinamento: o Livro das Criaturas agora invoca o <b>Lobo da Névoa</b> (1 ou 3) e o <b>Lobo-Alfa</b>, com barra de chefe e uivo que chama lobos. Eles liberam conforme você enfrenta cada um no Capítulo 2.</li>
+            <li>Lobos não atravessam mais cercas, barris e outros objetos sólidos.</li>
+            <li>No celular ou tablet, a tela inicial avisa para conectar mouse e teclado (os controles de toque e de videogame ainda estão em desenvolvimento).</li>
+            <li>Tela inicial: o botão escolhido cresce a partir do centro, com uma espadinha em pixel de cada lado;.</li>
+            <li>Fonte nova nos números (relógio, vida, ouro, dano): o 2, o 3, o 5 e o 8 não se confundem mais.</li>
+            <li>O Troy foi redesenhado: um cachorrinho caramelo de olhões, língua de fora e coleira vermelha, que anda em 4 direções seguindo você.</li>
+            <li>A Toca do Alfa ficou maior e mais bonita: arena bem mais larga, chão com lajes e musgo, paredes de rocha com relevo, cogumelos que brilham, poças, pedras caídas, marcas de garra, ossos e teias.</li>
+            <li>A câmara lateral da Toca mostra a mochila do caçador e os lobos deitados que parecem montes de ossos.</li>
+            <li>O espírito da Dama agora tem a coroa de galhos secos.</li>
+            <li>A tela treme bem menos quando o Lobo-Alfa uiva ou fica furioso.</li>
+            <li>No modo Médio os lobos aguentam mais e acertam um pouco mais, porque agora o grupo ajuda na luta.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v002">
           <h3>Pré-alpha v0.0.2</h3>
+          <p class="notas-data">Lançada em 13 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v0.0.1</p>
           <h4>Novo</h4>
           <ul>
@@ -101,6 +191,7 @@
         </div>
         <div class="notas-corpo oculto" data-v="v001">
           <h3>Pré-alpha v0.0.1</h3>
+          <p class="notas-data">Lançada em 12 de dezembro de 2026</p>
           <p class="notas-sub">A primeira versão</p>
           <ul>
             <li>Abertura na <b>Taverna do Youssef</b> com o grupo original: Thomas, Celeste, Ragnar, Jack e Tokinho.</li>
@@ -142,8 +233,21 @@
   <div id="dicas" class="oculto"><b>Esc</b> menu e controles</div>
   <div id="hotbar-area" class="oculto">
     <div id="hotbar-nome"></div>
-    <div id="estamina" title="Estamina: correr, pular e golpes corpo a corpo gastam"><span class="raio">⚡</span><div class="trilho"><i></i></div></div>
-    <div id="xp" title="Experiência"><span class="xp-nivel">1</span><div class="trilho"><i></i><span class="xp-num"></span></div></div>
+    <!-- vida | bola do nível com o anel de experiência | estamina -->
+    <div id="barras">
+      <div id="vida" class="barra" title="Pontos de vida">
+        <div class="cab"><span class="rotulo">Vida</span><b id="vida-num"></b><span class="icone">♥</span></div>
+        <canvas class="trilho" width="98" height="10"></canvas>
+      </div>
+      <div id="xp" title="Experiência">
+        <canvas class="xp-medalha" width="30" height="30"></canvas>
+        <span class="xp-nivel">1</span><span class="xp-num"></span>
+      </div>
+      <div id="estamina" class="barra" title="Estamina: correr, pular e golpes corpo a corpo gastam">
+        <div class="cab"><span class="raio">⚡</span><span class="rotulo">Estamina</span></div>
+        <canvas class="trilho" width="98" height="10"></canvas>
+      </div>
+    </div>
     <div id="hotbar"></div>
   </div>
   <div id="dica-f"><kbd>F</kbd><span>Interagir</span></div>
@@ -216,10 +320,13 @@
   <div id="pausa" class="oculto">
     <div class="tocha esq"><i></i></div>
     <div class="pausa-janela moldura">
-      <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span><em id="pausa-versao" class="pausa-versao"></em></div>
+      <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
+      <em id="pausa-versao" class="pausa-versao"></em>
       <div class="pausa-corpo">
       <nav class="abas" id="pausa-abas">
         <button data-aba="jornada" class="ativa"><i>⚔</i>Jornada</button>
+        <button data-aba="diario"><i>📜</i>Diário</button>
+        <button data-aba="historia"><i>⌛</i>História</button>
         <button data-aba="controles"><i>⌨</i>Controles</button>
         <button data-aba="sons"><i>♫</i>Sons</button>
         <button data-aba="opcoes"><i>⚙</i>Opções</button>
@@ -227,13 +334,31 @@
 
       <div class="pausa-conteudo">
       <section class="aba" data-aba="jornada">
-        <div class="pausa-obj"><small>Objetivo</small><span id="pausa-obj"></span></div>
+        <div class="pausa-obj"><small>⚜ Missão principal</small><span id="pausa-obj"></span></div>
+        <div class="pausa-secundarias">
+          <h5>Missões secundárias ativas</h5>
+          <div id="pausa-secundarias"></div>
+        </div>
         <div class="pausa-botoes" id="pausa-botoes">
           <button id="pausa-continuar">Continuar</button>
           <button id="pausa-mapa">Mapa de Vanae</button>
           <button id="pausa-heroi">Trocar herói</button>
-          <button id="pausa-inicio">Tela inicial</button>
-          <a id="pausa-site" href="https://pepino-dev.github.io/SitePepino/">Voltar ao site Pepino</a>
+          <button id="pausa-inicio">Sair</button>
+        </div>
+      </section>
+
+      <section class="aba oculto" data-aba="diario">
+        <div class="diario">
+          <nav id="diario-lista"></nav>
+          <article id="diario-pagina"></article>
+        </div>
+      </section>
+
+      <section class="aba oculto" data-aba="historia">
+        <div class="historia">
+          <div class="historia-progresso" id="historia-progresso"></div>
+          <div id="historia-lista"></div>
+          <p class="pausa-nota">Clique num momento para jogar de novo dali. Herói, nome, ouro e itens continuam; a história, o Diário, a hora e o nível voltam para aquele ponto.</p>
         </div>
       </section>
 
@@ -263,11 +388,23 @@
       </section>
 
       <section class="aba oculto" data-aba="opcoes">
+        <div class="dificuldade">
+          <span>Dificuldade<small id="dif-dica"></small></span>
+          <div class="dif-botoes" id="dif-botoes">
+            <button data-dif="facil">Fácil</button><button data-dif="medio">Médio</button><button data-dif="dificil">Difícil</button>
+          </div>
+        </div>
         <div class="opcoes-lista">
           <label class="opcao"><span>Rolagens de dados abertas</span><input type="checkbox" id="op-log"><i></i></label>
           <label class="opcao"><span>Texto dos diálogos rápido</span><input type="checkbox" id="op-texto"><i></i></label>
           <label class="opcao"><span>Mostrar a dica "Esc menu"</span><input type="checkbox" id="op-dicas" checked><i></i></label>
+          <label class="opcao"><span>Esconder a HUD<small>Some com vida, objetivo, relógio, itens, rolagens e avisos. Bom para prints.</small></span><input type="checkbox" id="op-semhud"><i></i></label>
         </div>
+        <!-- modo deus: recolhido por padrão -->
+        <details class="recolhivel historia-deus" id="deus-caixa">
+          <summary>Modo deus <small>para testar</small></summary>
+          <div class="opcoes-lista" id="deus-lista"></div>
+        </details>
         <div class="zerar">
           <div class="zerar-texto"><b>Zerar o save</b><span>Apaga todo o progresso: herói, história, itens, baús e nível. Não dá para desfazer.</span></div>
           <button id="zerar-btn">Zerar save</button>
@@ -304,6 +441,16 @@
 
   <!-- CUTSCENES -->
   <div id="grito" class="oculto"></div>
+  <!-- telas narradas da história (lore.js) -->
+  <div id="narracao" class="oculto">
+    <div class="narr-quadro">
+      <small id="narr-quem"></small>
+      <canvas id="narr-arte" width="120" height="64"></canvas>
+      <h2 id="narr-titulo"></h2>
+      <p id="narr-texto"></p>
+      <div class="narr-rodape"><span id="narr-passo"></span><span><kbd>F</kbd> / <kbd>Enter</kbd> / clique para continuar</span></div>
+    </div>
+  </div>
   <div id="cartao" class="oculto"><div><h1 id="cartao-titulo"></h1><p id="cartao-sub"></p></div></div>
   <div id="mapa-mundo" class="oculto">
     <img src="assets/mapa-vanae.jpeg" alt="Mapa de Vanae">
@@ -312,6 +459,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="js/sprites.js"></script>
+  <script src="js/lobo-lpc-dados.js"></script>
   <script src="js/arte.js"></script>
   <script src="js/moveis.js"></script>
   <script src="js/mapas.js"></script>
@@ -321,8 +469,15 @@
   <script src="js/bau.js"></script>
   <script src="js/som.js"></script>
   <script src="js/combate.js"></script>
+  <script src="js/lore.js"></script>
   <script src="js/xp.js"></script>
   <script src="js/historia.js"></script>
+  <script src="js/capitulo2.js"></script>
+  <script src="js/estrada.js"></script>
+  <script src="js/riverwood.js"></script>
+  <script src="js/toca.js"></script>
+  <script src="js/grupo.js"></script>
+  <script src="js/testes.js"></script>
   <script src="js/cenas.js"></script>
   <script src="js/main.js"></script>
 </body>

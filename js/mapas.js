@@ -83,6 +83,7 @@
       const t = m[ty][tx];
       if (t === T.PEDRA || t === T.AGUA || t === T.DOCA || t === T.TERRA) return false;
       if (Math.abs(y - 376) < 30 && x < 300) return false; // deixa a estrada do oeste livre
+      if (x > 812 && Math.abs(y - 384) < 64) return false; // clareira na saída leste (ponto de encontro do grupo)
       return !ocupado.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 14);
     };
     const addArvore = (x, y) => { if (arvoreOk(x, y)) add({ tex: 'arvore' + ((r() * 3) | 0), x: Math.round(x), y: Math.round(y), solido: [10, 6], r: 12 }); };
@@ -126,10 +127,320 @@
     ];
     if (emCena) gatilhos.push({ tipo: 'evento', id: 'grito', x: 468, y: 250, w: 160, h: 170 });
     if (nevoa) gatilhos.push({ tipo: 'evento', id: 'ponte', x: 680, y: 320, w: 60, h: 110 });
+    // Capítulo 2: o grupo espera na estrada leste, depois da ponte
+    if (fl.capitulo2 && fl.c2 === 1) {
+      const pos = [[846, 348, 'down'], [872, 350, 'left'], [848, 424, 'up'], [874, 420, 'left']];
+      Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c, i) => {
+        const p = pos[i];
+        if (p) npcs.push({ id: c, char: c, x: p[0], y: p[1], dir: p[2], fala: 'heroi_' + c });
+      });
+      gatilhos.push({ tipo: 'evento', id: 'partida', x: 878, y: 344, w: 18, h: 72 });
+    }
+    // depois da partida, a estrada leste leva para a Estrada da Floresta
+    if (fl.capitulo2 && fl.c2 >= 2) gatilhos.push({ tipo: 'saida', x: 886, y: 344, w: 10, h: 72, alvo: ['estrada', 'oeste'] });
 
     return {
       nome: 'Tryburg', w: W, h: H, chao: m, objetos, npcs, gatilhos, alvos, escuro: 'externo',
-      spawns: { guilda_porta: { x: 448, y: 274, dir: 'down' }, treino_porta: { x: 572, y: 274, dir: 'down' }, oeste: { x: 24, y: 392, dir: 'right' } },
+      spawns: { guilda_porta: { x: 448, y: 274, dir: 'down' }, treino_porta: { x: 572, y: 274, dir: 'down' }, oeste: { x: 24, y: 392, dir: 'right' }, leste: { x: 830, y: 384, dir: 'left' } },
+    };
+  };
+
+  // ================= ESTRADA DA FLORESTA (Capítulo 2) =================
+  // Uma estrada de terra que serpenteia pela mata de pinheiros, de Tryburg (oeste) até Riverwood (leste).
+  // Pontos: a carroça do caçador (oeste), o riacho com a ponte (meio) e a clareira do acampamento (leste).
+  VA.mapas.estrada = function (est) {
+    const fl = est.flags;
+    const W = 72, H = 40;
+    const r = VA.rng(77);
+    const m = grade(W, H, T.GRAMA);
+    const ry = (x) => Math.round(330 + 50 * Math.sin(x / 170)); // centro da estrada (px) em cada x
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = r();
+      m[y][x] = v < 0.35 ? T.GRAMA2 : v < 0.75 ? T.GRAMA : v < 0.95 ? T.MATO : T.FLOR;
+    }
+    // riacho (de cima a baixo, no meio do mapa)
+    const rio = (ty) => 34 + Math.round(Math.sin(ty * 0.4) * 1.2);
+    for (let y = 0; y < H; y++) for (let x = rio(y); x < rio(y) + 2; x++) m[y][x] = T.AGUA;
+    // estrada
+    for (let x = 0; x < W; x++) {
+      const cy = ry(x * 16 + 8);
+      for (let y = Math.floor((cy - 20) / 16); y <= Math.floor((cy + 18) / 16); y++) {
+        if (!m[y]) continue;
+        m[y][x] = m[y][x] === T.AGUA ? T.DOCA : T.TERRA;
+      }
+    }
+    // clareira do acampamento: grama baixa
+    const CX = 870, CY = 392;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const d = Math.hypot(x * 16 + 8 - CX, y * 16 + 8 - CY);
+      if (d < 70 && m[y][x] !== T.TERRA) m[y][x] = r() < 0.7 ? T.GRAMA : T.GRAMA2;
+    }
+
+    const objetos = [];
+    const ocupado = [];
+    const add = (o, raio) => { objetos.push(o); ocupado.push({ x: o.x, y: o.y, r: raio || 18 }); return o; };
+    const acampou = fl.c2 >= 4, noite = fl.c2 === 4;
+    // placas
+    add({ tex: 'placa_tryburg', x: 40, y: ry(40) - 30, solido: [4, 3], acao: 'placa_estrada_oeste', raio: 16 });
+    add({ tex: 'placa_riverwood', x: 1100, y: ry(1100) - 30, solido: [4, 3], acao: 'placa_estrada_leste', raio: 16 });
+    // a carroça do caçador
+    add({ tex: 'carroca', x: 318, y: ry(318) - 26, solido: [40, 8], acao: 'carroca', raio: 22 }, 40);
+    // clareira: fogueira, troncos, barracas e sacos de dormir
+    add({ tex: noite ? 'fogueira' : 'fogueira_apagada', x: CX, y: CY + 6, solido: [16, 6], id: 'fogueira', acao: 'fogueira', raio: 22, luzes: noite ? [[12, 8, 120]] : [] }, 30);
+    add({ tex: 'tronco', x: CX - 34, y: CY + 4, plano: true }); add({ tex: 'tronco', x: CX + 34, y: CY + 4, plano: true });
+    add({ tex: 'tronco', x: CX, y: CY - 22, plano: true }); add({ tex: 'tronco', x: CX, y: CY + 32, plano: true });
+    if (acampou) {
+      add({ tex: 'barraca_verde', x: CX - 62, y: CY + 52, solido: [30, 8] }, 30);
+      add({ tex: 'barraca_creme', x: CX + 62, y: CY + 52, solido: [30, 8] }, 30);
+      // uma barraca para cada companheiro (quatro)
+      add({ tex: 'barraca_creme', x: CX - 44, y: CY - 58, solido: [30, 8] }, 30);
+      add({ tex: 'barraca_verde', x: CX + 44, y: CY - 58, solido: [30, 8] }, 30);
+      add({ tex: 'saco_vermelho', x: CX - 30, y: CY + 64, plano: true, acao: noite ? 'dormir_acampamento' : null, rotulo: 'Dormir', raio: 14 });
+      add({ tex: 'saco_azul', x: CX + 30, y: CY + 64, plano: true });
+    }
+    // pedras e arbustos à beira da estrada
+    for (let i = 0; i < 26; i++) {
+      const x = 30 + r() * (W * 16 - 60), lado = r() < 0.5 ? -1 : 1;
+      const y = ry(x) + lado * (30 + r() * 18);
+      if (Math.hypot(x - CX, y - CY) < 90) continue;
+      add({ tex: r() < 0.5 ? 'pedra' : 'arbusto', x: Math.round(x), y: Math.round(y), solido: [10, 4] }, 12);
+    }
+    // a mata: pinheiros (e algumas árvores) fora da estrada, do riacho e da clareira
+    const livre = (x, y) => {
+      if (x < 6 || y < 30 || x > W * 16 - 6 || y > H * 16 + 2) return false;
+      if (Math.abs(y - ry(x)) < 44) return false;
+      if (Math.hypot(x - CX, y - CY) < 104) return false;
+      const ty = Math.min(H - 1, (y / 16) | 0), tx = (x / 16) | 0;
+      if (Math.abs(tx - rio(ty) - 0.5) < 2) return false;
+      return !ocupado.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 10);
+    };
+    for (let i = 0; i < 900; i++) {
+      const x = Math.round(r() * W * 16), y = Math.round(20 + r() * (H * 16));
+      if (!livre(x, y)) continue;
+      const t = r();
+      add({ tex: t < 0.72 ? 'pinheiro' + ((r() * 2) | 0) : 'arvore' + ((r() * 3) | 0), x, y, solido: [8, 5] }, 13);
+    }
+
+    const npcs = [];
+    // o caçador ferido (até o grupo socorrer)
+    if (fl.c2 === 2) npcs.push({ id: 'cacador', char: 'aldeao1', x: 300, y: ry(300) - 6, dir: 'down', fala: 'cacador' });
+    // no acampamento, o grupo em volta da fogueira
+    if (fl.c2 >= 4 && fl.c2 <= 5) {
+      const lugares = [{ x: CX - 34, y: CY + 2, dir: 'right' }, { x: CX + 34, y: CY + 2, dir: 'left' }, { x: CX - 10, y: CY - 22, dir: 'down' }, { x: CX + 10, y: CY + 30, dir: 'up' }];
+      Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c, i) => {
+        const l = lugares[i];
+        if (l) npcs.push({ id: c, char: c, x: l.x, y: l.y, dir: l.dir, fala: 'heroi_' + c });
+      });
+    }
+
+    const gatilhos = [
+      { tipo: 'saida', x: 0, y: ry(0) - 40, w: 16, h: 80, alvo: ['tryburg', 'leste'] },
+      { tipo: 'evento', id: 'estrada_leste', x: W * 16 - 20, y: ry(W * 16) - 40, w: 20, h: 80 },
+    ];
+    if (fl.c2 === 2) gatilhos.push({ tipo: 'evento', id: 'cacador', x: 220, y: ry(260) - 60, w: 60, h: 120 });
+    // (já existe com c2 = 2: depois do caçador o mapa não é recarregado)
+    if (fl.c2 === 2 || fl.c2 === 3) gatilhos.push({ tipo: 'evento', id: 'acampamento', x: CX - 70, y: CY - 110, w: 140, h: 200 });
+
+    return {
+      nome: 'Estrada da Floresta', w: W, h: H, chao: m, objetos, npcs, gatilhos, alvos: [], escuro: 'externo',
+      acampamento: { x: CX, y: CY },
+      spawns: {
+        oeste: { x: 22, y: ry(22), dir: 'right' },
+        leste: { x: W * 16 - 26, y: ry(W * 16 - 26), dir: 'left' },
+        acampamento: { x: CX, y: CY + 50, dir: 'up' },
+      },
+    };
+  };
+
+  // ================= RIVERWOOD (Capítulo 2) =================
+  // Vila de lenhadores e pescadores na beira de um rio. Praça com poço no meio, a torre de pedra da Laysa
+  // perto do rio, uma doca com barquinho e a trilha ao norte, que sobe para a Toca do Alfa.
+  VA.mapas.riverwood = function (est) {
+    const fl = est.flags;
+    const W = 56, H = 40;
+    const r = VA.rng(91);
+    const m = grade(W, H, T.GRAMA);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = r();
+      m[y][x] = v < 0.4 ? T.GRAMA : v < 0.85 ? T.GRAMA2 : v < 0.95 ? T.MATO : T.FLOR;
+    }
+    // rio (a leste), de cima a baixo
+    const rio = (ty) => 44 + Math.round(Math.sin(ty * 0.3) * 1.3);
+    for (let y = 0; y < H; y++) for (let x = rio(y); x < rio(y) + 4; x++) m[y][x] = T.AGUA;
+    // estrada do oeste até a praça
+    for (let x = 0; x < 20; x++) { m[20][x] = T.TERRA; m[21][x] = T.TERRA; }
+    // praça de pedra
+    for (let y = 16; y <= 25; y++) for (let x = 18; x <= 32; x++) {
+      const canto = (x < 20 || x > 30) && (y < 18 || y > 23);
+      if (!canto) m[y][x] = T.PEDRA;
+    }
+    const terra = (x, y) => { if (m[y] && m[y][x] !== undefined && m[y][x] !== T.PEDRA && m[y][x] !== T.AGUA) m[y][x] = T.TERRA; };
+    // trilha para o norte (Toca do Alfa)
+    for (let y = 0; y < 16; y++) { const x = 25 + Math.round(Math.sin(y * 0.5)); terra(x, y); terra(x + 1, y); }
+    // caminho até a doca e a doca
+    for (let x = 33; x < rio(21); x++) { terra(x, 21); terra(x, 22); }
+    for (let x = rio(21); x < rio(21) + 2; x++) { m[21][x] = T.DOCA; m[22][x] = T.DOCA; }
+    // caminho até a torre da Laysa
+    for (let y = 16; y <= 20; y++) terra(40, y), terra(39, y);
+    for (let x = 33; x <= 40; x++) terra(x, 17);
+
+    const objetos = [];
+    const ocupado = [];
+    const add = (o, raio) => { objetos.push(o); ocupado.push({ x: o.x, y: o.y, r: raio || 18 }); return o; };
+    add({ tex: 'torre_laysa', x: 640, y: 250, solido: [36, 14], acao: 'torre_laysa', ay: 252, raio: 18 }, 52);
+    add({ tex: 'poco', x: 408, y: 336, solido: [24, 8], acao: 'poco_rw', raio: 20 }, 24);
+    [[200, 240, 'casa0'], [200, 480, 'casa1'], [500, 232, 'casa2'], [330, 520, 'casa3'], [520, 520, 'casa4']].forEach(([x, y, t]) =>
+      add({ tex: t, x, y, solido: [56, 26], acao: 'casa_rw', raio: 16, luzes: [[15, 40, 26], [51, 40, 26]] }, 46));
+    add({ tex: 'barco', x: 744, y: 404, plano: true, acao: 'barco_rw', ay: 380, raio: 22 });
+    add({ tex: 'placa_tryburg', x: 44, y: 296, solido: [4, 3], acao: 'placa_rw_oeste', raio: 16 });
+    add({ tex: 'placa_toca', x: 448, y: 52, solido: [4, 3], acao: 'placa_rw_norte', raio: 16 });
+    [[300, 280, 'barril'], [312, 284, 'caixa'], [560, 300, 'barril'], [680, 330, 'caixa'], [250, 400, 'barril']].forEach(([x, y, t]) =>
+      add({ tex: t, x, y, solido: [12, 6], acao: t, raio: 12 }, 12));
+    [[336, 300], [480, 300], [336, 404], [480, 404], [620, 300]].forEach(([x, y]) => add({ tex: 'poste', x, y, solido: [4, 4], luzes: [[6, 6, 64]] }, 12));
+    // ervas-da-lua (missão da curandeira): somem quando colhidas
+    const ERVAS = { erva1: [88, 584], erva2: [612, 612], erva3: [580, 64] };
+    Object.entries(ERVAS).forEach(([id, [x, y]]) => {
+      if (!fl['q_' + id]) add({ tex: 'erva_lua', x, y, id, acao: id, rotulo: 'Colher', raio: 14, luzes: [[7, 4, 22]] }, 14);
+    });
+    // árvores: mata em volta, quase nada dentro da vila
+    const livre = (x, y) => {
+      const tx = (x / 16) | 0, ty = (y / 16) | 0;
+      if (tx < 0 || ty < 0 || tx >= W || ty >= H) return false;
+      const t = m[ty][tx];
+      if (t === T.PEDRA || t === T.AGUA || t === T.DOCA || t === T.TERRA) return false;
+      if (Math.abs(tx - rio(ty) - 1.5) < 3.5) return false;
+      const longe = Math.hypot(x - 420, y - 340) > 250;
+      if (!longe && r() > 0.06) return false;
+      return !ocupado.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 12);
+    };
+    for (let i = 0; i < 700; i++) {
+      const x = Math.round(r() * W * 16), y = Math.round(24 + r() * (H * 16 - 20));
+      if (!livre(x, y)) continue;
+      add({ tex: r() < 0.55 ? 'pinheiro' + ((r() * 2) | 0) : 'arvore' + ((r() * 3) | 0), x, y, solido: [8, 5] }, 13);
+    }
+
+    const npcs = [];
+    npcs.push({ id: 'laysa', char: 'laysa', x: 640, y: 268, dir: 'down', fala: 'laysa' });
+    npcs.push({ id: 'nana', char: 'nana', x: 222, y: 256, dir: 'down', fala: 'nana' });
+    npcs.push({ id: 'rosa', char: 'aldeao4', x: 350, y: 536, dir: 'down', fala: 'rosa' });
+    if (fl.q_pipo >= 2) npcs.push({ id: 'pipo', char: 'pipo', x: 372, y: 538, dir: 'down', fala: 'pipo' });
+    else if (fl.q_pipo === 1) npcs.push({ id: 'pipo', char: 'pipo', x: 176, y: 96, dir: 'down', fala: 'pipo' });
+    npcs.push({ id: 'pescador', char: 'aldeao2', x: 692, y: 350, dir: 'right', fala: 'pescador' });
+    npcs.push({ id: 'ferreiro', char: 'aldeao3', x: 548, y: 536, dir: 'down', fala: 'ferreiro_rw' });
+    // o grupo espalhado pela vila, cada um num lugar que combina com ele (sorteado entre dois)
+    if (fl.c2 >= 5) {
+      const LUGARES = {
+        pirata: [{ x: 700, y: 346, dir: 'right' }, { x: 690, y: 396, dir: 'right' }], // na doca, de olho no barco
+        anao: [{ x: 576, y: 542, dir: 'left' }, { x: 522, y: 556, dir: 'up' }], // com o ferreiro
+        barbaro: [{ x: 300, y: 300, dir: 'down' }, { x: 266, y: 410, dir: 'left' }], // perto dos barris
+        paladina: [{ x: 250, y: 272, dir: 'left' }, { x: 376, y: 500, dir: 'down' }], // com a Nana, ou perto da casa da Rosa
+        templario: [{ x: 604, y: 292, dir: 'right' }, { x: 466, y: 312, dir: 'left' }], // olhando a torre da Laysa
+      };
+      Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c) => {
+        const l = LUGARES[c][Math.random() < 0.5 ? 0 : 1];
+        npcs.push({ id: c, char: c, ...l, fala: 'heroi_' + c });
+      });
+    }
+
+    const gatilhos = [
+      { tipo: 'saida', x: 0, y: 296, w: 16, h: 64, alvo: ['estrada', 'leste'] },
+      { tipo: 'evento', id: 'trilha_norte', x: 384, y: 0, w: 96, h: 20 },
+    ];
+    if (!fl.q_pipo || fl.q_pipo === 1) gatilhos.push({ tipo: 'evento', id: 'pipo_mata', x: 110, y: 40, w: 140, h: 120 });
+
+    return {
+      nome: 'Riverwood', w: W, h: H, chao: m, objetos, npcs, gatilhos, alvos: [], escuro: 'externo',
+      spawns: { oeste: { x: 24, y: 328, dir: 'right' }, norte: { x: 424, y: 40, dir: 'down' } },
+    };
+  };
+
+  // ================= TOCA DO ALFA (Capítulo 2) =================
+  // Caverna na montanha ao norte de Riverwood. Um túnel sobe da entrada (embaixo) com uma câmara lateral
+  // (emboscada) até a arena redonda, onde o Alfa guarda o altar com a vela negra da Dama.
+  VA.mapas.toca = function (est) {
+    const fl = est.flags;
+    const W = 40, H = 36;
+    const r = VA.rng(13);
+    const m = grade(W, H, T.ROCHA);
+    const cavar = (cx, cy, raio) => {
+      for (let y = Math.floor(cy - raio); y <= Math.ceil(cy + raio); y++) for (let x = Math.floor(cx - raio); x <= Math.ceil(cx + raio); x++) {
+        if (x < 1 || y < 1 || x >= W - 1 || y >= H || Math.hypot(x - cx, y - cy) > raio) continue;
+        m[y][x] = T.CAVERNA;
+      }
+    };
+    // túnel da entrada (embaixo) até a arena
+    for (let y = H - 1; y >= 17; y--) cavar(20 + Math.sin(y / 3.2) * 3, y, 1.8);
+    for (let y = H - 1; y >= H - 2; y--) for (let x = 17; x <= 23; x++) m[y][x] = T.CAVERNA;
+    // câmara lateral (emboscada)
+    for (let x = 10; x <= 19; x++) cavar(x, 25 + Math.sin(x) * 0.5, 1.6);
+    cavar(10, 25, 3.6);
+    // arena: grande e irregular (salão principal + três bolsões), para dar espaço ao bote do Alfa
+    cavar(20, 11, 10.5);
+    cavar(12, 8, 4.2); cavar(28, 8, 4.2); cavar(20, 3, 3.6);
+    // variação no chão (lajes rachadas e musgo) e a face iluminada da rocha onde a parede encontra o chão
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (m[y][x] !== T.CAVERNA) continue;
+      const v = r();
+      if (v < 0.16) m[y][x] = T.CAVERNA2; else if (v < 0.27) m[y][x] = T.CAVERNA3;
+    }
+    for (let y = 0; y < H - 1; y++) for (let x = 0; x < W; x++) {
+      const baixo = m[y + 1][x];
+      if (m[y][x] === T.ROCHA && (baixo === T.CAVERNA || baixo === T.CAVERNA2 || baixo === T.CAVERNA3)) m[y][x] = T.ROCHA_FACE;
+    }
+    const ehChao = (tx, ty) => m[ty] && [T.CAVERNA, T.CAVERNA2, T.CAVERNA3].includes(m[ty][tx]);
+    const objetos = [];
+    // enfeites fixos: cogumelos que brilham, poças, pedras caídas, garras e ossos da matilha
+    [[150, 96], [492, 100], [212, 300], [356, 470], [102, 360], [470, 232], [290, 20]].forEach(([x, y]) => objetos.push({ tex: 'cogumelos_luz', x, y, plano: true, luzes: [[8, 6, 30]] }));
+    [[388, 300], [262, 520], [160, 440]].forEach(([x, y]) => objetos.push({ tex: 'poca_caverna', x, y, plano: true }));
+    [[240, 60], [420, 64], [330, 430], [120, 410]].forEach(([x, y]) => objetos.push({ tex: 'pedregulho', x, y, solido: [16, 4] }));
+    [[280, 190], [372, 150], [250, 120], [340, 230]].forEach(([x, y]) => objetos.push({ tex: 'garras', x, y, plano: true }));
+    [[180, 210], [458, 180], [372, 92]].forEach(([x, y]) => objetos.push({ tex: 'monte_ossos', x, y, plano: true }));
+    // (só o que caiu mesmo no chão da caverna)
+    for (let i = objetos.length - 1; i >= 0; i--) if (!ehChao(Math.floor(objetos[i].x / 16), Math.floor((objetos[i].y - 2) / 16))) objetos.splice(i, 1);
+    // teias nos cantos de rocha
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      if (!ehChao(x, y) || r() > 0.5) continue;
+      if (m[y - 1][x] === T.ROCHA_FACE && m[y][x - 1] !== undefined && !ehChao(x - 1, y) && r() < 0.18) objetos.push({ tex: 'teia', x: x * 16 + 8, y: y * 16 + 8, plano: true });
+    }
+    const vencido = fl.c2 >= 9;
+    objetos.push({ tex: vencido ? 'vela_apagada' : 'vela_negra', x: 320, y: 64, solido: [24, 8], id: 'vela', acao: 'vela_negra', raio: 22, luzes: vencido ? [] : [[15, 2, 70]] });
+    [[176, 112], [464, 112], [200, 270], [440, 270], [256, 36], [384, 36], [150, 410], [320, 380]].forEach(([x, y]) => objetos.push({ tex: 'cristal_nevoa', x, y, solido: [10, 4], luzes: fl.c2 >= 10 ? [] : [[8, 8, 46]] }));
+    // estalagmites e ossos espalhados pelo chão (sem bloquear o caminho)
+    for (let i = 0; i < 160; i++) {
+      const tx = (r() * W) | 0, ty = (r() * H) | 0;
+      if (!ehChao(tx, ty)) continue;
+      const viz = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => m[ty + dy] && !ehChao(tx + dx, ty + dy));
+      if (!viz) { if (r() < 0.06) objetos.push({ tex: 'ossos', x: tx * 16 + 8, y: ty * 16 + 12, plano: true }); continue; }
+      if (Math.hypot(tx * 16 + 8 - 320, ty * 16 + 8 - 70) < 40) continue;
+      objetos.push({ tex: 'estalagmite' + ((r() * 2) | 0), x: tx * 16 + 8, y: ty * 16 + 15, solido: [8, 5] });
+    }
+
+    // câmara lateral: a mochila do caçador e três "montes de ossos" (lobos deitados, até a emboscada)
+    if (!fl.c2emboscada) {
+      objetos.push({ tex: 'mochila', x: 192, y: 446, id: 'mochila' });
+      (VA.EMBOSCADA_TOCA || [[130, 384], [156, 440], [108, 424]]).forEach(([x, y], i) => {
+        objetos.push({ tex: 'lobo_0', x, y, id: 'emb' + i });
+        objetos.push({ tex: 'ossos', x: x + 10, y: y + 4, plano: true });
+      });
+    }
+
+    const npcs = [];
+    // o grupo entra junto e cerca a arena
+    const lug = [{ x: 200, y: 150, dir: 'right' }, { x: 440, y: 150, dir: 'left' }, { x: 210, y: 230, dir: 'right' }, { x: 430, y: 230, dir: 'left' }];
+    if (fl.c2toca) Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c, i) => {
+      if (lug[i]) npcs.push({ id: c, char: c, ...lug[i], fala: 'heroi_' + c });
+    });
+
+    const gatilhos = [
+      { tipo: 'saida', x: 272, y: H * 16 - 12, w: 96, h: 12, alvo: ['riverwood', 'norte'] },
+    ];
+    if (!fl.c2emboscada) gatilhos.push({ tipo: 'evento', id: 'emboscada', x: 120, y: 370, w: 120, h: 70 });
+    if (fl.c2 === 7 || fl.c2 === 8) gatilhos.push({ tipo: 'evento', id: 'arena', x: 240, y: 220, w: 160, h: 60 });
+
+    return {
+      nome: 'Toca do Alfa', w: W, h: H, chao: m, objetos, npcs, gatilhos, alvos: [], escuro: 'caverna',
+      arena: { x: 320, y: 176 },
+      spawns: { entrada: { x: 320, y: H * 16 - 26, dir: 'up' }, arena: { x: 320, y: 260, dir: 'up' } },
     };
   };
 
@@ -185,7 +496,9 @@
     // o grupo: os heróis que você NÃO escolheu estão na taverna
     // depois da luta na ponte (antes de mostrar o medalhão), o grupo espera em volta do Youssef, no balcão
     const fl = est.flags || {};
-    const lugares = fl.sombras && !fl.cap1 ? [
+    // Capítulo 2: na manhã da partida, todos em volta do balcão; depois da conversa, já saíram
+    const naRoda = (fl.sombras && !fl.cap1) || (fl.capitulo2 && !fl.c2);
+    const lugares = fl.capitulo2 && fl.c2 ? [] : naRoda ? [
       { x: 202, y: 100, dir: 'right' }, { x: 240, y: 128, dir: 'up' },
       { x: 290, y: 128, dir: 'up' }, { x: 326, y: 104, dir: 'left' },
     ] : [
@@ -196,15 +509,20 @@
       const l = lugares[i];
       if (l) npcs.push({ id: c, char: c, x: l.x, y: l.y, dir: l.dir, fala: 'heroi_' + c });
     });
-    npcs.push({ char: 'aldeao2', x: 56, y: 214, dir: 'right', fala: 'patrono' });
-    npcs.push({ char: 'aldeao4', x: 304, y: 196, dir: 'left', fala: 'patrono' });
-    npcs.push({ char: 'aldeao3', x: 276, y: 172, dir: 'down', fala: 'patrono' });
+    // de manhã cedo, no dia da partida, a taverna ainda não abriu
+    if (!(fl.capitulo2 && !fl.c2)) {
+      npcs.push({ char: 'aldeao2', x: 56, y: 214, dir: 'right', fala: 'patrono' });
+      npcs.push({ char: 'aldeao4', x: 304, y: 196, dir: 'left', fala: 'patrono' });
+      npcs.push({ char: 'aldeao3', x: 276, y: 172, dir: 'down', fala: 'patrono' });
+    }
 
     return {
       nome: 'Taverna do Youssef', w: W, h: H, chao: m, objetos, npcs, escuro: 'interno',
       gatilhos: [
         { tipo: 'saida', x: 156, y: 246, w: 40, h: 12, alvo: ['tryburg', 'guilda_porta'] },
         { tipo: 'porta', x: 364, y: 48, w: 24, h: 16, alvo: ['quartos', 'escada'] },
+        // manhã do Capítulo 2: chegar perto do grupo, no balcão, começa a conversa
+        ...(fl.capitulo2 && !fl.c2 ? [{ tipo: 'evento', id: 'abertura', x: 196, y: 112, w: 116, h: 40 }] : []),
       ],
       spawns: { inicio: { x: 176, y: 210, dir: 'up' }, porta: { x: 176, y: 232, dir: 'up' }, escada: { x: 376, y: 110, dir: 'down' } },
     };
