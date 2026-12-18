@@ -1,338 +1,477 @@
-// VANAE — interface em HTML por cima do jogo (diálogos, HUD, objetivos, cutscenes).
-(function () {
-  const VA = window.VA;
-  const $ = (id) => document.getElementById(id);
-  VA.esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+// Lagoa Poucas Bolas — telas em HTML (menu, ajuda, pausa, resultados, álbum).
 
-  const ui = (VA.ui = { ocupado: false, fechouEm: 0 });
+const UI = {
+  screens: ['menu', 'help', 'pause', 'over', 'album', 'shop', 'rank'],
+  rankBack: 'menu',
+  rankTab: 'semana',
+  current: 'menu',
+  shopBack: 'menu',
+  shopTab: 'vara',
+  shopItem: null,
+  albumBack: 'menu',
 
-  // opções do menu (salvas no navegador, separadas do save do jogo)
-  const CHAVE_OP = 'vanae_opcoes';
-  VA.opcoes = Object.assign({ logAberto: false, textoRapido: false, dicas: true }, JSON.parse(localStorage.getItem(CHAVE_OP) || '{}'));
-  VA.salvarOpcoes = () => localStorage.setItem(CHAVE_OP, JSON.stringify(VA.opcoes));
+  $(id) { return document.getElementById(id); },
 
-  // ---------- erros: aparecem num aviso no canto, para o jogador poder mandar print ----------
-  const errosVistos = new Set();
-  VA.mostrarErro = function (e, onde) {
-    const msg = (e && (e.message || e.reason && e.reason.message)) || String(e);
-    const chave = (onde || '') + msg;
-    console.error('[VANAE]', onde || '', e);
-    if (errosVistos.has(chave)) return; // o mesmo erro a cada quadro só aparece uma vez
-    errosVistos.add(chave);
-    const pilha = ((e && e.stack) || '').split('\n').slice(1, 3).map((l) => l.trim().replace(/^at /, '').replace(/\(?(file|https?):\/\/[^)]*\/(js\/[^)]+)\)?/, '$2')).join(' · ');
-    let el = document.getElementById('erro-aviso');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'erro-aviso';
-      document.body.appendChild(el);
-      el.addEventListener('click', () => el.classList.add('oculto'));
+  init() {
+    this.$('btn-play').onclick = () => startRound();
+    this.$('btn-album').onclick = () => this.showAlbum('menu');
+    this.$('btn-help').onclick = () => this.show('help');
+    this.$('btn-help-back').onclick = () => this.showMenu();
+    this.$('btn-pause').onclick = () => pauseGame();
+    this.$('btn-resume').onclick = () => resumeGame();
+    this.$('btn-quit').onclick = () => quitToMenu();
+    this.$('btn-again').onclick = () => startRound();
+    this.$('btn-over-album').onclick = () => this.showAlbum('over');
+    this.$('btn-over-menu').onclick = () => quitToMenu();
+    this.$('btn-album-back').onclick = () => this.back();
+    this.$('btn-shop').onclick = () => (Cloud.logged ? this.showShop('menu') : Cloud.login());
+    this.$('btn-over-shop').onclick = () => this.showShop('over');
+    this.$('btn-shop-back').onclick = () => this.back();
+    this.$('btn-buy').onclick = () => this.buyOrEquip();
+    this.$('btn-rank').onclick = () => this.showRank('menu');
+    this.$('btn-over-rank').onclick = () => this.showRank('over');
+    this.$('btn-rank-back').onclick = () => this.back();
+    this.$('btn-login').onclick = () => Cloud.login();
+    this.$('btn-logout').onclick = () => Cloud.logout();
+    const mute = this.$('btn-mute');
+    const speaker = '<path d="M4 9h4l5-4v14l-5-4H4z"/>';
+    const setMuteIcon = () => {
+      mute.innerHTML = `<svg viewBox="0 0 24 24">${speaker}${Sfx.muted
+        ? '<path d="M17 9l5 5M22 9l-5 5"/>'
+        : '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}</svg>`;
+    };
+    setMuteIcon();
+    mute.onclick = () => {
+      Sfx.muted = !Sfx.muted;
+      Save.data.muted = Sfx.muted;
+      Save.persist();
+      setMuteIcon();
+      Sfx.init();
+    };
+  },
+
+  hideAll() {
+    for (const s of this.screens) this.$(s).classList.add('hidden');
+  },
+
+  show(id) {
+    this.hideAll();
+    this.$(id).classList.remove('hidden');
+    this.current = id;
+  },
+
+  // volta de álbum, loja ou ajuda para a tela de onde o jogador veio
+  back() {
+    if (!['album', 'shop', 'help', 'rank'].includes(this.current)) return;
+    const to = this.current === 'album' ? this.albumBack : this.current === 'shop' ? this.shopBack : this.current === 'rank' ? this.rankBack : 'menu';
+    if (to === 'over') this.show('over');
+    else this.showMenu();
+  },
+
+  // ---------- CONTA ----------
+  updateAccount() {
+    const p = Cloud.player;
+    this.$('play-hint').textContent = Cloud.logged ? '2 minutos, 3 iscas' : 'Entre com o Discord';
+    this.$('shop-hint').textContent = Cloud.logged ? 'Varas e visual do pescador' : 'Entre com o Discord';
+    this.$('btn-login').classList.toggle('hidden', Cloud.logged);
+    this.$('account').classList.toggle('hidden', !Cloud.logged);
+    if (!p) return;
+    this.$('account-name').textContent = p.nome;
+    this.$('account-pic').replaceChildren(this.avatar(p));
+  },
+
+  avatar(p) {
+    const letter = document.createElement('span');
+    letter.className = 'avatar';
+    letter.textContent = (p.nome || '?').charAt(0).toUpperCase();
+    if (!p.foto) return letter;
+    const img = document.createElement('img');
+    img.className = 'avatar';
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = () => img.replaceWith(letter);
+    img.src = p.foto;
+    return img;
+  },
+
+  // enquanto a conta carrega não dá para jogar, para a partida não ficar sem dono
+  setConnecting(on) {
+    this.$('btn-play').disabled = on;
+    this.$('btn-shop').disabled = on;
+    this.$('btn-login').disabled = on;
+    this.$('login-label').textContent = on ? 'Conectando…' : 'Entrar com Discord';
+    if (!on) {
+      if (this.current === 'menu') this.showMenu();
+      else this.updateAccount();
     }
-    el.innerHTML = `<b>Ops, deu um erro${onde ? ` (${onde})` : ''}</b><span>${msg.replace(/</g, '&lt;')}</span><small>${pilha.replace(/</g, '&lt;')}</small><i>Tire um print e mande pro Felipe · clique para fechar</i>`;
-    el.classList.remove('oculto');
-  };
-  window.addEventListener('error', (ev) => VA.mostrarErro(ev.error || ev.message));
-  window.addEventListener('unhandledrejection', (ev) => VA.mostrarErro(ev.reason || 'promessa recusada'));
+  },
 
-  function subst(t) { return String(t).replace(/\{nome\}/g, (VA.estado && VA.estado.nome) || 'Aventureiro'); }
+  notice(text) {
+    const n = this.$('notice');
+    n.textContent = text;
+    n.classList.remove('hidden');
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => n.classList.add('hidden'), 6000);
+  },
 
-  // ---------- aba de rolagens ----------
-  let novas = 0;
-  ui.alternarLog = function (abrir) {
-    const el = $('log');
-    const aberto = abrir !== undefined ? abrir : el.classList.contains('recolhido');
-    el.classList.toggle('recolhido', !aberto);
-    VA.opcoes.logAberto = aberto;
-    VA.salvarOpcoes();
-    if (aberto) { novas = 0; $('log-novas').classList.add('oculto'); const l = $('log-lista'); l.scrollTop = l.scrollHeight; }
-    const op = $('op-log'); if (op) op.checked = aberto;
-  };
-  ui.novaRolagem = function () {
-    if (!$('log').classList.contains('recolhido')) return;
-    novas++;
-    const b = $('log-novas');
-    b.textContent = novas > 99 ? '99+' : novas;
-    b.classList.remove('oculto', 'pula'); void b.offsetWidth; b.classList.add('pula');
-  };
-  window.addEventListener('DOMContentLoaded', () => {
-    $('log-lista').innerHTML = '<div class="vazio">Nenhuma rolagem ainda. Ataque algo!</div>';
-    $('log').classList.toggle('recolhido', !VA.opcoes.logAberto);
-    $('log-aba').onclick = (e) => { e.stopPropagation(); ui.alternarLog(); };
-  });
-
-  ui.desenharRetrato = desenharRetrato;
-  function desenharRetrato(charKey, cv = $('retrato')) {
-    const g = cv.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    g.clearRect(0, 0, cv.width, cv.height);
-    const src = VA.construirArte().chars[charKey];
-    if (!src) return;
-    const m = VA.dims(charKey);
-    if (!m.ext) return g.drawImage(src, 0, 0, 16, 22, 0, 0, 48, 66);
-    // folha externa (LPC/PixelLab): recorte centrado no corpo, na proporção do retrato
-    const sw = 18, sh = Math.round((sw * cv.height) / cv.width);
-    const sx = Math.floor((m.fw - sw) / 2), sy = Math.max(0, m.pes - (m.alt || sh) - 1);
-    g.drawImage(src, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-  }
-
-  // falas: string (narrador) ou { c: charKey, n: nome, t: texto, op: [{t, v}] }
-  // Resolve com o valor da última escolha feita (se houver).
-  ui.falar = function (falas) {
-    return new Promise((resolve) => {
-      const el = $('dialogo'), nomeEl = $('dlg-nome'), textoEl = $('dlg-texto'), opEl = $('dlg-opcoes'), retBox = $('dlg-retrato');
-      let i = 0, escolha = null, digitando = false, timer = null, txt = '', sel = 0, opcoes = null;
-      ui.ocupado = true;
-      el.classList.remove('oculto');
-      document.body.classList.add('em-dialogo');
-
-      const marcar = () => [...opEl.children].forEach((b, j) => b.classList.toggle('sel', j === sel));
-      const renderOpcoes = () => {
-        opEl.innerHTML = '';
-        opcoes.forEach((o, j) => {
-          const b = document.createElement('button');
-          b.textContent = subst(o.t);
-          b.onclick = (ev) => { ev.stopPropagation(); sel = j; avancar(); };
-          b.onmouseenter = () => { sel = j; marcar(); };
-          opEl.appendChild(b);
-        });
-        marcar();
-      };
-      const fimDigitar = () => {
-        clearInterval(timer);
-        digitando = false;
-        textoEl.textContent = txt;
-        el.classList.toggle('com-opcoes', !!opcoes);
-        if (opcoes) renderOpcoes();
-      };
-      const mostrar = () => {
-        let f = falas[i];
-        if (typeof f === 'string') f = { t: f };
-        nomeEl.textContent = f.n ? subst(f.n) : '';
-        nomeEl.style.display = f.n ? '' : 'none';
-        el.classList.toggle('narrador', !f.n);
-        if (f.c) { retBox.style.display = ''; desenharRetrato(f.c); } else retBox.style.display = 'none';
-        txt = subst(f.t);
-        textoEl.textContent = '';
-        opEl.innerHTML = '';
-        el.classList.remove('com-opcoes');
-        opcoes = f.op || null;
-        sel = 0;
-        digitando = true;
-        let k = 0;
-        clearInterval(timer);
-        timer = setInterval(() => {
-          k += 1;
-          textoEl.textContent = txt.slice(0, k);
-          if (k >= txt.length) fimDigitar();
-        }, VA.opcoes.textoRapido ? 6 : 20);
-      };
-      const avancar = () => {
-        if (digitando) { fimDigitar(); return; }
-        if (opcoes) escolha = opcoes[sel].v;
-        i++;
-        if (i >= falas.length) fechar(); else mostrar();
-      };
-      const fechar = () => {
-        clearInterval(timer);
-        el.classList.add('oculto');
-        document.body.classList.remove('em-dialogo');
-        window.removeEventListener('keydown', onKey, true);
-        el.removeEventListener('click', onClick);
-        ui.ocupado = false;
-        ui.fechouEm = performance.now();
-        resolve(escolha);
-      };
-      const onKey = (e) => {
-        const k = e.key.toLowerCase();
-        if (opcoes && !digitando && (k === 'arrowup' || k === 'w')) { sel = (sel + opcoes.length - 1) % opcoes.length; marcar(); e.preventDefault(); return; }
-        if (opcoes && !digitando && (k === 'arrowdown' || k === 's')) { sel = (sel + 1) % opcoes.length; marcar(); e.preventDefault(); return; }
-        if (k === 'f' || k === ' ' || k === 'enter') {
-          e.preventDefault();
-          if (e.repeat) return;
-          avancar();
-        }
-      };
-      const onClick = () => avancar();
-      window.addEventListener('keydown', onKey, true);
-      el.addEventListener('click', onClick);
-      mostrar();
-    });
-  };
-
-  ui.objetivo = function (texto) {
-    const el = $('objetivo');
-    if (!texto) { el.classList.add('oculto'); return; }
-    if ($('obj-texto').textContent !== texto) {
-      $('obj-texto').textContent = texto;
-      el.classList.remove('novo'); void el.offsetWidth; el.classList.add('novo');
+  // situação do salvamento, na tela de resultado
+  setSync(r, status, detail) {
+    if (status === 'error' && this.current !== 'over') this.notice(`Partida não salva. ${detail}`);
+    if (r !== run) return;
+    const el = this.$('over-sync');
+    el.className = `sync ${status}`;
+    el.textContent = {
+      guest: 'Partida sem conta: não foi salva.',
+      saving: 'Salvando na sua conta…',
+      saved: 'Salvo na sua conta.',
+      error: `Não salvou. ${detail} `,
+    }[status];
+    if (status === 'error' && !detail.includes('validada')) {
+      const b = document.createElement('button');
+      b.className = 'link';
+      b.textContent = 'Tentar de novo';
+      b.onclick = () => Cloud.finishRun(r);
+      el.appendChild(b);
     }
-    el.classList.remove('oculto');
-  };
+  },
 
-  ui.hudVisivel = function (v) {
-    ['hud', 'dicas', 'hotbar-area', 'log'].forEach((id) => $(id).classList.toggle('oculto', !v));
-    if (v && !VA.opcoes.dicas) $('dicas').classList.add('oculto');
-  };
-  // balãozinho "F Interagir" em cima do NPC/objeto (posição em pixels da tela)
-  let dicaTexto = null;
-  ui.dicaInteracao = function (texto, x, y) {
-    const el = $('dica-f');
-    if (!el) return;
-    if (!texto || ui.ocupado) { el.classList.remove('visivel'); dicaTexto = null; return; }
-    if (texto !== dicaTexto) { el.querySelector('span').textContent = texto; dicaTexto = texto; }
-    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
-    el.classList.add('visivel');
-  };
+  // ---------- RANKING ----------
+  showRank(back) {
+    this.rankBack = back;
+    this.show('rank');
+    this.loadRank();
+  },
 
-  // ---------- barras em pixel art (vida e estamina) ----------
-  // desenhadas num canvas de 98x10 ampliado 2x: moldura de ouro com contorno escuro, losango na ponta de fora
-  // e o líquido em 4 faixas de cor (brilho, cor, sombra, fundo). A vida usa o mesmo desenho espelhado no CSS.
-  const PALETAS = {
-    vida: { c: ['#ffa088', '#e8402c', '#b02418', '#6a100a'], vazio: ['#3a120c', '#240806'] },
-    estamina: { c: ['#fff4a8', '#f2c030', '#c88a10', '#7a4a08'], vazio: ['#3a2a0a', '#221806'] },
-    exausto: { c: ['#ffc898', '#e86030', '#a83018', '#601408'], vazio: ['#3a1a0a', '#221006'] },
-  };
-  ui.pintarBarra = function (cv, frac, nome) {
-    if (!cv || !cv.getContext) return;
-    const g = cv.getContext('2d'), W = cv.width, H = cv.height, pal = PALETAS[nome] || PALETAS.estamina;
-    const px = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
-    g.clearRect(0, 0, W, H);
-    const bw = W - 4; // corpo da barra; o losango fica nos últimos pixels
-    // contorno escuro com os cantos cortados
-    px(1, 0, bw - 2, H, '#120a05'); px(0, 1, bw, H - 2, '#120a05');
-    // moldura de ouro: friso claro em cima, sombra embaixo
-    px(1, 1, bw - 2, H - 2, '#b88418'); px(2, 1, bw - 4, 1, '#f6d880'); px(2, H - 2, bw - 4, 1, '#6a4a10');
-    // poço escuro onde fica o líquido
-    px(2, 2, bw - 4, H - 4, '#120a05');
-    const fx = 3, fy = 3, fw = bw - 6, fh = H - 6;
-    const n = Math.round(Math.max(0, Math.min(1, frac)) * fw);
-    // parte vazia
-    px(fx, fy, fw, fh, pal.vazio[1]); px(fx, fy, fw, 1, '#0a0503');
-    if (n < fw) px(fx + n, fy + fh - 1, fw - n, 1, pal.vazio[0]);
-    // líquido em faixas
-    if (n > 0) {
-      for (let r = 0; r < fh; r++) px(fx, fy + r, n, 1, pal.c[Math.min(3, Math.round(r * 3 / (fh - 1)))]);
-      // divisões a cada 8 px, como gomos
-      for (let x = fx + 8; x < fx + n - 1; x += 8) px(x, fy + 1, 1, fh - 1, pal.c[2]);
-      // ponta do líquido um pouco mais clara
-      if (n > 1) px(fx + n - 1, fy, 1, fh - 1, pal.c[0]);
+  async loadRank() {
+    const tabs = this.$('rank-tabs');
+    tabs.replaceChildren();
+    for (const [id, nome] of [['semana', 'Semana'], ['geral', 'Geral'], ['pessoal', 'Pessoal']]) {
+      const b = document.createElement('button');
+      b.textContent = nome;
+      b.className = id === this.rankTab ? 'on' : '';
+      b.onclick = () => { this.rankTab = id; this.loadRank(); };
+      tabs.appendChild(b);
     }
-    // losango de ouro na ponta de fora
-    const cx = W - 5, cy = Math.floor(H / 2);
-    for (let r = -4; r <= 4; r++) { const h = 4 - Math.abs(r); px(cx - h, cy + r, 2 * h + 1, 1, '#120a05'); }
-    for (let r = -3; r <= 3; r++) { const h = 3 - Math.abs(r); px(cx - h, cy + r, 2 * h + 1, 1, r < 0 ? '#f6d880' : r === 0 ? '#e0a830' : '#a87010'); }
-    px(cx - 1, cy - 1, 1, 1, '#fff6c8');
-  };
-
-  // barra de estamina (perto da barra de itens)
-  ui.estamina = function (v, max, exausto, negado) {
-    const el = $('estamina');
-    if (!el) return;
-    ui.pintarBarra(el.querySelector('canvas'), v / max, exausto ? 'exausto' : 'estamina');
-    el.classList.toggle('exausto', !!exausto);
-    el.classList.toggle('cheia', v >= max);
-    if (negado) { el.classList.remove('negado'); void el.offsetWidth; el.classList.add('negado'); }
-  };
-
-  ui.atualizarHud = function (est, local) {
-    const h = Math.floor(est.min / 60), mi = est.min % 60;
-    $('hud-dia').textContent = 'Dia ' + est.dia;
-    $('hud-hora').textContent = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
-    $('hud-local').textContent = local || '';
-    $('hud-ouro').textContent = est.ouro;
-    $('hud-pv').textContent = est.pv + '/' + est.pvMax;
-    $('hud-nome').textContent = est.nome;
-    // barra de vida (ao lado da bola do nível): treme quando perde vida, pisca quando está baixa
-    const vida = $('vida');
-    if (vida) {
-      const frac = Math.max(0, Math.min(1, est.pv / est.pvMax));
-      ui.pintarBarra(vida.querySelector('canvas'), frac, 'vida');
-      $('vida-num').textContent = est.pv + '/' + est.pvMax;
-      vida.classList.toggle('baixa', frac <= 0.3);
-      if (ui.pvMostrado !== undefined && est.pv < ui.pvMostrado) { vida.classList.remove('ferido'); void vida.offsetWidth; vida.classList.add('ferido'); }
-      ui.pvMostrado = est.pv;
+    const tab = this.rankTab;
+    this.$('rank-hint').textContent = {
+      semana: 'A melhor partida de cada um nesta semana. Zera toda segunda-feira, à meia-noite.',
+      geral: 'A melhor partida de cada um desde sempre.',
+      pessoal: 'Suas 20 melhores partidas.',
+    }[tab];
+    const list = this.$('rank-list');
+    const msg = (text, label, action) => {
+      const p = document.createElement('p');
+      p.className = 'rank-msg';
+      p.textContent = text;
+      list.replaceChildren(p);
+      if (!label) return;
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = label;
+      b.onclick = action;
+      p.append(document.createElement('br'), b);
+    };
+    if (tab === 'pessoal' && !Cloud.logged) {
+      msg('Entre para ver suas melhores partidas.', 'Entrar com Discord', () => Cloud.login());
+      return;
     }
-  };
+    msg('Carregando…');
+    const ticket = this.rankTicket = {};
+    try {
+      await Cloud.queue; // espera a última partida terminar de salvar
+      const data = await (tab === 'pessoal' ? Cloud.rpc('lagoa_minhas') : Cloud.rpc('lagoa_ranking', { p_tipo: tab }));
+      if (ticket !== this.rankTicket) return;
+      const rows = tab === 'pessoal' ? data : data.top;
+      if (!rows.length) {
+        msg(tab === 'semana' ? 'Ninguém pescou nesta semana ainda. O primeiro lugar está livre.' : 'Nenhuma partida registrada ainda.');
+        return;
+      }
+      list.replaceChildren(...rows.map(r => this.rankRow(r, tab)));
+      if (tab !== 'pessoal' && data.eu && !rows.some(r => r.eu)) {
+        const mine = this.rankRow(data.eu, tab);
+        mine.classList.add('apart');
+        list.appendChild(mine);
+      }
+    } catch (e) {
+      if (ticket === this.rankTicket) msg(Cloud.message(e), Cloud.configured() ? 'Tentar de novo' : null, () => this.loadRank());
+    }
+  },
 
-  // o grito: "VANAE" sete vezes
-  ui.grito = async function (aoGritar) {
-    const el = $('grito');
-    el.innerHTML = '';
-    el.classList.remove('oculto', 'flash');
-    const pos = [[50, 50], [22, 30], [76, 28], [30, 72], [72, 70], [50, 22], [50, 52]];
-    for (let i = 0; i < 7; i++) {
+  rankRow(r, tab) {
+    const row = document.createElement('div');
+    row.className = `rank-row${r.eu ? ' me' : ''}${r.pos <= 3 ? ' top' : ''}`;
+    const cell = (cls, text) => {
       const s = document.createElement('span');
-      s.textContent = 'VANAE';
-      s.style.left = pos[i][0] + '%';
-      s.style.top = pos[i][1] + '%';
-      s.style.fontSize = 3 + i * 0.9 + 'rem';
-      if (i === 6) s.classList.add('ultimo');
-      el.appendChild(s);
-      if (aoGritar) aoGritar(i);
-      await VA.esperar(820 - i * 50);
+      s.className = cls;
+      s.textContent = text;
+      row.appendChild(s);
+      return s;
+    };
+    cell('pos', `${r.pos}º`);
+    const vara = (ITEM_BY_ID[r.vara] || ITEM_BY_ID.vara_bambu).nome;
+    if (tab === 'pessoal') {
+      const when = new Date(r.fim).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+      cell('who', when);
+      cell('rod', `${r.peixes} peixes · ${vara}`);
+    } else {
+      row.appendChild(this.avatar(r));
+      cell('who', r.nome);
+      cell('rod', vara);
     }
-    await VA.esperar(500);
-    el.classList.add('flash');
-    await VA.esperar(1100);
-    el.classList.add('oculto');
-    el.classList.remove('flash');
-    el.innerHTML = '';
-  };
+    cell('pts', r.pontos.toLocaleString('pt-BR'));
+    return row;
+  },
 
-  // barra de vida de chefe, no topo da tela. ui.chefe(null) esconde.
-  ui.chefe = function (a) {
-    let el = $('chefe');
-    if (!a) { if (el) el.classList.add('oculto'); return; }
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'chefe';
-      el.innerHTML = '<span id="chefe-nome"></span><div class="chefe-barra"><i id="chefe-vida"></i><b id="chefe-rastro"></b></div>';
-      document.body.appendChild(el);
+  updateCoins() {
+    for (const el of document.querySelectorAll('.coins')) el.textContent = Save.data.coins.toLocaleString('pt-BR');
+  },
+
+  showMenu() {
+    const d = Save.data;
+    this.$('menu-album').textContent = `${Save.speciesFound()} de ${FISH.length} espécies`;
+    this.$('menu-stats').innerHTML =
+      `<span>Recorde <b>${d.bestScore.toLocaleString('pt-BR')}</b></span>` +
+      `<span>Peixes pescados <b>${d.totalFish.toLocaleString('pt-BR')}</b></span>` +
+      `<span>Partidas <b>${d.games}</b></span>`;
+    this.updateCoins();
+    this.updateAccount();
+    // a entrada animada só aparece na primeira vez
+    if (this.menuSeen) this.$('menu').classList.add('seen');
+    this.menuSeen = true;
+    this.show('menu');
+  },
+
+  showResults(run, isBest) {
+    this.$('over-score').textContent = run.score;
+    this.$('over-best').textContent = isBest ? 'Novo recorde pessoal!' : `Recorde pessoal: ${Save.data.bestScore}`;
+    this.$('over-best').classList.toggle('gold', isBest);
+
+    const perfect = run.catches.filter(c => c.perfect).length;
+    this.$('over-summary').innerHTML =
+      `<span><b>${run.catches.length}</b> peixes</span>` +
+      `<span><b>${perfect}</b> perfeitos</span>` +
+      `<span><b>x${run.best}</b> maior combo</span>` +
+      `<span><b>+${run.coins}</b> moedas</span>`;
+
+    // agrupa capturas por espécie
+    const byId = {};
+    for (const c of run.catches) {
+      const g = byId[c.id] || (byId[c.id] = { n: 0, best: 0, pts: 0 });
+      g.n++;
+      g.pts += c.pts;
+      g.best = Math.max(g.best, c.cm);
     }
-    el.classList.remove('oculto');
-    el.classList.toggle('furia', !!a.fase2);
-    $('chefe-nome').textContent = a.nome;
-    const pct = Math.max(0, (a.pv / a.pvMax) * 100) + '%';
-    $('chefe-vida').style.width = pct;
-    $('chefe-rastro').style.width = pct;
-  };
+    const list = this.$('over-list');
+    list.innerHTML = '';
+    const ids = Object.keys(byId).sort((a, b) =>
+      RARITY_ORDER.indexOf(FISH_BY_ID[b].raridade) - RARITY_ORDER.indexOf(FISH_BY_ID[a].raridade));
+    if (!ids.length) {
+      list.innerHTML = '<p class="empty">Nenhum peixe dessa vez... a lagoa é traiçoeira!</p>';
+    }
+    for (const id of ids) {
+      const sp = FISH_BY_ID[id];
+      const g = byId[id];
+      const row = document.createElement('div');
+      row.className = 'catch-row';
+      const cv = this.fishCanvas(sp, 70, 40, false);
+      row.appendChild(cv);
+      const isNew = run.newSpecies.includes(id);
+      const info = document.createElement('div');
+      info.className = 'catch-info';
+      info.innerHTML =
+        `<div><b style="color:${RARITIES[sp.raridade].cor}">${sp.nome}</b>${isNew ? ' <span class="badge">NOVO</span>' : ''}</div>` +
+        `<small>x${g.n} · maior ${fmtCm(g.best)}</small>`;
+      row.appendChild(info);
+      const pts = document.createElement('div');
+      pts.className = 'catch-pts';
+      pts.textContent = `+${g.pts}`;
+      row.appendChild(pts);
+      list.appendChild(row);
+    }
+    this.show('over');
+  },
 
-  // aviso curto no topo da tela (ex.: "Nova página no Diário"); vários se empilham
-  ui.aviso = function (texto) {
-    let caixa = $('avisos');
-    if (!caixa) { caixa = document.createElement('div'); caixa.id = 'avisos'; document.body.appendChild(caixa); }
-    const a = document.createElement('div');
-    a.className = 'aviso';
-    a.textContent = texto;
-    caixa.appendChild(a);
-    setTimeout(() => a.classList.add('sai'), 3200);
-    setTimeout(() => a.remove(), 3700);
-  };
+  fishCanvas(sp, w, h, silhouette) {
+    const dpr = Math.min(4, (window.devicePixelRatio || 1) * 2);
+    const c = document.createElement('canvas');
+    c.width = w * dpr;
+    c.height = h * dpr;
+    c.style.width = w + 'px';
+    c.style.height = h + 'px';
+    const g = c.getContext('2d');
+    g.scale(dpr, dpr);
+    const fitW = (w * 0.86) / (sp.len * 1.06);
+    const fitH = (h * 0.8) / (sp.len * sp.h * 1.55 + 6);
+    const s = Math.min(fitW, fitH);
+    Art.drawFish(g, sp, w / 2 + sp.len * s * 0.02, h / 2, s, 1, 0.3, { silhouette: silhouette ? '#3a4b52' : null });
+    return c;
+  },
 
-  // cartão preto de capítulo. `noEscuro` roda enquanto a tela está preta.
-  ui.cartao = async function (titulo, sub, noEscuro) {
-    const el = $('cartao');
-    $('cartao-titulo').textContent = titulo;
-    $('cartao-sub').textContent = sub || '';
-    el.classList.remove('oculto');
-    void el.offsetWidth;
-    el.classList.add('visivel');
-    await VA.esperar(900);
-    if (noEscuro) await noEscuro();
-    await VA.esperar(2800);
-    el.classList.remove('visivel');
-    await VA.esperar(900);
-    el.classList.add('oculto');
-  };
+  showAlbum(back) {
+    this.albumBack = back;
+    const grid = this.$('album-grid');
+    grid.innerHTML = '';
+    const album = Save.data.album;
+    this.$('album-count').textContent = `${Save.speciesFound()}/${FISH.length} espécies`;
+    const sorted = [...FISH].sort((a, b) => RARITY_ORDER.indexOf(a.raridade) - RARITY_ORDER.indexOf(b.raridade));
+    for (const sp of sorted) {
+      const e = album[sp.id];
+      const known = e && e.count > 0;
+      const rar = RARITIES[sp.raridade];
+      const card = document.createElement('div');
+      card.className = 'fish-card' + (known ? '' : ' unknown');
+      card.style.setProperty('--rar', rar.cor);
+      card.appendChild(this.fishCanvas(sp, 150, 84, !known));
+      const body = document.createElement('div');
+      body.className = 'fish-body';
+      body.innerHTML = known
+        ? `<div class="fish-name">${sp.nome}</div>
+           <div class="rar">${rar.nome}</div>
+           <p class="fish-desc">${sp.desc}</p>
+           <div class="fish-stats"><span>Pescados <b>${e.count}</b></span><span>Recorde <b>${fmtCm(e.best)}</b></span></div>`
+        : `<div class="fish-name">???</div>
+           <div class="rar">${rar.nome}</div>
+           <p class="fish-desc">Ainda não pescado. Tamanho: ${sp.size[0]} a ${sp.size[1]} cm.</p>`;
+      card.appendChild(body);
+      grid.appendChild(card);
+    }
+    this.show('album');
+  },
 
-  // mapa do mundo (tecla M)
-  ui.mapaAberto = false;
-  ui.alternarMapa = function (forcar) {
-    const abrir = forcar !== undefined ? forcar : !ui.mapaAberto;
-    if (abrir && ui.ocupado) return;
-    ui.mapaAberto = abrir;
-    $('mapa-mundo').classList.toggle('oculto', !abrir);
-    const local = VA.cena && VA.cena.def ? VA.cena.def.nome : null;
-    $('mapa-local').textContent = local ? 'Você está em Tryburg' + (local !== 'Tryburg' ? ' · ' + local : '') : 'O continente de Vanae';
-    if (VA.cena) ui.ocupado = abrir;
-  };
-})();
+  // ---------- LOJA ----------
+  showShop(back) {
+    this.shopBack = back;
+    this.shopItem = Save.look[this.shopTab];
+    this.renderShop();
+    this.show('shop');
+  },
+
+  renderShop() {
+    this.updateCoins();
+    const tabs = this.$('shop-tabs');
+    tabs.innerHTML = '';
+    for (const s of SLOTS) {
+      const b = document.createElement('button');
+      b.textContent = s.nome;
+      b.className = s.id === this.shopTab ? 'on' : '';
+      b.onclick = () => {
+        this.shopTab = s.id;
+        this.shopItem = Save.look[s.id];
+        this.renderShop();
+        this.$('shop-grid').scrollTop = 0;
+      };
+      tabs.appendChild(b);
+    }
+
+    const grid = this.$('shop-grid');
+    const scroll = grid.scrollTop;
+    grid.innerHTML = '';
+    for (const item of ITEMS.filter(i => i.slot === this.shopTab)) {
+      const owned = Save.owns(item), on = Save.equipped(item);
+      const card = document.createElement('button');
+      card.className = 'shop-card' + (item === this.shopItem ? ' sel' : '') + (on ? ' on' : '');
+      card.appendChild(this.itemCanvas(item, 150, 96));
+      const name = document.createElement('b');
+      name.textContent = item.nome;
+      card.appendChild(name);
+      const st = document.createElement('span');
+      if (on) { st.className = 'st equipped'; st.textContent = 'Equipado'; }
+      else if (owned) { st.className = 'st'; st.textContent = item.preco ? 'Comprado' : 'Grátis'; }
+      else {
+        st.className = 'st price' + (Save.data.coins < item.preco ? ' poor' : '');
+        st.innerHTML = `<i class="coin"></i>${item.preco.toLocaleString('pt-BR')}`;
+      }
+      card.appendChild(st);
+      card.onclick = () => { this.shopItem = item; this.renderShop(); };
+      grid.appendChild(card);
+    }
+    grid.scrollTop = scroll;
+    this.renderShopInfo();
+  },
+
+  renderShopInfo() {
+    const item = this.shopItem;
+    this.$('shop-name').textContent = item.nome;
+    this.$('shop-desc').textContent = item.desc || 'Só visual: não muda a pescaria.';
+    const pct = v => `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`;
+    const fx = [];
+    if (item.slot === 'vara') {
+      if (item.zona !== 1) fx.push(`Zona verde ${pct(item.zona)}`);
+      if (item.puxada !== 1) fx.push(`Puxada ${pct(item.puxada)}`);
+      if (item.fuga !== 1) fx.push(`Fuga do peixe ${pct(item.fuga)}`);
+      if (item.sorte !== 1) fx.push(`Chance de raros ${pct(item.sorte)}`);
+      if (!fx.length) fx.push('Sem bônus');
+    }
+    this.$('shop-fx').innerHTML = fx.map(f => `<span>${f}</span>`).join('');
+    const btn = this.$('btn-buy');
+    const missing = item.preco - Save.data.coins;
+    if (Save.equipped(item)) { btn.textContent = 'Equipado'; btn.disabled = true; }
+    else if (Save.owns(item)) { btn.textContent = 'Equipar'; btn.disabled = false; }
+    else if (missing > 0) { btn.textContent = `Faltam ${missing.toLocaleString('pt-BR')} moedas`; btn.disabled = true; }
+    else { btn.textContent = `Comprar por ${item.preco.toLocaleString('pt-BR')}`; btn.disabled = false; }
+  },
+
+  async buyOrEquip() {
+    const item = this.shopItem;
+    Sfx.init();
+    if (Cloud.logged) {
+      const action = Save.owns(item) ? 'equip' : 'buy';
+      const btn = this.$('btn-buy');
+      btn.disabled = true;
+      btn.textContent = action === 'buy' ? 'Comprando…' : 'Equipando…';
+      try {
+        await Cloud.shop(action, item);
+        Sfx[action]();
+      } catch (e) {
+        this.notice(Cloud.message(e));
+      }
+      if (this.current === 'shop') this.renderShop();
+      return;
+    }
+    if (Save.owns(item)) { if (Save.equip(item)) Sfx.equip(); }
+    else if (Save.buy(item)) Sfx.buy();
+    this.renderShop();
+  },
+
+  // miniatura: o pescador com o item, enquadrado na parte que muda
+  itemCanvas(item, w, h) {
+    const [fx, fy, s] = {
+      vara: [66, -62, 0.62], chapeu: [6, -70, 2], casaco: [4, -26, 1.45],
+      calca: [18, 8, 1.6], barba: [8, -56, 2.4], pele: [6, -60, 2],
+    }[item.slot];
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * 1.5);
+    const c = document.createElement('canvas');
+    c.width = w * dpr;
+    c.height = h * dpr;
+    const g = c.getContext('2d');
+    g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (w / 2 - fx * s), dpr * (h / 2 - fy * s));
+    Angler.draw(g, Save.resolveLook({ [item.slot]: item.id }), 0, 0);
+    return c;
+  },
+
+  // chamado a cada quadro: anima a prévia grande enquanto a loja está aberta
+  tick(t) {
+    if (this.current !== 'shop' || !this.shopItem || state === 'play' || state === 'catch') return;
+    const c = this.$('shop-canvas');
+    const w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
+    const g = c.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, pw, ph);
+    // a figura vai de x -46 a 156 e de y -134 a 46
+    const s = Math.min(w / 214, h / 190);
+    g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (w / 2 - 55 * s), dpr * (h / 2 + 44 * s));
+    g.fillStyle = '#4b3a2a';
+    g.fillRect(-44, 8, 64, 6);
+    g.fillStyle = '#7a5f44';
+    g.fillRect(-44, 0, 64, 9);
+    Angler.draw(g, Save.resolveLook({ [this.shopItem.slot]: this.shopItem.id }), t, 0);
+  },
+};
+
+function fmtCm(cm) {
+  return cm.toFixed(1).replace('.', ',') + ' cm';
+}
