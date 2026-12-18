@@ -2,155 +2,483 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Lagoa Poucas Bolas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VANAE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <!-- Cinzel (a fonte do VANAE) vem da pasta fontes/; as outras do Google Fonts -->
+  <link rel="preload" href="fontes/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;600;700&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <div id="wrap">
-    <canvas id="game" width="960" height="600"></canvas>
+  <!-- aviso para quem abre no celular ou tablet, na tela inicial (main.js mostra só nesses aparelhos) -->
+  <div id="aviso-mobile" class="aviso-mobile oculto" role="alertdialog" aria-labelledby="aviso-mobile-titulo">
+    <button id="aviso-mobile-fechar" class="aviso-mobile-x" aria-label="Fechar aviso">✕</button>
+    <b id="aviso-mobile-titulo">🖱️ ⌨️ Conecte um mouse e um teclado</b>
+    <span>Conecte um mouse e um teclado no seu dispositivo. Ainda estamos desenvolvendo os controles para celular e para controle de videogame.</span>
+    <i>Obrigado pela compreensão!</i>
+  </div>
+  <div id="jogo"></div>
 
-    <!-- MENU (página inteira) -->
-    <div id="menu" class="overlay menu-page">
-      <div class="menu-top">
-        <button id="btn-login" class="discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A17 17 0 0 0 15.1 4l-.5 1a15.600 15.600 0 0 0-5.200 0L8.900 4a17 17 0 0 0-4.200 1.300C2 9.300 1.300 13.200 1.600 17a17 17 0 0 0 5.200 2.600l1.100-1.800-1.700-.8.4-.3a12.200 12.200 0 0 0 10.800 0l.4.3-1.700.8 1.100 1.800a17 17 0 0 0 5.200-2.600c.4-4.400-.7-8.300-3.100-11.700ZM8.500 14.700c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100Zm7 0c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100Z"/></svg><span id="login-label">Entrar com Discord</span></button>
-        <div id="account" class="account hidden"><span id="account-pic"></span><b id="account-name"></b><button id="btn-logout" class="link">Sair</button></div>
-        <div class="wallet" title="Suas moedas"><i class="coin"></i><b class="coins">0</b></div>
+  <!-- TELA INICIAL -->
+  <div id="titulo">
+    <canvas id="menu-brasas"></canvas>
+    <div class="nevoa n1"></div><div class="nevoa n2"></div>
+    <div class="tela" id="tela-menu">
+      <div class="marca" id="marca">
+        <div class="simbolo"><img src="assets/logo-simbolo.png" alt=""><i class="halo"></i></div>
+        <div class="nome-jogo">
+          <h1 aria-label="VANAE"><span>V</span><span>A</span><span>N</span><span>A</span><span>E</span></h1>
+          <div class="ornamento"><i></i>⚜<i></i></div>
+          <p class="lema">Um jogo baseado em uma mesa de RPG</p>
+        </div>
       </div>
-      <div class="menu-inner">
-        <header class="brand">
-          <p class="brand-top">Lagoa</p>
-          <h1 aria-label="Poucas Bolas"><span>Poucas</span> <span>Bolas</span></h1>
-          <div class="brand-line"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11a4 4 0 0 0 8 0v-3l-3 3"/></svg><i></i></div>
-          <p class="tag">Pesque, colecione e equipe seu pescador.</p>
+      <!-- menu principal -->
+      <nav id="menu-nav">
+        <button id="btn-historia"><span>História <small>Singleplayer e co-op</small></span></button>
+        <button id="btn-multi" disabled title="Ainda não disponível"><span>Multiplayer <small>Em breve</small></span></button>
+        <button id="btn-opcoes"><span>Opções <small>Controles, sons e jogo</small></span></button>
+      </nav>
+      <!-- submenu História -->
+      <nav id="menu-historia" class="oculto">
+        <button id="btn-continuar"><canvas id="continuar-retrato" width="48" height="66"></canvas><span>Continuar <small></small></span></button>
+        <button id="btn-novo"><span>Singleplayer <small>Novo jogo</small></span></button>
+        <button id="btn-coop" disabled title="Ainda não disponível"><span>Co-op <small>Em breve</small></span></button>
+        <button id="btn-hist-voltar" class="voltar"><span>Voltar</span></button>
+      </nav>
+      <aside class="apoio">
+        <span class="apoio-icone">🪙</span>
+        <div>
+          <b>Quer ajudar a financiar o VANAE?</b>
+          <span>Fale com o Felipe no Discord: <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Abrir perfil</a></span>
+        </div>
+      </aside>
+      <footer><button class="versao" id="btn-notas" title="Notas da versão">Pré-alpha v0.0.3</button> · Prólogo: Capítulos 1 e 2</footer>
+      <!-- notas da versão: sempre comparando com a versão anterior -->
+      <aside id="notas" class="notas">
+        <header>
+          <b>Notas da versão</b>
+          <button id="notas-fechar" title="Fechar">✕</button>
         </header>
-        <nav class="menu-nav">
-          <button id="btn-play" class="primary">Jogar <small id="play-hint">2 minutos, 3 iscas</small></button>
-          <button id="btn-shop">Loja <small id="shop-hint">Varas e visual do pescador</small></button>
-          <button id="btn-album">Álbum <small id="menu-album"></small></button>
-          <button id="btn-rank">Ranking <small>Semana, geral e pessoal</small></button>
-          <button id="btn-help">Como jogar <small>Regras e controles</small></button>
-        </nav>
-        <footer class="menu-foot" id="menu-stats"></footer>
-      </div>
-    </div>
-
-    <!-- LOJA (página inteira) -->
-    <div id="shop" class="overlay shop-page hidden">
-      <header class="shop-head">
-        <button id="btn-shop-back" class="btn">Voltar</button>
-        <h2>Loja</h2>
-        <div class="wallet"><i class="coin"></i><b class="coins">0</b></div>
-      </header>
-      <div class="shop-body">
-        <section class="shop-preview">
-          <canvas id="shop-canvas"></canvas>
-          <div class="shop-info">
-            <h3 id="shop-name"></h3>
-            <p id="shop-desc"></p>
-            <div id="shop-fx" class="fx"></div>
-            <button id="btn-buy" class="btn big"></button>
-          </div>
-        </section>
-        <section class="shop-list">
-          <div class="tabs" id="shop-tabs"></div>
-          <div class="shop-grid" id="shop-grid"></div>
-        </section>
-      </div>
-    </div>
-    <!-- AJUDA -->
-    <div id="help" class="overlay hidden">
-      <div class="card">
-        <h2>Como jogar</h2>
-        <ol class="help-list">
-          <li><b>Mova o mouse</b> para levar o anzol até os peixes. No celular, <b>arraste o dedo</b> em qualquer lugar da tela.</li>
-          <li><b>Desvie do lixo!</b> Cada lixo que encostar leva uma isca. Sem iscas, a partida acaba.</li>
-          <li>Quando um peixe morder, <b>segure o clique, o toque ou o espaço</b> para subir a zona verde. Solte para descer.</li>
-          <li>Mantenha o peixe dentro da barra até encher o progresso. Peixes raros são mais rápidos e imprevisíveis.</li>
-          <li>Pegue peixes seguidos para fazer <b>combo</b>. A cada 5 seguidos você recupera uma isca. Manter o peixe na barra quase o tempo todo vale <b>x1,5</b>.</li>
-          <li>Você tem <b>2 minutos</b>, e peixes raros dão segundos extras. A lagoa acelera e suja com o tempo. Complete o álbum e bata seu recorde!</li>
-          <li>Todo peixe rende <b>moedas</b>: quanto mais raro e maior, mais vale. Gaste na <b>loja</b> em varas melhores e no visual do pescador.</li>
-          <li>Para jogar é preciso entrar com o <b>Discord</b>. O progresso fica na sua conta. Seu nome e sua foto ficam visíveis para quem abrir o ranking.</li>
-        </ol>
-        <p class="hint">Esc, P ou o botão de pausa param o jogo.</p>
-        <button id="btn-help-back" class="btn">Voltar</button>
-      </div>
-    </div>
-
-    <!-- PAUSA -->
-    <div id="pause" class="overlay hidden">
-      <div class="card small">
-        <h2>Pausado</h2>
-        <button id="btn-resume" class="btn big">Continuar</button>
-        <button id="btn-quit" class="btn">Sair para o menu</button>
-      </div>
-    </div>
-
-    <!-- RESULTADO -->
-    <div id="over" class="overlay hidden">
-      <div class="card">
-        <h2>Fim da pescaria!</h2>
-        <div class="score" id="over-score">0</div>
-        <p class="best" id="over-best"></p>
-        <p class="stats" id="over-summary"></p>
-        <p class="sync" id="over-sync" role="status"></p>
-        <div class="catch-list" id="over-list"></div>
-        <div class="row">
-          <button id="btn-again" class="btn big">Jogar de novo</button>
+        <div class="notas-abas">
+          <button data-v="v003" class="ativa">v0.0.3</button>
+          <button data-v="v002">v0.0.2</button>
+          <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="row">
-          <button id="btn-over-shop" class="btn">Loja</button>
-          <button id="btn-over-rank" class="btn">Ranking</button>
-          <button id="btn-over-album" class="btn">Álbum</button>
-          <button id="btn-over-menu" class="btn">Menu</button>
+        <div class="notas-corpo" data-v="v003">
+          <h3>Pré-alpha v0.0.3</h3>
+          <p class="notas-data">Lançada em 14 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v0.0.2</p>
+          <h4>Novo: Prólogo: Capítulo 2, "Os Lobos de Riverwood"</h4>
+          <ul>
+            <li><b>O Capítulo 2 inteiro:</b> depois do treino, durma no seu quarto. Ao amanhecer, o grupo parte de Tryburg para Riverwood. São quatro partes: a manhã na taverna, a Estrada da Floresta, Riverwood e a Toca do Alfa.</li>
+            <li><b>O que veio antes:</b> de manhã, o Youssef conta a história do mundo: os deuses do norte, Hugnir, a Corte da Mão Negra, Vanae e a dama de vermelho. Cada parte aparece numa tela cheia, com ilustração.</li>
+            <li><b>Diário de Lore:</b> aba nova no menu (<kbd>Esc</kbd>), com as páginas da história que você já descobriu, separadas em Mundo, Grupo e Lugares. Cada página tem ilustração em pixel art.</li>
+            <li><b>Troy entrou no grupo:</b> o cachorro da Celeste agora te segue pelo mapa.</li>
+            <li><b>Lojinha do Youssef:</b> poções, pão, carne e hidromel para a estrada antes de partir.</li>
+            <li><b>Estrada da Floresta:</b> mapa novo de mata de pinheiros, com riacho, carroça abandonada, placas e uma clareira para acampar.</li>
+            <li><b>A caçadora Bruna:</b> encurralada por lobos no meio da estrada. Salve ela e ganhe poção, carne e a primeira página sobre os lobos.</li>
+            <li><b>Lobos da Névoa:</b> inimigo novo, mais esperto que as Sombras. Eles rodeiam você e, antes do bote, se abaixam e tremem com um "!". Saia da frente. Quando caem, a névoa sai deles e eles ficam livres.</li>
+            <li><b>A fogueira:</b> à noite, cada herói conta uma história que nunca contou (o rubi, o bracelete, a Freya, o primeiro navio e o berrante), e cada uma vira página no Diário. No fim, você conta a sua.</li>
+            <li><b>Defesa do acampamento:</b> de madrugada os lobos atacam em três ondas, e na última vem o Lobo Grande da Névoa. Perto de você, o grupo ajuda a bater.</li>
+            <li><b>Riverwood:</b> vila nova na beira do rio, com praça de pedra, poço, doca, ferreiro e a torre de pedra da Laysa. Ela lê o medalhão e conta o que tem nos papéis da Isadora.</li>
+            <li><b>Personagens novos:</b> a Laysa, a curandeira Nana, a Rosa e o pequeno Pipo, além do pescador e do ferreiro.</li>
+            <li><b>Missões dos moradores:</b> colha as três ervas-da-lua para a Nana e resgate o Pipo dos lobos na mata. As duas dão ouro e XP.</li>
+            <li><b>A Toca do Alfa:</b> caverna nova na montanha, com cristais roxos que brilham, estalagmites e uma emboscada numa câmara lateral.</li>
+            <li><b>Primeiro chefe: o Lobo-Alfa.</b> Ele uiva chamando a matilha, mostra uma linha vermelha no chão antes da investida e entra em fúria na metade da vida: fica mais rápido e avisa menos.</li>
+            <li><b>Barra de vida de chefe</b> no topo da tela, que fica vermelha na fúria.</li>
+            <li><b>Final do Capítulo 2:</b> a Dama, a vela negra, a joia de sangue e alguém de capuz observando da mata. Depois do final, você pode continuar explorando.</li>
+            <li><b>O grupo anda com você:</b> na estrada para Riverwood e dentro da Toca, os companheiros vêm atrás de você, espalhados e cada um no seu ritmo. Quando você para, eles se ajeitam em volta.</li>
+            <li><b>O grupo luta junto:</b> cada um escolhe um lobo, cerca pelos lados e ataca com a sua arma (espada, tridente, machado, martelo), e o Jack atira de longe com a pistola. Eles também ajudam contra o Lobo-Alfa.</li>
+            <li><b>As barracas:</b> depois das histórias na fogueira, cada um vai para a sua barraca e um, sorteado, fica de vigia. Quando os lobos chegam, todos saem das barracas para lutar.</li>
+            <li><b>Os lobos fogem:</b> quando o líder da matilha cai, os lobos que sobraram saem correndo para a mata.</li>
+            <li><b>O grupo em Riverwood:</b> cada um fica num canto que combina com ele (o Jack na doca, o Tokinho no ferreiro…). Fale com alguém para pedir ajuda nas missões, e ele vai junto com você. Quando você fala com a Laysa, todos vão para perto dela.</li>
+            <li><b>Dificuldade</b> na aba Opções: Fácil, Médio e Difícil. Muda a vida e a força dos inimigos e a força do grupo.</li>
+            <li><b>Aba "História"</b> no menu (<kbd>Esc</kbd>): volte para 18 momentos da história, do começo do Capítulo 1 ao fim do Capítulo 2, e jogue de novo dali. Seu herói, ouro e itens continuam. Clique duas vezes para confirmar.</li>
+            <li><b>Modo deus</b> na aba História, para testar: Invencível, Estamina infinita, Golpe que mata e Andar rápido. Ligado, aparece "MODO DEUS" no topo da tela.</li>
+            <li><b>Avisos na tela:</b> mensagens curtas no topo quando você encontra ou ganha alguma coisa.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Limite de nível:</b> sobe de 3 para 6 no Capítulo 2.</li>
+            <li>O fim do Capítulo 1 agora diz que o Capítulo 2 vem em seguida, e o objetivo pede para dormir no quarto.</li>
+            <li>Se o PV zerar numa luta contra lobos, você não volta para a taverna: os lobos recuam, você levanta com metade do PV e a luta recomeça ali mesmo.</li>
+            <li>A tela inicial mostra "Prólogo: Capítulos 1 e 2".</li>
+            <li>Na manhã do Capítulo 2 você anda livre pelo salão: a conversa do Youssef só começa quando você chega perto do grupo.</li>
+            <li>No acampamento, a tarde passa e o céu escurece antes de o texto falar do anoitecer, e a roda da fogueira já é de noite.</li>
+            <li>Em Riverwood, você já pode andar enquanto o grupo vai para os seus cantos.</li>
+            <li>Quando o Alfa cai, a câmera vai até ele e a Dama aparece no meio da tela.</li>
+            <li>O telhado do poço de Riverwood estava de ponta-cabeça.</li>
+            <li>Na luta contra o Alfa, o grupo não fica mais na frente dele (antes ele sumia atrás dos companheiros).</li>
+            <li>Nas lutas contra lobos a tela não treme mais quando você leva dano.</li>
+            <li>Os lobos (e o Alfa) não entram mais nas paredes durante o bote: batem na rocha e recuam.</li>
+            <li>Lobos com sprite novo no estilo LPC: andam, correm e mordem em 4 direções, o Alfa ergue a cabeça para uivar e eles deitam ao ser libertados. O Alfa agora é um lobo preto sólido de olhos roxos, que se destaca no chão da Toca.</li>
+            <li>Tela inicial nova: <b>História</b> (Continuar, Singleplayer e Co-op em breve), <b>Multiplayer</b> (em breve) e <b>Opções</b>, que abre Controles, Sons e Opções sem precisar entrar no jogo.</li>
+            <li>Menu do jogo (<kbd>Esc</kbd>) reorganizado:
+              <ul>
+                <li>A Jornada mostra a missão principal e as missões secundárias ativas, com o progresso de cada uma.</li>
+                <li>O Continuar ficou verde, e os botões abaixo dele são Mapa, Trocar herói e Sair.</li>
+                <li>A aba História virou uma linha do tempo, com o progresso da história e os capítulos recolhidos. Você abre o capítulo que quiser.</li>
+                <li>O modo deus foi para Opções, numa caixa que vem fechada.</li>
+                <li>Nova opção <b>Esconder a HUD</b>, em Opções: some com vida, objetivo, relógio, itens, rolagens e avisos, deixando só o jogo na tela. Os diálogos continuam aparecendo.</li>
+                <li>O VANAE ficou centralizado e a versão foi para o canto inferior direito.</li>
+              </ul>
+            </li>
+            <li>Barras novas em cima da barra de itens, desenhadas em pixel art como o resto do jogo: <b>vida</b> à esquerda, com os pontos em cima (pisca quando está baixa), o <b>medalhão do nível</b> no centro com o anel de experiência em volta e a <b>estamina</b> à direita, do mesmo tamanho da vida.</li>
+            <li>Campo de Treinamento: o Livro das Criaturas agora invoca o <b>Lobo da Névoa</b> (1 ou 3) e o <b>Lobo-Alfa</b>, com barra de chefe e uivo que chama lobos. Eles liberam conforme você enfrenta cada um no Capítulo 2.</li>
+            <li>Lobos não atravessam mais cercas, barris e outros objetos sólidos.</li>
+            <li>No celular ou tablet, a tela inicial avisa para conectar mouse e teclado (os controles de toque e de videogame ainda estão em desenvolvimento).</li>
+            <li>Tela inicial: o botão escolhido cresce a partir do centro, com uma espadinha em pixel de cada lado;.</li>
+            <li>Fonte nova nos números (relógio, vida, ouro, dano): o 2, o 3, o 5 e o 8 não se confundem mais.</li>
+            <li>O Troy foi redesenhado: um cachorrinho caramelo de olhões, língua de fora e coleira vermelha, que anda em 4 direções seguindo você.</li>
+            <li>A Toca do Alfa ficou maior e mais bonita: arena bem mais larga, chão com lajes e musgo, paredes de rocha com relevo, cogumelos que brilham, poças, pedras caídas, marcas de garra, ossos e teias.</li>
+            <li>A câmara lateral da Toca mostra a mochila do caçador e os lobos deitados que parecem montes de ossos.</li>
+            <li>O espírito da Dama agora tem a coroa de galhos secos.</li>
+            <li>A tela treme bem menos quando o Lobo-Alfa uiva ou fica furioso.</li>
+            <li>No modo Médio os lobos aguentam mais e acertam um pouco mais, porque agora o grupo ajuda na luta.</li>
+          </ul>
         </div>
-      </div>
-    </div>
-
-    <!-- ÁLBUM -->
-    <div id="album" class="overlay hidden">
-      <div class="card album-card">
-        <div class="album-head">
-          <h2>Álbum de peixes</h2>
-          <span id="album-count"></span>
-          <button id="btn-album-back" class="btn">Voltar</button>
+        <div class="notas-corpo oculto" data-v="v002">
+          <h3>Pré-alpha v0.0.2</h3>
+          <p class="notas-data">Lançada em 13 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v0.0.1</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Save zerado:</b> nesta versão todo mundo recomeça do zero, por causa do XP, dos baús e do treino obrigatório.</li>
+            <li><b>Andar de cima da taverna:</b> uma escada leva a seis quartos, um para cada herói e um para o Youssef.</li>
+            <li><b>Cada quarto tem a cara do dono:</b> a armadura do Thomas, a caminha do Troy, a cabeça de dragão do Ragnar, o baú do tesouro do Jack, a bigorna do Tokinho e o retrato da dama de vermelho do Youssef.</li>
+            <li><b>Começo novo:</b> o jogo começa no quarto do seu herói, e não mais no salão.</li>
+            <li><b>Camas:</b> deite com <kbd>F</kbd> para recuperar PV; o tempo passa mais rápido enquanto você dorme.</li>
+            <li><b>Agachar:</b> <kbd>Ctrl</kbd> ou <kbd>C</kbd> liga e desliga. O herói abaixa e anda devagar, com animação própria. Agachado, fica mais difícil de ser acertado (+2 na CA), mas não dá para atacar.</li>
+            <li><b>Pose deitada</b> para todos os heróis.</li>
+            <li><b>Estamina:</b> correr, pular e golpes corpo a corpo gastam. A barra fica logo acima dos itens; se zerar, você fica exausto até recuperar.</li>
+            <li><b>Baús nos quartos:</b> 32 espaços cada, para guardar itens. Só o seu abre direto.</li>
+            <li><b>Forçar cadeado:</b> no baú de um amigo dá pra tentar forçar, num minigame de gazua bem difícil: 5 pinos (7 no do Youssef), a marca é pequena e escorrega, e cada erro derruba um pino. Errou 3 vezes, só dá para tentar de novo depois de 3 minutos.</li>
+            <li><b>Campo de Treinamento</b> ao lado da taverna, a céu aberto e cercado por paliçada, com tutorial de combate do Mestre Hálvar.</li>
+            <li><b>Baia dos espantalhos</b> e <b>baia de invocação</b>: escolha a criatura no livro do atril e entre na baia; a magia a invoca no círculo. Só aparecem criaturas que você já enfrentou na história. Por enquanto, a Sombra da Névoa, depois do Capítulo 1.</li>
+            <li><b>Janelas com luz do sol e da lua</b> nos quartos e na taverna: de dia entra sol amarelo, no fim de tarde a luz fica laranja e de noite entra o luar. O céu da janela muda junto, e o interior fica mais claro de dia.</li>
+            <li><b>Música:</b> tema da Taverna do Youssef (também nos quartos) e do Campo de Treinamento.</li>
+            <li><b>Aba "Sons"</b> no menu (<kbd>Esc</kbd>), com volume geral, música e silenciar. O volume começa em 5%.</li>
+            <li><b>Experiência e níveis:</b> inimigos derrotados soltam bolinhas azuis de XP. Chegue perto e elas vêm até você; se ninguém pegar, somem em 15 segundos (piscam antes). A barra azul fica embaixo dos itens. O nível máximo é 500, e cada nível pede mais XP que o anterior. Os inimigos do treino dão só um pouquinho. Durante o Prólogo: Capítulo 1 o nível fica travado no 3.</li>
+            <li><b>Botão "Zerar save"</b> na aba Opções do menu, com confirmação, para recomeçar do zero.</li>
+            <li><b>Cristal de cura:</b> fique no círculo verde para recuperar PV e estamina.</li>
+            <li><b>Treino obrigatório depois do Capítulo 1:</b> o Youssef manda você ao Mestre Hálvar. Ele ensina a se esquivar abaixado e a contra-atacar. Acerte o espantalho 3 vezes e depois derrote uma Sombra da Névoa na baia de invocação.</li>
+            <li><b>Fim do Capítulo 1:</b> depois da conversa com o Youssef, a tela escurece, aparece o cartão do capítulo e o salão volta com cada um na sua mesa.</li>
+            <li><b>Aviso "F":</b> ao chegar perto de alguém ou de algo, aparece "F Falar", "F Interagir" ou "F Deitar".</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Taverna do Youssef mais bonita:</b> escada com arco de pedra, passadeira vermelha e corrimão com pomos dourados, janela com a lua, estandarte de Vanae, arandelas, plantas e uma mesa de dados.</li>
+            <li><b>Menu de pausa novo:</b> abas na vertical, ficha do herói ao lado (com nível e XP), a versão do jogo no topo e um cartão "Está gostando?" para apoiar o VANAE.</li>
+            <li>A <b>música</b> começa em 50% (o volume geral continua em 5%).</li>
+            <li>O <b>mapa na parede</b> da taverna abre o Mapa de Vanae.</li>
+            <li>Cada porta dos quartos tem uma <b>plaquinha com o símbolo do dono</b> (aperte <kbd>F</kbd> para ler).</li>
+            <li>Se desmaiar, você <b>acorda na sua cama</b>, com um bilhete do Youssef.</li>
+            <li>Inimigos e espantalhos <b>ficam levemente vermelhos</b> ao levar dano.</li>
+            <li><b>Mira:</b> passe o mouse sobre um inimigo ou espantalho e ele ganha um contorno vermelho, para saber em quem você vai bater.</li>
+            <li><b>Soco mais fraco:</b> de mão vazia o herói soca sem nada aparecendo na mão, dá só 1 de dano e gasta pouca estamina.</li>
+            <li>O espantalho saiu da praça e foi para o Campo de Treinamento.</li>
+            <li>Tela inicial com estas <b>notas da versão</b>.</li>
+          </ul>
+          <h4>Corrigido</h4>
+          <ul>
+            <li>A pistola e a espingarda do Jack não ficam mais de ponta-cabeça ao atirar.</li>
+            <li>Estocadas (tridente, lanças) contavam o golpe duas vezes; agora é um acerto só.</li>
+            <li>Depois da luta na ponte, o grupo espera em volta do Youssef no balcão, e não mais nas mesas de antes.</li>
+            <li>A saída da taverna ficava escondida atrás da barra de itens. Agora a câmera desce mais e a porta tem capacho "SAÍDA" e uma seta dourada.</li>
+            <li>Diálogos com letra maior e sem a primeira letra vermelha. O aviso "Esc menu e controles" foi para o topo da tela.</li>
+          </ul>
         </div>
-        <div class="album-grid" id="album-grid"></div>
-      </div>
+        <div class="notas-corpo oculto" data-v="v001">
+          <h3>Pré-alpha v0.0.1</h3>
+          <p class="notas-data">Lançada em 12 de dezembro de 2026</p>
+          <p class="notas-sub">A primeira versão</p>
+          <ul>
+            <li>Abertura na <b>Taverna do Youssef</b> com o grupo original: Thomas, Celeste, Ragnar, Jack e Tokinho.</li>
+            <li><b>Prólogo: Capítulo 1 — A Névoa sobre Tryburg:</b> as Sombras da Névoa na ponte e o Medalhão da Mão Negra.</li>
+            <li>Combate com rolagens de d20 contra CA, críticos e aba de rolagens recolhível (<kbd>R</kbd>).</li>
+            <li>Interface medieval: menu de pausa com abas (Jornada, Controles, Opções).</li>
+            <li>Logo nova, fonte Cinzel e menu principal animado.</li>
+          </ul>
+        </div>
+      </aside>
     </div>
-
-    <!-- RANKING (página inteira) -->
-    <div id="rank" class="overlay shop-page hidden">
-      <header class="shop-head">
-        <button id="btn-rank-back" class="btn">Voltar</button>
-        <h2>Ranking</h2>
-        <span class="head-gap"></span>
-      </header>
-      <div class="rank-body">
-        <div class="tabs" id="rank-tabs"></div>
-        <p class="rank-hint" id="rank-hint"></p>
-        <div class="rank-list" id="rank-list"></div>
+    <div class="tela oculto" id="tela-classe">
+      <h2 id="classe-titulo">Escolha seu aventureiro</h2>
+      <p class="classe-aviso oculto" id="classe-aviso">Sua história continua de onde parou. O inventário e o ouro passam a ser os do novo herói.</p>
+      <div class="classes" id="lista-classes"></div>
+      <div class="nome-linha">
+        <label for="nome">Nome</label>
+        <input id="nome" maxlength="14" placeholder="Seu nome" autocomplete="off">
+        <button id="btn-comecar" disabled>Começar</button>
       </div>
+      <button class="voltar" id="btn-voltar">← Voltar</button>
     </div>
-
-    <div id="notice" class="notice hidden" role="alert"></div>
-
-    <button id="btn-pause" class="icon-btn hidden" title="Pausar" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-    <button id="btn-mute" class="icon-btn" title="Som"></button>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/items.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/angler.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/cloud.js"></script>
-  <script src="js/save.js"></script>
-  <script src="js/catch.js"></script>
+  <!-- HUD -->
+  <div id="hud" class="oculto">
+    <div class="relogio">
+      <div class="dia" id="hud-dia">Dia 1</div>
+      <div class="hora" id="hud-hora">19:00</div>
+      <div class="local" id="hud-local"></div>
+    </div>
+    <div class="status">
+      <span id="hud-nome"></span>
+      <span class="pv">PV <b id="hud-pv"></b></span>
+      <span class="ouro"><i></i><b id="hud-ouro">0</b></span>
+    </div>
+  </div>
+  <div id="objetivo" class="oculto"><small>Objetivo</small><span id="obj-texto"></span></div>
+  <div id="dicas" class="oculto"><b>Esc</b> menu e controles</div>
+  <div id="hotbar-area" class="oculto">
+    <div id="hotbar-nome"></div>
+    <!-- vida | bola do nível com o anel de experiência | estamina -->
+    <div id="barras">
+      <div id="vida" class="barra" title="Pontos de vida">
+        <div class="cab"><span class="rotulo">Vida</span><b id="vida-num"></b><span class="icone">♥</span></div>
+        <canvas class="trilho" width="98" height="10"></canvas>
+      </div>
+      <div id="xp" title="Experiência">
+        <canvas class="xp-medalha" width="30" height="30"></canvas>
+        <span class="xp-nivel">1</span><span class="xp-num"></span>
+      </div>
+      <div id="estamina" class="barra" title="Estamina: correr, pular e golpes corpo a corpo gastam">
+        <div class="cab"><span class="raio">⚡</span><span class="rotulo">Estamina</span></div>
+        <canvas class="trilho" width="98" height="10"></canvas>
+      </div>
+    </div>
+    <div id="hotbar"></div>
+  </div>
+  <div id="dica-f"><kbd>F</kbd><span>Interagir</span></div>
+  <!-- rolagens de dados: aba recolhível (tecla R) -->
+  <div id="log" class="oculto recolhido">
+    <button id="log-aba" title="Mostrar/esconder rolagens (R)">
+      <span class="dado">⚄</span> Rolagens <b id="log-novas" class="oculto">0</b><span class="seta-aba">▴</span>
+    </button>
+    <div id="log-lista"></div>
+  </div>
+
+  <!-- INVENTÁRIO -->
+  <div id="inventario" class="oculto">
+    <div class="inv-janela">
+      <header><h3>Inventário</h3><span>E ou Esc para fechar</span></header>
+      <div class="inv-corpo">
+        <div>
+          <div class="inv-grade" id="inv-grade"></div>
+          <div class="inv-detalhe" id="inv-detalhe"></div>
+        </div>
+        <aside class="inv-ficha">
+          <div class="inv-topo">
+            <canvas id="inv-retrato" width="16" height="24"></canvas>
+            <div><h4 id="inv-nome"></h4><small id="inv-classe"></small></div>
+          </div>
+          <div class="inv-pv"><span>PV</span><div class="trilho"><div id="inv-pv-barra"></div></div><b id="inv-pv-txt"></b></div>
+          <div class="inv-attrs" id="inv-attrs"></div>
+          <div class="inv-ouro"><i></i><b id="inv-ouro"></b> peças de ouro</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAÚ (32 espaços) -->
+  <div id="bau" class="oculto">
+    <div class="inv-janela bau-janela">
+      <header><h3 id="bau-titulo">Baú</h3><span><b id="bau-cont">0/32</b> · E ou Esc para fechar <button id="bau-fechar" title="Fechar">✕</button></span></header>
+      <div class="bau-corpo">
+        <section><h4>Baú</h4><div class="inv-grade" id="bau-grade"></div></section>
+        <section><h4>Seu inventário</h4><div class="inv-grade" id="bau-inv"></div></section>
+      </div>
+      <div class="bau-info" id="bau-info"></div>
+    </div>
+  </div>
+
+  <!-- MINIGAME: FORÇAR O CADEADO -->
+  <div id="cadeado" class="oculto">
+    <div class="cad-janela inv-janela">
+      <h3>Forçar o cadeado</h3>
+      <p id="cad-sub"></p>
+      <div class="cad-pinos" id="cad-pinos"></div>
+      <div class="cad-trilho" id="cad-trilho"><div class="cad-zona" id="cad-zona"></div><div class="cad-gazua" id="cad-gazua"></div></div>
+      <div class="cad-rodape"><span id="cad-vidas"></span><button id="cad-botao">Destravar</button></div>
+      <p class="cad-dica">Aperte <kbd>Espaço</kbd> ou <kbd>F</kbd> (ou clique) quando a gazua estiver na marca dourada · <kbd>Esc</kbd> desiste</p>
+    </div>
+  </div>
+
+  <!-- DIÁLOGO -->
+  <div id="dialogo" class="oculto">
+    <div class="retrato" id="dlg-retrato"><canvas id="retrato" width="48" height="66"></canvas></div>
+    <div class="caixa">
+      <div class="nome" id="dlg-nome"></div>
+      <div class="texto" id="dlg-texto"></div>
+      <div class="opcoes" id="dlg-opcoes"></div>
+      <div class="seta">▼</div>
+    </div>
+  </div>
+
+  <!-- MENU DE PAUSA (ESC) -->
+  <div id="pausa" class="oculto">
+    <div class="tocha esq"><i></i></div>
+    <div class="pausa-janela moldura">
+      <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
+      <em id="pausa-versao" class="pausa-versao"></em>
+      <div class="pausa-corpo">
+      <nav class="abas" id="pausa-abas">
+        <button data-aba="jornada" class="ativa"><i>⚔</i>Jornada</button>
+        <button data-aba="diario"><i>📜</i>Diário</button>
+        <button data-aba="historia"><i>⌛</i>História</button>
+        <button data-aba="controles"><i>⌨</i>Controles</button>
+        <button data-aba="sons"><i>♫</i>Sons</button>
+        <button data-aba="opcoes"><i>⚙</i>Opções</button>
+      </nav>
+
+      <div class="pausa-conteudo">
+      <section class="aba" data-aba="jornada">
+        <div class="pausa-obj"><small>⚜ Missão principal</small><span id="pausa-obj"></span></div>
+        <div class="pausa-secundarias">
+          <h5>Missões secundárias ativas</h5>
+          <div id="pausa-secundarias"></div>
+        </div>
+        <div class="pausa-botoes" id="pausa-botoes">
+          <button id="pausa-continuar">Continuar</button>
+          <button id="pausa-mapa">Mapa de Vanae</button>
+          <button id="pausa-heroi">Trocar herói</button>
+          <button id="pausa-inicio">Sair</button>
+        </div>
+      </section>
+
+      <section class="aba oculto" data-aba="diario">
+        <div class="diario">
+          <nav id="diario-lista"></nav>
+          <article id="diario-pagina"></article>
+        </div>
+      </section>
+
+      <section class="aba oculto" data-aba="historia">
+        <div class="historia">
+          <div class="historia-progresso" id="historia-progresso"></div>
+          <div id="historia-lista"></div>
+          <p class="pausa-nota">Clique num momento para jogar de novo dali. Herói, nome, ouro e itens continuam; a história, o Diário, a hora e o nível voltam para aquele ponto.</p>
+        </div>
+      </section>
+
+      <section class="aba oculto" data-aba="controles">
+        <div class="controles">
+          <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Andar</div>
+          <div><span><kbd>Shift</kbd></span>Correr</div>
+          <div><span><kbd>F</kbd></span>Interagir</div>
+          <div><span><kbd>Espaço</kbd></span>Pular</div>
+          <div><span><kbd>Ctrl</kbd>/<kbd>C</kbd></span>Agachar (não ataca)</div>
+          <div><span><kbd>Clique</kbd></span>Atacar</div>
+          <div><span><kbd>1</kbd>–<kbd>8</kbd></span>Escolher item</div>
+          <div><span><kbd>E</kbd></span>Inventário</div>
+          <div><span><kbd>M</kbd></span>Mapa</div>
+          <div><span><kbd>R</kbd></span>Rolagens</div>
+          <div><span><kbd>Esc</kbd></span>Este menu</div>
+        </div>
+        <p class="pausa-nota">Nos diálogos: <kbd>F</kbd> ou <kbd>Enter</kbd> avança · <kbd>W</kbd><kbd>S</kbd> escolhe uma resposta.<br>Correr, pular e golpes corpo a corpo gastam estamina. Deite numa cama (<kbd>F</kbd>) para recuperar PV.</p>
+      </section>
+
+      <section class="aba oculto" data-aba="sons">
+        <div class="sons-lista">
+          <label class="volume"><span>Volume geral</span><input type="range" id="som-geral" min="0" max="100" step="1"><b id="som-geral-v"></b></label>
+          <label class="volume"><span>Música</span><input type="range" id="som-musica" min="0" max="100" step="1"><b id="som-musica-v"></b></label>          <label class="opcao"><span>Silenciar tudo</span><input type="checkbox" id="som-mudo"><i></i></label>
+        </div>
+        <p class="pausa-nota">O jogo começa com o volume geral em 5% e a música em 50%, para não assustar ninguém. Aumente aos poucos.<br>Músicas: Taverna do Youssef e Campo de Treinamento.</p>
+      </section>
+
+      <section class="aba oculto" data-aba="opcoes">
+        <div class="dificuldade">
+          <span>Dificuldade<small id="dif-dica"></small></span>
+          <div class="dif-botoes" id="dif-botoes">
+            <button data-dif="facil">Fácil</button><button data-dif="medio">Médio</button><button data-dif="dificil">Difícil</button>
+          </div>
+        </div>
+        <div class="opcoes-lista">
+          <label class="opcao"><span>Rolagens de dados abertas</span><input type="checkbox" id="op-log"><i></i></label>
+          <label class="opcao"><span>Texto dos diálogos rápido</span><input type="checkbox" id="op-texto"><i></i></label>
+          <label class="opcao"><span>Mostrar a dica "Esc menu"</span><input type="checkbox" id="op-dicas" checked><i></i></label>
+          <label class="opcao"><span>Esconder a HUD<small>Some com vida, objetivo, relógio, itens, rolagens e avisos. Bom para prints.</small></span><input type="checkbox" id="op-semhud"><i></i></label>
+        </div>
+        <!-- modo deus: recolhido por padrão -->
+        <details class="recolhivel historia-deus" id="deus-caixa">
+          <summary>Modo deus <small>para testar</small></summary>
+          <div class="opcoes-lista" id="deus-lista"></div>
+        </details>
+        <div class="zerar">
+          <div class="zerar-texto"><b>Zerar o save</b><span>Apaga todo o progresso: herói, história, itens, baús e nível. Não dá para desfazer.</span></div>
+          <button id="zerar-btn">Zerar save</button>
+          <div class="zerar-confirma oculto" id="zerar-confirma">
+            <span>Tem certeza? Tudo será apagado.</span>
+            <button id="zerar-sim">Sim, apagar tudo</button>
+            <button id="zerar-nao">Cancelar</button>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <aside class="pausa-lado">
+        <div class="pausa-heroi">
+          <canvas id="pausa-retrato" width="48" height="66"></canvas>
+          <h4 id="pausa-nome"></h4>
+          <small id="pausa-classe"></small>
+          <div class="pausa-nivel"><span>Nível <b id="pausa-nivel">1</b></span><div class="trilho"><div id="pausa-xp-barra"></div></div><em id="pausa-xp"></em></div>
+          <div class="pausa-pv"><span>PV</span><div class="trilho"><div id="pausa-pv-barra"></div></div><b id="pausa-pv"></b></div>
+          <div class="pausa-info"><span id="pausa-local"></span><span id="pausa-hora"></span><span><span class="moeda"></span><b id="pausa-ouro"></b></span></div>
+        </div>
+        <div class="pausa-apoio">
+          <b>Está gostando?</b>
+          <span>O VANAE é feito por uma pessoa só. Se quiser ajudar financeiramente o jogo a crescer, fale com o Felipe no Discord.</span>
+          <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">🪙 Apoiar o VANAE</a>
+        </div>
+      </aside>
+      </div>
+
+      <small class="pausa-rodape">⚜ Seu progresso é salvo automaticamente ⚜</small>
+    </div>
+    <div class="tocha dir"><i></i></div>
+  </div>
+
+  <!-- CUTSCENES -->
+  <div id="grito" class="oculto"></div>
+  <!-- telas narradas da história (lore.js) -->
+  <div id="narracao" class="oculto">
+    <div class="narr-quadro">
+      <small id="narr-quem"></small>
+      <canvas id="narr-arte" width="120" height="64"></canvas>
+      <h2 id="narr-titulo"></h2>
+      <p id="narr-texto"></p>
+      <div class="narr-rodape"><span id="narr-passo"></span><span><kbd>F</kbd> / <kbd>Enter</kbd> / clique para continuar</span></div>
+    </div>
+  </div>
+  <div id="cartao" class="oculto"><div><h1 id="cartao-titulo"></h1><p id="cartao-sub"></p></div></div>
+  <div id="mapa-mundo" class="oculto">
+    <img src="assets/mapa-vanae.jpeg" alt="Mapa de Vanae">
+    <p><b id="mapa-local"></b> · clique, M ou Esc para fechar</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/lobo-lpc-dados.js"></script>
+  <script src="js/arte.js"></script>
+  <script src="js/moveis.js"></script>
+  <script src="js/mapas.js"></script>
   <script src="js/ui.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/itens.js"></script>
+  <script src="js/inventario.js"></script>
+  <script src="js/bau.js"></script>
+  <script src="js/som.js"></script>
+  <script src="js/combate.js"></script>
+  <script src="js/lore.js"></script>
+  <script src="js/xp.js"></script>
+  <script src="js/historia.js"></script>
+  <script src="js/capitulo2.js"></script>
+  <script src="js/estrada.js"></script>
+  <script src="js/riverwood.js"></script>
+  <script src="js/toca.js"></script>
+  <script src="js/grupo.js"></script>
+  <script src="js/testes.js"></script>
+  <script src="js/cenas.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
