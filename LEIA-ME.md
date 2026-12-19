@@ -1,6 +1,6 @@
-# VANAE — o jogo (pré-alpha v0.0.3)
+# VANAE — o jogo (pré-alpha v0.0.4)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Pré-alpha v0.0.3 · notas".
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Pré-alpha v0.0.4 · notas".
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 

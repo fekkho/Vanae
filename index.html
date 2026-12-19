@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VANAE</title>
+  <!-- ícone da aba e do atalho na tela de início (iPhone e Android): abre em tela cheia, como app -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icones/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icones/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a1009">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VANAE">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <!-- Cinzel (a fonte do VANAE) vem da pasta fontes/; as outras do Google Fonts -->
   <link rel="preload" href="fontes/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
@@ -34,7 +44,13 @@
         </div>
       </div>
       <!-- menu principal -->
-      <nav id="menu-nav">
+      <!-- login com Discord (js/acesso.js): o menu só aparece para quem está na lista -->
+      <nav id="menu-login" class="rapido">
+        <p id="login-msg" role="status">Carregando…</p>
+        <button id="btn-entrar" disabled><span>Aguarde</span></button>
+        <button id="btn-outra-conta" class="voltar oculto"><span></span></button>
+      </nav>
+      <nav id="menu-nav" class="oculto">
         <button id="btn-historia"><span>História <small>Singleplayer e co-op</small></span></button>
         <button id="btn-multi" disabled title="Ainda não disponível"><span>Multiplayer <small>Em breve</small></span></button>
         <button id="btn-opcoes"><span>Opções <small>Controles, sons e jogo</small></span></button>
@@ -46,6 +62,7 @@
         <button id="btn-coop" disabled title="Ainda não disponível"><span>Co-op <small>Em breve</small></span></button>
         <button id="btn-hist-voltar" class="voltar"><span>Voltar</span></button>
       </nav>
+      <p id="conta" class="conta oculto">Conectado como <b id="conta-nome"></b> <button id="btn-sair">Sair</button></p>
       <aside class="apoio">
         <span class="apoio-icone">🪙</span>
         <div>
@@ -53,7 +70,7 @@
           <span>Fale com o Felipe no Discord: <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Abrir perfil</a></span>
         </div>
       </aside>
-      <footer><button class="versao" id="btn-notas" title="Notas da versão">Pré-alpha v0.0.3</button> · Prólogo: Capítulos 1 e 2</footer>
+      <footer><button class="versao" id="btn-notas" title="Notas da versão">Pré-alpha v0.0.4</button> · Prólogo: Capítulos 1 e 2</footer>
       <!-- notas da versão: sempre comparando com a versão anterior -->
       <aside id="notas" class="notas">
         <header>
@@ -61,11 +78,27 @@
           <button id="notas-fechar" title="Fechar">✕</button>
         </header>
         <div class="notas-abas">
-          <button data-v="v003" class="ativa">v0.0.3</button>
+          <button data-v="v004" class="ativa">v0.0.4</button>
+          <button data-v="v003">v0.0.3</button>
           <button data-v="v002">v0.0.2</button>
           <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="notas-corpo" data-v="v003">
+        <div class="notas-corpo" data-v="v004">
+          <h3>Pré-alpha v0.0.4</h3>
+          <p class="notas-data">Lançada em 18 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v0.0.3</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Login com Discord:</b> agora é preciso entrar com a sua conta para jogar, e só entra quem está na lista de acesso. O save continua guardado no seu navegador.</li>
+            <li><b>Ícone do VANAE</b> na aba do navegador e no atalho da tela de início do celular.</li>
+            <li><b>Página do projeto no GitHub</b> com apresentação e imagens do jogo.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li>A seta que ficava pulando na saída da taverna saiu. O capacho "SAÍDA" continua marcando a porta.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v003">
           <h3>Pré-alpha v0.0.3</h3>
           <p class="notas-data">Lançada em 14 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v0.0.2</p>
@@ -128,7 +161,7 @@
             <li>Campo de Treinamento: o Livro das Criaturas agora invoca o <b>Lobo da Névoa</b> (1 ou 3) e o <b>Lobo-Alfa</b>, com barra de chefe e uivo que chama lobos. Eles liberam conforme você enfrenta cada um no Capítulo 2.</li>
             <li>Lobos não atravessam mais cercas, barris e outros objetos sólidos.</li>
             <li>No celular ou tablet, a tela inicial avisa para conectar mouse e teclado (os controles de toque e de videogame ainda estão em desenvolvimento).</li>
-            <li>Tela inicial: o botão escolhido cresce a partir do centro, com uma espadinha em pixel de cada lado;.</li>
+            <li>Tela inicial: o botão escolhido cresce a partir do centro, com uma espadinha em pixel de cada lado.</li>
             <li>Fonte nova nos números (relógio, vida, ouro, dano): o 2, o 3, o 5 e o 8 não se confundem mais.</li>
             <li>O Troy foi redesenhado: um cachorrinho caramelo de olhões, língua de fora e coleira vermelha, que anda em 4 direções seguindo você.</li>
             <li>A Toca do Alfa ficou maior e mais bonita: arena bem mais larga, chão com lajes e musgo, paredes de rocha com relevo, cogumelos que brilham, poças, pedras caídas, marcas de garra, ossos e teias.</li>
@@ -479,6 +512,8 @@
   <script src="js/grupo.js"></script>
   <script src="js/testes.js"></script>
   <script src="js/cenas.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/acesso.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

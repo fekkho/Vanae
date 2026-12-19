@@ -486,9 +486,8 @@
       { tex: 'mesa', x: 80, y: 152, solido: [30, 10], luzes: [[16, 4, 46]] },
       { tex: 'mesa', x: 80, y: 216, solido: [30, 10], luzes: [[16, 4, 46]] },
       { tex: 'mesa', x: 276, y: 196, solido: [30, 10], luzes: [[16, 4, 46]] },
-      // saída bem marcada: capacho com luz da rua e uma seta dourada pulando em cima
+      // saída bem marcada: capacho "SAÍDA" com luz da rua
       { tex: 'tapete_porta', x: 176, y: 252, plano: true, luzes: [[17, 2, 52]] },
-      { tex: 'seta_saida', x: 176, y: 232, flutuar: true },
     ];
 
     const npcs = [];

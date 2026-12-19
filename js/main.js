@@ -199,7 +199,7 @@
     // teclado no menu: ↑ ↓ escolhe, Enter confirma, Esc volta do submenu
     // botões do menu que está aparecendo (principal ou História); os indisponíveis são pulados
     const botoes = () => [...document.querySelectorAll('#tela-menu nav:not(.oculto) button')].filter((b) => !b.classList.contains('oculto') && !b.disabled);
-    const focar = (i) => { const bs = botoes(); foco = (i + bs.length) % bs.length; document.querySelectorAll('#tela-menu nav button').forEach((b) => b.classList.toggle('foco', b === bs[foco])); };
+    const focar = (i) => { const bs = botoes(); if (!bs.length) return; foco = (i + bs.length) % bs.length; document.querySelectorAll('#tela-menu nav button').forEach((b) => b.classList.toggle('foco', b === bs[foco])); };
     document.querySelectorAll('#tela-menu nav button').forEach((b) => b.addEventListener('mouseenter', () => {
       if (b.disabled) return;
       foco = botoes().indexOf(b); document.querySelectorAll('#tela-menu nav button').forEach((x) => x.classList.toggle('foco', x === b));
@@ -239,7 +239,7 @@
       };
     });
     VA.construirArte();
-    await VA.carregarExternos();
+    await Promise.all([VA.carregarExternos(), VA.acesso.entrar()]); // só passa daqui quem tem acesso
     const save = VA.carregar();
     if (!save || !save.classe) $('btn-continuar').classList.add('oculto');
     else {
