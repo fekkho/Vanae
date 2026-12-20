@@ -68,6 +68,7 @@
       this.luzes = [];
       this.janelas = [];
       this.objs = {};
+      this.portas = [];
       def.objetos.forEach((o) => this.criarObjeto(o));
       this.atualizarJanelas();
 
@@ -181,6 +182,7 @@
         });
       }
       if (o.id) this.objs[o.id] = img;
+      if (o.porta) this.portas.push({ img, nome: o.porta, f: 0 });
       // janela: troca o céu conforme a hora e projeta um feixe de luz no chão
       if (o.janela) {
         const chao = o.janela === 'chao';
@@ -296,6 +298,8 @@
       this.travado = true;
       this.parar(this.player);
       VA.estado.mapa = mapa;
+      const dentro = ['guilda', 'quartos'];
+      VA.sfx(dentro.includes(mapa) && dentro.includes(this.mapaId) ? 'escada' : dentro.includes(mapa) || dentro.includes(this.mapaId) ? 'porta' : 'passagem');
       const cam = this.cameras.main;
       // fade(..., true) força o escurecer mesmo se o clarear da entrada ainda estiver rodando
       cam.once('camerafadeoutcomplete', () => this.scene.restart({ mapa, spawn }));
@@ -365,7 +369,7 @@
     gastarEstamina(n) {
       const est = VA.estado;
       if (VA.testes && VA.testes.ativo('deusEstamina')) { est.estamina = 100; this.player.exausto = false; return true; }
-      if (this.player.exausto || est.estamina < n) { VA.ui.estamina(est.estamina, 100, true, true); return false; }
+      if (this.player.exausto || est.estamina < n) { VA.sfx('negado'); VA.ui.estamina(est.estamina, 100, true, true); return false; }
       est.estamina = Math.max(0, est.estamina - n);
       this.ultimoGasto = this.time.now;
       if (est.estamina <= 0) this.player.exausto = true;
@@ -397,6 +401,7 @@
       this.parar(p);
       p.agachado = false;
       this.cama = cama;
+      VA.sfx('cama');
       p.body.enable = false;
       p.anims.stop();
       if (p.texture.has('deitado')) { p.setFrame('deitado'); p.setFlipY(true); }
@@ -426,27 +431,40 @@
       t.img.setFlipX(false);
       return true;
     }
+    // portas dos quartos: abrem quando alguém chega perto e fecham depois (4 quadros, ~0,25 s)
+    atualizarPortas(dt) {
+      const gente = [this.player, ...this.npcs];
+      for (const d of this.portas) {
+        const perto = gente.some((s) => s && s.active !== false && Math.abs(s.x - d.img.x) < 24 && s.y > d.img.y - 46 && s.y < d.img.y + 26);
+        if (d.perto !== undefined && d.perto !== perto) VA.sfx('porta', { vol: VA.sfx.perto(this, d.img.x, d.img.y) });
+        d.perto = perto;
+        d.f = Phaser.Math.Clamp(d.f + (perto ? dt : -dt) / 80, 0, 3);
+        const tex = d.nome + '_' + Math.round(d.f);
+        if (d.img.texture.key !== tex) d.img.setTexture(tex);
+      }
+    }
     atualizarTroy(dt) {
       const t = this.troy, p = this.player;
       if (!t || !t.img.active) return;
       if (this.cama) { t.img.setVisible(false); return; }
       t.img.setVisible(true);
-      const atras = { up: [0, 14], down: [0, -10], left: [16, 0], right: [-16, 0] }[p.dir] || [0, 12];
+      const atras = { up: [0, 14], down: [0, -10], left: [17, 0], right: [-17, 0] }[p.dir] || [0, 12];
       const ax = p.x + atras[0], ay = p.y + atras[1];
       const dx = ax - t.x, dy = ay - t.y, d = Math.hypot(dx, dy);
       if (d > 4) {
         const vel = Math.min(260, 40 + d * 4) * dt / 1000;
         const s = Math.min(1, vel / d);
         t.x += dx * s; t.y += dy * s;
-        t.anda += dt;
+        const corre = vel * 1000 / dt > 90;
+        t.anda += corre ? dt * 1.5 : dt; // correndo, as patas vão mais rápido
         t.dir = Math.abs(dx) >= Math.abs(dy) * 0.9 ? (dx < 0 ? 'e' : 'd') : (dy < 0 ? 'c' : 'b');
-        if (!this.quadroTroy(t, vel * 1000 / dt > 90 ? 'correr' : 'andar', Math.floor(t.anda / 90) % 5)) {
+        if (!this.quadroTroy(t, corre ? 'correr' : 'andar', Math.floor(t.anda / 75) % (VA.TROY_QUADROS || 5))) {
           if (Math.abs(dx) > 1) t.img.setFlipX(dx < 0);
           t.img.setTexture(Math.floor(t.anda / 110) % 2 ? 'troy_1' : 'troy_0');
         }
       } else {
         t.anda = 0;
-        if (!this.quadroTroy(t, 'andar', 0)) t.img.setTexture('troy_0');
+        if (!this.quadroTroy(t, 'parado', 0) && !this.quadroTroy(t, 'andar', 0)) t.img.setTexture('troy_0');
       }
       // muito longe (ex.: depois de um teleporte): aparece do lado
       if (d > 140) { t.x = ax; t.y = ay; }
@@ -554,6 +572,7 @@
 
       seguro('npcs', () => this.atualizarNpcs(t, livre));
       if (this.troy) seguro('troy', () => this.atualizarTroy(dt));
+      if (this.portas.length) seguro('portas', () => this.atualizarPortas(dt));
       if (VA.grupo) seguro('grupo', () => VA.grupo.atualizar(this, dt, livre));
       if (VA.historia.atualizar) seguro('historia', () => VA.historia.atualizar(this, dt, livre));
       seguro('combate', () => VA.combate.atualizar(this, dt));
@@ -580,7 +599,7 @@
       // pulo (Espaço) gasta estamina — continua mesmo se um diálogo abrir no meio dele
       if (livre && pediuPulo && !p.pulando && !p.atacando && performance.now() - VA.ui.fechouEm > 250) {
         if (p.agachado) p.agachado = false;
-        else if (this.gastarEstamina(12)) { p.pulando = true; p.puloT = 0; }
+        else if (this.gastarEstamina(12)) { p.pulando = true; p.puloT = 0; VA.sfx('pulo'); }
         else VA.combate.flutuarNoJogador('Sem fôlego!', '#e8c860');
       }
       this.atualizarPulo(p, dt);

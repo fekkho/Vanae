@@ -14,7 +14,9 @@
 
   let atual = null; // { src, audio }
   const volumeMusica = () => (som.mudo ? 0 : (som.geral / 100) * (som.musica / 100));
-  const salvar = () => localStorage.setItem(CHAVE, JSON.stringify({ geral: som.geral, musica: som.musica, efeitos: som.efeitos, mudo: som.mudo }));
+  const salvar = () => localStorage.setItem(CHAVE, JSON.stringify({ geral: som.geral, musica: som.musica, efeitos: som.efeitos, mudo: som.mudo, efx: 1 }));
+  // primeira vez com efeitos sonoros: começam em 5% de verdade, mesmo para quem já tinha aumentado o volume geral
+  if (!som.efx) { som.efeitos = som.geral > 5 ? Math.max(1, Math.round(500 / som.geral)) : 100; salvar(); }
 
   // aumenta ou abaixa o volume aos poucos; ao chegar em 0, pode parar o áudio
   function fade(audio, alvo, ms, fim) {
@@ -49,6 +51,7 @@
   som.parar = function () { if (atual) { const a = atual.audio; fade(a, 0, 600, () => a.pause()); atual = null; } };
   som.aplicar = function () {
     if (atual) { clearInterval(atual.audio._fade); atual.audio.volume = volumeMusica(); }
+    VA.sfx.aplicar();
     salvar();
   };
 

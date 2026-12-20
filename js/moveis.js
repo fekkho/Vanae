@@ -9,6 +9,7 @@
     templario: ['#e8e4dc', '#b02020'], paladina: ['#3a5a9a', '#e8d070'], barbaro: ['#7a5a3a', '#c8b088'],
     pirata: ['#7a1a1a', '#1a1414'], anao: ['#3a6a3a', '#d8b048'], youssef: ['#5a2a5a', '#c8a050'],
   };
+  VA.CORES_CAMA = CORES_CAMA;
   function coberta(g, cor, faixa) {
     R(g, cor, 2, 15, 22, 21); R(g, tom(cor, 1.18), 2, 15, 22, 2); R(g, tom(cor, 0.8), 2, 34, 22, 2);
     R(g, faixa, 2, 20, 22, 2); R(g, faixa, 2, 29, 22, 1);

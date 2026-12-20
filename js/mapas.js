@@ -55,8 +55,9 @@
     const ocupado = [];
     const add = (o) => { objetos.push(o); ocupado.push({ x: o.x, y: o.y, r: o.r || 20 }); return o; };
 
-    add({ tex: 'guilda', x: 448, y: 258, solido: [120, 44], r: 72,
-      luzes: [[46, 73, 44], [84, 73, 44], [20, 50, 28], [40, 50, 28], [90, 50, 28], [110, 50, 28]] });
+    // luzes: as duas tochas e as quatro janelas da fachada (106×110)
+    add({ tex: 'guilda', x: 448, y: 258, solido: [88, 44], r: 72,
+      luzes: [[32, 81, 44], [74, 81, 44], [21, 46, 28], [42, 46, 28], [63, 46, 28], [84, 46, 28]] });
 
     const casas = [[144, 240], [144, 560], [656, 240], [656, 560], [368, 664], [560, 664]];
     casas.forEach(([x, y], i) => {
@@ -71,7 +72,7 @@
     [[186, 250, 'barril'], [198, 252, 'caixa'], [612, 570, 'barril'], [700, 250, 'caixa'], [710, 252, 'barril'], [410, 676, 'caixa']].forEach(([x, y, t]) =>
       add({ tex: t, x, y, solido: [12, 6], r: 10, acao: t, raio: 12 }));
     // Salão de Treinamento, ao lado da taverna (o espantalho saiu da praça e foi pra dentro)
-    add({ tex: 'portao_treino', x: 572, y: 258, solidos: [[0, 48, 30, 32], [58, 48, 30, 32]], r: 56, luzes: [[23, 28, 30], [65, 28, 30]] });
+    add({ tex: 'portao_treino', x: 572, y: 258, solidos: [[0, 45, 31, 32], [65, 45, 31, 32]], r: 56, luzes: [[22, 9, 44], [75, 9, 44]] });
     caminho(35, 16, 34, 18);
     const alvos = [];
     if (fl.tremor) add({ tex: 'mastro', x: 544, y: 340, solido: [10, 6], r: 30, id: 'mastro', acao: 'mastro', raio: 18 });
@@ -456,26 +457,28 @@
 
     const objetos = [
       // parede do fundo: mapa, arandelas, janela, estandarte e a escada para os quartos
-      { tex: 'mapa_parede', x: 36, y: 38, plano: true, acao: 'mapa_parede', rotulo: 'Ver mapa', ay: 46, raio: 16 },
-      { tex: 'estandarte_vanae', x: 100, y: 38, plano: true },
-      { tex: 'arandela', x: 220, y: 32, plano: true, luzes: [[4, 1, 40]] },
+      { tex: 'viga_salao', x: 208, y: 56, plano: true },
+      { tex: 'franja_tapete', x: 168, y: 192, plano: true },
+      { tex: 'mapa_parede', x: 33, y: 38, plano: true, acao: 'mapa_parede', rotulo: 'Ver mapa', ay: 46, raio: 16 },
+      { tex: 'estandarte_salao', x: 110, y: 38, plano: true },
+      { tex: 'arandela', x: 221, y: 32, plano: true, luzes: [[4, 1, 40]] },
       { tex: 'janela', x: 326, y: 36, plano: true, luzes: [[12, 12, 22]], acao: 'janela', ay: 46, raio: 14, janela: 'parede' },
       // janelas na parede da frente (a luz entra subindo pelo salão)
       { tex: 'janela_chao', x: 72, y: 256, plano: true, janela: 'chao', luzes: [[16, 0, 24]] },
       { tex: 'janela_chao', x: 296, y: 256, plano: true, janela: 'chao', espelhar: true, luzes: [[16, 0, 24]] },
       { tex: 'escada', x: 376, y: 100, plano: true, solidos: [[0, 44, 12, 52], [36, 44, 12, 52]], luzes: [[24, 14, 30], [24, 70, 34]] },
-      { tex: 'vaso', x: 22, y: 72, solido: [10, 5] },
-      { tex: 'vaso', x: 392, y: 120, solido: [10, 5] },
+      { tex: 'vaso', x: 29, y: 74, solido: [10, 5] },
+      { tex: 'vaso', x: 387, y: 158, solido: [10, 5] },
       { tex: 'barril', x: 392, y: 204, solido: [12, 6], acao: 'barril', raio: 14 },
       { tex: 'barril', x: 392, y: 222, solido: [12, 6], acao: 'barril', raio: 14 },
-      { tex: 'mesa_dados', x: 168, y: 162, solido: [30, 8], luzes: [[16, 2, 44]], acao: 'mesa_dados', raio: 20 },
-      { tex: 'lareira', x: 72, y: 54, solido: [32, 8], luzes: [[17, 22, 100]], acao: 'lareira', ay: 54, raio: 20 },
-      { tex: 'quadro_jack', x: 120, y: 36, plano: true, acao: 'quadro_jack', ay: 46, raio: 14 },
-      { tex: 'quadro_ragnar', x: 144, y: 36, plano: true, acao: 'quadro_ragnar', ay: 46, raio: 14 },
-      { tex: 'quadro_maria', x: 168, y: 36, plano: true, acao: 'quadro_maria', ay: 46, raio: 14 },
+      { tex: 'mesa_dados', x: 168, y: 162, solido: [26, 8], luzes: [[15, 6, 44]], acao: 'mesa_dados', raio: 20 },
+      { tex: 'lareira', x: 73, y: 55, solido: [44, 8], luzes: [[23, 36, 100]], acao: 'lareira', ay: 54, raio: 20 },
+      { tex: 'quadro_jack', x: 132, y: 36, plano: true, acao: 'quadro_jack', ay: 46, raio: 14 },
+      { tex: 'quadro_ragnar', x: 152, y: 36, plano: true, acao: 'quadro_ragnar', ay: 46, raio: 14 },
+      { tex: 'quadro_maria', x: 172, y: 36, plano: true, acao: 'quadro_maria', ay: 46, raio: 14 },
       { tex: 'quadro_grupo', x: 200, y: 38, plano: true, acao: 'quadro_grupo', ay: 46, raio: 16 },
-      { tex: 'prateleira', x: 240, y: 46, plano: true },
-      { tex: 'prateleira', x: 290, y: 46, plano: true },
+      { tex: 'prateleira', x: 242, y: 48, plano: true },
+      { tex: 'prateleira', x: 290, y: 48, plano: true },
       { tex: 'balcao', x: 264, y: 98, solido: [98, 18] },
       { tex: 'banquinho', x: 232, y: 112, solido: [8, 4] },
       { tex: 'banquinho', x: 256, y: 112, solido: [8, 4] },
@@ -483,15 +486,15 @@
       { tex: 'barril', x: 326, y: 66, solido: [12, 6], acao: 'barril', raio: 14 },
       { tex: 'barril', x: 326, y: 84, solido: [12, 6], acao: 'barril', raio: 14 },
       { tex: 'caixa', x: 30, y: 230, solido: [14, 8], acao: 'caixa', raio: 14 },
-      { tex: 'mesa', x: 80, y: 152, solido: [30, 10], luzes: [[16, 4, 46]] },
-      { tex: 'mesa', x: 80, y: 216, solido: [30, 10], luzes: [[16, 4, 46]] },
-      { tex: 'mesa', x: 276, y: 196, solido: [30, 10], luzes: [[16, 4, 46]] },
+      { tex: 'mesa', x: 80, y: 152, solido: [46, 10], luzes: [[38, 3, 46]] },
+      { tex: 'mesa', x: 80, y: 216, solido: [46, 10], luzes: [[38, 3, 46]] },
+      { tex: 'mesa', x: 276, y: 196, solido: [46, 10], luzes: [[38, 3, 46]] },
       // saída bem marcada: capacho "SAÍDA" com luz da rua
       { tex: 'tapete_porta', x: 176, y: 252, plano: true, luzes: [[17, 2, 52]] },
     ];
 
     const npcs = [];
-    npcs.push({ id: 'youssef', char: 'youssef', x: 264, y: 80, dir: 'down', fala: 'youssef', raio: 34 });
+    npcs.push({ id: 'youssef', char: 'youssef', x: 264, y: 77, dir: 'down', fala: 'youssef', raio: 34 });
     // o grupo: os heróis que você NÃO escolheu estão na taverna
     // depois da luta na ponte (antes de mostrar o medalhão), o grupo espera em volta do Youssef, no balcão
     const fl = est.flags || {};
@@ -501,7 +504,7 @@
       { x: 202, y: 100, dir: 'right' }, { x: 240, y: 128, dir: 'up' },
       { x: 290, y: 128, dir: 'up' }, { x: 326, y: 104, dir: 'left' },
     ] : [
-      { x: 52, y: 150, dir: 'right' }, { x: 108, y: 150, dir: 'left' },
+      { x: 45, y: 150, dir: 'right' }, { x: 115, y: 150, dir: 'left' },
       { x: 196, y: 116, dir: 'right' }, { x: 304, y: 114, dir: 'up' },
     ];
     Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c, i) => {
@@ -510,8 +513,8 @@
     });
     // de manhã cedo, no dia da partida, a taverna ainda não abriu
     if (!(fl.capitulo2 && !fl.c2)) {
-      npcs.push({ char: 'aldeao2', x: 56, y: 214, dir: 'right', fala: 'patrono' });
-      npcs.push({ char: 'aldeao4', x: 304, y: 196, dir: 'left', fala: 'patrono' });
+      npcs.push({ char: 'aldeao2', x: 45, y: 214, dir: 'right', fala: 'patrono' });
+      npcs.push({ char: 'aldeao4', x: 311, y: 196, dir: 'left', fala: 'patrono' });
       npcs.push({ char: 'aldeao3', x: 276, y: 172, dir: 'down', fala: 'patrono' });
     }
 
@@ -599,7 +602,7 @@
   const DECOR = {
     templario: { tapete: 'tapete_creme', parede: [['estandarte_cruz', 80, 'q_estandarte']], coisas: [
       { tex: 'armadura', x: 124, y: 34, solido: [12, 5], acao: 'q_armadura' },
-      { tex: 'altar', x: 112, y: 82, solido: [18, 5], acao: 'q_altar', luzes: [[4, 1, 34], [19, 1, 34]] }] },
+      { tex: 'altar', x: 112, y: 82, solido: [22, 7], acao: 'q_altar', luzes: [[4, 5, 34], [18, 7, 34]] }] },
     paladina: { tapete: 'tapete_azul', parede: [['simbolo_sol', 80, 'q_sol']], coisas: [
       { tex: 'penteadeira', x: 124, y: 32, solido: [20, 5], acao: 'q_penteadeira' },
       { tex: 'cama_troy', x: 112, y: 80, solido: [16, 4], acao: 'q_troy' }] },
@@ -607,13 +610,13 @@
       { tex: 'barril', x: 126, y: 40, solido: [12, 6], acao: 'q_hidromel' },
       { tex: 'barril', x: 112, y: 40, solido: [12, 6], acao: 'q_hidromel' }] },
     pirata: { tapete: 'tapete_vermelho', parede: [['mapa_tesouro', 72, 'q_mapa'], ['leme', 116, 'q_leme']], coisas: [
-      { tex: 'bau_tesouro', x: 124, y: 36, solido: [18, 6], acao: 'q_bau_pirata', rotulo: 'Abrir' },
+      { tex: 'bau_tesouro', x: 124, y: 38, solido: [20, 8], acao: 'q_bau_pirata', rotulo: 'Abrir' },
       { tex: 'navio_garrafa', x: 112, y: 82, solido: [14, 5], acao: 'q_navio' }] },
     anao: { tapete: 'tapete_marrom', parede: [['picaretas', 80, 'q_picaretas']], coisas: [
-      { tex: 'bigorna', x: 122, y: 34, solido: [18, 6], acao: 'q_bigorna' },
+      { tex: 'bigorna', x: 122, y: 36, solido: [18, 6], acao: 'q_bigorna' },
       { tex: 'carrinho', x: 112, y: 82, solido: [22, 6], acao: 'q_carrinho' }] },
     youssef: { tapete: 'tapete_roxo', parede: [['quadro_dama', 80, 'q_dama']], coisas: [
-      { tex: 'escrivaninha', x: 118, y: 34, solido: [28, 6], acao: 'q_escrivaninha', luzes: [[5, 1, 36]] },
+      { tex: 'escrivaninha', x: 118, y: 36, solido: [26, 8], acao: 'q_escrivaninha', luzes: [[11, 9, 36]] },
       { tex: 'guarda_roupa', x: 128, y: 84, solido: [22, 6], acao: 'q_guarda_roupa' }] },
   };
 
@@ -637,6 +640,8 @@
       const portaY = q.cima ? [9] : [13, 14, 15];
       portaY.forEach((y) => { m[y][x0 + 4] = T.MADEIRA; m[y][x0 + 5] = T.MADEIRA; });
       const topo = (rBase + 1) * 16; // linha do pé da parede
+      // porta que abre sozinha quando alguém chega perto (cenas.js)
+      objetos.push({ tex: 'portaq_' + dono + '_0', x: L + 80, y: q.cima ? 160 : 256, porta: 'portaq_' + dono });
       const d = DECOR[dono];
       const tap = d.tapete;
       objetos.push({ tex: tap, x: L + 80, y: topo + 62, plano: true });
@@ -644,7 +649,7 @@
       // Nos quartos de baixo a porta fica no meio da parede do fundo (L+64 a L+96), então
       // os quadros vão para os lados da porta.
       const posParede = q.cima ? (d.parede.length === 1 ? [72] : [40, 104]) : (d.parede.length === 1 ? [120] : [32, 120]);
-      const yParede = q.cima ? topo - 12 : topo - 6;
+      const yParede = q.cima ? topo - 12 : topo - 4;
       d.parede.forEach(([tex, , acao], i) => objetos.push({ tex, x: L + posParede[i], y: yParede, plano: true, acao, ay: topo - 8, raio: 16 }));
       d.coisas.forEach((c) => objetos.push({ ...c, x: L + c.x, y: topo + c.y }));
       // janelas: nos quartos de cima, na parede do fundo (dos lados do quadro);
@@ -653,9 +658,9 @@
       const astroDono = VA.QUARTOS[est.classe] && VA.QUARTOS[est.classe].cima ? est.classe : 'youssef';
       if (q.cima) [24, 120].forEach((x, i) => objetos.push({ tex: 'janela', x: L + x, y: 34, plano: true, janela: 'parede', semAstro: !(dono === astroDono && i === 0), espelhar: i === 1, luzes: [[12, 12, 22]], acao: 'q_janela', ay: 46, raio: 14 }));
       else [40, 104].forEach((x, i) => objetos.push({ tex: 'janela_chao', x: L + x, y: H * 16, plano: true, janela: 'chao', espelhar: i === 1, luzes: [[16, 0, 24]] }));
-      objetos.push({ tex: 'cama_' + dono, x: L + 30, y: topo + 40, solido: [22, 26], cama: dono, raio: 18, saida: { x: L + 54, y: topo + 40 } });
-      objetos.push({ tex: 'mesinha', x: L + 9, y: topo + 20, solido: [12, 5], luzes: [[7, 0, 34]] });
-      if (dono !== 'pirata') objetos.push({ tex: dono === 'youssef' ? 'bau_escuro' : 'bau', x: L + 34, y: topo + 80, solido: [18, 6], acao: 'q_bau_' + dono, rotulo: 'Abrir' });
+      objetos.push({ tex: 'cama_' + dono, x: L + 32, y: topo + 40, solido: [20, 26], cama: dono, raio: 18, saida: { x: L + 54, y: topo + 40 } });
+      objetos.push({ tex: 'mesinha', x: L + 11, y: topo + 20, solido: [14, 5], luzes: [[10, 2, 34]] });
+      if (dono !== 'pirata') objetos.push({ tex: dono === 'youssef' ? 'bau_escuro' : 'bau', x: L + 34, y: topo + 82, solido: [22, 8], acao: 'q_bau_' + dono, rotulo: 'Abrir' });
       // plaquinha com o nome, ao lado da porta (com lampião)
       objetos.push({ tex: 'placa_' + dono, x: L + 112, y: q.cima ? 160 : 224, plano: true, acao: 'porta_' + dono, rotulo: 'Ler', luzes: [[8, 0, 36]], raio: 16 });
       spawns['quarto_' + dono] = { x: L + 54, y: topo + 42, dir: 'down' };

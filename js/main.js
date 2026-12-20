@@ -35,6 +35,7 @@
   };
 
   function iniciarJogo() {
+    VA.sfx('comecar');
     $('titulo').classList.add('oculto');
     VA.jogo = new Phaser.Game({
       type: Phaser.AUTO,
@@ -199,7 +200,7 @@
     // teclado no menu: ↑ ↓ escolhe, Enter confirma, Esc volta do submenu
     // botões do menu que está aparecendo (principal ou História); os indisponíveis são pulados
     const botoes = () => [...document.querySelectorAll('#tela-menu nav:not(.oculto) button')].filter((b) => !b.classList.contains('oculto') && !b.disabled);
-    const focar = (i) => { const bs = botoes(); if (!bs.length) return; foco = (i + bs.length) % bs.length; document.querySelectorAll('#tela-menu nav button').forEach((b) => b.classList.toggle('foco', b === bs[foco])); };
+    const focar = (i) => { const bs = botoes(); if (!bs.length) return; VA.sfx('passar'); foco = (i + bs.length) % bs.length; document.querySelectorAll('#tela-menu nav button').forEach((b) => b.classList.toggle('foco', b === bs[foco])); };
     document.querySelectorAll('#tela-menu nav button').forEach((b) => b.addEventListener('mouseenter', () => {
       if (b.disabled) return;
       foco = botoes().indexOf(b); document.querySelectorAll('#tela-menu nav button').forEach((x) => x.classList.toggle('foco', x === b));
@@ -211,7 +212,7 @@
       if (k === 'arrowdown' || k === 's') { e.preventDefault(); focar(foco + 1); }
       else if (k === 'arrowup' || k === 'w') { e.preventDefault(); focar(foco - 1); }
       else if ((k === 'enter' || k === ' ') && foco >= 0 && botoes()[foco]) { e.preventDefault(); botoes()[foco].click(); }
-      else if ((k === 'escape' || k === 'backspace') && !$('menu-historia').classList.contains('oculto')) { e.preventDefault(); trocarMenu('menu-nav'); }
+      else if ((k === 'escape' || k === 'backspace') && !$('menu-historia').classList.contains('oculto')) { e.preventDefault(); VA.sfx('voltar'); trocarMenu('menu-nav'); }
     });
   }
   // troca entre o menu principal e o submenu História
@@ -337,6 +338,7 @@
 
   function mostrarAba(id) {
     abaAtual = id;
+    VA.sfx('passar');
     document.querySelectorAll('#pausa-abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === id));
     document.querySelectorAll('#pausa .aba').forEach((s) => s.classList.toggle('oculto', s.dataset.aba !== id));
     if (id === 'diario' && VA.lore) VA.lore.renderDiario();
@@ -345,6 +347,7 @@
   function focarBotao(i) {
     const bs = botoesPausa();
     focoBotao = (i + bs.length) % bs.length;
+    VA.sfx('passar');
     bs.forEach((b, j) => b.classList.toggle('foco', j === focoBotao));
   }
   // preenche a aba "Jornada" com o herói, o lugar e o objetivo
@@ -390,6 +393,7 @@
   }
   function alternarPausa(abrir) {
     if (!abrir && opcoesTitulo) {
+      VA.sfx('voltar');
       opcoesTitulo = false; pausaAberta = false;
       $('pausa').classList.add('oculto');
       $('pausa').classList.remove('modo-titulo');
@@ -398,6 +402,7 @@
     }
     if (abrir && (VA.ui.ocupado || !VA.cena)) return;
     pausaAberta = abrir;
+    VA.sfx(abrir ? 'abrir' : 'voltar');
     $('pausa').classList.toggle('oculto', !abrir);
     VA.ui.ocupado = abrir;
     if (!abrir) { VA.ui.fechouEm = performance.now(); if (VA.testes) VA.testes.selo(); }

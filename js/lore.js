@@ -381,6 +381,7 @@
         if (p === 0) {
           desenharArte(arte, ids[i]);
           titulo.textContent = pg.titulo;
+          VA.sfx('narracao');
           el.classList.remove('troca'); void el.offsetWidth; el.classList.add('troca');
           L.liberar(ids[i], true);
         }
@@ -389,6 +390,7 @@
         passo.textContent = `${i + 1}/${ids.length}`;
       };
       const avancar = () => {
+        VA.sfx('avancar');
         const pg = L.PAGINAS[ids[i]];
         if (p < pg.texto.length - 1) p++;
         else if (i < ids.length - 1) { i++; p = 0; }

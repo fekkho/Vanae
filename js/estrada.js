@@ -16,6 +16,7 @@
 
   // ---------- lutas: uma "onda" de lobos termina quando todos caem ----------
   function soltarLobos(cena, lista) {
+    VA.sfx('uivo', { vol: 0.5 });
     lista.forEach((l, i) => cena.time.delayedCall(i * 260, () => {
       if (!cena.lutaCap2) return;
       VA.combate.criarLobo(cena, l.x, l.y, l.opc || {});
@@ -178,6 +179,7 @@
   // fumaça e faíscas da fogueira acesa
   function fogueiraFx(cena) {
     const c = cena.def.acampamento;
+    cena.time.addEvent({ delay: 240, loop: true, callback: () => { const v = VA.sfx.perto(cena, c.x, c.y, 150); if (v > 0 && Math.random() < 0.55) VA.sfx('fogo', { vol: v * 0.7 }); } });
     cena.add.particles(c.x, c.y - 2, 'particula', {
       speedY: { min: -45, max: -20 }, speedX: { min: -8, max: 8 }, lifespan: { min: 500, max: 1100 },
       scale: { start: 0.9, end: 0 }, alpha: { start: 1, end: 0 }, tint: [0xffe070, 0xf8a828, 0xe86a1a], frequency: 90,

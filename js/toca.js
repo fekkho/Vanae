@@ -130,6 +130,7 @@
     });
     await VA.esperar(300);
     cam.shake(200, 0.0015);
+    VA.sfx('rosnado');
     await VA.ui.falar(['Os ossos se mexem. Não: são três lobos, deitados no escuro, que agora levantam.']);
     cam.startFollow(cena.player, true, 0.15, 0.15);
     cam.setFollowOffset(0, 12);
@@ -214,6 +215,7 @@
     }).setDepth(y + 40);
     // a Dama: mulher de névoa com a coroa de galhos secos
     const forma = cena.add.image(x, y - 10, 'dama_espirito').setOrigin(0.5, 1).setScale(1.2).setAlpha(0).setDepth(y + 41);
+    VA.sfx('surgir');
     cena.tweens.add({ targets: forma, alpha: 0.9, y: y - 22, duration: 1400 });
     cena.tweens.add({ targets: forma, scaleX: 1.26, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     await VA.esperar(1500);

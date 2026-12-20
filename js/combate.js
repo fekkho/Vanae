@@ -169,6 +169,7 @@
       a.fase2 = true;
       a.vel *= 1.35; a.tPrep = 520; a.velBote = 360;
       C.flutuar(cena, a.x, a.cy - 22, 'FÚRIA!', '#ff4a5a', true);
+      VA.sfx('furia');
       cena.cameras.main.shake(300, 0.0018);
       a.estado = 'uivar'; a.t = 0; a.uivou = false;
     }
@@ -189,6 +190,7 @@
     if (!a.uivou && a.t > 300) {
       a.uivou = true;
       C.flutuar(cena, a.x, a.cy - 24, 'AUUUUUU!', '#c8a0ff', true);
+      VA.sfx('uivo');
       cena.cameras.main.shake(450, 0.0015);
       a.palha.explode(24, a.x, a.cy);
       if (a.aoUivar) a.aoUivar(cena, a);
@@ -254,6 +256,7 @@
           a.estado = 'preparar'; a.t = 0;
           a.alvoBote = { x: p.x, y: p.y };
           C.flutuar(cena, a.x, a.cy - 14, '!', '#ff6a7a', true);
+          VA.sfx('rosnado');
           a.img.setTint(0xd8a0ff);
         }
       }
@@ -365,6 +368,7 @@
     cena.tweens.add({ targets: a.img, scaleX: 1.25, scaleY: 0.85, duration: 90, yoyo: true });
     if (d20 !== 20 && total < ca) {
       C.flutuarNoJogador('Esquivou', '#9a8fae');
+      VA.sfx('esquiva');
       C.log(`${a.nome}: d20(${d20}) +${a.bonus} = ${total} vs CA ${ca} → errou`);
       return;
     }
@@ -377,6 +381,7 @@
     const dano = Math.max(1, Math.round(r.total * dif.dano));
     est.pv = Math.max(0, est.pv - dano);
     C.flutuarNoJogador('-' + dano, '#ff6a7a');
+    VA.sfx(est.pv <= 0 ? 'desmaio' : a.lobo ? 'mordida' : 'ferido');
     C.log(`${a.nome}: d20(${d20}) = ${total} vs CA ${ca} → ${r.texto}${dif.dano !== 1 ? ' (dificuldade)' : ''} = ${dano} de dano`);
     const p = cena.player;
     p.setTintFill(0xff4a5a);
@@ -432,6 +437,7 @@
   function atacar(cena, it) {
     const p = cena.player;
     p.atacando = true;
+    if (it.estilo !== 'distancia') VA.sfx(it.soco ? 'soco' : it.estilo === 'impacto' ? 'pesado' : it.estilo === 'perfurar' ? 'estocada' : 'balanco');
     cena.recargaAte = cena.time.now + RECARGA[it.estilo];
     p.setVelocity(0, 0);
     p.anims.stop();
@@ -529,6 +535,7 @@
   }
 
   function disparar(cena, it, x, y, vx, vy) {
+    VA.sfx(it.proj === 'bala' ? 'tiro' : 'flecha');
     const spr = cena.add.image(x, y, it.proj).setRotation(Math.atan2(vy, vx)).setDepth(y + 20);
     const vel = it.proj === 'bala' ? 340 : 260;
     cena.projeteis.push({ spr, vx: vx * vel, vy: vy * vel, resta: ALCANCE.distancia, it });
@@ -611,11 +618,13 @@
     const rolagem = `d20(${d20}) +${bonus} = ${total} vs CA ${a.ca}`;
     if (d20 === 1) {
       C.flutuar(cena, a.x, a.cy - 10, 'Falha crítica!', '#ff6a7a');
+      VA.sfx('errou');
       C.log(`${it.nome}: ${rolagem} → falha crítica`);
       return;
     }
     if (d20 !== 20 && total < a.ca) {
       C.flutuar(cena, a.x, a.cy - 10, 'Errou', '#9a8fae');
+      VA.sfx('errou');
       C.log(`${it.nome}: ${rolagem} → errou`);
       return;
     }
@@ -632,6 +641,7 @@
   }
 
   function reagir(cena, a, critico) {
+    VA.sfx(critico ? 'critico' : 'acerto');
     const img = a.img;
     // levou dano: fica levemente avermelhado e volta ao normal aos poucos
     if (a.tintTween) a.tintTween.stop();
@@ -657,6 +667,7 @@
   }
 
   function quebrar(cena, a) {
+    VA.sfx(!a.inimigo ? 'quebrar' : a.lobo ? 'libertar' : 'dissipar');
     a.quebrado = true;
     if (a.inimigo) {
       a.palha.explode(30, a.x, a.cy);

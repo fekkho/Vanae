@@ -152,21 +152,29 @@
     pontos(g, 80, 0, 16, 16, ['#4378bc'], 30, r);
     for (let i = 0; i < 3; i++) R(g, '#7aa8e0', 80 + ((r() * 12) | 0), (r() * 15) | 0, 3, 1);
     // madeira (piso)
-    for (let row = 0; row < 4; row++) {
-      const y = row * 4;
-      R(g, row % 2 ? '#8a5a34' : '#94633a', 96, y, 16, 4);
-      R(g, '#5e3a20', 96, y + 3, 16, 1);
-      R(g, '#5e3a20', 96 + ((r() * 14) | 0) + 1, y, 1, 3);
-    }
-    pontos(g, 96, 0, 16, 16, ['#7e5030'], 8, r);
+    [['#7c4c2a', 4], ['#85532f', 12]].forEach(([cor, emenda], i) => {
+      const y = i * 8;
+      R(g, cor, 96, y, 16, 8);
+      R(g, tom(cor, 1.13), 96, y, 16, 1);
+      [[1, 3, 5], [8, 2, 6], [6, 5, 7], [0, 6, 3]].forEach(([x, dy, w]) => R(g, tom(cor, 0.88), 96 + x, y + dy, w, 1));
+      R(g, '#5a351d', 96, y + 7, 16, 1);
+      R(g, '#68401f', 96 + emenda, y, 1, 7);
+    });
     // parede (papel de parede roxo)
     R(g, '#3a2038', 112, 0, 16, 16);
-    for (let y = 1; y < 16; y += 4) for (let x = 1; x < 16; x += 4) R(g, '#4e2c4a', 112 + ((x + (Math.floor(y / 4) % 2 ? 2 : 0)) % 16), y);
+    [[4, 4], [12, 12]].forEach(([x, y]) => {
+      R(g, '#54305a', 112 + x, y - 2, 1, 5); R(g, '#54305a', 112 + x - 2, y, 5, 1); R(g, '#54305a', 112 + x - 1, y - 1, 3, 3);
+      R(g, '#8a6a9a', 112 + x, y);
+    });
+    [[12, 4], [4, 12]].forEach(([x, y]) => R(g, '#482a4c', 112 + x, y));
     // parede base (lambri)
     R(g, '#3a2038', 128, 0, 16, 6);
     R(g, '#c8a050', 128, 6, 16, 1);
     R(g, '#4a2c1c', 128, 7, 16, 9);
-    for (let x = 0; x < 16; x += 4) R(g, '#3a2014', 128 + x, 7, 1, 9);
+    R(g, '#6e4022', 128, 7, 16, 1);
+    for (let x = 0; x < 16; x += 8) {
+      R(g, '#2e180e', 128 + x, 8, 1, 7); R(g, '#5c3820', 128 + x + 2, 9, 5, 5); R(g, '#3a2014', 128 + x + 3, 10, 4, 4);
+    }
     R(g, '#2a160e', 128, 15, 16, 1);
     // vazio
     R(g, '#0d0912', 144, 0, 16, 16);
@@ -551,6 +559,20 @@
       quadro_ragnar: quadro('#4a2a1a', '#d89868', '#d0a040', '#7a5a3a'),
       quadro_maria: quadro('#3a1a3a', '#e8c0a0', '#3a1a10', '#2a1a3a'),
       quadro_grupo: quadroGrupo(),
+      // salão: viga do teto com postes, mais a sombra da parede no chão
+      viga_salao: obj(384, 56, (g) => {
+        R(g, '#4a2818', 0, 0, 384, 5); R(g, '#7a4a28', 0, 1, 384, 1); R(g, '#24120a', 0, 5, 384, 1);
+        [0, 378].forEach((x) => { R(g, '#4a2818', x, 0, 6, 48); R(g, '#7a4a28', x + 1, 0, 1, 48); R(g, '#24120a', x ? x - 1 : x + 6, 6, 1, 42); });
+        g.fillStyle = 'rgba(20,8,16,0.38)'; g.fillRect(0, 48, 384, 3);
+        g.fillStyle = 'rgba(20,8,16,0.2)'; g.fillRect(0, 51, 384, 3);
+      }, true),
+      // barra dourada em volta do tapete do salão
+      franja_tapete: obj(112, 80, (g) => {
+        const q = (cor, d, e) => { R(g, cor, d, d, 112 - 2 * d, e); R(g, cor, d, 80 - d - e, 112 - 2 * d, e); R(g, cor, d, d, e, 80 - 2 * d); R(g, cor, 112 - d - e, d, e, 80 - 2 * d); };
+        q('#3e0e1a', 0, 1); q('#5c1422', 1, 3); q('#c8a050', 4, 1);
+        for (let x = 4; x < 108; x += 4) { R(g, '#c8a050', x, 2); R(g, '#c8a050', x, 77); }
+        for (let y = 6; y < 76; y += 4) { R(g, '#c8a050', 2, y); R(g, '#c8a050', 109, y); }
+      }, true),
     };
     VA.CORES_CASAS.forEach((cor, i) => { objetos['casa' + i] = casa(cor); });
     if (VA.moveis) Object.assign(objetos, VA.moveis()); // js/moveis.js
@@ -777,7 +799,141 @@
       finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, 5);
     }
     await montarLobos();
+    await montarTaverna();
+    await montarTreino();
+    await montarTroy();
+    await montarSalao();
+    await montarQuartos();
+    if (VA.quartosRetos && VA.arte) Object.assign(VA.arte.objetos, VA.quartosRetos()); // js/quartos-retos.js
   };
+
+  // ---------- fachada da Taverna do Youssef (js/taverna-dados.js, gerada no PixelLab) ----------
+  // Imagem de 136×112 com a porta no centro. Aqui ela é cortada na borda, a placa é alargada para caber
+  // "YOUSSEF" e os estandartes ganham a espada do VANAE. Sem o arquivo, fica a fachada desenhada por código.
+  // ---------- móveis do salão (js/salao-dados.js, gerados no PixelLab) ----------
+  // Cada folha traz vários móveis; aqui cada um é recortado [folha, x, y, largura, altura].
+  // Barril, caixa e vaso também aparecem em Tryburg, na estrada e nos quartos.
+  const MOVEIS_SALAO = {
+    lareira: [1, 5, 41, 46, 51], prateleira: [1, 105, 43, 32, 48],
+    mesa_dados: [2, 7, 7, 30, 26], vaso: [2, 47, 40, 24, 26],
+    mesa: [3, 7, 3, 50, 24], barril: [3, 7, 30, 14, 19], caixa: [3, 24, 31, 18, 18], banquinho: [3, 45, 35, 12, 13],
+  };
+  async function montarSalao() {
+    if (!VA.arte) return;
+    const folhas = [null];
+    for (let i = 1; i <= 3; i++) folhas[i] = await carregarImg(VA['SALAO_' + i + '_PNG']);
+    if (!folhas[1] || !folhas[2] || !folhas[3]) return;
+    const o = VA.arte.objetos;
+    for (const k in MOVEIS_SALAO) {
+      const [f, x, y, w, h] = MOVEIS_SALAO[k];
+      o[k] = obj(w, h, (g) => g.drawImage(folhas[f], x, y, w, h, 0, 0, w, h), true);
+    }
+    // balcão: 22 px do meio saem para caber entre o salão e os barris
+    o.balcao = obj(104, 34, (g) => {
+      g.drawImage(folhas[1], 9, 3, 60, 34, 0, 0, 60, 34);
+      g.drawImage(folhas[1], 91, 3, 44, 34, 60, 0, 44, 34);
+    }, true);
+    // estandarte com o triângulo e a espada do VANAE
+    o.estandarte_salao = obj(25, 27, (g) => {
+      g.drawImage(folhas[2], 81, 39, 25, 27, 0, 0, 25, 27);
+      const W = '#e8e4f0';
+      linha(g, 12, 9, 8, 19, W); linha(g, 12, 9, 16, 19, W); linha(g, 8, 19, 16, 19, W);
+      R(g, W, 12, 11, 1, 10); R(g, W, 11, 13, 3, 1);
+    }, true);
+  }
+  // ---------- móveis dos quartos (js/quartos-dados.js, gerados no PixelLab) ----------
+  const MOVEIS_QUARTOS = {
+    guarda_roupa: [1, 39, 5, 22, 35], penteadeira: [1, 68, 6, 24, 34], escrivaninha: [1, 4, 41, 28, 35],
+    bau: [1, 38, 49, 26, 26], mesinha: [1, 71, 50, 19, 24],
+    armadura: [2, 7, 2, 19, 28], cabeca_dragao: [2, 37, 2, 21, 28], altar: [2, 4, 34, 25, 26],
+    bau_tesouro: [2, 37, 33, 24, 27], carrinho: [2, 67, 39, 25, 21], bigorna: [2, 3, 65, 24, 24],
+    cama_troy: [2, 36, 70, 25, 18], navio_garrafa: [2, 70, 64, 19, 26],
+  };
+  // a IA desenha a sombra do chão em cinza chapado: aqui ela vira uma sombra transparente
+  function sombraSuave(g, w, h) {
+    const im = g.getImageData(0, 0, w, h), d = im.data;
+    for (let x = 0; x < w; x++) for (let y = h - 1; y >= 0; y--) {
+      const i = (y * w + x) * 4;
+      if (!d[i + 3]) continue;
+      if (d[i] !== 62 || d[i + 1] !== 62 || d[i + 2] !== 63) break;
+      d[i] = 16; d[i + 1] = 6; d[i + 2] = 14; d[i + 3] = 90;
+    }
+    g.putImageData(im, 0, 0);
+  }
+  async function montarQuartos() {
+    if (!VA.arte) return;
+    const folhas = [null, await carregarImg(VA.QUARTOS_1_PNG), await carregarImg(VA.QUARTOS_2_PNG)];
+    if (!folhas[1] || !folhas[2]) return;
+    const o = VA.arte.objetos;
+    // ESPELHADOS: na folha eles olham para o lado errado do quarto
+    const ESPELHADOS = [MOVEIS_QUARTOS.bau, MOVEIS_QUARTOS.escrivaninha, MOVEIS_QUARTOS.mesinha];
+    const recorte = ([f, x, y, w, h], extra) => obj(w, h, (g) => {
+      g.save();
+      if (ESPELHADOS.some((m) => m[0] === f && m[1] === x && m[2] === y)) { g.translate(w, 0); g.scale(-1, 1); }
+      g.drawImage(folhas[f], x, y, w, h, 0, 0, w, h);
+      g.restore();
+      sombraSuave(g, w, h);
+      if (extra) extra(g);
+    }, true);
+    for (const k in MOVEIS_QUARTOS) o[k] = recorte(MOVEIS_QUARTOS[k]);
+    // o baú do Youssef é de madeira mais escura
+    o.bau_escuro = recorte(MOVEIS_QUARTOS.bau, (g) => {
+      g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(24,8,20,0.35)'; g.fillRect(0, 0, 26, 26);
+      g.globalCompositeOperation = 'source-over';
+    });
+    // o navio do pirata, dentro da garrafa
+    o.navio_garrafa = recorte(MOVEIS_QUARTOS.navio_garrafa, (g) => {
+      R(g, '#9ad0e0', 6, 9, 7, 8); R(g, '#3a78b0', 6, 16, 7, 2);
+      R(g, '#5a3018', 6, 14, 7, 1); R(g, '#5a3018', 7, 15, 5, 1);
+      R(g, '#3a2012', 9, 8, 1, 6); R(g, '#f4f0e8', 7, 10, 2, 3); R(g, '#f4f0e8', 10, 9, 2, 4);
+    });
+    // camas: a coberta azul da folha troca de cor para cada dono; "coberta_" cobre quem está deitado
+    const AZUIS = { '66,175,223': 1.18, '48,147,193': 1, '36,116,155': 0.82, '14,81,121': 0.62 };
+    for (const dono in VA.CORES_CAMA || {}) {
+      const [cor, faixa] = VA.CORES_CAMA[dono];
+      const leito = recorte([1, 8, 5, 20, 35], (g) => {
+        const im = g.getImageData(0, 0, 20, 35), d = im.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const f = AZUIS[d[i] + ',' + d[i + 1] + ',' + d[i + 2]];
+          if (!f) continue;
+          const y = Math.floor(i / 80);
+          const rgb = hexRgb(tom(y === 20 || y === 21 ? faixa : cor, f));
+          d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2];
+        }
+        g.putImageData(im, 0, 0);
+      });
+      o['cama_' + dono] = leito;
+      o['coberta_' + dono] = obj(20, 35, (g) => g.drawImage(leito, 0, 16, 20, 19, 0, 16, 20, 19), true);
+    }
+  }
+  // entrada do campo de treinamento (js/treino-dados.js): sem o arquivo, fica a desenhada em moveis.js
+  async function montarTreino() {
+    const img = VA.TREINO_PNG && VA.arte ? await carregarImg(VA.TREINO_PNG) : null;
+    if (!img) return;
+    VA.arte.objetos.portao_treino = obj(96, 77, (g) => {
+      g.drawImage(img, 0, -4);
+      textoPixel(g, 'TREINO', 49, 25, '#2a1208'); // sombra
+      textoPixel(g, 'TREINO', 48, 24, '#ffe08a');
+    }, true);
+  }
+  async function montarTaverna() {
+    if (!VA.TAVERNA_PNG || !VA.arte) return;
+    const img = await carregarImg(VA.TAVERNA_PNG);
+    if (!img) return;
+    const X0 = 15, Y0 = 1;
+    VA.arte.objetos.guilda = obj(106, 110, (g) => {
+      g.drawImage(img, -X0, -Y0);
+      // placa (x 51–83 na imagem): cada metade vai 5 px para fora e o meio repete a madeira
+      const copia = (sx, sw, dx) => g.drawImage(img, sx, 64, sw, 13, dx - X0, 64 - Y0, sw, 13);
+      copia(51, 16, 46); copia(67, 17, 72); copia(62, 10, 62);
+      textoPixel(g, 'YOUSSEF', 68 - X0, 69 - Y0, '#2a1208'); // sombra
+      textoPixel(g, 'YOUSSEF', 67 - X0, 68 - Y0, '#ffe08a');
+      // espada nos estandartes
+      [35, 98].forEach((x) => {
+        R(g, '#e8e4f0', x - X0, 67 - Y0, 2, 10); R(g, '#e8e4f0', x - 1 - X0, 69 - Y0, 4, 1);
+      });
+    }, true);
+  }
 
   // ---------- lobos LPC (js/lobo-lpc-dados.js: folha do Redshrike, CC-BY/GPL) ----------
   // A folha tem: à esquerda, quadros de cima (32×64), de frente (colunas 0-4) e de costas (5-9);
@@ -885,6 +1041,23 @@
     quadros.troy_0 = quadros['troy|d|andar|0'];
     quadros.troy_1 = quadros['troy|d|andar|1'];
     return quadros;
+  }
+  // Troy do PixelLab (js/troy-dados.js): troca os quadros desenhados acima. A esquerda é o lado espelhado.
+  async function montarTroy() {
+    const img = VA.TROY_PNG && VA.arte ? await carregarImg(VA.TROY_PNG) : null;
+    if (!img) return;
+    const o = VA.arte.objetos;
+    const quadro = (lin, col, esp) => obj(24, 18, (g) => {
+      if (esp) { g.translate(24, 0); g.scale(-1, 1); }
+      g.drawImage(img, col * 24, lin * 18, 24, 18, 0, 0, 24, 18);
+    }, true);
+    for (const [dir, lin, esp] of [['d', 0], ['e', 0, true], ['b', 1], ['c', 2]]) {
+      o[`troy|${dir}|parado|0`] = quadro(lin, 0, esp);
+      for (let i = 0; i < 8; i++) o[`troy|${dir}|andar|${i}`] = o[`troy|${dir}|correr|${i}`] = quadro(lin, i + 1, esp);
+    }
+    o.troy_0 = o['troy|d|parado|0'];
+    o.troy_1 = o['troy|d|andar|2'];
+    VA.TROY_QUADROS = 8;
   }
   async function montarLobos() {
     if (!VA.LOBO_LPC_PNG || !VA.arte) return;

@@ -273,6 +273,7 @@
     const fimGolpe = () => { if (img) img.destroy(); if (n.active && !n.andando) cena.parar(n); };
     if (img) img.setScale(0.9 * k).setDepth(n.dir === 'up' ? n.depth - 1 : n.depth + 1);
 
+    VA.sfx(arma.tiro ? 'tiro' : arma.pesado ? 'pesado' : 'balanco', { vol: 0.5 });
     if (arma.tiro) {
       if (img) {
         img.setOrigin(4 / 16, n.dir === 'left' ? 7 / 16 : 9 / 16).setRotation(Phaser.Math.DegToRad(base)).setFlipY(n.dir === 'left');

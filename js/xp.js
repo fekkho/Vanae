@@ -111,6 +111,7 @@
   };
 
   function subirNivel(cena, nivel) {
+    VA.sfx('nivel');
     if (VA.combate && VA.combate.log) VA.combate.log(`Subiu para o nível ${nivel}!`);
     const el = document.getElementById('xp');
     if (el) { el.classList.remove('subiu'); void el.offsetWidth; el.classList.add('subiu'); }
@@ -207,6 +208,7 @@
   };
 
   function coletar(cena, o) {
+    VA.sfx('xp');
     o.img.destroy(); o.brilho.destroy();
     X.ganhar(o.valor, cena);
     const t = cena.add.text(cena.player.x, cena.player.y - 26, '+' + o.valor + ' XP', {

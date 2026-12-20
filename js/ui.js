@@ -3,6 +3,8 @@
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
   VA.esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+  // efeitos sonoros: js/efeitos.js troca por sons de verdade (sem ele, o jogo fica só sem som)
+  VA.sfx = Object.assign(() => {}, { voz: () => 0, deixa: () => {}, aplicar: () => {}, perto: () => 0 });
 
   const ui = (VA.ui = { ocupado: false, fechouEm: 0 });
 
@@ -117,15 +119,19 @@
         opcoes = f.op || null;
         sel = 0;
         digitando = true;
+        VA.sfx.deixa({ ...f, t: txt });
+        const voz = VA.sfx.voz(f), salto = VA.opcoes.textoRapido ? 8 : 3;
         let k = 0;
         clearInterval(timer);
         timer = setInterval(() => {
           k += 1;
           textoEl.textContent = txt.slice(0, k);
+          if (k % salto === 1 && /[\wÀ-ú]/.test(txt[k - 1] || '')) VA.sfx('letra', { f: voz });
           if (k >= txt.length) fimDigitar();
         }, VA.opcoes.textoRapido ? 6 : 20);
       };
       const avancar = () => {
+        VA.sfx('avancar');
         if (digitando) { fimDigitar(); return; }
         if (opcoes) escolha = opcoes[sel].v;
         i++;
@@ -143,8 +149,8 @@
       };
       const onKey = (e) => {
         const k = e.key.toLowerCase();
-        if (opcoes && !digitando && (k === 'arrowup' || k === 'w')) { sel = (sel + opcoes.length - 1) % opcoes.length; marcar(); e.preventDefault(); return; }
-        if (opcoes && !digitando && (k === 'arrowdown' || k === 's')) { sel = (sel + 1) % opcoes.length; marcar(); e.preventDefault(); return; }
+        if (opcoes && !digitando && (k === 'arrowup' || k === 'w')) { sel = (sel + opcoes.length - 1) % opcoes.length; marcar(); VA.sfx('passar'); e.preventDefault(); return; }
+        if (opcoes && !digitando && (k === 'arrowdown' || k === 's')) { sel = (sel + 1) % opcoes.length; marcar(); VA.sfx('passar'); e.preventDefault(); return; }
         if (k === 'f' || k === ' ' || k === 'enter') {
           e.preventDefault();
           if (e.repeat) return;
@@ -163,6 +169,7 @@
     if (!texto) { el.classList.add('oculto'); return; }
     if ($('obj-texto').textContent !== texto) {
       $('obj-texto').textContent = texto;
+      VA.sfx('objetivo');
       el.classList.remove('novo'); void el.offsetWidth; el.classList.add('novo');
     }
     el.classList.remove('oculto');
@@ -239,6 +246,8 @@
     $('hud-hora').textContent = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
     $('hud-local').textContent = local || '';
     $('hud-ouro').textContent = est.ouro;
+    if (ui.ouroMostrado !== undefined && est.ouro !== ui.ouroMostrado) VA.sfx('moeda');
+    ui.ouroMostrado = est.ouro;
     $('hud-pv').textContent = est.pv + '/' + est.pvMax;
     $('hud-nome').textContent = est.nome;
     // barra de vida (ao lado da bola do nível): treme quando perde vida, pisca quando está baixa
@@ -267,6 +276,7 @@
       s.style.fontSize = 3 + i * 0.9 + 'rem';
       if (i === 6) s.classList.add('ultimo');
       el.appendChild(s);
+      VA.sfx('vanae', { i });
       if (aoGritar) aoGritar(i);
       await VA.esperar(820 - i * 50);
     }
@@ -288,6 +298,8 @@
       el.innerHTML = '<span id="chefe-nome"></span><div class="chefe-barra"><i id="chefe-vida"></i><b id="chefe-rastro"></b></div>';
       document.body.appendChild(el);
     }
+    if (!el.dataset.visto || el.classList.contains('oculto')) VA.sfx('chefe');
+    el.dataset.visto = '1';
     el.classList.remove('oculto');
     el.classList.toggle('furia', !!a.fase2);
     $('chefe-nome').textContent = a.nome;
@@ -298,6 +310,7 @@
 
   // aviso curto no topo da tela (ex.: "Nova página no Diário"); vários se empilham
   ui.aviso = function (texto) {
+    VA.sfx(/página/i.test(texto) ? 'pagina' : /^Missão/.test(texto) ? 'missao' : /^(Recebeu|Encontrou|Recompensa|Comprou|Erva)/.test(texto) ? 'item' : 'aviso');
     let caixa = $('avisos');
     if (!caixa) { caixa = document.createElement('div'); caixa.id = 'avisos'; document.body.appendChild(caixa); }
     const a = document.createElement('div');
@@ -311,6 +324,7 @@
   // cartão preto de capítulo. `noEscuro` roda enquanto a tela está preta.
   ui.cartao = async function (titulo, sub, noEscuro) {
     const el = $('cartao');
+    VA.sfx('capitulo');
     $('cartao-titulo').textContent = titulo;
     $('cartao-sub').textContent = sub || '';
     el.classList.remove('oculto');
@@ -330,6 +344,7 @@
     const abrir = forcar !== undefined ? forcar : !ui.mapaAberto;
     if (abrir && ui.ocupado) return;
     ui.mapaAberto = abrir;
+    VA.sfx('pagina');
     $('mapa-mundo').classList.toggle('oculto', !abrir);
     const local = VA.cena && VA.cena.def ? VA.cena.def.nome : null;
     $('mapa-local').textContent = local ? 'Você está em Tryburg' + (local !== 'Tryburg' ? ' · ' + local : '') : 'O continente de Vanae';

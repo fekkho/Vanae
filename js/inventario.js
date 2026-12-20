@@ -29,6 +29,7 @@
       if (livre < 0) return false;
       est.inv[livre] = { id, q };
     }
+    VA.sfx('item');
     inv.render();
     return true;
   };
@@ -94,6 +95,7 @@
 
   inv.selecionar = function (i) {
     VA.estado.sel = (i + BARRA) % BARRA;
+    VA.sfx('slot');
     inv.render();
     const nome = $('hotbar-nome');
     nome.classList.remove('pisca'); void nome.offsetWidth; nome.classList.add('pisca');
@@ -165,9 +167,10 @@
     if (!s) return;
     const it = VA.ITENS[s.id];
     if (it.tipo !== 'consumivel') return;
-    if (est.pv >= est.pvMax) { VA.combate.flutuarNoJogador('PV cheio', '#9a8fae'); return; }
+    if (est.pv >= est.pvMax) { VA.sfx('negado'); VA.combate.flutuarNoJogador('PV cheio', '#9a8fae'); return; }
     const r = VA.dados.rolar(it.cura);
     const antes = est.pv;
+    VA.sfx(/pocao|hidromel/.test(s.id) ? 'pocao' : 'comer');
     est.pv = Math.min(est.pvMax, est.pv + r.total);
     s.q -= 1;
     if (s.q <= 0) est.inv[i] = null;
@@ -181,6 +184,7 @@
   inv.abrir = function () {
     if (VA.ui.ocupado || !VA.cena) return;
     inv.aberto = true;
+    VA.sfx('mochila');
     inv.pegado = null;
     inv.foco = VA.estado.sel;
     VA.ui.ocupado = true;
@@ -189,6 +193,7 @@
   };
   inv.fechar = function () {
     inv.aberto = false;
+    VA.sfx('mochila');
     inv.pegado = null;
     $('inventario').classList.add('oculto');
     VA.ui.ocupado = false;

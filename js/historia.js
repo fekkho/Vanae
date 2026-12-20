@@ -162,6 +162,7 @@
   function dissipar(cena) {
     cena.invocacaoPendente = null;
     if (cena.brilhoInvocacao) { cena.brilhoInvocacao.destroy(); cena.brilhoInvocacao = null; }
+    if (vivos(cena).length) VA.sfx('dissipar');
     vivos(cena).forEach((a) => {
       a.quebrado = true;
       a.palha.explode(20, a.x, a.cy);
@@ -171,6 +172,7 @@
     });
   }
   async function invocar(cena, inim, qtd) {
+    VA.sfx('invocar');
     // magia: faíscas saem do livro e vão até o círculo, que brilha e solta as criaturas
     const raio = cena.add.particles(300, 228, 'particula', {
       speed: { min: 30, max: 80 }, lifespan: 600, scale: { start: 1.2, end: 0 }, alpha: { start: 1, end: 0 },
@@ -185,6 +187,7 @@
       tint: [0x4a2470, 0x8a50c0, 0xc8a0ff], emitting: false, blendMode: 'ADD',
     }).setDepth(950000);
     flash.explode(60);
+    VA.sfx('surgir');
     cena.cameras.main.flash(220, 90, 40, 140);
     cena.time.delayedCall(1000, () => flash.destroy());
     for (let i = 0; i < qtd; i++) {
@@ -230,6 +233,7 @@
     const ganho = Math.min(2, est.pvMax - est.pv);
     est.pv += ganho;
     cena.fxCura.explode(10, p.x, p.y);
+    VA.sfx('cura');
     VA.combate.flutuar(cena, p.x, p.y - 26, '+' + ganho, '#7dff8a');
     VA.ui.atualizarHud(est, cena.def.nome);
   };
@@ -798,6 +802,7 @@
     cam.shake(1600, 0.006);
     await VA.ui.falar(['No meio da conversa, com um clima bem descontraído, vocês sentem o chão tremer. São passos. Muitos passos.']);
     cam.shake(900, 0.004);
+    VA.sfx('tremor', { vol: 0.6 });
     await VA.ui.falar([
       'Como num passe de mágica, a guilda inteira começa a esvaziar em direção à praça principal da cidade.',
       'Alguns murmúrios podem ser ouvidos...',
@@ -858,6 +863,7 @@
         emitting: false,
       }).setDepth(347);
       cinzas.explode(110);
+      VA.sfx('cinzas');
       cena.jack.destroy();
       cena.jack = null;
     }

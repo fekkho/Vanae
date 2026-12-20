@@ -56,7 +56,7 @@
   }
   function info(s, aviso) {
     const el = $('bau-info');
-    if (aviso) { el.innerHTML = `<i>${aviso}</i>`; return; }
+    if (aviso) { VA.sfx('negado'); el.innerHTML = `<i>${aviso}</i>`; return; }
     el.innerHTML = s ? `<b>${VA.ITENS[s.id].nome}</b>${s.q > 1 ? ` ×${s.q}` : ''} — ${VA.ITENS[s.id].desc || ''}` : 'Clique num item para passar de um lado para o outro.';
   }
 
@@ -74,6 +74,7 @@
     return new Promise((res) => {
       const lista = garantir(dono);
       bau.aberto = dono;
+      VA.sfx('bau');
       aoFechar = res;
       VA.ui.ocupado = true;
       const meu = VA.estado.classe === dono;
@@ -107,6 +108,7 @@
   bau.fechar = function () {
     if (!bau.aberto) return;
     bau.aberto = null;
+    VA.sfx('bau_fecha');
     $('bau').classList.add('oculto');
     VA.ui.ocupado = false;
     VA.ui.fechouEm = performance.now();
@@ -174,12 +176,14 @@
     if (cad.pos >= cad.zona && cad.pos <= cad.zona + cad.largura) {
       $('cad-pinos').children[cad.pino].classList.add('solto');
       cad.pino++;
+      VA.sfx('pino');
       if (cad.pino >= cad.pinos) return terminar(true);
       cad.largura = Math.max(3.5, cad.largura - 0.5);
       novaZona();
       janela.classList.remove('acertou'); void janela.offsetWidth; janela.classList.add('acertou');
     } else {
       cad.vidas--;
+      VA.sfx('gazua');
       // o erro derruba o último pino que tinha subido
       if (cad.pino > 0) { cad.pino--; $('cad-pinos').children[cad.pino].classList.remove('solto'); }
       novaZona();
@@ -192,6 +196,7 @@
   bau.estadoCadeado = () => cad && { pos: cad.pos, zona: cad.zona, largura: cad.largura, pino: cad.pino, vidas: cad.vidas };
   function terminar(ok) {
     cad.fim = true;
+    VA.sfx(ok ? 'cadeado' : 'negado');
     // desistir antes de errar não dá castigo; depois de errar, sim (senão bastaria apertar Esc)
     if (!ok && cad.vidas < 3) {
       const est = VA.estado;

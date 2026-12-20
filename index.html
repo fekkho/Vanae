@@ -92,9 +92,16 @@
             <li><b>Login com Discord:</b> agora é preciso entrar com a sua conta para jogar, e só entra quem está na lista de acesso. O save continua guardado no seu navegador.</li>
             <li><b>Ícone do VANAE</b> na aba do navegador e no atalho da tela de início do celular.</li>
             <li><b>Página do projeto no GitHub</b> com apresentação e imagens do jogo.</li>
+            <li><b>Efeitos sonoros:</b> menus, diálogos (cada personagem tem uma voz), golpes, lobos, portas, baús, moedas, XP e momentos da história agora têm som. Começam em 5%, e a aba Sons tem uma barra só para eles.</li>
           </ul>
           <h4>Melhorado</h4>
           <ul>
+            <li>A Taverna do Youssef ganhou uma fachada nova em Tryburg: telhado roxo, janelas acesas, tochas, porta em arco e estandartes com a espada do VANAE.</li>
+            <li>O salão da taverna ficou mais bonito: balcão, lareira, mesas, prateleiras de garrafas, barris, caixas, banquinhos, plantas e estandarte novos, com piso, paredes e tapete refeitos.</li>
+            <li>Os quartos do andar de cima ganharam móveis novos: camas com a cor de cada herói, baús, guarda-roupa, escrivaninha, penteadeira, armadura, altar, bigorna, carrinho de minério, tesouro e a cabeça de dragão.</li>
+            <li>Cada quarto tem a sua porta, com vitral na cor do dono. Ela abre quando alguém chega perto e fecha depois.</li>
+            <li>A entrada do campo de treinamento, em Tryburg, foi refeita: tochas, escudo com espadas cruzadas, portão aberto e cerca.</li>
+            <li>O Troy foi redesenhado: mais fofo, com olhos grandes, orelhas caídas, coleira com medalhinha e uma animação de andar mais suave.</li>
             <li>A seta que ficava pulando na saída da taverna saiu. O capacho "SAÍDA" continua marcando a porta.</li>
           </ul>
         </div>
@@ -415,9 +422,11 @@
       <section class="aba oculto" data-aba="sons">
         <div class="sons-lista">
           <label class="volume"><span>Volume geral</span><input type="range" id="som-geral" min="0" max="100" step="1"><b id="som-geral-v"></b></label>
-          <label class="volume"><span>Música</span><input type="range" id="som-musica" min="0" max="100" step="1"><b id="som-musica-v"></b></label>          <label class="opcao"><span>Silenciar tudo</span><input type="checkbox" id="som-mudo"><i></i></label>
+          <label class="volume"><span>Música</span><input type="range" id="som-musica" min="0" max="100" step="1"><b id="som-musica-v"></b></label>
+          <label class="volume"><span>Efeitos sonoros</span><input type="range" id="som-efeitos" min="0" max="100" step="1"><b id="som-efeitos-v"></b></label>
+          <label class="opcao"><span>Silenciar tudo</span><input type="checkbox" id="som-mudo"><i></i></label>
         </div>
-        <p class="pausa-nota">O jogo começa com o volume geral em 5% e a música em 50%, para não assustar ninguém. Aumente aos poucos.<br>Músicas: Taverna do Youssef e Campo de Treinamento.</p>
+        <p class="pausa-nota">O jogo começa com o volume geral em 5%, para não assustar ninguém. Música e efeitos são uma parte do volume geral: efeitos em 100% tocam nos 5% do geral. Solte a barra para ouvir como ficou.<br>Músicas: Taverna do Youssef e Campo de Treinamento.</p>
       </section>
 
       <section class="aba oculto" data-aba="opcoes">
@@ -493,7 +502,13 @@
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/lobo-lpc-dados.js"></script>
+  <script src="js/taverna-dados.js"></script>
+  <script src="js/salao-dados.js"></script>
+  <script src="js/quartos-dados.js"></script>
+  <script src="js/treino-dados.js"></script>
+  <script src="js/troy-dados.js"></script>
   <script src="js/arte.js"></script>
+  <script src="js/quartos-retos.js"></script>
   <script src="js/moveis.js"></script>
   <script src="js/mapas.js"></script>
   <script src="js/ui.js"></script>
@@ -501,6 +516,7 @@
   <script src="js/inventario.js"></script>
   <script src="js/bau.js"></script>
   <script src="js/som.js"></script>
+  <script src="js/efeitos.js"></script>
   <script src="js/combate.js"></script>
   <script src="js/lore.js"></script>
   <script src="js/xp.js"></script>
