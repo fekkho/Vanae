@@ -333,7 +333,7 @@
       grupo: 'lugares', titulo: 'Lobos da Névoa', arte: 'lobos',
       texto: [
         'Lobos comuns da floresta de Riverwood, possuídos pela névoa da Mão Negra. Os olhos ficam roxos e eles não sentem medo nem dor.',
-        'Antes de atacar, se abaixam e tremem: é o aviso do bote. Saia da frente ou se abaixe (Ctrl/C).',
+        'Antes de atacar, se abaixam e tremem: é o aviso do bote. Saia da frente ou se abaixe ({agachar}).',
         'Quando derrotados, a névoa sai do corpo e o lobo cai livre. Alguém está mandando neles, de algum lugar ao norte.',
       ],
     },
@@ -341,7 +341,7 @@
   // {templario}, {paladina}... viram o nome do herói (o seu nome, se for a sua classe); {nome} vira o seu nome
   L.nomes = function (t) {
     const est = VA.estado;
-    return t.replace(/\{nome\}/g, est.nome).replace(/\{(templario|paladina|barbaro|pirata|anao)\}/g, (_, c) => (c === est.classe ? est.nome : VA.CLASSES[c].curto));
+    return VA.controles.texto(t).replace(/\{nome\}/g, est.nome).replace(/\{(templario|paladina|barbaro|pirata|anao)\}/g, (_, c) => (c === est.classe ? est.nome : VA.CLASSES[c].curto));
   };
 
   // ---------- estado ----------
@@ -408,7 +408,7 @@
         el.classList.add('oculto');
         VA.ui.ocupado = false;
         VA.ui.fechouEm = performance.now();
-        if (VA.ui.aviso) VA.ui.aviso('Páginas novas no Diário (Esc → Diário)');
+        if (VA.ui.aviso) VA.ui.aviso(VA.controles.texto('Páginas novas no Diário ({pausa} → Diário)'));
         fim();
       }
       window.addEventListener('keydown', tecla, true);

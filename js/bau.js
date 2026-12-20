@@ -57,7 +57,7 @@
   function info(s, aviso) {
     const el = $('bau-info');
     if (aviso) { VA.sfx('negado'); el.innerHTML = `<i>${aviso}</i>`; return; }
-    el.innerHTML = s ? `<b>${VA.ITENS[s.id].nome}</b>${s.q > 1 ? ` ×${s.q}` : ''} — ${VA.ITENS[s.id].desc || ''}` : 'Clique num item para passar de um lado para o outro.';
+    el.innerHTML = s ? `<b>${VA.ITENS[s.id].nome}</b>${s.q > 1 ? ` ×${s.q}` : ''} — ${VA.ITENS[s.id].desc || ''}` : (VA.controles.aparelho === 'teclado' ? 'Clique num' : 'Escolha um') + ' item para passar de um lado para o outro.';
   }
 
   function render() {
@@ -229,6 +229,7 @@
   window.addEventListener('DOMContentLoaded', () => {
     $('cad-trilho').addEventListener('mousedown', tentar);
     $('cad-botao').addEventListener('click', tentar);
+    $('cad-desistir').addEventListener('click', () => { if (cad && !cad.fim) terminar(false); });
     $('bau-fechar').addEventListener('click', () => bau.fechar());
     $('bau').addEventListener('mousedown', (e) => { if (e.target.id === 'bau') bau.fechar(); });
   });

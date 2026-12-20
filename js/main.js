@@ -248,7 +248,8 @@
       VA.ui.desenharRetrato(save.classe, $('continuar-retrato'));
     }
 
-    $('btn-novo').onclick = () => { mostrarTela('tela-classe'); $('nome').focus(); };
+    // só com teclado o campo já abre pronto para escrever (no celular, o teclado da tela cobriria os heróis)
+    $('btn-novo').onclick = () => { mostrarTela('tela-classe'); if (VA.controles.aparelho === 'teclado') $('nome').focus(); };
     $('btn-voltar').onclick = () => mostrarTela('tela-menu');
     $('btn-continuar').onclick = () => {
       VA.estado = save;
@@ -268,6 +269,7 @@
 
     // menu de pausa
     $('pausa-continuar').onclick = () => alternarPausa(false);
+    $('pausa-fechar').onclick = () => alternarPausa(false);
     $('pausa-inicio').onclick = () => { VA.salvar(); location.reload(); };
     $('pausa-heroi').onclick = () => { VA.salvar(); sessionStorage.setItem('vanae_trocar', '1'); location.reload(); };
     $('pausa-mapa').onclick = () => { alternarPausa(false); VA.ui.alternarMapa(true); };
@@ -409,6 +411,15 @@
     else { VA.salvar(); preencherPausa(); mostrarAba('jornada'); focarBotao(0); }
   }
 
+  // usado pelo controle e pelo toque (js/controles.js)
+  VA.pausa = {
+    alternar: alternarPausa,
+    trocarAba(s) {
+      const abas = opcoesTitulo ? ['controles', 'sons', 'opcoes'] : ABAS;
+      mostrarAba(abas[(abas.indexOf(abaAtual) + s + abas.length) % abas.length]);
+    },
+  };
+
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
@@ -434,19 +445,4 @@
     } else if (k === 'm' && VA.jogo) VA.ui.alternarMapa();
     else if (k === 'r' && VA.jogo && !VA.ui.ocupado && !e.repeat) VA.ui.alternarLog();
   });
-
-  // ---------- aviso para celular/tablet na tela inicial ----------
-  // aparelho de toque sem mouse (ou celular pelo navegador): pede mouse e teclado; o X fecha
-  (function avisoMobile() {
-    const el = document.getElementById('aviso-mobile');
-    if (!el) return;
-    const toqueSemMouse = window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
-    const celular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-    if (!toqueSemMouse && !celular) return;
-    el.classList.remove('oculto');
-    const fechar = () => el.classList.add('oculto');
-    document.getElementById('aviso-mobile-fechar').addEventListener('click', fechar);
-    // é só da tela inicial: some ao entrar no jogo
-    ['btn-comecar', 'btn-continuar'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fechar); });
-  })();
 })();

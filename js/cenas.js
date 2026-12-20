@@ -148,9 +148,9 @@
       const vw = w / z, vh = h / z;
       // se o mapa for menor que a tela, centraliza
       const bx = this.W < vw ? (this.W - vw) / 2 : 0;
-      // a barra de itens (com estamina, XP e nome do item) cobre ~165 px de baixo da tela: a câmera
-      // pode descer além do mapa para que portas e saídas na borda de baixo nunca fiquem escondidas
-      const hud = Math.ceil(165 / z);
+      // a barra de itens (com estamina, XP e nome do item) cobre ~165 px de baixo da tela (menos no celular):
+      // a câmera pode descer além do mapa para que portas e saídas na borda de baixo nunca fiquem escondidas
+      const hud = Math.ceil(VA.controles.alturaHud() / z);
       const by = this.H + hud < vh ? (this.H + hud - vh) / 2 : 0;
       cam.setBounds(bx, by, Math.max(this.W, vw), Math.max(this.H + hud, vh));
     }
@@ -499,7 +499,8 @@
         }
       }
       const mexeu = k.W.isDown || k.A.isDown || k.S.isDown || k.D.isDown || k.UP.isDown || k.DOWN.isDown || k.LEFT.isDown || k.RIGHT.isDown;
-      if ((mexeu || pediu) && performance.now() - VA.ui.fechouEm > 250) this.levantar();
+      const an = VA.controles.mover(); // analógico do controle ou do toque
+      if ((mexeu || an.x || an.y || pediu) && performance.now() - VA.ui.fechouEm > 250) this.levantar();
     }
 
     interagir() {
@@ -613,9 +614,12 @@
 
       VA.combate.processar(this);
 
-      const dirX = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
-      const dirY = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
-      const correndo = k.SHIFT.isDown && (dirX || dirY) && !p.exausto && !p.agachado && !p.atacando;
+      let dirX = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
+      let dirY = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
+      // sem tecla apertada, vale o analógico (controle ou toque: js/controles.js)
+      const an = VA.controles.mover(), noAnalogico = !dirX && !dirY && !!(an.x || an.y);
+      if (noAnalogico) { dirX = an.x; dirY = an.y; }
+      const correndo = (k.SHIFT.isDown || (noAnalogico && an.correr)) &&(dirX || dirY) && !p.exausto && !p.agachado && !p.atacando;
       const vel = (p.agachado ? 34 : correndo ? 115 : 72) * (VA.testes && VA.testes.ativo('deusRapido') ? 2.2 : 1);
       this.atualizarEstamina(dt, correndo);
       if (p.atacando) {
@@ -623,7 +627,7 @@
       } else if (dirX || dirY) {
         const len = Math.hypot(dirX, dirY);
         p.setVelocity((dirX / len) * vel, (dirY / len) * vel);
-        p.dir = dirX ? (dirX < 0 ? 'left' : 'right') : dirY < 0 ? 'up' : 'down';
+        p.dir = noAnalogico ? VA.controles.direcao(dirX, dirY, p.dir) : dirX ? (dirX < 0 ? 'left' : 'right') : dirY < 0 ? 'up' : 'down';
         this.animarAndar(p);
         p.anims.timeScale = correndo ? 1.6 : 1;
       } else {

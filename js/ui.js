@@ -35,7 +35,8 @@
   window.addEventListener('error', (ev) => VA.mostrarErro(ev.error || ev.message));
   window.addEventListener('unhandledrejection', (ev) => VA.mostrarErro(ev.reason || 'promessa recusada'));
 
-  function subst(t) { return String(t).replace(/\{nome\}/g, (VA.estado && VA.estado.nome) || 'Aventureiro'); }
+  // {nome} vira o nome do herói; {agachar}, {atacar}... viram o botão do aparelho em uso (js/controles.js)
+  function subst(t) { return VA.controles.texto(t).replace(/\{nome\}/g, (VA.estado && VA.estado.nome) || 'Aventureiro'); }
 
   // ---------- aba de rolagens ----------
   let novas = 0;

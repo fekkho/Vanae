@@ -176,6 +176,8 @@
   }
   window.addEventListener('pointerdown', acordar, true);
   window.addEventListener('keydown', acordar, true);
+  // touchend/pointerup: em celular, o dedo encostando ainda não conta como gesto; só soltar conta
+  window.addEventListener('pointerup', acordar, true);
 
   // sons de menu dividem a vez (um clique não toca três sons juntos); os outros têm um intervalo mínimo
   const MENU = new Set(['passar', 'clicar', 'voltar', 'abrir', 'avancar', 'slot', 'mochila']);
@@ -203,6 +205,8 @@
     } catch (e) { console.warn('[VANAE] som', nome, e); } // som nunca pode travar o jogo
   });
   sfx.aplicar = () => { if (mestre) mestre.gain.value = volume(); };
+  sfx.acordar = acordar; // o controle também tenta liberar o som (js/controles.js)
+  sfx.acordado = () => !!ctx && ctx.state === 'running';
   sfx.nomes = Object.keys(SONS);
   // desenha o som sem tocar (para testes): devolve as amostras
   sfx.gravar = async (nome, o) => {

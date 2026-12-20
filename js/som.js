@@ -44,10 +44,12 @@
       // navegador bloqueou o som até o primeiro clique/tecla: tenta de novo nessa hora
       const liberar = () => { if (atual && atual.audio === audio) audio.play().catch(() => {}); };
       window.addEventListener('pointerdown', liberar, { once: true });
+      window.addEventListener('pointerup', liberar, { once: true }); // no celular só soltar o dedo libera
       window.addEventListener('keydown', liberar, { once: true });
     });
     fade(audio, volumeMusica(), 1400);
   };
+  som.tentar = function () { if (atual && atual.audio.paused) atual.audio.play().catch(() => {}); };
   som.parar = function () { if (atual) { const a = atual.audio; fade(a, 0, 600, () => a.pause()); atual = null; } };
   som.aplicar = function () {
     if (atual) { clearInterval(atual.audio._fade); atual.audio.volume = volumeMusica(); }

@@ -136,7 +136,7 @@
         b.onclick = () => {
           const confirma = el.querySelector('.ponto.confirma');
           if (confirma && confirma !== b) confirma.classList.remove('confirma');
-          if (!b.classList.contains('confirma')) { b.classList.add('confirma'); sub.textContent = 'Clique de novo para jogar a partir daqui'; return; }
+          if (!b.classList.contains('confirma')) { b.classList.add('confirma'); sub.textContent = 'Escolha de novo para jogar a partir daqui'; return; }
           T.irPara(p.id);
         };
         b.onmouseleave = () => { if (b.classList.contains('confirma')) { b.classList.remove('confirma'); sub.textContent = texto; } };

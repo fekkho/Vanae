@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>VANAE</title>
   <!-- ícone da aba e do atalho na tela de início (iPhone e Android): abre em tela cheia, como app -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icones/favicon-32.png">
@@ -21,13 +21,6 @@
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-  <!-- aviso para quem abre no celular ou tablet, na tela inicial (main.js mostra só nesses aparelhos) -->
-  <div id="aviso-mobile" class="aviso-mobile oculto" role="alertdialog" aria-labelledby="aviso-mobile-titulo">
-    <button id="aviso-mobile-fechar" class="aviso-mobile-x" aria-label="Fechar aviso">✕</button>
-    <b id="aviso-mobile-titulo">🖱️ ⌨️ Conecte um mouse e um teclado</b>
-    <span>Conecte um mouse e um teclado no seu dispositivo. Ainda estamos desenvolvendo os controles para celular e para controle de videogame.</span>
-    <i>Obrigado pela compreensão!</i>
-  </div>
   <!-- aviso em tela cheia para quem entrou no Discord mas não está na lista (js/acesso.js mostra) -->
   <div id="sem-acesso" class="sem-acesso oculto" role="dialog" aria-modal="true" aria-labelledby="sem-acesso-titulo">
     <div class="sem-acesso-folha" tabindex="-1">
@@ -115,6 +108,8 @@
             <li><b>Ícone do VANAE</b> na aba do navegador e no atalho da tela de início do celular.</li>
             <li><b>Página do projeto no GitHub</b> com apresentação e imagens do jogo.</li>
             <li><b>Efeitos sonoros:</b> menus, diálogos (cada personagem tem uma voz), golpes, lobos, portas, baús, moedas, XP e momentos da história agora têm som. Começam em 5%, e a aba Sons tem uma barra só para eles.</li>
+            <li><b>Controle de Xbox e de PlayStation:</b> dá para jogar tudo com ele, no PC ou no celular: andar, lutar, diálogos, menus, inventário, baús, cadeado e mapa. O ataque mira no inimigo mais perto, e o nome do herói pode ser escrito num teclado na tela.</li>
+            <li><b>Toque no celular e no tablet:</b> analógico na tela à esquerda e botões à direita para atacar, interagir, pular, agachar e correr. Deite o celular para ver mais do mapa.</li>
           </ul>
           <h4>Melhorado</h4>
           <ul>
@@ -125,6 +120,8 @@
             <li>A entrada do campo de treinamento, em Tryburg, foi refeita: tochas, escudo com espadas cruzadas, portão aberto e cerca.</li>
             <li>O Troy foi redesenhado: mais fofo, com olhos grandes, orelhas caídas, coleira com medalhinha e uma animação de andar mais suave.</li>
             <li>A seta que ficava pulando na saída da taverna saiu. O capacho "SAÍDA" continua marcando a porta.</li>
+            <li>As dicas na tela mostram o botão do aparelho que você está usando (teclado, controle ou toque), e a aba Controles tem uma lista para cada um.</li>
+            <li>O menu e o inventário ganharam um ✕ para fechar, e o cadeado, um botão para desistir.</li>
           </ul>
         </div>
         <div class="notas-corpo oculto" data-v="v003">
@@ -292,7 +289,7 @@
     </div>
   </div>
   <div id="objetivo" class="oculto"><small>Objetivo</small><span id="obj-texto"></span></div>
-  <div id="dicas" class="oculto"><b>Esc</b> menu e controles</div>
+  <div id="dicas" class="oculto" data-frase="menu"><b>Esc</b> menu e controles</div>
   <div id="hotbar-area" class="oculto">
     <div id="hotbar-nome"></div>
     <!-- vida | bola do nível com o anel de experiência | estamina -->
@@ -312,7 +309,7 @@
     </div>
     <div id="hotbar"></div>
   </div>
-  <div id="dica-f"><kbd>F</kbd><span>Interagir</span></div>
+  <div id="dica-f"><kbd data-frase="dica">F</kbd><span>Interagir</span></div>
   <!-- rolagens de dados: aba recolhível (tecla R) -->
   <div id="log" class="oculto recolhido">
     <button id="log-aba" title="Mostrar/esconder rolagens (R)">
@@ -324,7 +321,7 @@
   <!-- INVENTÁRIO -->
   <div id="inventario" class="oculto">
     <div class="inv-janela">
-      <header><h3>Inventário</h3><span>E ou Esc para fechar</span></header>
+      <header><h3>Inventário</h3><span><span data-frase="inv">E ou Esc para fechar</span> <button id="inv-fechar" class="fechar-x" title="Fechar">✕</button></span></header>
       <div class="inv-corpo">
         <div>
           <div class="inv-grade" id="inv-grade"></div>
@@ -346,7 +343,7 @@
   <!-- BAÚ (32 espaços) -->
   <div id="bau" class="oculto">
     <div class="inv-janela bau-janela">
-      <header><h3 id="bau-titulo">Baú</h3><span><b id="bau-cont">0/32</b> · E ou Esc para fechar <button id="bau-fechar" title="Fechar">✕</button></span></header>
+      <header><h3 id="bau-titulo">Baú</h3><span><b id="bau-cont">0/32</b> <span data-frase="bau">· E ou Esc para fechar</span> <button id="bau-fechar" class="fechar-x" title="Fechar">✕</button></span></header>
       <div class="bau-corpo">
         <section><h4>Baú</h4><div class="inv-grade" id="bau-grade"></div></section>
         <section><h4>Seu inventário</h4><div class="inv-grade" id="bau-inv"></div></section>
@@ -362,8 +359,8 @@
       <p id="cad-sub"></p>
       <div class="cad-pinos" id="cad-pinos"></div>
       <div class="cad-trilho" id="cad-trilho"><div class="cad-zona" id="cad-zona"></div><div class="cad-gazua" id="cad-gazua"></div></div>
-      <div class="cad-rodape"><span id="cad-vidas"></span><button id="cad-botao">Destravar</button></div>
-      <p class="cad-dica">Aperte <kbd>Espaço</kbd> ou <kbd>F</kbd> (ou clique) quando a gazua estiver na marca dourada · <kbd>Esc</kbd> desiste</p>
+      <div class="cad-rodape"><span id="cad-vidas"></span><span><button id="cad-desistir">Desistir</button> <button id="cad-botao">Destravar</button></span></div>
+      <p class="cad-dica" data-frase="cad">Aperte <kbd>Espaço</kbd> ou <kbd>F</kbd> (ou clique) quando a gazua estiver na marca dourada · <kbd>Esc</kbd> desiste</p>
     </div>
   </div>
 
@@ -383,6 +380,7 @@
     <div class="tocha esq"><i></i></div>
     <div class="pausa-janela moldura">
       <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
+      <button id="pausa-fechar" class="fechar-x" title="Fechar">✕</button>
       <em id="pausa-versao" class="pausa-versao"></em>
       <div class="pausa-corpo">
       <nav class="abas" id="pausa-abas">
@@ -420,12 +418,44 @@
         <div class="historia">
           <div class="historia-progresso" id="historia-progresso"></div>
           <div id="historia-lista"></div>
-          <p class="pausa-nota">Clique num momento para jogar de novo dali. Herói, nome, ouro e itens continuam; a história, o Diário, a hora e o nível voltam para aquele ponto.</p>
+          <p class="pausa-nota">Escolha um momento para jogar de novo dali. Herói, nome, ouro e itens continuam; a história, o Diário, a hora e o nível voltam para aquele ponto.</p>
         </div>
       </section>
 
       <section class="aba oculto" data-aba="controles">
-        <div class="controles">
+        <div class="dif-botoes" id="ctl-botoes">
+          <button data-ctl="teclado">Teclado e mouse</button><button data-ctl="controle">Controle</button><button data-ctl="toque">Toque</button>
+        </div>
+        <!-- Xbox e, depois do ponto, PlayStation -->
+        <div class="controles oculto" data-tabela="controle">
+          <div><span>Analógico esquerdo ou <kbd>✚</kbd></span>Andar</div>
+          <div><span><kbd>RT</kbd> · <kbd>R2</kbd></span>Correr (segure)</div>
+          <div><span><kbd>Y</kbd> · <kbd>△</kbd></span>Interagir, confirmar</div>
+          <div><span><kbd>X</kbd> · <kbd>□</kbd></span>Atacar, usar item</div>
+          <div><span><kbd>A</kbd> · <kbd>✕</kbd></span>Pular</div>
+          <div><span><kbd>B</kbd> · <kbd>○</kbd></span>Agachar, voltar</div>
+          <div><span><kbd>LB</kbd><kbd>RB</kbd> · <kbd>L1</kbd><kbd>R1</kbd></span>Trocar de item</div>
+          <div><span><kbd>View</kbd> · <kbd>Create</kbd></span>Inventário</div>
+          <div><span><kbd>LT</kbd> · <kbd>L2</kbd></span>Mapa</div>
+          <div><span><kbd>R3</kbd></span>Rolagens</div>
+          <div><span><kbd>Menu</kbd> · <kbd>Options</kbd></span>Este menu</div>
+          <div><span>Analógico direito</span>Rolar os textos</div>
+        </div>
+        <p class="pausa-nota oculto" data-tabela="controle">Primeiro o botão do Xbox, depois o do PlayStation.<br>O ataque vira para o inimigo mais perto, marcado em vermelho.</p>
+        <div class="controles oculto" data-tabela="toque">
+          <div><span>Lado esquerdo</span>Andar</div>
+          <div><span><i class="ic-toque" data-ic="atacar"></i></span>Atacar, usar item</div>
+          <div><span><i class="ic-toque" data-ic="interagir"></i></span>Interagir</div>
+          <div><span><i class="ic-toque" data-ic="pular"></i></span>Pular</div>
+          <div><span><i class="ic-toque" data-ic="agachar"></i></span>Agachar (não ataca)</div>
+          <div><span><i class="ic-toque" data-ic="correr"></i></span>Correr (liga e desliga)</div>
+          <div><span><i class="ic-toque" data-ic="inventario"></i></span>Inventário</div>
+          <div><span><i class="ic-toque" data-ic="mapa"></i></span>Mapa</div>
+          <div><span><i class="ic-toque" data-ic="rolagens"></i></span>Rolagens</div>
+          <div><span><i class="ic-toque" data-ic="pausa"></i></span>Este menu</div>
+        </div>
+        <p class="pausa-nota oculto" data-tabela="toque">Encoste o dedo no lado esquerdo da tela e arraste para andar. Toque num item da barra para escolher.<br>O ataque vira para o inimigo mais perto, marcado em vermelho.</p>
+        <div class="controles" data-tabela="teclado">
           <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Andar</div>
           <div><span><kbd>Shift</kbd></span>Correr</div>
           <div><span><kbd>F</kbd></span>Interagir</div>
@@ -438,7 +468,7 @@
           <div><span><kbd>R</kbd></span>Rolagens</div>
           <div><span><kbd>Esc</kbd></span>Este menu</div>
         </div>
-        <p class="pausa-nota">Nos diálogos: <kbd>F</kbd> ou <kbd>Enter</kbd> avança · <kbd>W</kbd><kbd>S</kbd> escolhe uma resposta.<br>Correr, pular e golpes corpo a corpo gastam estamina. Deite numa cama (<kbd>F</kbd>) para recuperar PV.</p>
+        <p class="pausa-nota" data-tabela="teclado">Nos diálogos: <kbd>F</kbd> ou <kbd>Enter</kbd> avança · <kbd>W</kbd><kbd>S</kbd> escolhe uma resposta.<br>Correr, pular e golpes corpo a corpo gastam estamina. Deite numa cama (<kbd>F</kbd>) para recuperar PV.</p>
       </section>
 
       <section class="aba oculto" data-aba="sons">
@@ -512,13 +542,13 @@
       <canvas id="narr-arte" width="120" height="64"></canvas>
       <h2 id="narr-titulo"></h2>
       <p id="narr-texto"></p>
-      <div class="narr-rodape"><span id="narr-passo"></span><span><kbd>F</kbd> / <kbd>Enter</kbd> / clique para continuar</span></div>
+      <div class="narr-rodape"><span id="narr-passo"></span><span data-frase="narr"><kbd>F</kbd> / <kbd>Enter</kbd> / clique para continuar</span></div>
     </div>
   </div>
   <div id="cartao" class="oculto"><div><h1 id="cartao-titulo"></h1><p id="cartao-sub"></p></div></div>
   <div id="mapa-mundo" class="oculto">
     <img src="assets/mapa-vanae.jpeg" alt="Mapa de Vanae">
-    <p><b id="mapa-local"></b> · clique, M ou Esc para fechar</p>
+    <p><b id="mapa-local"></b> · <span data-frase="mapa">clique, M ou Esc para fechar</span></p>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
@@ -534,6 +564,7 @@
   <script src="js/moveis.js"></script>
   <script src="js/mapas.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/controles.js"></script>
   <script src="js/itens.js"></script>
   <script src="js/inventario.js"></script>
   <script src="js/bau.js"></script>

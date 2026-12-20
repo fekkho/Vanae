@@ -149,12 +149,12 @@
   const INSTRUTOR = 'Mestre Hálvar';
   const TUTORIAL = [
     'Bem-vindo ao Campo de Treinamento, {nome}. Aqui ninguém morre. No máximo, sai com o orgulho ferido.',
-    'Escolha uma arma na barra com as teclas 1 a 8, ou com a rodinha do mouse. O clique ataca na direção do cursor.',
+    'Escolha uma arma na barra {itens}. {ataque}.',
     'Cada golpe rola um d20 + o seu bônus contra a CA do alvo. Tirou 20? Crítico, dano dobrado ou mais. Tirou 1? ...Acontece.',
     'Golpes corpo a corpo, correr e pular gastam estamina: a barra amarela em cima dos seus itens, à direita. Cansou? Respira um pouco.',
-    'Agora a esquiva: aperte Ctrl ou C para se abaixar. Abaixado, você vira um alvo menor e se esquiva melhor: os golpes inimigos erram bem mais (+2 na sua CA). Quando errarem, vai aparecer "Esquivou".',
-    'Mas abaixado ninguém ataca. Esquive, levante com Ctrl ou C de novo e golpeie. Esquivar e contra-atacar: é assim que se vence uma luta.',
-    'Poções e comida também vão na barra. Selecione e clique para usar quando o PV estiver baixo.',
+    'Agora a esquiva: aperte {agachar} para se abaixar. Abaixado, você vira um alvo menor e se esquiva melhor: os golpes inimigos erram bem mais (+2 na sua CA). Quando errarem, vai aparecer "Esquivou".',
+    'Mas abaixado ninguém ataca. Esquive, levante com {agachar} de novo e golpeie. Esquivar e contra-atacar: é assim que se vence uma luta.',
+    'Poções e comida também vão na barra. Selecione e {usar} para usar quando o PV estiver baixo.',
     'À esquerda, a baia dos espantalhos, pra treinar à vontade. À direita, a baia de invocação: o livro no atril chama criaturas que vocês já enfrentaram.',
     'E se apanhar demais, fica um pouco no círculo verde do cristal, lá no fundo. Ele cura.',
   ];
@@ -416,7 +416,7 @@
     mastro: () => VA.ui.falar([fl().grito ? 'O mastro destruído do navio de Jack. Ainda cheira a graxa... e a algo pior.' : 'Uma aura negra impede qualquer um de chegar perto.']),
     placa: () => VA.ui.falar(['↑ Taverna do Youssef   ·   ← Estrada do Oeste   ·   Ponte para Riverwood →']),
     casa: () => VA.ui.falar(['A porta está trancada.']),
-    espantalho: () => VA.ui.falar(['Um espantalho de treino. Alguém desenhou um alvo no peito dele.', 'Escolha uma arma na barra (1-8) e ataque com o clique do mouse.']),
+    espantalho: () => VA.ui.falar(['Um espantalho de treino. Alguém desenhou um alvo no peito dele.', 'Escolha uma arma na barra {itens}, e ataque com {atacar}.']),
     placa_treino: () => VA.ui.falar(['CAMPO DE TREINO', '"Quebrou o espantalho? Remenda." — Youssef']),
     fonte: async () => {
       const f = fl();
@@ -514,7 +514,7 @@
       const s = VA.combate.criarSombra(cena, Math.min(PONTE.x + 30, p.x + dx), p.y + dy, { pv: 12 + i * 2, vel: 22 + i * 3 });
       s.proximoGolpe = cena.time.now + 1200;
     });
-    VA.combate.log('Ataque com o clique do mouse. Itens de cura: 1-8.');
+    VA.combate.log(VA.controles.texto('Ataque com {atacar}. Itens de cura: na barra.'));
     cena.travado = false;
   };
 

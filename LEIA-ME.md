@@ -12,6 +12,8 @@ RPG 2D em pixel art com câmera de cima no estilo Stardew Valley, baseado na cam
 
 **Controles:** WASD/setas para mover · Shift para correr · F para interagir e avançar diálogos (Espaço e Enter também avançam) · Espaço para pular · Ctrl ou C para agachar (liga/desliga) · F numa cama para deitar e recuperar PV · Clique para atacar/usar o item · 1-8 ou rodinha para trocar de item · E (ou I/Tab) para o inventário · Esc para o menu · M para o mapa de Vanae
 
+**Controle (Xbox ou PlayStation) e toque:** a lista completa está na aba Controles do menu. O jogo mostra as dicas do último aparelho usado, e os botões de toque aparecem quando a tela é tocada.
+
 **Combate:** cada ataque rola d20 + bônus (FOR para corpo a corpo, DES à distância) contra a CA do alvo. Acertando, rola o dano da arma; dá crítico na faixa da arma (ex.: 19–20 ×2). As armas e itens iniciais de cada classe vêm das fichas (`js/itens.js`). Os espantalhos ficam no Campo de Treinamento, ao lado da taverna (`treino` em `js/mapas.js`): tutorial com o Mestre Hálvar, livro de invocação (criaturas já enfrentadas na história) e cristal de cura. Os baús dos quartos têm 32 espaços (`js/bau.js`); o dos amigos só abre forçando o cadeado (3 erros = 3 minutos de espera).
 
 Música: `assets/musica/` (taverna.mp3 na taverna e nos quartos, area_treinamento.mp3 no campo de treino). Para pôr música em outro mapa, edite `MUSICAS` em `js/som.js`. Volume na aba "Sons" do menu (começa em 5%).
@@ -38,6 +40,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/inventario.js` | Barra de itens e janela do inventário. |
 | `js/combate.js` | Ataques, projéteis, rolagens d20 e números de dano. |
 | `js/ui.js` | Caixa de diálogo, HUD, objetivo, grito e cartões de capítulo. |
+| `js/controles.js` | Controle de Xbox e PlayStation, botões de toque, foco dos menus e dicas de cada aparelho. |
 | `js/main.js` | Tela inicial, escolha de classe e save. |
 
 ## Colocando sprites do PixelLab

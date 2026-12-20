@@ -59,7 +59,7 @@ kbd.mouse { font-family: inherit; }
 
 /* ---------- tela de título ---------- */
 #titulo {
-  position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; overflow: auto;
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; overflow: hidden auto;
   background: radial-gradient(ellipse at 50% 35%, #2a1a10 0%, #140c07 55%, #070403 100%);
 }
 /* brasas (canvas, reagem ao mouse) e névoa por trás do menu */
@@ -173,16 +173,6 @@ footer .versao:hover { background: rgba(217, 178, 90, 0.18); color: var(--ouro-c
 .notas-corpo kbd { font-family: var(--num); font-size-adjust: var(--num-ajuste); font-size: 0.75rem; background: #2a1a0e; color: var(--ouro-claro); padding: 0 4px; border-radius: 2px; }
 #titulo.na-classe .notas { display: none; }
 @media (max-width: 1100px) { .notas { top: auto; bottom: 12px; right: 12px; transform: none; max-height: 60vh; } .notas.fechada { transform: translateX(120%); } @keyframes notasEntra { from { opacity: 0; } } }
-/* aviso para celular/tablet: pede mouse e teclado (fecha no X) */
-.aviso-mobile { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 70; width: min(360px, 90vw); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 18px 22px 16px; text-align: center;
-  background: radial-gradient(ellipse at 50% 20%, #f4e8c8, #dcc590 80%); color: var(--tinta); border: 2px solid #5a3a1a; line-height: 1.35;
-  box-shadow: inset 0 0 0 2px #8a6a3a, inset 0 0 26px rgba(120, 80, 30, 0.4), 0 0 0 100vmax rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.7); animation: avisoEntra 0.5s both; }
-@keyframes avisoEntra { from { opacity: 0; } }
-.aviso-mobile.oculto { display: none; }
-.aviso-mobile b { font-family: var(--titulo); font-weight: 900; letter-spacing: 1px; color: var(--sangue); font-size: 1.05rem; padding: 0 18px; }
-.aviso-mobile i { color: #6a4a2a; }
-.aviso-mobile-x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; background: none; border: 0; color: #5a3a1a; font-size: 1.1rem; cursor: pointer; }
-.aviso-mobile-x:hover { color: var(--sangue); }
 /* login com Discord */
 #login-msg { margin: 0 0 4px; text-align: center; font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
 .conta { position: relative; margin: -14px 0; color: var(--texto-fraco); font-size: 0.95rem; }
@@ -725,3 +715,120 @@ body.sem-hud #log, body.sem-hud #chefe, body.sem-hud #selo-deus, body.sem-hud #a
 .dif-botoes button { font: inherit; font-size: 0.86rem; padding: 4px 10px; cursor: pointer; color: var(--texto-fraco); background: #1a0f07; border: 1px solid var(--borda); margin-left: -1px; }
 .dif-botoes button:hover { color: var(--ouro-claro); }
 .dif-botoes button.ativa { color: #1a0f07; font-weight: 700; background: linear-gradient(180deg, #f2d48a, #c8901a); }
+
+/* ---------- controle e toque (js/controles.js) ---------- */
+#ctl-botoes { align-self: center; }
+.fechar-x { background: none; border: 1px solid rgba(217, 178, 90, 0.4); color: var(--ouro-claro); padding: 0 6px; font-style: normal; }
+.fechar-x:hover { background: rgba(217, 178, 90, 0.18); }
+#pausa-fechar { position: absolute; top: 14px; right: 16px; z-index: 2; padding: 2px 9px; }
+#cad-desistir { background: none; color: var(--texto-fraco); border: 1px solid rgba(217, 178, 90, 0.3); padding: 5px 12px; font-family: var(--titulo); letter-spacing: 1px; }
+.ic-toque { display: inline-block; width: 24px; height: 24px; background: center / contain no-repeat; image-rendering: pixelated; vertical-align: middle; }
+#dica-f .ic-toque { width: 12px; height: 12px; }
+
+/* foco do controle nos menus */
+.foco-ctl { outline: 3px solid var(--brasa) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(255, 154, 60, 0.6); }
+/* espaço para a barrinha de ajuda não cobrir o botão escolhido */
+body.com-controle .foco-ctl { scroll-margin-bottom: 52px; }
+body.com-controle #titulo .tela { padding-bottom: 60px; }
+body.com-controle, body.com-controle * { cursor: none !important; }
+/* o botão marcado pelo teclado não compete com o foco do controle */
+body.com-controle .pausa-botoes .foco:not(.foco-ctl) { transform: none; filter: none; box-shadow: inset 0 0 0 1px var(--ouro-escuro), 0 3px 0 rgba(0, 0, 0, 0.4); }
+body.com-controle .pausa-botoes .foco:not(.foco-ctl)::before { content: none; }
+#ajuda-controle { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 90; padding: 4px 14px 5px; pointer-events: none; white-space: nowrap; font-family: var(--titulo); font-weight: 700; font-size: 0.74rem; letter-spacing: 1px;
+  color: var(--ouro-claro); background: linear-gradient(180deg, var(--madeira2), var(--madeira3)); border: 2px solid var(--borda); box-shadow: inset 0 0 0 1px var(--ouro-escuro), 0 4px 12px rgba(0, 0, 0, 0.6); }
+
+/* teclado na tela para o nome do herói */
+#teclado-nome { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; background: rgba(8, 5, 3, 0.78); }
+.tn-janela { width: min(560px, 96vw); text-align: center; }
+#tn-nome { margin: 10px auto 14px; padding: 8px; max-width: 320px; min-height: 1.5em; white-space: pre; font-size: 1.3rem; font-weight: 700; color: var(--tinta); background: var(--pergaminho); border: 2px solid var(--borda); box-shadow: inset 0 0 0 2px var(--ouro-escuro); }
+.tn-letras { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.tn-acoes { display: grid; grid-template-columns: 1fr 2fr 1.5fr 1.5fr; gap: 5px; margin-top: 8px; }
+.tn-janela button { position: relative; padding: 8px 0; font-family: var(--corpo); font-weight: 700; font-size: 1.1rem; color: var(--ouro-claro); background: linear-gradient(180deg, #4a301b, #2e1d11); border: 1px solid var(--borda); box-shadow: inset 0 0 0 1px var(--ouro-escuro); }
+
+/* botões de toque: só aparecem quando a tela foi tocada e nenhuma janela está aberta */
+html { touch-action: manipulation; }
+#jogo, #toque, #hud, #objetivo, #hotbar-area, #dialogo, #narracao, #cadeado, .slot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#toque { display: none; --esq: env(safe-area-inset-left, 0px); --dir: env(safe-area-inset-right, 0px); --baixo: env(safe-area-inset-bottom, 0px); }
+#toque.visivel { display: block; }
+#toque div { touch-action: none; }
+#tq-zona { position: fixed; left: 0; bottom: 0; width: 42vw; height: 68vh; z-index: 11; }
+#tq-base { position: absolute; left: calc(20px + var(--esq)); bottom: calc(20px + var(--baixo)); width: 116px; height: 116px; border-radius: 50%; opacity: 0.6; pointer-events: none;
+  background: radial-gradient(circle, rgba(20, 11, 5, 0.35) 40%, rgba(46, 29, 17, 0.7)); border: 2px solid var(--borda); box-shadow: inset 0 0 0 2px var(--ouro-escuro), 0 3px 10px rgba(0, 0, 0, 0.5); }
+#tq-base.ativo { opacity: 0.95; }
+#tq-pino { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, var(--ouro-claro), var(--ouro) 45%, var(--ouro-escuro)); border: 2px solid var(--borda); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }
+#tq-acoes { position: fixed; right: calc(14px + var(--dir)); bottom: calc(12px + var(--baixo)); width: 150px; height: 190px; z-index: 13; pointer-events: none; }
+.tq { position: absolute; display: grid; place-items: center; border-radius: 50%; pointer-events: auto; cursor: pointer; opacity: 0.88;
+  background: linear-gradient(180deg, var(--madeira2), var(--madeira3)); border: 2px solid var(--borda); box-shadow: inset 0 0 0 2px var(--ouro-escuro), inset 0 0 0 4px rgba(217, 178, 90, 0.2), 0 3px 0 rgba(0, 0, 0, 0.45); }
+.tq .ic-toque { pointer-events: none; }
+.tq.apertado { transform: translateY(2px); filter: brightness(1.4); box-shadow: inset 0 0 0 2px var(--ouro-claro), 0 1px 0 rgba(0, 0, 0, 0.45); opacity: 1; }
+.tq.ligado { background: linear-gradient(180deg, #3e7a2a, #24501a); box-shadow: inset 0 0 0 2px #8ad06a, 0 3px 0 rgba(0, 0, 0, 0.45); opacity: 1; }
+.tq[data-acao="atacar"] { right: 0; bottom: 0; width: 78px; height: 78px; }
+.tq[data-acao="atacar"] .ic-toque { width: 48px; height: 48px; }
+.tq[data-acao="interagir"] { right: 86px; bottom: 0; width: 64px; height: 64px; }
+.tq[data-acao="interagir"] .ic-toque { width: 36px; height: 36px; }
+.tq[data-acao="pular"] { right: 64px; bottom: 72px; width: 56px; height: 56px; }
+.tq[data-acao="agachar"] { right: 0; bottom: 88px; width: 52px; height: 52px; }
+.tq[data-acao="correr"] { right: 34px; bottom: 136px; width: 52px; height: 52px; }
+#tq-topo { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 13; display: flex; gap: 6px; }
+#tq-topo .tq { position: static; width: 42px; height: 42px; border-radius: 4px; }
+body[data-aparelho="toque"] #dicas, body[data-aparelho="toque"] #log-aba, body[data-aparelho="toque"] .slot .tecla { display: none; }
+body[data-aparelho="toque"] #log { bottom: auto; top: 74px; width: min(300px, 44vw); pointer-events: none; }
+body[data-aparelho="toque"] #log-lista { max-height: 28vh; }
+body[data-aparelho="toque"] #dica-f.visivel { pointer-events: auto; cursor: pointer; padding: 7px 12px 7px 8px; }
+body[data-aparelho="toque"] #chefe, body[data-aparelho="toque"] #avisos { top: 56px; }
+body[data-aparelho="toque"] #selo-deus { top: 34px; }
+body[data-aparelho="toque"] .fechar-x { min-width: 38px; min-height: 34px; }
+
+/* telas pequenas (celular): HUD compacta e janelas que rolam */
+@media (max-height: 520px), (max-width: 700px) {
+  #hud { top: 8px; right: calc(8px + env(safe-area-inset-right, 0px)); gap: 4px; }
+  #hud .relogio { padding: 4px 10px 5px; min-width: 104px; }
+  #hud .dia, #hud .local { font-size: 0.6rem; letter-spacing: 1px; }
+  #hud .hora { font-size: 1.2rem; }
+  #hud .status { padding: 3px 9px; font-size: 0.72rem; gap: 8px; }
+  #objetivo { top: 8px; left: calc(8px + env(safe-area-inset-left, 0px)); max-width: 30vw; padding: 5px 11px 6px; }
+  #objetivo small { font-size: 0.54rem; letter-spacing: 1px; }
+  #objetivo span { font-size: 0.8rem; line-height: 1.15; display: block; }
+  #hotbar-area { bottom: calc(4px + env(safe-area-inset-bottom, 0px)); gap: 1px; }
+  #hotbar-nome { font-size: 0.66rem; }
+  #barras { zoom: 0.68; }
+  #hotbar { padding: 5px; gap: 3px; }
+  #hotbar .slot { width: 35px; height: 35px; }
+  #hotbar .slot canvas { width: 28px; height: 28px; }
+  #dialogo { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 30px); }
+  #dialogo .retrato { flex-basis: 78px; width: 78px; align-self: flex-end; height: 104px; }
+  #dialogo .retrato canvas { width: 64px; height: 88px; }
+  #dialogo .caixa { padding: 18px 16px 14px; min-height: 104px; }
+  #dialogo .texto, #dialogo.narrador .texto { font-size: 1.08rem; line-height: 1.35; }
+  #dialogo .opcoes { max-height: calc(100dvh - 150px); overflow-y: auto; }
+  #dialogo .opcoes button { font-size: 1rem; }
+  .inv-janela { padding: 12px 14px; max-height: 96dvh; overflow-y: auto; }
+  .inv-grade { grid-template-columns: repeat(8, 38px); }
+  .inv-grade .slot { width: 38px; height: 38px; }
+  .bau-corpo { gap: 10px; }
+  .inv-detalhe { min-height: 90px; }
+  .pausa-janela { padding: 12px 14px; max-height: 98dvh; }
+  .pausa-versao { position: static; align-self: flex-end; order: 9; }
+  .pausa-marca img { width: 34px; } .pausa-marca span { font-size: 1.5rem; }
+  .abas button { padding: 8px 9px; font-size: 0.7rem; letter-spacing: 1px; }
+  .aba { min-height: 0; }
+  .diario { min-height: 0; }
+  .narr-quadro { gap: 6px; }
+  #narr-arte { width: min(600px, 86vw, 80dvh); }
+  #narr-titulo { font-size: 1.2rem; } #narr-texto { font-size: 1.02rem; line-height: 1.35; min-height: 4em; }
+  #mapa-mundo img { max-height: 76dvh; }
+}
+/* celular em pé: botões acima da barra de itens e menu de cima numa segunda linha */
+@media (max-width: 700px) and (orientation: portrait) {
+  #objetivo { max-width: 56vw; }
+  #tq-topo { top: 116px; left: auto; right: 8px; transform: none; }
+  #tq-acoes { bottom: calc(122px + env(safe-area-inset-bottom, 0px)); }
+  #tq-zona { width: 50vw; height: 50vh; bottom: 112px; }
+  body[data-aparelho="toque"] #log { top: 168px; width: 70vw; }
+  body[data-aparelho="toque"] #chefe, body[data-aparelho="toque"] #avisos { top: 170px; }
+  .inv-grade { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .inv-grade .slot { width: auto; }
+  .bau-janela { width: 96vw; } .bau-corpo section { width: 100%; }
+  .tn-letras { grid-template-columns: repeat(7, 1fr); }
+  .volume { grid-template-columns: 96px 1fr 44px; }
+}

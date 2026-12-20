@@ -146,6 +146,7 @@
     const el = $('inv-detalhe');
     const i = inv.pegado !== null ? inv.pegado : inv.foco;
     const it = i !== null ? inv.item(i) : null;
+    if (!it && VA.controles.aparelho !== 'teclado') { el.innerHTML = '<p class="dica">Escolha um item e depois outro espaço para trocar de lugar.<br>Os 8 primeiros espaços são a sua barra de itens.</p>'; return; }
     if (!it) { el.innerHTML = '<p class="dica">Passe o mouse sobre um item.<br>Clique em um item e depois em outro espaço para trocar de lugar.<br>Os 8 primeiros espaços são a sua barra de itens.</p>'; return; }
     let linhas = '';
     if (it.tipo === 'arma') {
@@ -224,6 +225,7 @@
   }, { passive: true });
   window.addEventListener('DOMContentLoaded', () => {
     inv.montar();
+    $('inv-fechar').onclick = () => inv.fechar();
     $('inventario').addEventListener('mousedown', (e) => { if (e.target.id === 'inventario') inv.fechar(); });
   });
 })();

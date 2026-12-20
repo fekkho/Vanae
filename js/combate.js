@@ -94,7 +94,8 @@
     (cena.def.alvos || []).forEach((a) => { if (a.tipo === 'espantalho') criarEspantalho(cena, a.x, a.y); });
 
     cena.input.mouse && cena.input.mouse.disableContextMenu();
-    cena.input.on('pointerdown', (ptr) => { if (ptr.leftButtonDown()) cena.pedidoAtaque = { x: ptr.worldX, y: ptr.worldY }; });
+    // dedo na tela não ataca: no toque existe o botão da espada (js/controles.js)
+    cena.input.on('pointerdown', (ptr) => { if (!ptr.wasTouch && ptr.leftButtonDown()) cena.pedidoAtaque = { x: ptr.worldX, y: ptr.worldY }; });
   };
 
   function criarEspantalho(cena, x, y) {
@@ -417,7 +418,7 @@
     if (p.agachado) {
       if (cena.time.now > (cena.avisoAgachado || 0)) {
         cena.avisoAgachado = cena.time.now + 900;
-        C.flutuar(cena, p.x, p.y - 26, 'Levante para atacar (Ctrl/C)', '#e8c860');
+        C.flutuar(cena, p.x, p.y - 26, VA.controles.texto('Levante para atacar ({agachar})'), '#e8c860');
       }
       return;
     }
@@ -425,6 +426,11 @@
     if (it.estilo !== 'distancia') {
       const custo = it.soco ? 5 : it.estilo === 'impacto' ? 14 : 10;
       if (!cena.gastarEstamina(custo)) { C.flutuar(cena, p.x, p.y - 26, 'Sem fôlego!', '#e8c860'); return; }
+    }
+    // controle e toque: vira para o alvo mais perto; sem ninguém ao alcance, bate para onde já olha
+    if (ped.auto) {
+      const a = alvoPerto(cena);
+      if (a) { ped.x = a.x; ped.y = a.cy; } else ped.tecla = true;
     }
     // vira para o mouse
     if (!ped.tecla) {
@@ -566,9 +572,29 @@
     }
     return melhor;
   }
+  // sem mouse: o alvo mais perto ao alcance do item na mão; andando, só conta quem está para aquele lado
+  function alvoPerto(cena) {
+    if (VA.ui.ocupado || cena.travado || cena.cama) return null;
+    const p = cena.player, it = VA.inv.selecionado();
+    if (it && it.tipo !== 'arma') return null;
+    const alcance = it && it.estilo === 'distancia' ? ALCANCE.distancia : 46;
+    const an = VA.controles.mover(), andando = an.x || an.y;
+    const [vx, vy] = VETOR[p.dir];
+    let melhor = null, nota = Infinity;
+    for (const a of cena.alvos) {
+      if (a.quebrado || !a.img.active || a.img.alpha < 0.3) continue;
+      const dx = a.x - p.x, dy = a.cy - (p.y - 10), d = Math.hypot(dx, dy) || 0.01;
+      if (d > alcance + a.raio) continue;
+      const frente = (dx * vx + dy * vy) / d;
+      if (andando && frente < 0.3) continue;
+      const n = d - frente * 12; // entre dois parecidos, prefere quem está na frente
+      if (n < nota) { nota = n; melhor = a; }
+    }
+    return melhor;
+  }
   function atualizarMira(cena) {
     const partes = contorno(cena);
-    const a = alvoSobMouse(cena);
+    const a = VA.controles.aparelho === 'teclado' ? alvoSobMouse(cena) : alvoPerto(cena);
     cena.contornoAlvo = a;
     cena.game.canvas.style.cursor = a ? 'crosshair' : '';
     if (!a) { partes.forEach((p) => p.setVisible(false)); return; }

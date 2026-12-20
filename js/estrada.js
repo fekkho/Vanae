@@ -73,7 +73,7 @@
       await VA.ui.falar([
         'Tudo fica escuro por um instante. Alguém te puxa pela gola, para longe dos dentes.',
         ajuda ? F(ajuda, curto(ajuda), 'Levanta, {nome}! Toma fôlego, eles vão voltar!') : 'O Troy late sem parar em cima de você até você abrir os olhos. Os lobos recuaram... por enquanto.',
-        'Dica: quando o lobo se abaixar e tremer com um "!", ele vai dar o bote. Saia da frente ou se abaixe (Ctrl/C).',
+        'Dica: quando o lobo se abaixar e tremer com um "!", ele vai dar o bote. Saia da frente ou se abaixe ({agachar}).',
       ]);
       travar(cena, false);
       cena.desmaiando = false;

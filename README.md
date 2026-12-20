@@ -66,7 +66,18 @@ Os outros quatro vão com você na estrada e lutam ao seu lado. O Troy, o cachor
 | `F` | Interagir | `Esc` | Menu |
 | `Clique` | Atacar | | |
 
-> Por enquanto, o jogo precisa de mouse e teclado.
+🎮 **Controle de Xbox ou PlayStation** (no PC ou no celular):
+
+| Xbox | PlayStation | Ação | Xbox | PlayStation | Ação |
+|:---:|:---:|---|:---:|:---:|---|
+| Analógico esquerdo | Analógico esquerdo | Andar | `LB` `RB` | `L1` `R1` | Trocar de item |
+| `RT` | `R2` | Correr | `View` | `Create` | Inventário |
+| `Y` | `△` | Interagir, confirmar | `LT` | `L2` | Mapa |
+| `X` | `□` | Atacar | `R3` | `R3` | Rolagens |
+| `A` | `✕` | Pular | `Menu` | `Options` | Menu |
+| `B` | `○` | Agachar, voltar | | | |
+
+📱 **Celular e tablet:** arraste o dedo no lado esquerdo da tela para andar e use os botões da direita.
 
 ## 🛠️ Para desenvolver
 
