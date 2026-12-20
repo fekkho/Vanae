@@ -28,6 +28,29 @@
     <span>Conecte um mouse e um teclado no seu dispositivo. Ainda estamos desenvolvendo os controles para celular e para controle de videogame.</span>
     <i>Obrigado pela compreensão!</i>
   </div>
+  <!-- aviso em tela cheia para quem entrou no Discord mas não está na lista (js/acesso.js mostra) -->
+  <div id="sem-acesso" class="sem-acesso oculto" role="dialog" aria-modal="true" aria-labelledby="sem-acesso-titulo">
+    <div class="sem-acesso-folha" tabindex="-1">
+      <p class="sem-acesso-conta">Você entrou como <b id="sem-acesso-conta"></b></p>
+      <h2 id="sem-acesso-titulo">Infelizmente, você não tem acesso ao pré-alpha de VANAE</h2>
+      <p>O jogo ainda está em desenvolvimento, e por enquanto só um grupo pequeno de convidados pode jogar.</p>
+      <div class="sem-acesso-opcoes">
+        <section>
+          <h3>Espere o beta público</h3>
+          <p>Continue acompanhando o projeto. Quando o beta público for lançado, você vai poder jogar.</p>
+        </section>
+        <section class="destaque">
+          <h3>Jogue antes de todo mundo</h3>
+          <p>Faça uma doação para ajudar o projeto e ganhe <b>acesso antecipado ao beta</b>, antes do lançamento público. É só falar com o <b>@fekkho</b> no Discord.</p>
+        </section>
+      </div>
+      <a class="sem-acesso-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Falar com @fekkho no Discord</a>
+      <div class="sem-acesso-botoes">
+        <button id="sem-acesso-conferir">Conferir de novo</button>
+        <button id="sem-acesso-trocar">Usar outra conta</button>
+      </div>
+    </div>
+  </div>
   <div id="jogo"></div>
 
   <!-- TELA INICIAL -->
@@ -48,7 +71,6 @@
       <nav id="menu-login" class="rapido">
         <p id="login-msg" role="status">Carregando…</p>
         <button id="btn-entrar" disabled><span>Aguarde</span></button>
-        <button id="btn-outra-conta" class="voltar oculto"><span></span></button>
       </nav>
       <nav id="menu-nav" class="oculto">
         <button id="btn-historia"><span>História <small>Singleplayer e co-op</small></span></button>

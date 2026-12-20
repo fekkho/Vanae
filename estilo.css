@@ -189,6 +189,25 @@ footer .versao:hover { background: rgba(217, 178, 90, 0.18); color: var(--ouro-c
 .conta b { color: var(--ouro-claro); }
 #btn-sair { background: none; border: 0; padding: 4px 6px; color: var(--ouro); text-decoration: underline; }
 #btn-sair:hover { color: var(--ouro-claro); }
+/* aviso em tela cheia: conta sem acesso */
+.sem-acesso { position: fixed; inset: 0; z-index: 65; display: flex; overflow-y: auto; padding: clamp(12px, 3vmin, 40px); background: rgba(6, 3, 2, 0.88); animation: avisoEntra 0.5s both; }
+.sem-acesso-folha { margin: auto; width: min(980px, 100%); padding: clamp(24px, 5vmin, 56px) clamp(18px, 5vw, 64px); text-align: center; outline: 0; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.4;
+  background: radial-gradient(ellipse at 50% 20%, #f4e8c8, #dcc590 80%); color: var(--tinta); border: 3px solid #5a3a1a;
+  box-shadow: inset 0 0 0 3px #8a6a3a, inset 0 0 60px rgba(120, 80, 30, 0.45), 0 20px 60px rgba(0, 0, 0, 0.8); }
+.sem-acesso-folha p { margin: 0; text-wrap: pretty; }
+.sem-acesso-conta { color: #6a4a2a; font-size: 1rem; overflow-wrap: anywhere; }
+.sem-acesso h2 { margin: 12px 0 16px; font-family: var(--titulo); font-weight: 900; font-size: clamp(1.6rem, 4.6vw, 3.1rem); line-height: 1.12; color: var(--sangue); text-wrap: balance; }
+.sem-acesso-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 26px 0; }
+.sem-acesso-opcoes section { padding: 18px 20px; border: 2px solid rgba(90, 58, 26, 0.45); background: rgba(255, 250, 232, 0.35); }
+.sem-acesso-opcoes .destaque { border-color: var(--sangue); }
+.sem-acesso h3 { margin: 0 0 8px; font-family: var(--titulo); font-weight: 900; font-size: 1.1em; color: #3a2010; }
+.sem-acesso-discord { display: inline-block; padding: 14px 28px; background: #5865f2; color: #fff; font-weight: 700; text-decoration: none; border: 2px solid #2c3390; transition: filter 0.15s; }
+.sem-acesso-discord:hover { filter: brightness(1.12); }
+.sem-acesso-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 16px; }
+.sem-acesso-botoes button { background: none; border: 0; padding: 8px; color: #5a3a1a; font-size: 1rem; text-decoration: underline; }
+.sem-acesso-botoes button:hover { color: var(--sangue); }
+.sem-acesso a:focus-visible, .sem-acesso button:focus-visible { outline: 3px solid var(--sangue); outline-offset: 2px; }
+@media (max-width: 720px) { .sem-acesso-opcoes { grid-template-columns: 1fr; } }
 /* convite para apoiar o jogo */
 .apoio { display: flex; align-items: center; gap: 12px; padding: 10px 18px; max-width: min(460px, 90vw); position: relative; animation: aparece 1s 1.8s both;
   background: radial-gradient(ellipse at center, #f2e4c0, #dcc590); color: var(--tinta); border: 2px solid var(--borda); box-shadow: inset 0 0 0 2px #8a6a3a, inset 0 0 16px rgba(120, 80, 30, 0.35), 0 6px 18px rgba(0, 0, 0, 0.5); }

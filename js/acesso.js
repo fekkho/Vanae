@@ -53,16 +53,25 @@
     return 'Sem conexão com o servidor. Confira sua internet e tente de novo.';
   }
 
-  // mostra a mensagem e até dois botões; acao null = botão parado (esperando)
-  function mostrar(msg, rotulo, acao, rotulo2, acao2) {
+  // mostra a mensagem e o botão do login; acao null = botão parado (esperando)
+  function mostrar(msg, rotulo, acao) {
+    $('sem-acesso').classList.add('oculto');
+    $('menu-login').classList.remove('oculto');
     $('login-msg').textContent = msg;
-    const b = $('btn-entrar'), b2 = $('btn-outra-conta');
+    const b = $('btn-entrar');
     b.querySelector('span').textContent = rotulo;
     b.disabled = !acao;
     b.onclick = acao;
-    b2.classList.toggle('oculto', !acao2);
-    b2.querySelector('span').textContent = rotulo2 || '';
-    b2.onclick = acao2 || null;
+  }
+
+  // entrou no Discord, mas não está na lista: aviso em tela cheia
+  function negar(usuario, conferirDeNovo) {
+    $('menu-login').classList.add('oculto');
+    $('sem-acesso-conta').textContent = '@' + usuario;
+    $('sem-acesso-conferir').onclick = conferirDeNovo;
+    $('sem-acesso-trocar').onclick = sair;
+    $('sem-acesso').classList.remove('oculto');
+    $('sem-acesso').querySelector('.sem-acesso-folha').focus();
   }
 
   async function login() {
@@ -112,7 +121,7 @@
         try {
           const r = await comLimite(conferir());
           if (r && r.liberado === true) { liberar(r.usuario); pronto(); }
-          else if (r) mostrar(`A conta @${r.usuario} ainda não tem acesso ao VANAE. Peça ao Felipe para liberar.`, 'Conferir de novo', tentar, 'Usar outra conta', sair);
+          else if (r) negar(r.usuario, tentar);
           else if (voltou) { history.replaceState(null, '', location.pathname); mostrar('O Discord não concluiu o login. Tente de novo.', 'Entrar com Discord', login); }
           else mostrar(CONVITE, 'Entrar com Discord', login);
         } catch (e) { mostrar(explicar(e), 'Tentar de novo', tentar); }
