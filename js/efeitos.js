@@ -184,7 +184,7 @@
       lim.connect(mestre); mestre.connect(ctx.destination);
       ctx.entrada = lim;
     }
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
   }
   window.addEventListener('pointerdown', acordar, true);
   window.addEventListener('keydown', acordar, true);
@@ -219,6 +219,7 @@
   });
   sfx.aplicar = () => { if (mestre) mestre.gain.value = volume(); };
   sfx.acordar = acordar; // o controle também tenta liberar o som (js/controles.js)
+  sfx.contexto = () => ctx; // a música passa pelo mesmo contexto (js/som.js)
   sfx.acordado = () => !!ctx && ctx.state === 'running';
   sfx.nomes = Object.keys(SONS);
   // desenha o som sem tocar (para testes): devolve as amostras

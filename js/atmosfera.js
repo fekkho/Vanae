@@ -48,7 +48,7 @@
   }
   // faíscas: um só emissor por cena, reaproveitado
   function faiscas(cena, n, x, y, cores, vel) {
-    const f = cena.fxFaisca || (cena.fxFaisca = cena.add.particles(0, 0, 'particula', { speed: { min: 40, max: 120 }, angle: { min: 0, max: 360 }, gravityY: 160, lifespan: { min: 220, max: 480 }, scale: { start: 0.8, end: 0 }, tint: 0xffffff, emitting: false }).setDepth(940001));
+    const f = (cena.fxFaisca && cena.fxFaisca.scene && cena.fxFaisca) || (cena.fxFaisca = cena.add.particles(0, 0, 'particula', { speed: { min: 40, max: 120 }, angle: { min: 0, max: 360 }, gravityY: 160, lifespan: { min: 220, max: 480 }, scale: { start: 0.8, end: 0 }, tint: 0xffffff, emitting: false }).setDepth(940001));
     f.setParticleTint(cores); f.setParticleSpeed(vel ? -vel : -90, vel || 90); f.explode(n, x, y);
   }
   // borda vermelha da tela: pisca ao apanhar e pulsa de leve com pouca vida

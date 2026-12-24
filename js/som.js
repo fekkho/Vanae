@@ -26,13 +26,26 @@
   // primeira vez com efeitos sonoros: começam em 5% de verdade, mesmo para quem já tinha aumentado o volume geral
   if (!som.efx) { som.efeitos = som.geral > 5 ? Math.max(1, Math.round(500 / som.geral)) : 100; salvar(); }
 
+  // O iPhone e o iPad ignoram audio.volume (a música sai sempre no máximo). Por isso ela passa pelo Web Audio,
+  // onde o volume funciona em todo aparelho. Aberto direto do arquivo (file://) isso sai mudo, então ali vale o audio.volume.
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function ligar(a) {
+    const ctx = VA.sfx && VA.sfx.contexto && VA.sfx.contexto();
+    if (a._ganho || a._falhou || !ctx || location.protocol === 'file:') return;
+    try {
+      const fonte = ctx.createMediaElementSource(a), g = ctx.createGain();
+      g.gain.value = a._vol || 0; fonte.connect(g); g.connect(ctx.destination); a._ganho = g; a.volume = 1;
+    } catch (e) { a._falhou = true; console.warn('[VANAE] música sem controle de volume', e); }
+  }
+  function volumeDe(a, v) { a._vol = v; if (a._ganho) a._ganho.gain.value = v; else a.volume = v; }
+
   // aumenta ou abaixa o volume aos poucos; no fim, pode parar o áudio
   function fade(audio, alvo, ms, fim) {
     clearInterval(audio._fade);
-    const ini = audio.volume, t0 = performance.now();
+    const ini = audio._vol || 0, t0 = performance.now();
     audio._fade = setInterval(() => {
       const k = Math.min(1, (performance.now() - t0) / ms);
-      audio.volume = Math.max(0, Math.min(1, ini + (alvo - ini) * k));
+      volumeDe(audio, Math.max(0, Math.min(1, ini + (alvo - ini) * k)));
       if (k >= 1) { clearInterval(audio._fade); if (fim) fim(); }
     }, 40);
   }
@@ -85,15 +98,19 @@
     atual = nome;
     if (!nome) return;
     let a = faixas[nome];
-    if (!a) { a = faixas[nome] = new Audio('assets/musica/' + nome + '.mp3'); a.volume = 0; }
+    if (!a) { a = faixas[nome] = new Audio('assets/musica/' + nome + '.mp3'); volumeDe(a, 0); }
     a.loop = nome !== 'vitoria' && nome !== 'derrota';
     if (nome === 'batalha') a.currentTime = 0;
     tocar(a);
     fade(a, volumeMusica(nome), nome === 'batalha' || !a.loop ? 400 : 2000);
   }
   // o navegador bloqueia o som até o primeiro clique ou tecla: os eventos abaixo tentam de novo
-  function tocar(a) { const p = a.play(); if (p && p.catch) p.catch(() => { if (!a.loop && a.error) vinheta = null; }); }
-  som.tentar = function () { const a = faixas[atual]; if (a && a.paused && !a.ended && !document.hidden) tocar(a); };
+  function tocar(a) {
+    ligar(a);
+    if (IOS && !a._ganho && !a._falhou && (window.AudioContext || window.webkitAudioContext) && location.protocol !== 'file:') return; // espera o primeiro toque, senão sairia no máximo
+    const p = a.play(); if (p && p.catch) p.catch(() => { if (!a.loop && a.error) vinheta = null; });
+  }
+  som.tentar = function () { if (VA.sfx && !document.hidden) VA.sfx.acordar(); const a = faixas[atual]; if (a && a.paused && !a.ended && !document.hidden) tocar(a); };
   ['pointerdown', 'pointerup', 'keydown'].forEach((e) => window.addEventListener(e, () => som.tentar(), true)); // no celular só soltar o dedo libera
 
   let chegou = document.readyState === 'complete'; // a música não disputa a internet com os arquivos do jogo
@@ -108,12 +125,12 @@
   setInterval(passo, 200);
   som.tocarMapa = passo; // troca de mapa (js/cenas.js)
   som.abaixar = function (ms) { baixoAte = Math.max(baixoAte, performance.now() + ms); passo(); }; // sinos e notas dos enigmas
-  som.agora = () => ({ faixa: atual, nivel, volume: faixas[atual] ? faixas[atual].volume : 0, tocando: !!faixas[atual] && !faixas[atual].paused }); // usado pelos testes
+  som.agora = () => ({ faixa: atual, nivel, volume: faixas[atual] ? faixas[atual]._vol : 0, tocando: !!faixas[atual] && !faixas[atual].paused }); // usado pelos testes
   // aba do navegador escondida: a música para junto com o jogo
   document.addEventListener('visibilitychange', () => { const a = faixas[atual]; if (a) { if (document.hidden) a.pause(); else som.tentar(); } });
   som.aplicar = function () {
     const a = faixas[atual];
-    if (a) { clearInterval(a._fade); a.volume = volumeMusica(atual); }
+    if (a) { clearInterval(a._fade); volumeDe(a, volumeMusica(atual)); }
     VA.sfx.aplicar();
     salvar();
   };

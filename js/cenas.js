@@ -56,6 +56,8 @@
       this.lutando = false;
       this.desmaiando = false;
       this.nevoaFx = null;
+      // o Phaser reaproveita esta cena em todo mapa: o que foi guardado no mapa anterior já não existe mais
+      ['fxFaisca', 'fxCura', 'brilhoInvocacao', 'sombraPulo', 'zzz', 'coberta', 'feixe34'].forEach((k) => { this[k] = null; });
 
       const def = (this.def = VA.mapas[this.mapaId](est));
       this.W = def.w * 16;
