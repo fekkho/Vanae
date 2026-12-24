@@ -198,6 +198,7 @@
   };
 
   // ---------- páginas ----------
+  L.ARTES = ARTES; L.ceu = ceu; L.estrelas = estrelas; // usados por lore-cap34.js
   // grupo: 'mundo' (história antes do jogo), 'grupo' (memórias dos heróis), 'lugares'
   L.PAGINAS = {
     panteao: {
@@ -211,26 +212,26 @@
     hugnir: {
       grupo: 'mundo', titulo: 'Hugnir, a Senhora de Baixo', arte: 'hugnir',
       texto: [
-        'Do caos que sobrou, quem mais ganhou foi Hugnir, a deusa do submundo.',
-        'Ela não quis o trono dos deuses. Quis que ninguém nunca mais sentasse nele.',
-        'Desde então, governa pelas sombras: na fome, no medo e na névoa. Todo mundo que morre passa por ela. Quem foge da morte, ela não esquece.',
+        'Quem mais ganhou com isso foi Hugnir, a deusa do mundo dos mortos.',
+        'Ela não quis o trono dos deuses. Ela quis que ele ficasse vazio para sempre.',
+        'Desde então, ela manda escondida, usando o medo e a névoa. Todo mundo que morre passa por ela. E quem escapa da morte, ela não esquece.',
       ],
     },
     corte: {
       grupo: 'mundo', titulo: 'A Corte da Mão Negra', arte: 'corte',
       texto: [
-        'Hugnir escolheu sete seguidores para "equilibrar" o mundo e garantir que o panteão nunca volte. Eles se chamam a Corte da Mão Negra.',
-        'A Dama, que corrompe a natureza. O Carrasco, que executa. O Pai, que lidera e engana com rosto humano. A Criança, que tem força além do humano. O Juiz, que sentencia.',
-        'E dois que traziam juízo à Corte: o Mediador, que representava o outro lado, e a Pacificadora, que impedia a violência.',
-        'Faz uns trinta anos que esses dois dormem, ninguém sabe por quê. Sem eles, a Corte ficou cruel.',
+        'Hugnir escolheu sete seguidores para garantir que os deuses nunca voltem. Eles se chamam a Corte da Mão Negra.',
+        'O Pai, o líder, que se esconde entre as pessoas. A Dama, que estraga tudo o que é vivo. O Carrasco, que mata. O Juiz, que decide quem morre. A Criança, forte como um gigante.',
+        'E dois que seguravam os outros: o Mediador, que ouvia os dois lados, e a Pacificadora, que não deixava ninguém brigar.',
+        'Faz uns trinta anos que esses dois dormem, ninguém sabe por quê. Sem eles, a Corte ficou muito pior.',
       ],
     },
     vanae: {
       grupo: 'mundo', titulo: 'Vanae', arte: 'vanae',
       texto: [
-        'O nome deste continente é mais velho que qualquer mapa. Os primeiros que chegaram aqui ouviram esse nome sussurrado debaixo da terra.',
-        'Vanae é o que dorme sob o mundo. Hugnir se alimenta do sono dela.',
-        'A Mão Negra acredita que, se Vanae acordar, os deuses do norte nunca mais vão poder voltar. Para isso, a Corte precisa de três coisas: uma névoa que fala, uma joia de sangue e o coração do mar.',
+        'O nome deste continente é mais velho que qualquer mapa. Os primeiros que chegaram aqui ouviram esse nome vindo de debaixo da terra.',
+        'Vanae é a criatura que dorme debaixo do mundo. Hugnir tira a força dela do sono de Vanae.',
+        'Mas a Mão Negra quer acordar Vanae. Se isso acontecer, o mundo antigo acaba, e os deuses nunca mais voltam. Para isso, a Corte precisa de três coisas: uma névoa que fala, uma joia de sangue e o coração do mar.',
       ],
     },
     youssef: {
@@ -238,7 +239,7 @@
       texto: [
         'Antes de ter taverna, o Youssef viajava com uma cartógrafa chamada Isadora, sempre de vermelho. Ela desenhou metade dos mapas que existem de Vanae.',
         'Numa noite, na beira do rio, eles viram a Corte reunida. A névoa veio atrás deles. Isadora empurrou o Youssef para o barco e ficou para trás.',
-        'O corpo dela nunca apareceu. A névoa não matou a Isadora: levou.',
+        'O corpo dela nunca apareceu. A névoa não matou a Isadora. Ela levou.',
         'Ele abriu a taverna no lugar mais perto daquele rio que encontrou. "Para sempre. — Y."',
       ],
     },
@@ -273,10 +274,10 @@
     mem_pirata: {
       grupo: 'grupo', titulo: 'O primeiro navio', arte: 'navio', heroi: 'pirata',
       texto: [
-        'O primeiro navio de {pirata} afundou numa tempestade que não estava em nenhum céu: o mar simplesmente parou de respirar.',
+        'O primeiro navio de {pirata} afundou numa tempestade que apareceu do nada, num dia de céu limpo.',
         'Afundando, ele viu lá embaixo um olho, do tamanho do navio, se abrir e olhar direto para ele.',
         'Uma voz disse o nome dele. Depois o mar o cuspiu na praia, sozinho, segurando o leme.',
-        'Ele jurou que ia ter outro navio. E nunca contou pra ninguém do olho. Até hoje.',
+        'Ele jurou que ia ter outro navio. E nunca contou do olho para ninguém. Até hoje.',
       ],
     },
     mem_anao: {
@@ -308,15 +309,15 @@
     medalhao: {
       grupo: 'mundo', titulo: 'O medalhão da Dama', arte: 'medalhao',
       texto: [
-        'Cada membro da Corte da Mão Negra carrega um medalhão. O de vocês pertence à Dama, a que corrompe a natureza.',
-        'O medalhão é também uma chave, e chama o dono de volta. É por isso que os lobos vieram até a mochila de vocês.',
-        'No meio da mão há um buraco do tamanho de uma joia. Laysa diz que ele só abre com uma joia de sangue.',
+        'Cada membro da Corte da Mão Negra carrega um medalhão. O de vocês é da Dama, a que estraga tudo o que é vivo.',
+        'O medalhão chama a dona de volta. É por isso que os lobos foram direto na mochila de vocês.',
+        'No meio da mão há um buraco do tamanho de uma joia. Laysa diz que ali se encaixa uma joia de sangue.',
       ],
     },
     templo: {
       grupo: 'mundo', titulo: 'O templo afundado', arte: 'templo',
       texto: [
-        'Nos papéis de Isadora há um mapa de um templo no fundo do Lago Espelho, ao norte de Riverwood, de antes de o vale ser inundado.',
+        'Nos papéis de Isadora há um mapa de um templo no fundo do Lago Espelho, ao norte de Riverwood, de antes de a água cobrir tudo.',
         'Foi construído para Vanae, quando os primeiros povos ainda rezavam para o que dormia debaixo da terra.',
         'Lá dentro há um altar com três encaixes: um para a névoa, um para a joia de sangue e um para o coração do mar.',
       ],
@@ -324,17 +325,17 @@
     dama: {
       grupo: 'mundo', titulo: 'A Dama', arte: 'dama',
       texto: [
-        'A Dama é a mais antiga da Corte depois do Pai. Não tem corpo próprio: mora dentro de coisas vivas, e o que ela toca apodrece ou obedece.',
-        'Na Toca do Alfa, ela usava o lobo-chefe da matilha. Quando o Alfa caiu, ela fugiu para dentro de uma vela negra, a âncora dela neste mundo.',
+        'A Dama é a mais antiga da Corte depois do Pai. Ela não tem corpo: entra em coisas vivas e manda nelas.',
+        'Na Toca do Alfa, ela usava o lobo-chefe da matilha. Quando o Alfa caiu, ela fugiu para dentro de uma vela negra. Era a vela que prendia ela ali.',
         'Antes de sumir, ela sentiu o rubi. "Guardem bem os dois pra mim. Eu volto pra buscar."',
       ],
     },
     lobos: {
       grupo: 'lugares', titulo: 'Lobos da Névoa', arte: 'lobos',
       texto: [
-        'Lobos comuns da floresta de Riverwood, possuídos pela névoa da Mão Negra. Os olhos ficam roxos e eles não sentem medo nem dor.',
-        'Antes de atacar, se abaixam e tremem: é o aviso do bote. Saia da frente ou se abaixe ({agachar}).',
-        'Quando derrotados, a névoa sai do corpo e o lobo cai livre. Alguém está mandando neles, de algum lugar ao norte.',
+        'Lobos comuns da floresta de Riverwood, controlados pela névoa da Mão Negra. Os olhos ficam roxos e eles não sentem medo nem dor.',
+        'Antes de atacar, eles se abaixam e tremem. É o aviso. Saia da frente ou se abaixe ({agachar}).',
+        'Quando perdem a luta, a névoa sai do corpo e o lobo fica livre. Alguém está mandando neles, de algum lugar ao norte.',
       ],
     },
   };

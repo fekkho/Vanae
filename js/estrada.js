@@ -92,7 +92,7 @@
   H.atualizar = function () {};
 
   // ---------- barracas: cada um dorme na sua, e um fica de vigia ----------
-  const BARRACAS = (c) => [{ x: c.x - 62, y: c.y + 52 }, { x: c.x + 62, y: c.y + 52 }, { x: c.x - 44, y: c.y - 58 }, { x: c.x + 44, y: c.y - 58 }];
+  const BARRACAS = (c) => c.tendas; // (mapas.js)
   const POSTO_VIGIA = (c) => ({ x: c.x + 22, y: c.y - 6 });
   // instantâneo (ao carregar) ou andando até a barraca e entrando
   function irDormir(cena, instantaneo) {
@@ -246,9 +246,9 @@
     if (bruna) { bruna.dir = cena.player.x < bruna.x ? 'left' : 'right'; cena.parar(bruna); }
     const v = await VA.ui.falar([
       'O último lobo cai. Uma fumaça roxa sai do corpo dele e some entre as árvores. O lobo fica ali, quieto, livre.',
-      F('aldeao1', 'Bruna', 'Vocês... obrigado. Me chamo Bruna. Caço nessa mata faz vinte anos e nunca vi lobo assim.', [
+      F('aldeao1', 'Bruna', 'Vocês me salvaram! Obrigada. Me chamo Bruna. Caço nessa mata faz vinte anos e nunca vi lobo assim.', [
         { t: 'O que aconteceu com eles?', v: 'lobos' },
-        { t: 'Você está muito ferido?', v: 'ferido' },
+        { t: 'Você se machucou muito?', v: 'ferido' },
       ]),
     ]);
     if (v === 'ferido') await VA.ui.falar([F('aldeao1', 'Bruna', 'Vou viver. O braço é que não vai puxar arco tão cedo.')]);
@@ -256,8 +256,8 @@
       F('aldeao1', 'Bruna', 'Faz duas semanas que uma névoa começou a descer da Toca do Alfa, a caverna ao norte de Riverwood.'),
       F('aldeao1', 'Bruna', 'Todo lobo que respira aquilo vira isso aí. Eles não caçam pra comer. Eles procuram alguma coisa.'),
       'Por um instante, o medalhão na sua mochila fica gelado.',
-      F('aldeao1', 'Bruna', 'Vão pra Riverwood? Procurem a Laysa, na casa da torre. E acampem antes de escurecer. De noite, eles andam em bando.'),
-      F('aldeao1', 'Bruna', 'Toma. Não é muito, mas me salvaram a pele, e a carga.'),
+      F('aldeao1', 'Bruna', 'Vão pra Riverwood? Procurem a Laysa, na casa da torre. E acampem antes de escurecer. De noite, vem o bando inteiro.'),
+      F('aldeao1', 'Bruna', 'Toma. Não é muito, mas é de coração.'),
     ]);
     VA.inv.dar('pocao_cura');
     VA.inv.dar('carne', 2);
@@ -292,7 +292,7 @@
       });
     }
     await VA.ui.falar([
-      'Atrás de você, rodas rangendo e uma voz conhecida reclamando do peso da carroça: o grupo alcançou vocês.',
+      'Atrás de você, o barulho da carroça e uma voz conhecida reclamando do peso: o grupo alcançou vocês.',
       'O sol já sumiu atrás dos pinheiros e o céu está escurecendo. Riverwood ainda está longe.',
     ]);
     await escurecer(cena, 1100);
@@ -340,7 +340,7 @@
     const fecha = {
       templario: 'O Youssef falou de joia de sangue. Eu não durmo desde então.',
       paladina: 'Se for a mesma névoa que levou minha mãe... dessa vez eu termino o serviço.',
-      barbaro: 'Se a Freya tá dormindo, como o Youssef disse... quem é que esquenta essa runa?',
+      barbaro: 'Se a Freya tá dormindo, como o Youssef disse... quem é que esquenta a runa no meu peito?',
       pirata: 'O coração do mar. O olho no fundo. Tá tudo ligado, né? Odeio quando tá tudo ligado.',
       anao: 'Vanae. Era isso que respirava lá embaixo. Tenho certeza agora.',
     }[classe];
@@ -389,7 +389,7 @@
     const est = VA.estado;
     const c = cena.def.acampamento;
     if (!recomecou) {
-      await VA.ui.falar(['Você se ajeita no saco de dormir. O fogo estala. Os olhos pesam...']);
+      await VA.ui.falar(['Você entra na sua barraca e se ajeita nas cobertas. O fogo estala lá fora. Os olhos pesam...']);
       await escurecer(cena, 1200);
       f.c2dormiu = true;
       est.min = 2 * 60 + 10;
@@ -436,7 +436,7 @@
     // amanhecer
     travar(cena, true);
     await VA.ui.falar([
-      'O lobo grande cai. A névoa sai do corpo dele num redemoinho e vai embora para o norte, rasgando as árvores.',
+      'O lobo grande cai. A névoa sai do corpo dele, gira no ar e foge para o norte, por cima das árvores.',
       'Os lobos que sobraram fugiram para a mata como cachorros assustados.',
     ]);
     await escurecer(cena, 1000);
@@ -459,7 +459,7 @@
       'O medalhão está frio como gelo. Tem uma fina camada de geada em volta dele.',
       temPaladina ? F('paladina', 'Celeste', 'Eles não vieram caçar a gente. Vieram buscar o medalhão.') : 'Eles não vieram caçar vocês. Vieram buscar o medalhão.',
       temThomas ? F('templario', 'Thomas', 'E a névoa foi pro norte. Pra tal Toca do Alfa. Alguém lá está chamando.') : 'E a névoa foi para o norte. Para a tal Toca do Alfa. Alguém lá está chamando.',
-      'Riverwood fica no fim da estrada, a leste. A Laysa vai ter muito o que explicar.',
+      'Riverwood fica no fim da estrada, a leste. Lá, a Laysa deve saber o que é esse medalhão.',
       'O grupo junta as coisas e vem atrás de você.',
     ]);
     VA.grupo.seguirTodos(nova);
@@ -476,7 +476,7 @@
     if ((f.c2 || 0) < 5) {
       await VA.ui.falar([f.c2 === 2
         ? 'O Troy late e puxa você de volta. Tem alguém gritando mais à frente, perto da carroça, na estrada.'
-        : 'A estrada continua por quilômetros. Melhor não seguir sozinho: o grupo vai acampar na clareira.']);
+        : 'A estrada continua por quilômetros. Melhor não se afastar: o grupo vai acampar na clareira.']);
     } else {
       await VA.ui.falar(['A mata vai abrindo. Lá longe, dá para ver fumaça de chaminé e uma torre de pedra perto de um rio.']);
       cena.emCena = false;

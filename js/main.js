@@ -17,6 +17,14 @@
     pirata: { nome: 'Pirata', heroi: 'Jack Pardal', curto: 'Jack', sub: 'Mares', pv: 40, ouro: 793, arma: 'Faca · 1d12+5', hab: 'Ataque Surpresa (+1d6) · Evasão', at: { FOR: 2, DES: 3, CON: 3, INT: 1, SAB: 2, CAR: 3 } },
     templario: { nome: 'Templário', heroi: 'Thomas Berard', curto: 'Thomas', sub: 'Fé', pv: 55, ouro: 236, arma: 'Espada · 1d8+4', hab: 'Curar Ferimentos · Afugentar Mortos-Vivos', at: { FOR: 3, DES: 3, CON: 3, INT: 2, SAB: 4, CAR: 2 } },
   };
+  // equilíbrio da luta (as fichas da mesa acima não mudam): quem bate pouco aguenta mais, quem bate muito demora mais
+  // pele: parte do dano que não passa · ca: esquiva extra · dano: a mais por golpe · ritmo: tempo entre golpes · folego: custo de estamina
+  const LUTA = {
+    anao: { pele: 0.3, ca: 0, dano: 4, ritmo: 0.8, folego: 10 }, barbaro: { pele: 0.05, ca: 0, dano: 0, ritmo: 1.22, folego: 11 }, paladina: { pele: 0.25, ca: 0, dano: 2, ritmo: 0.95, folego: 9 },
+    pirata: { pele: 0.15, ca: 2, dano: 0, ritmo: 1, folego: 8 }, templario: { pele: 0.25, ca: 1, dano: 3, ritmo: 1, folego: 9 },
+  };
+  for (const id in LUTA) VA.CLASSES[id].luta = LUTA[id];
+  VA.PV_NIVEL = 4; // PV a mais por nível
   for (const id in VA.CLASSES) VA.CLASSES[id].sub += ' · ' + VA.CLASSES[id].heroi;
 
   VA.salvar = function () {
@@ -34,8 +42,26 @@
     try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; }
   };
 
+  // celular: tenta travar a tela deitada. O navegador só deixa em tela cheia (no iPhone não deixa);
+  // quando não dá, o aviso "Gire o celular" (estilo.css) cobre a tela com o aparelho em pé
+  const EM_PE = matchMedia('(orientation: portrait) and (pointer: coarse) and (max-width: 600px)');
+  function travarDeitado() {
+    if (!matchMedia('(pointer: coarse)').matches) return;
+    const el = document.documentElement;
+    const cheia = !document.fullscreenElement && el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}) : Promise.resolve();
+    cheia.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); });
+  }
+  // virou o celular em pé no meio do jogo: pausa até deitar de novo
+  EM_PE.addEventListener('change', (e) => { if (e.matches && VA.jogo && !pausaAberta) alternarPausa(true); });
+
   function iniciarJogo() {
+    travarDeitado();
     VA.sfx('comecar');
+    VA.abrindo = true;
+    VA.carregando.mostrar('Abrindo o mundo…').then(criarJogo); // a tela aparece antes do trabalho pesado; cenas.js fecha
+  }
+  function criarJogo() {
+    if (VA.jogo) return;
     $('titulo').classList.add('oculto');
     VA.jogo = new Phaser.Game({
       type: Phaser.AUTO,
@@ -52,55 +78,15 @@
 
   // ---------- tela de escolha ----------
   let classeEscolhida = null;
-  const previews = [];
+  // palco, ficha e retratos ficam em js/menu.js; aqui só guarda a escolha e sugere o nome
   function montarClasses() {
-    const lista = $('lista-classes');
-    lista.innerHTML = '';
-    const arte = VA.construirArte();
-    for (const id in VA.CLASSES) {
-      const c = VA.CLASSES[id];
-      const card = document.createElement('button');
-      card.className = 'classe';
-      card.dataset.id = id;
-      const cv = document.createElement('canvas');
-      const m = VA.dims(id);
-      // folhas externas: janela de no máximo 28 px de altura, com os pés embaixo
-      // (capa e pulo deixam alguns quadros mais altos e o card estouraria)
-      const h = m.ext ? Math.min(m.fh, 28) : m.fh;
-      cv.width = m.fw; cv.height = h;
-      // mesma escala de pixel dos outros cards (4×)
-      if (m.ext) { cv.style.width = m.fw * 4 + 'px'; cv.style.height = h * 4 + 'px'; }
-      previews.push({ cv, src: arte.chars[id], m });
-      const attrs = Object.entries(c.at).map(([k, v]) => `<span><small>${k}</small>+${v}</span>`).join('');
-      card.innerHTML = `<div class="sprite"></div><h3>${c.nome}</h3><p class="sub">${c.sub}</p>
-        <div class="linha"><b>PV</b> ${c.pv}</div><div class="linha"><b>Arma</b> ${c.arma}</div>
-        <div class="linha hab">${c.hab}</div><div class="attrs">${attrs}</div>`;
-      card.querySelector('.sprite').appendChild(cv);
-      card.onclick = () => {
-        classeEscolhida = id;
-        // nome sugerido = nome do personagem (dá pra trocar)
-        const campo = $('nome');
-        if (!campo.value.trim() || campo.dataset.auto === '1') { campo.value = c.curto; campo.dataset.auto = '1'; }
-        [...lista.children].forEach((el) => el.classList.toggle('sel', el === card));
-        validar();
-      };
-      lista.appendChild(card);
-    }
-    let f = 0, t = 0;
-    const seq = [1, 0, 2, 0];
-    setInterval(() => {
-      t++;
-      f++;
-      previews.forEach(({ cv, src, m }) => {
-        // caminhada completa (LPC) a cada tique; as outras, um passo a cada 2 tiques
-        if (!m.andar && t % 2) return;
-        const col = m.andar ? m.colAndar + (f % m.andar) : seq[Math.floor(f / 2) % 4];
-        const sy = Math.max(0, m.pes - cv.height);
-        const g = cv.getContext('2d');
-        g.clearRect(0, 0, cv.width, cv.height);
-        g.drawImage(src, col * m.fw, sy, m.fw, cv.height, 0, 0, m.fw, cv.height);
-      });
-    }, 90);
+    VA.menu.montarHerois((id) => {
+      classeEscolhida = id;
+      // nome sugerido = nome do personagem (dá pra trocar)
+      const campo = $('nome');
+      if (!campo.value.trim() || campo.dataset.auto === '1') { campo.value = VA.CLASSES[id].curto; campo.dataset.auto = '1'; }
+      validar();
+    });
   }
   function validar() { $('btn-comecar').disabled = !(classeEscolhida && $('nome').value.trim()); }
 
@@ -175,8 +161,10 @@
           b.vx *= 0.96; b.vy = b.vy * 0.97 - 0.02;
           b.x += b.vx + Math.sin(b.fase) * 0.3; b.y += b.vy;
           const a = Math.min(1, b.vida / 40) * Math.max(0, 1 - b.vida / b.max);
-          g.fillStyle = `rgba(255, ${150 + ((b.r * 40) | 0)}, 60, ${a})`;
-          g.shadowColor = 'rgba(255,140,40,0.9)'; g.shadowBlur = 6;
+          // na escolha de herói as brasas ganham a cor do herói escolhido
+          const cor = titulo.classList.contains('na-classe') && VA.menu.rgbBrasas;
+          g.fillStyle = cor ? `rgba(${cor.join(',')}, ${a})` : `rgba(255, ${150 + ((b.r * 40) | 0)}, 60, ${a})`;
+          g.shadowColor = cor ? `rgba(${cor.join(',')}, 0.9)` : 'rgba(255,140,40,0.9)'; g.shadowBlur = 6;
           g.fillRect(b.x, b.y, b.r * 1.6, b.r * 1.6);
           if (b.vida > b.max || b.y < -10) Object.assign(b, nova());
         }
@@ -198,7 +186,6 @@
       if (brasas.length > 260) brasas.splice(0, brasas.length - 260);
     });
     // teclado no menu: ↑ ↓ escolhe, Enter confirma, Esc volta do submenu
-    // botões do menu que está aparecendo (principal ou História); os indisponíveis são pulados
     const botoes = () => [...document.querySelectorAll('#tela-menu nav:not(.oculto) button')].filter((b) => !b.classList.contains('oculto') && !b.disabled);
     const focar = (i) => { const bs = botoes(); if (!bs.length) return; VA.sfx('passar'); foco = (i + bs.length) % bs.length; document.querySelectorAll('#tela-menu nav button').forEach((b) => b.classList.toggle('foco', b === bs[foco])); };
     document.querySelectorAll('#tela-menu nav button').forEach((b) => b.addEventListener('mouseenter', () => {
@@ -212,25 +199,23 @@
       if (k === 'arrowdown' || k === 's') { e.preventDefault(); focar(foco + 1); }
       else if (k === 'arrowup' || k === 'w') { e.preventDefault(); focar(foco - 1); }
       else if ((k === 'enter' || k === ' ') && foco >= 0 && botoes()[foco]) { e.preventDefault(); botoes()[foco].click(); }
-      else if ((k === 'escape' || k === 'backspace') && !$('menu-historia').classList.contains('oculto')) { e.preventDefault(); VA.sfx('voltar'); trocarMenu('menu-nav'); }
+      else if (k === 'escape' && !$('notas').classList.contains('fechada')) { e.preventDefault(); VA.sfx('voltar'); $('notas').classList.add('fechada'); }
     });
   }
-  // troca entre o menu principal e o submenu História
   let foco = -1;
-  function trocarMenu(id) {
-    document.querySelectorAll('#tela-menu nav').forEach((n) => {
-      n.classList.toggle('oculto', n.id !== id);
-      n.classList.add('rapido');
-      n.querySelectorAll('button').forEach((b) => b.classList.remove('foco'));
-    });
-    foco = -1;
+  // arte pronta: espera as letras um pouquinho (no máximo 2 s) e mostra a tela inicial
+  async function tituloPronto() {
+    const direto = sessionStorage.getItem('vanae_continuar') || sessionStorage.getItem('vanae_teste'); // vai entrar no jogo sem passar por aqui
+    await VA.carregando.passo('Quase lá…', 0.97);
+    if (document.fonts) await Promise.race([Promise.all(['16px Alegreya', '16px Cinzel'].map((f) => document.fonts.load(f))).catch(() => {}), VA.esperar(2000)]);
+    if (!direto) VA.carregando.fim();
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
     animarMenu();
-    // notas da versão: abertas em telas largas, fechadas em telas estreitas
+    // notas da versão: começam fechadas (o acampamento fica à mostra); o botão da versão abre
     const notas = $('notas');
-    if (window.innerWidth < 1100) notas.classList.add('fechada');
+    notas.classList.add('fechada');
     $('btn-notas').onclick = () => notas.classList.toggle('fechada');
     $('notas-fechar').onclick = () => notas.classList.add('fechada');
     notas.querySelectorAll('.notas-abas button').forEach((b) => {
@@ -239,17 +224,23 @@
         notas.querySelectorAll('.notas-corpo').forEach((c) => c.classList.toggle('oculto', c.dataset.v !== b.dataset.v));
       };
     });
+    // a versão e os direitos aparecem no menu (todas as abas) e, bem de leve, durante o jogo
+    document.querySelectorAll('.pausa-versao').forEach((v) => { v.textContent = $('versao').textContent; });
+    $('assinatura').textContent = 'VANAE · ' + $('versao').textContent + ' · ' + $('direitos').textContent;
+    await VA.carregando.passo('Desenhando o mundo…', 0.88);
     VA.construirArte();
-    await Promise.all([VA.carregarExternos(), VA.acesso.entrar()]); // só passa daqui quem tem acesso
+    // as folhas dos heróis chegam primeiro: o acampamento do fundo passa a usar a arte final
+    await Promise.all([VA.carregarExternos().then(() => { VA.menu.artePronta(); return tituloPronto(); }), VA.acesso.entrar()]); // só passa daqui quem tem acesso
     const save = VA.carregar();
     if (!save || !save.classe) $('btn-continuar').classList.add('oculto');
     else {
       $('btn-continuar').querySelector('small').textContent = `${save.nome} · ${VA.CLASSES[save.classe] ? VA.CLASSES[save.classe].nome : ''}`;
       VA.ui.desenharRetrato(save.classe, $('continuar-retrato'));
+      $('btn-novo').querySelector('small').textContent = 'Começa do zero no lugar do save atual';
     }
 
-    // só com teclado o campo já abre pronto para escrever (no celular, o teclado da tela cobriria os heróis)
-    $('btn-novo').onclick = () => { mostrarTela('tela-classe'); if (VA.controles.aparelho === 'teclado') $('nome').focus(); };
+    // a escolha já abre com um herói no palco; o nome vem sugerido e dá para trocar clicando no campo
+    $('btn-novo').onclick = () => { mostrarTela('tela-classe'); if (!classeEscolhida) VA.menu.escolher(Object.keys(VA.CLASSES)[0], true); };
     $('btn-voltar').onclick = () => mostrarTela('tela-menu');
     $('btn-continuar').onclick = () => {
       VA.estado = save;
@@ -258,13 +249,11 @@
       delete VA.estado.spawnPulo;
       iniciarJogo();
     };
-    $('btn-historia').onclick = () => trocarMenu('menu-historia');
-    $('btn-hist-voltar').onclick = () => trocarMenu('menu-nav');
     $('btn-opcoes').onclick = () => abrirOpcoesTitulo();
     $('nome').addEventListener('input', () => { $('nome').dataset.auto = ''; validar(); });
     $('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('btn-comecar').disabled) novoJogo(); });
     $('btn-comecar').onclick = novoJogo;
-    $('mapa-mundo').onclick = () => VA.ui.alternarMapa(false);
+    $('mapa-mundo').onclick = (e) => { if (e.target.id === 'mapa-mundo') VA.ui.alternarMapa(false); }; // clique fora do quadro fecha
     montarClasses();
 
     // menu de pausa
@@ -274,7 +263,7 @@
     $('pausa-heroi').onclick = () => { VA.salvar(); sessionStorage.setItem('vanae_trocar', '1'); location.reload(); };
     $('pausa-mapa').onclick = () => { alternarPausa(false); VA.ui.alternarMapa(true); };
     $('pausa').addEventListener('mousedown', (e) => { if (e.target.id === 'pausa') alternarPausa(false); });
-    document.querySelectorAll('#pausa-abas button').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.aba); });
+    document.querySelectorAll('#pausa-abas button, #pausa .aba-dev').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.aba); });
     // zerar o save: pede confirmação; não salva antes de recarregar (as preferências de som ficam)
     $('zerar-btn').onclick = () => $('zerar-confirma').classList.remove('oculto');
     $('zerar-nao').onclick = () => $('zerar-confirma').classList.add('oculto');
@@ -306,6 +295,8 @@
     marcarDif();
     $('op-log').onchange = (e) => VA.ui.alternarLog(e.target.checked);
     $('op-texto').onchange = (e) => { VA.opcoes.textoRapido = e.target.checked; VA.salvarOpcoes(); };
+    $('op-efeitos').checked = VA.opcoes.efeitos !== false;
+    $('op-efeitos').onchange = (e) => { VA.opcoes.efeitos = e.target.checked; VA.salvarOpcoes(); };
     // esconder a HUD inteira (fica salvo nas opções)
     $('op-semhud').checked = !!VA.opcoes.semHud;
     document.body.classList.toggle('sem-hud', !!VA.opcoes.semHud);
@@ -325,6 +316,8 @@
       mostrarTela('tela-classe');
       $('btn-voltar').onclick = () => { modoTroca = null; location.reload(); };
     }
+    // cenário de teste (js/cenario-teste.js): entra direto nele
+    if (VA.cenarioTeste.preparar(save)) { iniciarJogo(); return; }
     // aba História: depois de recarregar, entra direto no jogo
     if (sessionStorage.getItem('vanae_continuar') && save && save.classe) {
       sessionStorage.removeItem('vanae_continuar');
@@ -334,12 +327,15 @@
 
   // ---------- pausa (Esc) ----------
   let pausaAberta = false;
-  const ABAS = ['jornada', 'diario', 'historia', 'controles', 'sons', 'opcoes'];
+  const ABAS = ['mochila', 'jornada', 'diario', 'historia', 'controles', 'sons', 'opcoes'];
+  const abasVisiveis = () => (opcoesTitulo ? ['controles', 'sons', 'opcoes'] : VA.testes.dono() ? [...ABAS, 'dev'] : ABAS); // Dev: só para o dono (js/dev.js)
   let abaAtual = 'jornada', focoBotao = 0;
-  const botoesPausa = () => [...document.querySelectorAll('#pausa-botoes button, #pausa-botoes a')];
+  const botoesPausa = () => [...document.querySelectorAll('#pausa-botoes button'), $('pausa-mapa')];
 
   function mostrarAba(id) {
+    if (id === 'mochila') { alternarPausa(false); VA.inv.abrir(); return; } // a mochila tem a janela dela (js/inventario.js)
     abaAtual = id;
+    $('pausa').dataset.aba = id;
     VA.sfx('passar');
     document.querySelectorAll('#pausa-abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === id));
     document.querySelectorAll('#pausa .aba').forEach((s) => s.classList.toggle('oculto', s.dataset.aba !== id));
@@ -369,8 +365,7 @@
       ? sec.map((m) => `<div class="missao"><b>${m.nome}</b><span>${m.passo}</span>${m.prog ? `<i>${m.prog}</i>` : ''}</div>`).join('')
       : '<p class="vazio">Nenhuma missão secundária ativa. Converse com os moradores para encontrar novas.</p>';
     VA.ui.desenharRetrato(est.classe, $('pausa-retrato'));
-    // versão: copiada do botão da tela inicial (fonte única)
-    $('pausa-versao').textContent = ($('btn-notas') && $('btn-notas').textContent) || '';
+    VA.mapa.miniatura($('pausa-mapinha'));
     // nível e experiência
     if (VA.xp) {
       VA.xp.garantir(est);
@@ -378,8 +373,9 @@
       const precisa = VA.xp.necessario(est.nivel);
       $('pausa-nivel').textContent = est.nivel;
       $('pausa-xp-barra').style.width = (max || travado ? 100 : Math.min(100, (est.xp / precisa) * 100)) + '%';
-      $('pausa-xp').textContent = max ? 'MÁX' : travado ? 'Limite do ' + VA.xp.nomeLimite() : `${est.xp}/${precisa} XP`;
-      document.querySelector('.pausa-nivel').classList.toggle('travado', travado);
+      $('pausa-xp').textContent = max ? 'máx.' : travado ? 'limite' : `${est.xp}/${precisa}`;
+      $('pausa-xp').title = travado ? 'Nível máximo do ' + VA.xp.nomeLimite() : '';
+    document.querySelector('.pausa-nivel').classList.toggle('travado', travado);
     }
   }
 
@@ -390,10 +386,9 @@
     pausaAberta = true;
     $('pausa').classList.add('modo-titulo');
     $('pausa').classList.remove('oculto');
-    $('pausa-versao').textContent = ($('btn-notas') && $('btn-notas').textContent) || '';
     mostrarAba('controles');
   }
-  function alternarPausa(abrir) {
+  function alternarPausa(abrir, aba) {
     if (!abrir && opcoesTitulo) {
       VA.sfx('voltar');
       opcoesTitulo = false; pausaAberta = false;
@@ -408,14 +403,14 @@
     $('pausa').classList.toggle('oculto', !abrir);
     VA.ui.ocupado = abrir;
     if (!abrir) { VA.ui.fechouEm = performance.now(); if (VA.testes) VA.testes.selo(); }
-    else { VA.salvar(); preencherPausa(); mostrarAba('jornada'); focarBotao(0); }
+    else { VA.salvar(); preencherPausa(); mostrarAba(aba || 'jornada'); focarBotao(0); }
   }
 
   // usado pelo controle e pelo toque (js/controles.js)
   VA.pausa = {
     alternar: alternarPausa,
     trocarAba(s) {
-      const abas = opcoesTitulo ? ['controles', 'sons', 'opcoes'] : ABAS;
+      const abas = abasVisiveis();
       mostrarAba(abas[(abas.indexOf(abaAtual) + s + abas.length) % abas.length]);
     },
   };
@@ -426,7 +421,7 @@
     if (pausaAberta && k !== 'escape') {
       // navegação do menu pelo teclado
       // na tela inicial só existem as abas de configuração
-      const abas = opcoesTitulo ? ['controles', 'sons', 'opcoes'] : ABAS;
+      const abas = abasVisiveis();
       const i = abas.indexOf(abaAtual);
       // abas na vertical: fora da Jornada, cima/baixo também trocam de aba
       const outra = abaAtual !== 'jornada';

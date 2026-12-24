@@ -683,7 +683,7 @@
     R(g, '#6a1420', 1, 1, 32, 10); R(g, '#a02a3a', 2, 2, 30, 8);
     R(g, OURO, 3, 3, 28, 1); R(g, OURO, 3, 8, 28, 1); R(g, OURO, 3, 3, 1, 6); R(g, OURO, 30, 3, 1, 6);
     for (let x = 2; x < 33; x += 3) { R(g, '#d8c8a0', x, 0, 1, 1); R(g, '#d8c8a0', x, 11, 1, 1); } // franjas
-    VA.desenho.textoPixel(g, 'SAIDA', 17, 3, '#ffe08a');
+    VA.desenho.textoPixel(g, 'SAÍDA', 17, 3, '#ffe08a');
   }, true);
   const setaSaida = () => obj(11, 11, (g) => {
     // seta para baixo, dourada, com contorno escuro (desenhada sem o contorno automático)

@@ -140,7 +140,7 @@
       VA.ui.ocupado = true;
       $('cad-sub').textContent = youssef ? 'Os três cadeados do Youssef. Sete pinos, e ele caprichou.' : `O cadeado do baú de ${NOMES()[dono]}. Cinco pinos, nada fácil.`;
       $('cad-pinos').innerHTML = Array.from({ length: cad.pinos }, () => '<i></i>').join('');
-      $('cad-vidas').innerHTML = 'Gazuas: ' + '<b>✦</b>'.repeat(cad.vidas);
+      $('cad-vidas').innerHTML = 'Grampos: ' + '<b>✦</b>'.repeat(cad.vidas);
       novaZona();
       $('cadeado').classList.remove('oculto', 'ok', 'falhou');
       requestAnimationFrame(passo);
@@ -187,7 +187,7 @@
       // o erro derruba o último pino que tinha subido
       if (cad.pino > 0) { cad.pino--; $('cad-pinos').children[cad.pino].classList.remove('solto'); }
       novaZona();
-      $('cad-vidas').innerHTML = 'Gazuas: ' + '<b>✦</b>'.repeat(cad.vidas) + '<s>✦</s>'.repeat(3 - cad.vidas);
+      $('cad-vidas').innerHTML = 'Grampos: ' + '<b>✦</b>'.repeat(cad.vidas) + '<s>✦</s>'.repeat(3 - cad.vidas);
       janela.classList.remove('errou'); void janela.offsetWidth; janela.classList.add('errou');
       if (cad.vidas <= 0) terminar(false);
     }

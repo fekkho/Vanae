@@ -38,17 +38,17 @@
       dica: '{Y}',
       inv: '{Y} pega e troca · {X} usa · {B} fecha',
       bau: '{B} para fechar',
-      cad: 'Aperte <kbd>{Y}</kbd> quando a gazua estiver na marca dourada · <kbd>{B}</kbd> desiste',
+      cad: 'Aperte <kbd>{Y}</kbd> quando o grampo estiver na marca dourada · <kbd>{B}</kbd> desiste',
       narr: '<kbd>{Y}</kbd> para continuar',
-      mapa: '{B} para fechar',
+      mapa: '{Y} escolhe e, de novo, viaja · {B} fecha',
     },
     toque: {
       menu: '',
       dica: '<i class="ic-toque" data-ic="interagir"></i>',
       inv: '', bau: '',
-      cad: 'Toque em Destravar quando a gazua estiver na marca dourada',
+      cad: 'Toque em Destravar quando o grampo estiver na marca dourada',
       narr: 'Toque para continuar',
-      mapa: 'toque para fechar',
+      mapa: 'toque num lugar para ver e de novo para viajar',
     },
   };
   const originais = new Map();
@@ -77,7 +77,7 @@
 
   // quantos pixels de baixo da tela ficam cobertos pela barra de itens (e pelos botões, com o celular em pé)
   C.alturaHud = function () {
-    if (!telaPequena.matches) return 165;
+    if (!telaPequena.matches) return 132;
     return C.aparelho === 'toque' && innerHeight > innerWidth ? 300 : 112;
   };
 
@@ -168,21 +168,22 @@
     if (visivel('teclado-nome')) return 'teclado';
     if (visivel('sem-acesso')) return 'semacesso';
     if (VA.ui.mapaAberto) return 'mapa';
-    for (const id of ['narracao', 'cadeado', 'dialogo', 'bau', 'inventario', 'pausa']) if (visivel(id)) return id;
+    for (const id of ['narracao', 'enigma', 'cadeado', 'dialogo', 'bau', 'inventario', 'pausa']) if (visivel(id)) return id;
     if (visivel('titulo')) return visivel('tela-classe') ? 'classe' : 'menu';
     return VA.jogo ? 'mundo' : null;
   }
 
   // ---------- foco dos menus ----------
-  const RAIZ = { teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', inventario: '#inventario', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu' };
+  const RAIZ = { mapa: '#mapa-mundo', teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', inventario: '#inventario', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu, .canto, #notas' };
   const FOCAVEIS = 'button:not(:disabled):not(.fechar-x), .slot, label.opcao, input[type=range], summary, #nome';
   // onde o foco começa em cada janela
   const INICIO = {
-    menu: ['#btn-continuar', '#btn-novo', '#btn-historia', '#btn-entrar'],
+    menu: ['#btn-continuar', '#btn-novo', '#btn-entrar'],
     classe: ['.classe.sel', '.classe'],
-    pausa: ['#pausa-continuar', '#diario-lista .ativa', '.aba button.ativa', '.aba *'],
+    pausa: ['#pausa-continuar', '#diario-lista .ativa', '.aba button.ativa', '.aba *', '#pausa-abas .ativa'],
     inventario: ['.slot.sel'],
     bau: ['#bau-grade .slot'],
+    mapa: ['.mp-pino.aqui', '.mp-pino'],
   };
   let foco = null, chave = '';
   function aparece(el) {
@@ -254,8 +255,7 @@
     } else if (c === 'pausa') VA.pausa.alternar(false);
     else if (c === 'classe') $('btn-voltar').click();
     else if (c === 'menu') {
-      if (visivel('menu-historia')) $('btn-hist-voltar').click();
-      else if (!$('notas').classList.contains('fechada')) $('notas-fechar').click();
+      if (!$('notas').classList.contains('fechada')) $('notas-fechar').click();
     }
   }
 
@@ -272,10 +272,11 @@
   // barrinha embaixo com os botões que valem na janela aberta
   const AJUDA = {
     menu: '{Y} escolhe · {B} volta', semacesso: '{Y} escolhe',
-    classe: '{Y} escolhe · {B} volta · {pausa} começa',
+    classe: '{LB} {RB} trocam de herói · {Y} escolhe · {B} volta · {pausa} começa',
     pausa: '{Y} escolhe · {B} fecha · {LB} {RB} trocam de aba',
     bau: '{Y} passa para o outro lado · {B} fecha',
     teclado: '{Y} escreve · {B} apaga · {pausa} confirma',
+    mapa: '{Y} escolhe e, de novo, viaja · {B} fecha',
   };
   let ajudaAtual = null;
   function mostrarAjuda(c) {
@@ -289,8 +290,9 @@
   function menus(c, e, agora) {
     const n = e.novo;
     const d = direcaoMenu(e, agora);
-    if (c === 'mapa') { if (n.Y || n.B || n.LT || n.MENU) VA.ui.alternarMapa(false); return; }
+    if (c === 'mapa' && (n.B || n.LT || n.MENU)) { VA.ui.alternarMapa(false); return; }
     if (c === 'narracao') { if (n.Y) tecla('Enter'); return; }
+    if (c === 'enigma') { VA.enigmas.controle(e, d); return; }
     if (c === 'cadeado') { if (n.Y || n.X) VA.bau.tentarCadeado(); else if (n.B) tecla('Escape'); return; }
     if (c === 'dialogo') {
       if (d === 'cima') tecla('ArrowUp'); else if (d === 'baixo') tecla('ArrowDown');
@@ -298,7 +300,7 @@
       return;
     }
     // janelas com foco: ao abrir (ou trocar de aba) o foco vai para o lugar certo
-    const aba = c === 'pausa' ? document.querySelector('#pausa-abas .ativa').dataset.aba : c === 'menu' ? String(visivel('menu-historia')) : '';
+    const aba = c === 'pausa' ? document.querySelector('#pausa-abas .ativa').dataset.aba : '';
     if (c + aba !== chave) { chave = c + aba; focar(focoInicial(c)); }
     else if (!foco || foco.disabled || !aparece(foco)) focar(focoInicial(c));
 
@@ -310,9 +312,11 @@
     else if (n.B) voltar(c);
     else if (c === 'pausa' && (n.LB || n.RB)) VA.pausa.trocarAba(n.RB ? 1 : -1);
     else if (c === 'pausa' && n.MENU) VA.pausa.alternar(false);
+    else if (c === 'inventario' && (n.LB || n.RB)) VA.inv.irPara(n.RB ? 'jornada' : 'opcoes');
     else if (c === 'inventario' && n.X && foco && foco.dataset.i !== undefined) VA.inv.usar(+foco.dataset.i);
     else if ((c === 'inventario' || c === 'bau') && n.VIEW) { if (c === 'bau') VA.bau.fechar(); else VA.inv.fechar(); }
     else if (c === 'classe' && n.MENU && !$('btn-comecar').disabled) $('btn-comecar').click();
+    else if (c === 'classe' && (n.LB || n.RB)) { VA.menu.trocarHeroi(n.RB ? 1 : -1); focar($('lista-classes').querySelector('.sel')); }
     else if (c === 'teclado' && n.MENU) fecharTeclado();
   }
 

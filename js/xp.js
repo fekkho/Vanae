@@ -19,10 +19,9 @@
   // Quando o Capítulo 2 existir, ele deve ligar VA.estado.flags.capitulo2 = true para destravar.
   X.limite = function () {
     const f = (VA.estado && VA.estado.flags) || {};
-    if (f.capitulo3) return X.MAX; // ainda não existe: quando existir, ganha o seu limite aqui
-    return f.capitulo2 ? 6 : 3;
+    return f.capitulo4 ? 12 : f.capitulo3 ? 9 : f.capitulo2 ? 6 : 3;
   };
-  X.nomeLimite = () => (((VA.estado && VA.estado.flags) || {}).capitulo2 ? 'Prólogo: Capítulo 2' : 'Prólogo: Capítulo 1');
+  X.nomeLimite = () => { const f = (VA.estado && VA.estado.flags) || {}; return 'Prólogo: Capítulo ' + (f.capitulo4 ? 4 : f.capitulo3 ? 3 : f.capitulo2 ? 2 : 1); };
   X.travado = function () {
     const est = VA.estado;
     return !!est && est.nivel >= X.limite() && est.nivel < X.MAX;
@@ -33,32 +32,37 @@
     if (!est.nivel || est.nivel < 1) est.nivel = 1;
     if (est.nivel > X.MAX) est.nivel = X.MAX;
     if (typeof est.xp !== 'number' || est.xp < 0) est.xp = 0;
+    X.vida(est);
+  };
+  // a vida cresce com o nível (saves antigos ganham a diferença ao carregar)
+  X.vida = function (est) {
+    const c = VA.CLASSES[est.classe]; if (!c) return 0;
+    const max = c.pv + (est.nivel - 1) * VA.PV_NIVEL, mais = max - (est.pvMax || c.pv);
+    if (mais > 0) { est.pvMax = max; est.pv = Math.min(max, (est.pv || 0) + mais); }
+    return mais;
   };
 
-  // medalhão do nível em pixel art (canvas 30x30 ampliado 2x): aro de ouro, anel de XP que enche
-  // no sentido do relógio a partir do topo, e a bola azul no meio (o número fica por cima, no HTML)
+  // medalhão do nível em pixel art (canvas 24x24 ampliado 2x): aro de madeira, anel de XP que enche
+  // no sentido do relógio a partir do topo, e o miolo escuro no meio (o número fica por cima, no HTML)
   function pintarMedalha(cv, frac, dourado) {
     if (!cv || !cv.getContext) return;
     const g = cv.getContext('2d'), N = cv.width, c = (N - 1) / 2;
-    const anel = dourado ? ['#fff0a0', '#f2c040', '#b08010'] : ['#c0ecff', '#4aa8ff', '#1e5ad0'];
+    const anel = dourado ? ['#fff0a8', '#f0bc44', '#c08a2c'] : ['#b8e8ff', '#4a9ce8', '#2f68b8'];
     g.clearRect(0, 0, N, N);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const dx = x - c, dy = y - c, d = Math.sqrt(dx * dx + dy * dy);
       let ang = Math.atan2(dx, -dy) / (Math.PI * 2); if (ang < 0) ang += 1;
       const luz = (-dx - dy) / (c * 1.4); // claro em cima à esquerda
-      let cor = null;
-      if (d > 14.6) continue;
-      else if (d > 13.6) cor = '#120a05';
-      else if (d > 11.8) cor = luz > 0.35 ? '#f6d880' : luz < -0.35 ? '#7a5210' : '#c8901a';
-      else if (d > 11) cor = '#120a05';
-      else if (d > 8) cor = ang <= frac && frac > 0 ? (d > 10.2 ? anel[0] : d > 9 ? anel[1] : anel[2]) : (d > 10.2 ? '#141c38' : '#0a1028');
-      else if (d > 7.2) cor = '#120a05';
-      else if (d > 6.3) cor = luz > 0.2 ? '#f6d880' : '#a87010';
-      else cor = luz > 0.45 ? '#8ac8ff' : luz > 0 ? '#3a88e8' : luz > -0.45 ? '#2258c0' : '#163a8a';
+      let cor;
+      if (d > 11.8) continue;
+      else if (d > 10.7) cor = '#2a1622';
+      else if (d > 9.4) cor = luz > 0.3 ? '#eab274' : luz < -0.3 ? '#7c4634' : '#c98350';
+      else if (d > 8.6) cor = '#2a1622';
+      else if (d > 6.6) cor = ang <= frac && frac > 0 ? (d > 8 ? anel[0] : d > 7.2 ? anel[1] : anel[2]) : '#4a3040';
+      else cor = luz > 0.35 ? '#6a3e3a' : '#54322f';
       g.fillStyle = cor; g.fillRect(x, y, 1, 1);
     }
   }
-
   // barra de XP no HUD
   X.hud = function () {
     const est = VA.estado;
@@ -112,6 +116,7 @@
 
   function subirNivel(cena, nivel) {
     VA.sfx('nivel');
+    const mais = X.vida(VA.estado); if (mais > 0 && VA.combate && VA.combate.flutuarNoJogador) { VA.ui.atualizarHud(VA.estado, VA.cena && VA.cena.def.nome); setTimeout(() => VA.combate.flutuarNoJogador('+' + mais + ' de vida', '#7dff8a'), 500); }
     if (VA.combate && VA.combate.log) VA.combate.log(`Subiu para o nível ${nivel}!`);
     const el = document.getElementById('xp');
     if (el) { el.classList.remove('subiu'); void el.offsetWidth; el.classList.add('subiu'); }

@@ -100,6 +100,10 @@
     cinzas: ({ chiado }) => chiado({ f: 3000, f2: 350, d: 1.5, v: 0.35, a: 0.05, tipo: 'bandpass' }),
     sombrio: ({ nota, chiado }) => { [98, 104, 147].forEach((f) => nota({ f, f2: f * 0.94, d: 1.5, v: 0.16, a: 0.25, tipo: ser, corte: 600 })); chiado({ f: 400, f2: 1100, d: 1.2, v: 0.14, a: 0.4, tipo: 'bandpass', q: 3 }); },
     brilho: ({ arpejo }) => arpejo([784, 988, 1175, 1568, 1976], { passo: 0.07, d: 0.5, v: 0.13, tipo: sen }),
+    // Capítulos 3 e 4: sino afinado (f = nota), água correndo e vento de tempestade
+    sino: ({ nota }, o) => { const f = (o && o.f) || 520; nota({ f, d: 1.3, v: 0.26, tipo: sen }); nota({ f: f * 2.01, d: 0.8, v: 0.1, tipo: sen }); nota({ f: f * 2.98, d: 0.4, v: 0.07, tipo: sen }); nota({ f: f * 5.4, d: 0.12, v: 0.04, tipo: tri }); },
+    agua: ({ chiado, nota }) => { chiado({ f: 500, f2: 1600, d: 0.7, v: 0.3, tipo: 'bandpass' }); chiado({ f: 1800, f2: 500, d: 0.9, v: 0.2, tipo: 'bandpass', t: 0.35 }); nota({ f: 300, f2: 620, d: 0.12, v: 0.1, tipo: sen, t: 0.1 }); },
+    vento: ({ chiado }) => { chiado({ f: 300, f2: 900, d: 1.2, v: 0.32, tipo: 'bandpass' }); chiado({ f: 900, f2: 260, d: 1.6, v: 0.28, tipo: 'bandpass', t: 0.9 }); },
     gelo: ({ arpejo }) => arpejo([2093, 1760, 1480, 1245], { passo: 0.08, d: 0.45, v: 0.11, tipo: sen }),
     coracao: ({ nota }) => [0, 0.2, 0.95, 1.15].forEach((t, i) => nota({ f: i % 2 ? 58 : 72, f2: 36, d: 0.17, v: 0.75, tipo: sen, t })),
     apagar: ({ chiado, nota }) => { chiado({ f: 1800, f2: 300, d: 0.6, v: 0.32, a: 0.03, tipo: 'bandpass' }); nota({ f: 392, f2: 130, d: 0.7, v: 0.16, tipo: sen }); },
@@ -151,6 +155,14 @@
     bau: ({ nota, chiado }) => { nota({ f: 160, meio: 260, f2: 200, d: 0.26, v: 0.14, a: 0.03, tipo: ser, corte: 1000, vib: 22, vibF: 0.08 }); chiado({ f: 900, d: 0.05, v: 0.35 }); },
     bau_fecha: ({ nota, chiado }) => { nota({ f: 140, f2: 58, d: 0.13, v: 0.6, tipo: tri }); chiado({ f: 900, d: 0.05, v: 0.35 }); },
     pino: ({ nota }) => { nota({ f: 1250, d: 0.03, v: 0.24 }); nota({ f: 1700, d: 0.09, v: 0.2, t: 0.03, tipo: tri }); },
+    alaude: ({ nota }) => { const e = [262, 294, 330, 392, 440, 523][(Math.random() * 6) | 0]; nota({ f: e, d: 0.5, v: 0.3, a: 0.005, tipo: 'triangle' }); nota({ f: e * 2, d: 0.22, v: 0.08, tipo: 'triangle' }); },
+    trovao: ({ nota, chiado }) => { chiado({ f: 3800, f2: 300, d: 0.22, v: 0.6 }); chiado({ f: 260, f2: 60, d: 2.1, v: 0.75, a: 0.05, t: 0.08 }); nota({ f: 62, f2: 34, d: 1.6, v: 0.4, t: 0.1, a: 0.05 }); },
+    onda: ({ chiado }) => { chiado({ f: 500, f2: 1700, d: 0.5, v: 0.32, a: 0.25, tipo: 'bandpass', q: 0.8 }); chiado({ f: 2400, f2: 700, d: 0.8, v: 0.22, a: 0.1, t: 0.4, tipo: 'bandpass', q: 0.7 }); },
+    ranger: ({ nota }) => { nota({ f: 150, f2: 118, d: 0.4, v: 0.13, a: 0.08, tipo: 'sawtooth', corte: 700 }); nota({ f: 122, f2: 160, d: 0.3, v: 0.1, a: 0.06, t: 0.36, tipo: 'sawtooth', corte: 600 }); },
+    chuva: ({ chiado }) => chiado({ f: 5200, f2: 4200, d: 1.7, v: 0.13, a: 0.5 }),
+    baque: ({ nota, chiado }) => { nota({ f: 120, f2: 44, d: 0.3, v: 0.7 }); chiado({ f: 900, f2: 200, d: 0.28, v: 0.5 }); chiado({ f: 2600, d: 0.08, v: 0.3 }); },
+    vento: ({ chiado }) => chiado({ f: 420, f2: 900, d: 1.8, v: 0.2, a: 0.8, tipo: 'bandpass', q: 2.4 }),
+    sinoNavio: ({ nota }) => { [880, 1320, 2217].forEach((f, i) => nota({ f, d: 1.2 - i * 0.3, v: 0.22 / (i + 1), a: 0.003 })); },
     gazua: ({ nota, chiado }) => { nota({ f: 240, f2: 140, d: 0.11, v: 0.28 }); chiado({ f: 3200, d: 0.04, v: 0.3 }); },
     cadeado: ({ chiado, arpejo }) => { chiado({ f: 2600, d: 0.04, v: 0.45 }); arpejo([659, 880, 1109], { passo: 0.07, d: 0.25, v: 0.22, tipo: tri, t: 0.07 }); },
   };
@@ -201,6 +213,7 @@
       let saida = ctx.entrada;
       if (o.vol !== undefined) { saida = ctx.createGain(); saida.gain.value = o.vol; saida.connect(ctx.entrada); }
       SONS[nome](kit(ctx, saida), o);
+      if (nome === 'sino' && VA.som && VA.som.abaixar) VA.som.abaixar(2600); // dá para ouvir a nota
       sfx.tocados = (sfx.tocados || 0) + 1;
     } catch (e) { console.warn('[VANAE] som', nome, e); } // som nunca pode travar o jogo
   });
@@ -218,7 +231,7 @@
   sfx.perto = (cena, x, y, alcance) => (cena && cena.player ? Math.max(0, 1 - Math.hypot(cena.player.x - x, cena.player.y - y) / (alcance || 160)) : 0);
 
   // ---------- diálogos: voz de cada personagem e sons que o narrador descreve ----------
-  const VOZ = { anao: 135, barbaro: 115, templario: 165, paladina: 300, pirata: 185, youssef: 105, laysa: 275, guarda: 125 };
+  const VOZ = { anao: 135, barbaro: 115, templario: 165, paladina: 300, pirata: 185, youssef: 105, laysa: 275, guarda: 125, bento: 120, lia: 290, vera: 235, imperial: 128, ivo: 190, olga: 240, mila: 360, eloi: 130, encapuzado: 88, pai: 96, maria: 280 };
   sfx.voz = (f) => {
     if (!f.n) return 0; // narrador: batidinha neutra
     if (/dama/i.test(f.n)) return 82;

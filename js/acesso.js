@@ -1,6 +1,7 @@
 // VANAE — login com Discord. Só abre o menu para quem está na lista do banco (tabela vanae_acesso).
 // O main.js espera VA.acesso.entrar() terminar antes de ligar o menu.
 // Para testar no PC sem login: http://localhost:8137/?semlogin (só funciona em localhost).
+// Com ?semlogin=fekkho aparecem também o modo deus e o cenário de teste.
 (function () {
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
@@ -62,6 +63,7 @@
     b.querySelector('span').textContent = rotulo;
     b.disabled = !acao;
     b.onclick = acao;
+    if (acao) VA.carregando.fim();
   }
 
   // entrou no Discord, mas não está na lista: aviso em tela cheia
@@ -71,6 +73,7 @@
     $('sem-acesso-conferir').onclick = conferirDeNovo;
     $('sem-acesso-trocar').onclick = sair;
     $('sem-acesso').classList.remove('oculto');
+    VA.carregando.fim();
     $('sem-acesso').querySelector('.sem-acesso-folha').focus();
   }
 
@@ -95,6 +98,7 @@
   function liberar(usuario) {
     $('menu-login').classList.add('oculto');
     $('menu-nav').classList.remove('oculto');
+    if (VA.testes) VA.testes.montarDeus(); // o modo deus depende de quem entrou
     if (!usuario) return;
     $('conta-nome').textContent = '@' + usuario;
     $('conta').classList.remove('oculto');
@@ -104,7 +108,7 @@
   // só termina quando a pessoa tem acesso
   function entrar() {
     const q = new URLSearchParams(location.search);
-    if (q.has('semlogin') && ['localhost', '127.0.0.1'].includes(location.hostname)) { liberar(''); return Promise.resolve(); }
+    if (q.has('semlogin') && ['localhost', '127.0.0.1'].includes(location.hostname)) { VA.acesso.usuario = q.get('semlogin'); liberar(''); return Promise.resolve(); }
     const CONVITE = 'O VANAE está em teste fechado. Entre com o Discord para jogar.';
     if (!location.protocol.startsWith('http')) {
       mostrar('O login só funciona no site do jogo, não no arquivo aberto direto do computador.', 'Indisponível', null);
@@ -120,7 +124,7 @@
         mostrar('Conferindo seu acesso…', 'Aguarde', null);
         try {
           const r = await comLimite(conferir());
-          if (r && r.liberado === true) { liberar(r.usuario); pronto(); }
+          if (r && r.liberado === true) { VA.acesso.usuario = r.usuario; liberar(r.usuario); pronto(); }
           else if (r) negar(r.usuario, tentar);
           else if (voltou) { history.replaceState(null, '', location.pathname); mostrar('O Discord não concluiu o login. Tente de novo.', 'Entrar com Discord', login); }
           else mostrar(CONVITE, 'Entrar com Discord', login);

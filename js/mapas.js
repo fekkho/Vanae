@@ -10,7 +10,7 @@
   // ================= TRYBURG (cidade) =================
   VA.mapas.tryburg = function (est) {
     const fl = est.flags;
-    const W = 56, H = 44;
+    const W = 56, H = 70; // da linha 44 para baixo ficam as casas; o comércio fica em volta da guilda e da praça
     const r = VA.rng(42);
     const m = grade(W, H, T.GRAMA);
 
@@ -40,6 +40,9 @@
       const canto = (x < 21 || x > 34) && (y < 18 || y > 29);
       if (!canto) m[y][x] = T.PEDRA;
     }
+    // a rua desce da praça, cruza a rua das casas e abre no largo do poço; em cima, a calçada das lojas
+    const rua = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[y][x] = t; };
+    rua(27, 32, 28, 50, T.PEDRA); rua(3, 51, 44, 53, T.PEDRA); rua(20, 54, 35, 58, T.PEDRA); rua(27, 59, 28, 64, T.PEDRA); rua(5, 65, 42, 66, T.TERRA); rua(6, 16, 46, 17, T.PEDRA);
     function caminho(x1, y1, x2, y2) {
       let x = x1, y = y1;
       const marcar = () => {
@@ -59,17 +62,24 @@
     add({ tex: 'guilda', x: 448, y: 258, solido: [88, 44], r: 72,
       luzes: [[32, 81, 44], [74, 81, 44], [21, 46, 28], [42, 46, 28], [63, 46, 28], [84, 46, 28]] });
 
-    const casas = [[144, 240], [144, 560], [656, 240], [656, 560], [368, 664], [560, 664]];
-    casas.forEach(([x, y], i) => {
+    const casas = [[144, 560, 1], [368, 664, 4], [560, 664, 5]];
+    casas.forEach(([x, y, i]) => {
       add({ tex: 'casa' + i, x, y, solido: [56, 26], r: 46, luzes: [[15, 40, 26], [51, 40, 26]], acao: 'casa', raio: 16 });
       caminho(Math.floor(x / 16), Math.floor(y / 16), 27, 24);
     });
 
+    [['emporio', 174, 262], ['padaria', 304, 262], ['boticario', 688, 262], ['ferraria', 648, 540]].forEach(([id, x, y]) =>
+      add({ tex: 'loja_' + id, x, y, solido: [92, 26], r: 60, grande: 57, luzes: [[37, 92, 40], [84, 91, 24], [99, 87, 34]], acao: 'loja_' + id, ay: y + 4, raio: 26, rotulo: 'Comprar' }));
+    [[120, 1040, 1], [248, 1040, 3], [376, 1040, 5], [520, 1040, 1], [648, 1040, 3], [104, 818, 0], [236, 818, 2], [560, 818, 4], [692, 818, 2]].forEach(([x, y, i]) =>
+      add({ tex: 'casa' + i, x, y, solido: [56, 26], r: 46, luzes: [[15, 40, 26], [51, 40, 26]], acao: 'casa', raio: 16 }));
+    add({ tex: 'v_banca2', x: 548, y: 454, solido: [50, 12], r: 30, acao: 'banca_flores', raio: 24 }); if (!fl.tremor) add({ tex: 'v_banca3', x: 548, y: 338, solido: [50, 12], r: 30, acao: 'banca_queijo', raio: 24 }); // o mastro ocupa este lugar
+    add({ tex: 'poco', x: 448, y: 900, solido: [24, 8], r: 26, acao: 'poco_rw', raio: 22 }); add({ tex: 'placa', x: 240, y: 306, solido: [6, 4], r: 12, acao: 'placa_comercio', raio: 14 });
+    [[170, 816], [302, 816], [486, 806], [626, 816], [330, 940], [566, 940], [414, 1010], [482, 1010]].forEach(([x, y]) => add({ tex: 'poste', x, y, solido: [4, 4], r: 12, luzes: [[6, 6, 64]] }));
     add({ tex: 'fonte', x: 448, y: 420, solido: [40, 14], r: 34, acao: 'fonte', ay: 412, raio: 26 });
-    [[328, 284], [538, 290], [328, 500], [568, 500], [40, 372], [728, 372]].forEach(([x, y]) =>
+    [[239, 266], [369, 290], [538, 290], [622, 292], [328, 500], [568, 500], [40, 372], [728, 372]].forEach(([x, y]) =>
       add({ tex: 'poste', x, y, solido: [4, 4], r: 12, luzes: [[6, 6, 64]] }));
     add({ tex: 'placa', x: 286, y: 356, solido: [6, 4], r: 12, acao: 'placa', raio: 14 });
-    [[186, 250, 'barril'], [198, 252, 'caixa'], [612, 570, 'barril'], [700, 250, 'caixa'], [710, 252, 'barril'], [410, 676, 'caixa']].forEach(([x, y, t]) =>
+    [[100, 270, 'barril'], [88, 274, 'caixa'], [586, 548, 'barril'], [410, 676, 'caixa']].forEach(([x, y, t]) =>
       add({ tex: t, x, y, solido: [12, 6], r: 10, acao: t, raio: 12 }));
     // Salão de Treinamento, ao lado da taverna (o espantalho saiu da praça e foi pra dentro)
     add({ tex: 'portao_treino', x: 572, y: 258, solidos: [[0, 45, 31, 32], [65, 45, 31, 32]], r: 56, luzes: [[22, 9, 44], [75, 9, 44]] });
@@ -90,7 +100,7 @@
     const addArvore = (x, y) => { if (arvoreOk(x, y)) add({ tex: 'arvore' + ((r() * 3) | 0), x: Math.round(x), y: Math.round(y), solido: [10, 6], r: 12 }); };
     for (let x = 8; x < W * 16; x += 20 + ((r() * 10) | 0)) { addArvore(x, 22 + ((r() * 10) | 0)); addArvore(x, H * 16 - 4 - ((r() * 8) | 0)); }
     for (let y = 40; y < H * 16; y += 20 + ((r() * 10) | 0)) { addArvore(10 + ((r() * 8) | 0), y); addArvore(W * 16 - 10 - ((r() * 8) | 0), y); }
-    for (let i = 0; i < 90; i++) addArvore(16 + r() * (W * 16 - 32), 30 + r() * (H * 16 - 40));
+    for (let i = 0; i < 150; i++) addArvore(16 + r() * (W * 16 - 32), 30 + r() * (H * 16 - 40));
 
     // NPCs
     const npcs = [];
@@ -99,9 +109,13 @@
     const nevoa = (fl.nevoa || fl.noiteNaTaverna) && !fl.sombras;
     if (!emCena && !nevoa) {
       npcs.push({ char: 'aldeao1', x: 380, y: 470, vagar: true, fala: 'aldeao' });
-      npcs.push({ char: 'aldeao4', x: 560, y: 440, vagar: true, fala: 'aldeao' });
+      npcs.push({ char: 'aldeao4', x: 520, y: 390, vagar: true, fala: 'aldeao' });
       npcs.push({ char: 'aldeao3', x: 200, y: 300, vagar: true, fala: 'aldeao' });
       npcs.push({ char: 'aldeao2', x: 640, y: 380, vagar: true, fala: 'aldeao' });
+      // lojistas na porta e gente na feira
+      [['padeira', 356, 272, 'padaria'], ['boticaria', 740, 272, 'boticario'], ['merceeiro', 226, 272, 'emporio'], ['armeira', 700, 550, 'ferraria']].forEach(([c, x, y, l]) => npcs.push({ id: 'lj_' + l, char: c, x, y, dir: 'down', fala: 'loja_' + l }));
+      npcs.push({ id: 'florista', char: 'florista', x: 510, y: 454, dir: 'down', fala: 'florista' }, { id: 'queijeiro', char: 'aldeao2', x: 510, y: 338, dir: 'down', fala: 'queijeiro' });
+      npcs.push({ char: 'crianca1', x: 400, y: 850, vagar: true, fala: 'feira_crianca' }, { char: 'crianca2', x: 500, y: 856, vagar: true, fala: 'feira_crianca' }, { char: 'dama', x: 400, y: 330, vagar: true, fala: 'feira_povo' });
     }
     if (nevoa) npcs.push({ id: 'guarda', char: 'guarda', x: 660, y: 352, dir: 'right', fala: 'guarda_ponte' });
     else npcs.push({ char: 'guarda', x: 300, y: 400, dir: 'right', fala: 'guarda' });
@@ -171,7 +185,8 @@
       }
     }
     // clareira do acampamento: grama baixa
-    const CX = 870, CY = 392;
+    const CX = 870, CY = 456; // longe da estrada, com espaço para uma barraca por herói
+    const clareira = (x, y) => ((x - CX) / 185) ** 2 + ((y - CY) / 165) ** 2 < 1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const d = Math.hypot(x * 16 + 8 - CX, y * 16 + 8 - CY);
       if (d < 70 && m[y][x] !== T.TERRA) m[y][x] = r() < 0.7 ? T.GRAMA : T.GRAMA2;
@@ -188,29 +203,28 @@
     add({ tex: 'carroca', x: 318, y: ry(318) - 26, solido: [40, 8], acao: 'carroca', raio: 22 }, 40);
     // clareira: fogueira, troncos, barracas e sacos de dormir
     add({ tex: noite ? 'fogueira' : 'fogueira_apagada', x: CX, y: CY + 6, solido: [16, 6], id: 'fogueira', acao: 'fogueira', raio: 22, luzes: noite ? [[12, 8, 120]] : [] }, 30);
-    add({ tex: 'tronco', x: CX - 34, y: CY + 4, plano: true }); add({ tex: 'tronco', x: CX + 34, y: CY + 4, plano: true });
-    add({ tex: 'tronco', x: CX, y: CY - 22, plano: true }); add({ tex: 'tronco', x: CX, y: CY + 32, plano: true });
+    // quatro troncos diferentes em volta do fogo
+    add({ tex: 'v_troncop', x: CX - 36, y: CY + 16, plano: true }); add({ tex: 'v_tronco3', x: CX + 40, y: CY + 8, plano: true });
+    add({ tex: 'v_tronco2', x: CX, y: CY - 24, plano: true }); add({ tex: 'v_tronco1', x: CX, y: CY + 38, plano: true });
+    // uma barraca para cada herói, cada uma da sua cor; a sua fica embaixo, de frente para o fogo
+    const COR = { templario: 0, anao: 1, paladina: 2, barbaro: 3, pirata: 4 };
+    const tendas = [[-60, -66], [60, -66], [-116, 6], [116, 6]].map(([a, b]) => ({ x: CX + a, y: CY + b }));
     if (acampou) {
-      add({ tex: 'barraca_verde', x: CX - 62, y: CY + 52, solido: [30, 8] }, 30);
-      add({ tex: 'barraca_creme', x: CX + 62, y: CY + 52, solido: [30, 8] }, 30);
-      // uma barraca para cada companheiro (quatro)
-      add({ tex: 'barraca_creme', x: CX - 44, y: CY - 58, solido: [30, 8] }, 30);
-      add({ tex: 'barraca_verde', x: CX + 44, y: CY - 58, solido: [30, 8] }, 30);
-      add({ tex: 'saco_vermelho', x: CX - 30, y: CY + 64, plano: true, acao: noite ? 'dormir_acampamento' : null, rotulo: 'Dormir', raio: 14 });
-      add({ tex: 'saco_azul', x: CX + 30, y: CY + 64, plano: true });
+      Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c, i) => add({ tex: 'c3_barraca' + COR[c], ...tendas[i], solido: [34, 10] }, 34));
+      add({ tex: 'c3_barraca' + COR[est.classe], x: CX, y: CY + 108, solido: [34, 10], acao: noite ? 'dormir_acampamento' : null, rotulo: 'Dormir', ay: CY + 106, raio: 28 }, 34);
     }
     // pedras e arbustos à beira da estrada
     for (let i = 0; i < 26; i++) {
       const x = 30 + r() * (W * 16 - 60), lado = r() < 0.5 ? -1 : 1;
       const y = ry(x) + lado * (30 + r() * 18);
-      if (Math.hypot(x - CX, y - CY) < 90) continue;
+      if (clareira(x, y)) continue;
       add({ tex: r() < 0.5 ? 'pedra' : 'arbusto', x: Math.round(x), y: Math.round(y), solido: [10, 4] }, 12);
     }
     // a mata: pinheiros (e algumas árvores) fora da estrada, do riacho e da clareira
     const livre = (x, y) => {
       if (x < 6 || y < 30 || x > W * 16 - 6 || y > H * 16 + 2) return false;
       if (Math.abs(y - ry(x)) < 44) return false;
-      if (Math.hypot(x - CX, y - CY) < 104) return false;
+      if (clareira(x, y)) return false;
       const ty = Math.min(H - 1, (y / 16) | 0), tx = (x / 16) | 0;
       if (Math.abs(tx - rio(ty) - 0.5) < 2) return false;
       return !ocupado.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 10);
@@ -227,7 +241,7 @@
     if (fl.c2 === 2) npcs.push({ id: 'cacador', char: 'aldeao1', x: 300, y: ry(300) - 6, dir: 'down', fala: 'cacador' });
     // no acampamento, o grupo em volta da fogueira
     if (fl.c2 >= 4 && fl.c2 <= 5) {
-      const lugares = [{ x: CX - 34, y: CY + 2, dir: 'right' }, { x: CX + 34, y: CY + 2, dir: 'left' }, { x: CX - 10, y: CY - 22, dir: 'down' }, { x: CX + 10, y: CY + 30, dir: 'up' }];
+      const lugares = [{ x: CX - 35, y: CY + 4, dir: 'right' }, { x: CX + 38, y: CY + 4, dir: 'left' }, { x: CX - 2, y: CY - 25, dir: 'down' }, { x: CX + 12, y: CY + 34, dir: 'up' }];
       Object.keys(VA.CLASSES).filter((c) => c !== est.classe).forEach((c, i) => {
         const l = lugares[i];
         if (l) npcs.push({ id: c, char: c, x: l.x, y: l.y, dir: l.dir, fala: 'heroi_' + c });
@@ -240,15 +254,15 @@
     ];
     if (fl.c2 === 2) gatilhos.push({ tipo: 'evento', id: 'cacador', x: 220, y: ry(260) - 60, w: 60, h: 120 });
     // (já existe com c2 = 2: depois do caçador o mapa não é recarregado)
-    if (fl.c2 === 2 || fl.c2 === 3) gatilhos.push({ tipo: 'evento', id: 'acampamento', x: CX - 70, y: CY - 110, w: 140, h: 200 });
+    if (fl.c2 === 2 || fl.c2 === 3) gatilhos.push({ tipo: 'evento', id: 'acampamento', x: CX - 70, y: 230, w: 140, h: 330 });
 
     return {
       nome: 'Estrada da Floresta', w: W, h: H, chao: m, objetos, npcs, gatilhos, alvos: [], escuro: 'externo',
-      acampamento: { x: CX, y: CY },
+      acampamento: { x: CX, y: CY, tendas },
       spawns: {
         oeste: { x: 22, y: ry(22), dir: 'right' },
         leste: { x: W * 16 - 26, y: ry(W * 16 - 26), dir: 'left' },
-        acampamento: { x: CX, y: CY + 50, dir: 'up' },
+        acampamento: { x: CX - 14, y: CY + 54, dir: 'up' },
       },
     };
   };
@@ -258,7 +272,7 @@
   // perto do rio, uma doca com barquinho e a trilha ao norte, que sobe para a Toca do Alfa.
   VA.mapas.riverwood = function (est) {
     const fl = est.flags;
-    const W = 56, H = 40;
+    const W = 56, H = 60; // da linha 40 para baixo ficam as casas; o comércio fica na chegada e em volta do poço
     const r = VA.rng(91);
     const m = grade(W, H, T.GRAMA);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -281,8 +295,11 @@
     // caminho até a doca e a doca
     for (let x = 33; x < rio(21); x++) { terra(x, 21); terra(x, 22); }
     for (let x = rio(21); x < rio(21) + 2; x++) { m[21][x] = T.DOCA; m[22][x] = T.DOCA; }
-    // caminho até a torre da Laysa
-    for (let y = 16; y <= 20; y++) terra(40, y), terra(39, y);
+    // rua das casas, com o largo no meio e um píer pequeno na ponta
+    const rua = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m[y][x] !== T.AGUA) m[y][x] = t; };
+    rua(25, 26, 26, 44, T.TERRA); rua(4, 45, rio(46) - 1, 47, T.TERRA); rua(19, 45, 33, 51, T.PEDRA); rua(25, 52, 26, 57, T.TERRA); rua(6, 57, 36, 58, T.TERRA);
+    for (let x = rio(46); x < rio(46) + 2; x++) { m[46][x] = T.DOCA; m[47][x] = T.DOCA; }
+    // caminho até a torre da Laysa    for (let y = 16; y <= 20; y++) terra(40, y), terra(39, y);
     for (let x = 33; x <= 40; x++) terra(x, 17);
 
     const objetos = [];
@@ -290,14 +307,21 @@
     const add = (o, raio) => { objetos.push(o); ocupado.push({ x: o.x, y: o.y, r: raio || 18 }); return o; };
     add({ tex: 'torre_laysa', x: 640, y: 250, solido: [36, 14], acao: 'torre_laysa', ay: 252, raio: 18 }, 52);
     add({ tex: 'poco', x: 408, y: 336, solido: [24, 8], acao: 'poco_rw', raio: 20 }, 24);
-    [[200, 240, 'casa0'], [200, 480, 'casa1'], [500, 232, 'casa2'], [330, 520, 'casa3'], [520, 520, 'casa4']].forEach(([x, y, t]) =>
+    [[200, 240, 'casa0'], [200, 480, 'casa1'], [330, 520, 'casa3'], [520, 520, 'casa4']].forEach(([x, y, t]) =>
       add({ tex: t, x, y, solido: [56, 26], acao: 'casa_rw', raio: 16, luzes: [[15, 40, 26], [51, 40, 26]] }, 46));
+    [['peixaria', 116, 314], ['armazem', 326, 252], ['cha', 506, 252]].forEach(([id, x, y]) =>
+      add({ tex: 'loja_' + id, x, y, solido: [92, 26], grande: 57, luzes: [[37, 92, 40], [84, 91, 24], [99, 87, 34]], acao: 'loja_' + id, ay: y + 4, raio: 26, rotulo: 'Comprar' }, 60));
+    [[130, 912, 1], [270, 912, 3], [540, 912, 5], [128, 722, 2], [268, 722, 0], [536, 722, 4]].forEach(([x, y, i]) =>
+      add({ tex: 'casa' + i, x, y, solido: [56, 26], acao: 'casa_rw', raio: 16, luzes: [[15, 40, 26], [51, 40, 26]] }, 46));
+    add({ tex: 'v_banca4', x: 340, y: 398, solido: [50, 12], acao: 'banca_peixe', raio: 24 }, 30); add({ tex: 'v_banca0', x: 476, y: 398, solido: [50, 12] }, 30);
+    [[196, 718], [338, 712], [466, 712], [306, 826], [540, 826]].forEach(([x, y]) => add({ tex: 'poste', x, y, solido: [4, 4], luzes: [[6, 6, 64]] }, 12));
+    add({ tex: 'placa', x: 264, y: 310, solido: [6, 4], acao: 'placa_comercio', raio: 14 }, 12);
     add({ tex: 'barco', x: 744, y: 404, plano: true, acao: 'barco_rw', ay: 380, raio: 22 });
-    add({ tex: 'placa_tryburg', x: 44, y: 296, solido: [4, 3], acao: 'placa_rw_oeste', raio: 16 });
+    add({ tex: 'placa_tryburg', x: 34, y: 296, solido: [4, 3], acao: 'placa_rw_oeste', raio: 16 });
     add({ tex: 'placa_toca', x: 448, y: 52, solido: [4, 3], acao: 'placa_rw_norte', raio: 16 });
-    [[300, 280, 'barril'], [312, 284, 'caixa'], [560, 300, 'barril'], [680, 330, 'caixa'], [250, 400, 'barril']].forEach(([x, y, t]) =>
+    [[254, 246, 'barril'], [262, 254, 'caixa'], [560, 300, 'barril'], [680, 330, 'caixa'], [250, 400, 'barril']].forEach(([x, y, t]) =>
       add({ tex: t, x, y, solido: [12, 6], acao: t, raio: 12 }, 12));
-    [[336, 300], [480, 300], [336, 404], [480, 404], [620, 300]].forEach(([x, y]) => add({ tex: 'poste', x, y, solido: [4, 4], luzes: [[6, 6, 64]] }, 12));
+    [[308, 296], [508, 296], [306, 408], [510, 408], [584, 268]].forEach(([x, y]) => add({ tex: 'poste', x, y, solido: [4, 4], luzes: [[6, 6, 64]] }, 12));
     // ervas-da-lua (missão da curandeira): somem quando colhidas
     const ERVAS = { erva1: [88, 584], erva2: [612, 612], erva3: [580, 64] };
     Object.entries(ERVAS).forEach(([id, [x, y]]) => {
@@ -310,11 +334,11 @@
       const t = m[ty][tx];
       if (t === T.PEDRA || t === T.AGUA || t === T.DOCA || t === T.TERRA) return false;
       if (Math.abs(tx - rio(ty) - 1.5) < 3.5) return false;
-      const longe = Math.hypot(x - 420, y - 340) > 250;
+      const longe = Math.hypot(x - 420, y - 340) > 250 && !(y > 640 && y < 930 && x > 40 && x < 680);
       if (!longe && r() > 0.06) return false;
       return !ocupado.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + 12);
     };
-    for (let i = 0; i < 700; i++) {
+    for (let i = 0; i < 1050; i++) {
       const x = Math.round(r() * W * 16), y = Math.round(24 + r() * (H * 16 - 20));
       if (!livre(x, y)) continue;
       add({ tex: r() < 0.55 ? 'pinheiro' + ((r() * 2) | 0) : 'arvore' + ((r() * 3) | 0), x, y, solido: [8, 5] }, 13);
@@ -328,6 +352,8 @@
     else if (fl.q_pipo === 1) npcs.push({ id: 'pipo', char: 'pipo', x: 176, y: 96, dir: 'down', fala: 'pipo' });
     npcs.push({ id: 'pescador', char: 'aldeao2', x: 692, y: 350, dir: 'right', fala: 'pescador' });
     npcs.push({ id: 'ferreiro', char: 'aldeao3', x: 548, y: 536, dir: 'down', fala: 'ferreiro_rw' });
+    [['armazeneiro', 378, 262, 'armazem'], ['chazeira', 558, 262, 'cha'], ['peixeiro', 168, 324, 'peixaria']].forEach(([c, x, y, l]) => npcs.push({ id: 'lj_' + l, char: c, x, y, dir: 'down', fala: 'loja_' + l }));
+    if ((fl.c2 || 0) >= 11) npcs.push({ char: 'nortenho2', x: 400, y: 372, vagar: true, fala: 'lenhador' }, { char: 'crianca3', x: 380, y: 750, vagar: true, fala: 'feira_crianca' }); // a vila volta para a rua depois da Toca
     // o grupo espalhado pela vila, cada um num lugar que combina com ele (sorteado entre dois)
     if (fl.c2 >= 5) {
       const LUGARES = {
@@ -448,6 +474,7 @@
   // ================= TAVERNA DO YOUSSEF (interior) =================
   // (o id do mapa continua 'guilda': no futuro da história, o lugar vira a Guilda Speratum)
   VA.mapas.guilda = function (est) {
+    const fl = est.flags || {};
     const W = 26, H = 16;
     const m = grade(W, H, T.MADEIRA);
     for (let x = 0; x < W; x++) { m[0][x] = T.PAREDE; m[1][x] = T.PAREDE; m[2][x] = T.PAREDE_BASE; m[H - 1][x] = T.VAZIO; }
@@ -460,7 +487,7 @@
       { tex: 'viga_salao', x: 208, y: 56, plano: true },
       { tex: 'franja_tapete', x: 168, y: 192, plano: true },
       { tex: 'mapa_parede', x: 33, y: 38, plano: true, acao: 'mapa_parede', rotulo: 'Ver mapa', ay: 46, raio: 16 },
-      { tex: 'estandarte_salao', x: 110, y: 38, plano: true },
+      { tex: 'estandarte_salao', x: 110, y: 38, plano: true }, // (a posição final dos quadros está em js/cenarios.js)
       { tex: 'arandela', x: 221, y: 32, plano: true, luzes: [[4, 1, 40]] },
       { tex: 'janela', x: 326, y: 36, plano: true, luzes: [[12, 12, 22]], acao: 'janela', ay: 46, raio: 14, janela: 'parede' },
       // janelas na parede da frente (a luz entra subindo pelo salão)
@@ -476,7 +503,7 @@
       { tex: 'quadro_jack', x: 132, y: 36, plano: true, acao: 'quadro_jack', ay: 46, raio: 14 },
       { tex: 'quadro_ragnar', x: 152, y: 36, plano: true, acao: 'quadro_ragnar', ay: 46, raio: 14 },
       { tex: 'quadro_maria', x: 172, y: 36, plano: true, acao: 'quadro_maria', ay: 46, raio: 14 },
-      { tex: 'quadro_grupo', x: 200, y: 38, plano: true, acao: 'quadro_grupo', ay: 46, raio: 16 },
+      { tex: fl.prologo ? 'c4_retrato' : 'quadro_grupo', x: 200, y: 38, plano: true, acao: 'quadro_grupo', ay: 46, raio: 16 },
       { tex: 'prateleira', x: 242, y: 48, plano: true },
       { tex: 'prateleira', x: 290, y: 48, plano: true },
       { tex: 'balcao', x: 264, y: 98, solido: [98, 18] },
@@ -497,10 +524,9 @@
     npcs.push({ id: 'youssef', char: 'youssef', x: 264, y: 77, dir: 'down', fala: 'youssef', raio: 34 });
     // o grupo: os heróis que você NÃO escolheu estão na taverna
     // depois da luta na ponte (antes de mostrar o medalhão), o grupo espera em volta do Youssef, no balcão
-    const fl = est.flags || {};
     // Capítulo 2: na manhã da partida, todos em volta do balcão; depois da conversa, já saíram
     const naRoda = (fl.sombras && !fl.cap1) || (fl.capitulo2 && !fl.c2);
-    const lugares = fl.capitulo2 && fl.c2 ? [] : naRoda ? [
+    const lugares = fl.capitulo2 && fl.c2 && !fl.prologo && fl.c4 !== 9 ? [] : naRoda || fl.c4 === 9 ? [
       { x: 202, y: 100, dir: 'right' }, { x: 240, y: 128, dir: 'up' },
       { x: 290, y: 128, dir: 'up' }, { x: 326, y: 104, dir: 'left' },
     ] : [
@@ -515,11 +541,11 @@
     if (!(fl.capitulo2 && !fl.c2)) {
       npcs.push({ char: 'aldeao2', x: 45, y: 214, dir: 'right', fala: 'patrono' });
       npcs.push({ char: 'aldeao4', x: 311, y: 196, dir: 'left', fala: 'patrono' });
-      npcs.push({ char: 'aldeao3', x: 276, y: 172, dir: 'down', fala: 'patrono' });
+      if (!fl.paiRevelado) npcs.push({ char: 'aldeao3', x: 276, y: 172, dir: 'down', fala: 'patrono' }); // o Pai: some no Capítulo 4
     }
 
     return {
-      nome: 'Taverna do Youssef', w: W, h: H, chao: m, objetos, npcs, escuro: 'interno',
+      nome: fl.prologo ? 'Guilda Speratum' : 'Taverna do Youssef', w: W, h: H, chao: m, objetos, npcs, escuro: 'interno',
       gatilhos: [
         { tipo: 'saida', x: 156, y: 246, w: 40, h: 12, alvo: ['tryburg', 'guilda_porta'] },
         { tipo: 'porta', x: 364, y: 48, w: 24, h: 16, alvo: ['quartos', 'escada'] },
@@ -570,8 +596,8 @@
     // tochas de pé (iluminam o pátio à noite), armas, barris e caixas
     [[24, 96], [192, 96], [256, 96], [424, 96], [192, 252], [256, 252]].forEach(([x, y]) =>
       objetos.push({ tex: 'tocha_pe', x, y, solido: [4, 3], luzes: [[4, 2, 54]] }));
-    objetos.push({ tex: 'suporte_armas', x: 64, y: 76, solido: [28, 5], acao: 'suporte_armas' });
-    objetos.push({ tex: 'suporte_armas', x: 384, y: 76, solido: [28, 5], acao: 'suporte_armas' });
+    objetos.push({ tex: 'suporte_armas', x: 112, y: 286, solido: [28, 5], acao: 'suporte_armas' });
+    objetos.push({ tex: 'suporte_armas', x: 336, y: 286, solido: [28, 5], acao: 'suporte_armas' });
     objetos.push({ tex: 'barril', x: 420, y: 290, solido: [12, 6] });
     objetos.push({ tex: 'barril', x: 404, y: 296, solido: [12, 6] });
     objetos.push({ tex: 'caixa', x: 28, y: 292, solido: [14, 8] });

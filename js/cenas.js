@@ -1,8 +1,12 @@
 // VANAE — cenas do Phaser: Boot (gera as texturas) e Mundo (exploração).
 (function () {
   const VA = window.VA;
+  const MARGEM = 96; // sobra em volta do mapa: a mesma de VA.pintor.MARGEM (6 blocos)
   const OPOSTO = { down: 'up', up: 'down', left: 'right', right: 'left' };
   const VETOR = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+
+  // arbustos e plantas baixas: heróis, inimigos e moradores passam por eles
+  VA.ATRAVESSA = /moita|arbusto|juncos|_cog|cogumelo/;
 
   // escuridão do céu conforme a hora (minutos desde 00:00)
   VA.escuridao = function (min) {
@@ -61,6 +65,14 @@
       const ts = map.addTilesetImage('tiles', 'tiles', 16, 16, 0, 0);
       this.layer = map.createLayer(0, ts, 0, 0).setDepth(-10);
       this.layer.setCollision(VA.TILES_SOLIDOS);
+      // Capítulos 3 e 4: chão pintado (js/pintor.js); os blocos ficam invisíveis, só para a colisão
+      if (def.pintura) {
+        const k = 'chao_' + def.pintura.id;
+        if (!this.textures.exists(k)) this.textures.addCanvas(k, def.pintura.tela());
+        const mg = -VA.pintor.MARGEM * 16; // o chão pintado sobra em volta do mapa
+        this.add.image(mg, mg, k).setOrigin(0, 0).setDepth(-9.6);
+        this.layer.setVisible(false);
+      }
       this.physics.world.setBounds(0, 0, this.W, this.H);
 
       this.solidos = [];
@@ -81,7 +93,7 @@
       this.npcs = [];
       def.npcs.forEach((n) => this.criarNpc(n));
       this.troy = null;
-      if (est.flags && est.flags.troy && !def.semTroy) this.criarTroy(sp.x - 14, sp.y + 4);
+      if (est.flags && est.flags.troy && !def.semTroy) { this.criarTroy(sp.x - 14, sp.y + 4); if (VA.postoTroy) VA.postoTroy(this); }
       this.player.atacando = false;
       VA.combate.iniciar(this);
       if (VA.xp) VA.xp.iniciar(this);
@@ -99,7 +111,7 @@
       cam.fadeIn(350, 0, 0, 0);
 
       // noite: camada escura com "furos" de luz (postes, janelas, lareira)
-      this.noite = this.add.renderTexture(0, 0, this.W, this.H).setOrigin(0, 0).setDepth(900000);
+      this.noite = this.add.renderTexture(-MARGEM, -MARGEM, this.W + MARGEM * 2, this.H + MARGEM * 2).setOrigin(0, 0).setDepth(900000);
       this.luzImg = this.make.image({ key: 'luz', add: false });
       this.ultimoEscuro = -1;
       this.desenharNoite(true);
@@ -133,11 +145,16 @@
       this.estaminaMostrada = est.estamina;
       VA.ui.estamina(est.estamina, 100, false);
 
+      if (VA.vivo) seguro('vivo', () => VA.vivo(this));
+      if (def.clima && VA.clima34) seguro('clima', () => VA.clima34(this));
+      if (VA.atmosfera) seguro('atmosfera', () => VA.atmosfera.iniciar(this));
       VA.ui.hudVisivel(true);
       VA.ui.atualizarHud(est, def.nome);
       if (VA.grupo) seguro('grupo', () => VA.grupo.iniciar(this));
-      VA.historia.aoEntrar(this);
+      if (def.teste) VA.cenarioTeste.iniciar(this); else VA.historia.aoEntrar(this);
       VA.salvar();
+      (VA.visitados = VA.visitados || new Set()).add(this.mapaId);
+      if (VA.carregando.aberta()) VA.carregando.passo().then(VA.carregando.fim);
     }
 
     ajustarZoom() {
@@ -157,7 +174,7 @@
 
     criarObjeto(o) {
       const img = this.add.image(o.x, o.y, o.tex).setOrigin(0.5, 1);
-      img.setDepth(o.plano ? 1 : o.y);
+      img.setDepth(o.prof || (o.plano ? 1 : o.y));
       // marcador que pula no lugar (ex.: seta da saída): fica por cima de tudo, até da escuridão
       if (o.flutuar) {
         img.setDepth(900003);
@@ -170,7 +187,7 @@
         this.physics.add.existing(z, true);
         this.solidos.push(z);
       };
-      if (o.solido) { const [sw, sh] = o.solido; solido(o.x, o.y - 2 - sh / 2, sw, sh); }
+      if (o.solido && !VA.ATRAVESSA.test(o.tex)) { const [sw, sh] = o.solido; solido(o.x, o.y - 2 - sh / 2, sw, sh); }
       // vários blocos sólidos, relativos ao canto de cima-esquerda (ex.: corrimãos da escada)
       (o.solidos || []).forEach(([dx, dy, sw, sh]) => solido(tlx + dx + sw / 2, tly + dy + sh / 2, sw, sh));
       (o.luzes || []).forEach(([dx, dy, r]) => this.luzes.push({ x: tlx + dx, y: tly + dy, r }));
@@ -182,6 +199,7 @@
         });
       }
       if (o.id) this.objs[o.id] = img;
+      if (o.brilho) { const br = this.add.particles(o.x, o.y - 14, 'particula', { lifespan: 900, frequency: 260, speedY: { min: -18, max: -6 }, speedX: { min: -9, max: 9 }, scale: { start: 0.9, end: 0 }, tint: [0xffffff, 0xffe08a, 0x9ae4ff], emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(-12, -6, 24, 14) } }).setDepth(o.y + 1); img.once('destroy', () => br.destroy()); }
       if (o.porta) this.portas.push({ img, nome: o.porta, f: 0 });
       // janela: troca o céu conforme a hora e projeta um feixe de luz no chão
       if (o.janela) {
@@ -259,6 +277,7 @@
         s.setCollideWorldBounds(true);
       }
       s.colPlayer = this.physics.add.collider(this.player, s);
+      if (VA.moradores.tem(n)) VA.moradores.preparar(this, s);
       this.npcs.push(s);
       return s;
     }
@@ -270,6 +289,12 @@
 
     parar(s) {
       s.setVelocity(0, 0);
+      this.quieto(s);
+    }
+    // pose de parado; quem tem respiração desenhada (o Tokinho) respira e pisca
+    quieto(s) {
+      const anim = s.charKey + '_quieto_' + s.dir;
+      if (this.anims.exists(anim)) { s.anims.timeScale = 1; s.anims.play(anim, true); return; }
       s.anims.stop();
       s.setFrame(VA.DIRS[s.dir] * VA.QUADROS);
     }
@@ -298,11 +323,13 @@
       this.travado = true;
       this.parar(this.player);
       VA.estado.mapa = mapa;
-      const dentro = ['guilda', 'quartos'];
+      const dentro = ['guilda', 'quartos', 'templo', 'observatorio', 'castelo', 'farol'];
       VA.sfx(dentro.includes(mapa) && dentro.includes(this.mapaId) ? 'escada' : dentro.includes(mapa) || dentro.includes(this.mapaId) ? 'porta' : 'passagem');
       const cam = this.cameras.main;
       // fade(..., true) força o escurecer mesmo se o clarear da entrada ainda estiver rodando
-      cam.once('camerafadeoutcomplete', () => this.scene.restart({ mapa, spawn }));
+      // na primeira visita o lugar ainda precisa ser pintado (até 1 segundo): mostra a fogueira
+      const ir = () => this.scene.restart({ mapa, spawn });
+      cam.once('camerafadeoutcomplete', () => { if (VA.visitados.has(mapa)) ir(); else VA.carregando.mostrar(dentro.includes(mapa) ? 'Abrindo a porta…' : 'Pé na estrada…').then(ir); });
       cam.fade(300, 0, 0, 0, true);
     }
 
@@ -325,20 +352,22 @@
       rt.fill(cor, alpha);
       for (const l of this.luzes) {
         this.luzImg.setScale(l.r / 48);
-        rt.erase(this.luzImg, l.x, l.y);
+        rt.erase(this.luzImg, l.x + MARGEM, l.y + MARGEM);
       }
     }
 
     // o que está na frente do jogador e pode receber o F (NPC ou objeto)
     alvoInteracao() {
+      if (this.luta34) return null; // no meio de uma luta dos Capítulos 3 e 4
       const p = this.player;
       const v = VETOR[p.dir];
       const fx = p.x + v[0] * 12, fy = p.y - 4 + v[1] * 12;
       let melhor = null, md = 1e9;
       for (const n of this.npcs) {
         if (!n.dados.fala || !n.active) continue;
-        const d = Math.hypot(n.x - fx, n.y - 4 - fy);
-        if (d < (n.dados.raio || 14) && d < md) { md = d; melhor = { npc: n }; }
+        // companheiro que segue o herói dá a vez a portas, objetos e outras pessoas ao alcance
+        const d = Math.hypot(n.x - fx, n.y - 4 - fy) + (n.grupo && n.modo === 'seguir' ? 1000 : 0);
+        if (d % 1000 < (n.dados.raio || 14) && d < md) { md = d; melhor = { npc: n }; }
       }
       for (const it of this.interativos) {
         const d = Math.hypot(it.x - fx, it.y - fy);
@@ -449,7 +478,7 @@
       if (this.cama) { t.img.setVisible(false); return; }
       t.img.setVisible(true);
       const atras = { up: [0, 14], down: [0, -10], left: [17, 0], right: [-17, 0] }[p.dir] || [0, 12];
-      const ax = p.x + atras[0], ay = p.y + atras[1];
+      const ax = t.fixo34 ? t.fixo34.x : p.x + atras[0], ay = t.fixo34 ? t.fixo34.y : p.y + atras[1]; // fixo34: farejando (Capítulo 4)
       const dx = ax - t.x, dy = ay - t.y, d = Math.hypot(dx, dy);
       if (d > 4) {
         const vel = Math.min(260, 40 + d * 4) * dt / 1000;
@@ -464,7 +493,7 @@
         }
       } else {
         t.anda = 0;
-        if (!this.quadroTroy(t, 'parado', 0) && !this.quadroTroy(t, 'andar', 0)) t.img.setTexture('troy_0');
+        if (!this.quadroTroy(t, 'parado', VA.bichos.novo('troy') ? Math.floor(this.time.now / 260) % 2 : 0) && !this.quadroTroy(t, 'andar', 0)) t.img.setTexture('troy_0');
       }
       // muito longe (ex.: depois de um teleporte): aparece do lado
       if (d > 140) { t.x = ax; t.y = ay; }
@@ -522,6 +551,7 @@
     atualizarNpcs(t, livre) {
       for (const n of this.npcs) {
         n.setDepth(n.y);
+        if (VA.moradores.tem(n.dados) && !n.andando) { VA.moradores.atualizar(this, n, t, this.game.loop.delta, livre); continue; }
         if (!n.dados.vagar || n.andando) continue;
         if (!livre) { n.vx = 0; n.vy = 0; this.parar(n); continue; }
         if (t > n.proximaDecisao) {
@@ -575,9 +605,11 @@
       if (this.troy) seguro('troy', () => this.atualizarTroy(dt));
       if (this.portas.length) seguro('portas', () => this.atualizarPortas(dt));
       if (VA.grupo) seguro('grupo', () => VA.grupo.atualizar(this, dt, livre));
-      if (VA.historia.atualizar) seguro('historia', () => VA.historia.atualizar(this, dt, livre));
+      if (this.def.teste) seguro('teste', () => VA.cenarioTeste.atualizar(this, dt));
+      else if (VA.historia.atualizar) seguro('historia', () => VA.historia.atualizar(this, dt, livre));
       seguro('combate', () => VA.combate.atualizar(this, dt));
       if (VA.xp) seguro('xp', () => VA.xp.atualizar(this, dt));
+      if (VA.atmosfera) seguro('atmosfera', () => VA.atmosfera.atualizar(this, dt));
       seguro('dica', () => this.atualizarDica(livre));
 
       const pediuAgachar = this.pedidoAgachar;

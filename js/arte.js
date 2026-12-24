@@ -95,16 +95,21 @@
     V: ['10001', '10001', '10001', '01010', '01010', '00100'], Y: ['10001', '10001', '01010', '00100', '00100', '00100'],
     W: ['10001', '10001', '10001', '10101', '11011', '10001'], K: ['1001', '1010', '1100', '1010', '1001', '1001'],
     '>': ['100', '010', '001', '001', '010', '100'], '<': ['001', '010', '100', '100', '010', '001'],
+    J: ['0011', '0001', '0001', '0001', '1001', '0110'], Q: ['0110', '1001', '1001', '1001', '0110', '0011'], X: ['1001', '1001', '0110', '0110', '1001', '1001'],
+    Z: ['1111', '0001', '0010', '0100', '1000', '1111'],
     ' ': ['00', '00', '00', '00', '00', '00'],
   };
   // escreve centrado em cx, com o topo em y
   function textoPixel(g, txt, cx, y, cor) {
-    const gl = [...txt.toUpperCase()].map((ch) => LETRAS[ch] || LETRAS[' ']);
+    const gl = [...txt.toUpperCase()].map((ch) => { const [base, sinal] = ch.normalize('NFD'), l = LETRAS[base] || LETRAS[' ']; return Object.assign([...l], { sinal }); });
     const larg = gl.reduce((s, l) => s + l[0].length + 1, -1);
     let x = Math.round(cx - larg / 2);
     g.fillStyle = cor;
     for (const l of gl) {
       l.forEach((linha, dy) => { for (let dx = 0; dx < linha.length; dx++) if (linha[dx] === '1') g.fillRect(x + dx, y + dy, 1, 1); });
+      const m = l[0].length >> 1; // acento agudo e til, um pixel acima da letra
+      if (l.sinal === '\u0301') g.fillRect(x + m, y - 2, 2, 1);
+      if (l.sinal === '\u0303') [[0, 2], [1, 3], [2, 2], [3, 3]].forEach(([dx, dy]) => g.fillRect(x + dx, y - dy, 1, 1));
       x += l[0].length + 1;
     }
   }
@@ -576,554 +581,25 @@
     };
     VA.CORES_CASAS.forEach((cor, i) => { objetos['casa' + i] = casa(cor); });
     if (VA.moveis) Object.assign(objetos, VA.moveis()); // js/moveis.js
-    Object.assign(objetos, desenharTroy()); // o Troy novo substitui o antigo (troy_0/troy_1)
     const chars = {};
     for (const k in VA.PERSONAGENS) chars[k] = VA.folhasExternas[k] || gerarPersonagem(VA.PERSONAGENS[k]);
     VA.arte = { tiles: gerarTileset(), objetos, chars, luz: luz(), particula: particula() };
     return VA.arte;
   };
 
-  // ---------- sprites do PixelLab (js/sprites.js, gerado por gerar-sprites.ps1) ----------
-  // Cada personagem externo vira uma folha no MESMO formato dos gerados por código:
-  // 4 linhas (baixo, esquerda, direita, cima) × quadros (0 parado, 1 passo, 2 passo, 3 ataque, 4 pulo).
-  // altura desejada no mundo, em pixels (os gerados por código têm ~21). A arte é reduzida
-  // por um fator INTEIRO (2×, 3×...) o mais perto disso, para continuar nítida no grid do jogo.
+  // ---------- medidas dos personagens (as folhas vêm de js/bonecos.js) ----------
   VA.ALTURA_SPRITE = 23;
   // medidas de cada folha: fw/fh = tamanho do quadro, pes = linha logo abaixo dos pés, esc = escala no mundo
   VA.DIMS = {};
   VA.dims = (k) => VA.DIMS[k] || { fw: 16, fh: 24, pes: 24, esc: 1, ext: false };
-  const carregarImg = (src) => new Promise((res) => {
-    if (!src) return res(null);
-    const img = new Image();
-    img.onload = () => res(img);
-    img.onerror = () => res(null);
-    img.src = src;
-  });
-  // caixa dos pixels visíveis de uma imagem
-  function caixaVisivel(img) {
-    const c = document.createElement('canvas');
-    c.width = img.width; c.height = img.height;
-    const g = c.getContext('2d');
-    g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, c.width, c.height).data;
-    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
-    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
-      if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    }
-    return x1 < 0 ? null : { x0, y0, x1, y1 };
-  }
-  // reduz pixel art por um fator inteiro sem borrar: cada bloco f×f vira 1 pixel com a cor
-  // mais frequente do bloco (empate: a mais perto da média do bloco).
-  // O contorno escuro original é tirado antes (na metade do tamanho ele vira ruído) e o
-  // contorno do jogo é aplicado depois, igual ao dos personagens gerados por código.
-  function reduzirPixelArt(src, f) {
-    if (f <= 1) return src;
-    const W = src.width, Hh = src.height, w = W / f, h = Hh / f;
-    const d = src.getContext('2d').getImageData(0, 0, W, Hh).data;
-    const lumi = (p) => d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11;
-    const tirar = [];
-    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
-      const p = (y * W + x) * 4;
-      if (d[p + 3] < 128 || lumi(p) > 60) continue;
-      const vazio = (xx, yy) => xx < 0 || yy < 0 || xx >= W || yy >= Hh || d[(yy * W + xx) * 4 + 3] < 128;
-      if (vazio(x - 1, y) || vazio(x + 1, y) || vazio(x, y - 1) || vazio(x, y + 1)) tirar.push(p);
-    }
-    for (const p of tirar) d[p + 3] = 0;
-    const out = document.createElement('canvas');
-    out.width = w; out.height = h;
-    const og = out.getContext('2d');
-    const od = og.createImageData(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const cont = new Map();
-      let opacos = 0, mr = 0, mg = 0, mb = 0;
-      for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) {
-        const p = ((y * f + j) * W + (x * f + i)) * 4;
-        if (d[p + 3] < 128) continue;
-        opacos++;
-        mr += d[p]; mg += d[p + 1]; mb += d[p + 2];
-        const chave = (d[p] << 16) | (d[p + 1] << 8) | d[p + 2];
-        cont.set(chave, (cont.get(chave) || 0) + 1);
-      }
-      if (opacos * 2 < f * f) continue; // bloco mais vazio que cheio = transparente
-      mr /= opacos; mg /= opacos; mb /= opacos;
-      let melhor = 0, n = -1, dist = 1e9;
-      for (const [c, q] of cont) {
-        const dd = (((c >> 16) & 255) - mr) ** 2 + (((c >> 8) & 255) - mg) ** 2 + ((c & 255) - mb) ** 2;
-        if (q > n || (q === n && dd < dist)) { melhor = c; n = q; dist = dd; }
-      }
-      const o = (y * w + x) * 4;
-      od.data[o] = (melhor >> 16) & 255; od.data[o + 1] = (melhor >> 8) & 255; od.data[o + 2] = melhor & 255; od.data[o + 3] = 255;
-    }
-    og.putImageData(od, 0, 0);
-    return out;
-  }
   VA.folhasExternas = {};
-  // reduz e contorna uma folha montada e registra as medidas
-  function finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, cols, extra) {
-    const final = reduzirPixelArt(folha, fator);
-    const cw = fw / fator, ch = fh / fator;
-    if (fator > 1) for (let lin = 0; lin < 4; lin++) for (let col = 0; col < cols; col++) contorno(final, col * cw, lin * ch, cw, ch, CONTORNO);
-    VA.folhasExternas[k] = final;
-    VA.DIMS[k] = Object.assign({ fw: cw, fh: ch, pes: pes / fator, esc: 1, alt: Math.round(alturaParado / fator), ext: true, pulo: true }, extra);
-    if (VA.arte) VA.arte.chars[k] = final; // arte já montada antes: troca a folha
-  }
-
-  // Folha do gerador LPC, já recortada por gerar-sprites.ps1: quadros 64×64,
-  // linhas 0-3 andar (9 quadros: 0 parado, 1-8 passos), 4-7 golpe (6), 8-11 pulo (5),
-  // 12-15 sentar (não usado) e 16 ferido (quadro 5 = deitado).
-  // Em cada grupo as direções vêm na ordem cima, esquerda, baixo, direita.
-  // O AGACHAR (estilo Minecraft) não existe no LPC: é montado a partir do parado e da
-  // caminhada, tirando uma fatia das coxas (o corpo desce, os pés ficam no lugar).
-  const LPC_DIR = { up: 0, left: 1, down: 2, right: 3 };
-  const LPC_PASSOS = [1, 2, 3, 4, 5, 6, 7, 8];
-  const COL_AGACHAR = 5 + LPC_PASSOS.length, COL_DEITADO = COL_AGACHAR + 1, COL_AG_ANDAR = COL_DEITADO + 1;
-  async function montarLpc(k, src) {
-    const im = await carregarImg(src);
-    if (!im) return;
-    const T = 64;
-    const temPoses = im.height >= 17 * T; // folhas antigas (sem agachar/deitar) continuam funcionando
-    const cel = (grupo, d, f) => ({ x: f * T, y: (grupo * 4 + LPC_DIR[d]) * T });
-    const deitado = { x: 5 * T, y: 16 * T };
-    // colunas da folha do jogo: 0 parado, 1-2 passos (para as prévias), 3 golpe, 4 pulo, 5-12 andar,
-    // 13 agachado parado, 14 deitado, 15-22 andando agachado (13 e 15-22 são refeitas depois)
-    const plano = (d) => [cel(0, d, 0), cel(0, d, 2), cel(0, d, 6), cel(1, d, 4), cel(2, d, 2), ...LPC_PASSOS.map((f) => cel(0, d, f)),
-      cel(0, d, 0), ...(temPoses ? [deitado] : [])];
-    const tmp = document.createElement('canvas');
-    tmp.width = T; tmp.height = T;
-    const tg = tmp.getContext('2d');
-    const caixaCel = (c) => { tg.clearRect(0, 0, T, T); tg.drawImage(im, c.x, c.y, T, T, 0, 0, T, T); return caixaVisivel(tmp); };
-    let X0 = T, X1 = -1, Y0 = T, Y1 = -1;
-    for (const d in LPC_DIR) plano(d).forEach((c, i) => {
-      const b = caixaCel(c);
-      if (!b || i === COL_DEITADO) return; // deitado é largo e baixo: desenhado centralizado à parte
-      X0 = Math.min(X0, b.x0); X1 = Math.max(X1, b.x1);
-      if (i !== 4) { Y0 = Math.min(Y0, b.y0); Y1 = Math.max(Y1, b.y1); } // o pulo é assentado à parte
-    });
-    if (X1 < 0) return;
-    const bParado = caixaCel(cel(0, 'down', 0));
-    const alturaParado = bParado ? bParado.y1 - bParado.y0 + 1 : Y1 - Y0 + 1;
-    const fator = Math.max(1, Math.round(alturaParado / VA.ALTURA_SPRITE));
-    const pad = fator;
-    const fw = Math.ceil((X1 - X0 + 1 + pad * 2) / fator) * fator;
-    const fh = Math.ceil((Y1 - Y0 + 1 + pad * 2) / fator) * fator;
-    const pes = fh - pad;
-    const cols = COL_AG_ANDAR + LPC_PASSOS.length;
-    const folha = document.createElement('canvas');
-    folha.width = fw * cols; folha.height = fh * 4;
-    const g = folha.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    for (const d in DIRS) {
-      const lin = DIRS[d];
-      plano(d).forEach((c, col) => {
-        let base = Y1, dx = pad - X0;
-        if (col === 4) { const b = caixaCel(c); if (b) base = b.y1; } // pés na mesma linha
-        if (col === COL_DEITADO) { const b = caixaCel(c); if (b) { base = b.y1; dx = Math.round((fw - (b.x1 - b.x0 + 1)) / 2) - b.x0; } }
-        g.save();
-        g.beginPath(); g.rect(col * fw, lin * fh, fw, fh); g.clip();
-        g.drawImage(im, c.x, c.y, T, T, col * fw + dx, lin * fh + (pes - 1 - base), T, T);
-        g.restore();
-      });
-    }
-    // agachar estilo Minecraft: corta uma fatia na altura das coxas, o tronco desce
-    // e inclina um pouquinho para a frente nas vistas de lado
-    const quadril = pes - Math.round(alturaParado * 0.36);
-    const desce = 3 * fator;
-    const agachar = (lin, src, dst, incl) => {
-      const sx = src * fw, dx = dst * fw, y0 = lin * fh;
-      g.clearRect(dx, y0, fw, fh);
-      g.drawImage(folha, sx, y0 + quadril + desce, fw, fh - quadril - desce, dx, y0 + quadril + desce, fw, fh - quadril - desce);
-      g.save();
-      g.beginPath(); g.rect(dx, y0, fw, fh); g.clip();
-      g.drawImage(folha, sx, y0, fw, quadril, dx + incl, y0 + desce, fw, quadril);
-      g.restore();
-    };
-    for (const d in DIRS) {
-      const lin = DIRS[d], incl = d === 'left' ? -fator : d === 'right' ? fator : 0;
-      agachar(lin, 0, COL_AGACHAR, incl);
-      LPC_PASSOS.forEach((_, i) => agachar(lin, 5 + i, COL_AG_ANDAR + i, incl));
-    }
-    finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, cols,
-      { andar: LPC_PASSOS.length, colAndar: 5, colAgachar: COL_AGACHAR, colAgAndar: COL_AG_ANDAR, ...(temPoses ? { colDeitado: COL_DEITADO } : {}) });
-  }
-
+  // completa a arte antes de abrir o jogo: lobos, Troy e os móveis da taverna e dos quartos
   VA.carregarExternos = async function () {
-    const ext = VA.SPRITES_EXTERNOS || {};
-    const NOMES = { down: 'south', left: 'west', right: 'east', up: 'north' };
-    for (const k in ext) {
-      if (ext[k].lpc) { await montarLpc(k, ext[k].lpc); continue; }
-      // carrega todas as poses × direções
-      const img = {};
-      for (const pose in ext[k]) {
-        img[pose] = {};
-        for (const d in ext[k][pose]) img[pose][d] = await carregarImg(ext[k][pose][d]);
-      }
-      if (!img.parado) continue;
-      const pega = (pose, d) => (img[pose] && img[pose][NOMES[d]]) || img.parado[NOMES[d]] || img.parado.south;
-      // caixas: cada pose é "assentada" na mesma linha dos pés, mantendo o x original
-      const todas = [];
-      for (const pose in img) for (const d in img[pose]) if (img[pose][d]) todas.push({ im: img[pose][d], cx: caixaVisivel(img[pose][d]) });
-      const validas = todas.filter((t) => t.cx);
-      const alturaParado = Math.max(...Object.values(img.parado).filter(Boolean).map((im) => { const c = caixaVisivel(im); return c ? c.y1 - c.y0 + 1 : 0; }));
-      const fator = Math.max(1, Math.round(alturaParado / VA.ALTURA_SPRITE));
-      const X0 = Math.min(...validas.map((t) => t.cx.x0)), X1 = Math.max(...validas.map((t) => t.cx.x1));
-      const H = Math.max(...validas.map((t) => t.cx.y1 - t.cx.y0 + 1));
-      const pad = fator; // margem; quadros com medidas múltiplas do fator
-      const fw = Math.ceil((X1 - X0 + 1 + pad * 2) / fator) * fator;
-      const fh = Math.ceil((H + pad * 2) / fator) * fator;
-      const pes = fh - pad; // linha logo abaixo dos pés
-      const folha = document.createElement('canvas');
-      folha.width = fw * 5; folha.height = fh * 4;
-      const g = folha.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      const desenhar = (im, col, lin, espelhar) => {
-        const cx = caixaVisivel(im);
-        if (!cx) return;
-        const cel = document.createElement('canvas');
-        cel.width = fw; cel.height = fh;
-        cel.getContext('2d').drawImage(im, pad - X0, pes - 1 - cx.y1); // assenta os pés
-        g.save();
-        if (espelhar) { g.translate((col + 1) * fw, lin * fh); g.scale(-1, 1); g.drawImage(cel, 0, 0); }
-        else g.drawImage(cel, col * fw, lin * fh);
-        g.restore();
-      };
-      for (const d in DIRS) {
-        const lin = DIRS[d];
-        const frente = d === 'down' || d === 'up';
-        desenhar(pega('parado', d), 0, lin);
-        desenhar(pega('andar', d), 1, lin);
-        // de frente/costas, o segundo passo é o primeiro espelhado (troca a perna)
-        desenhar(pega('andar', d), 2, lin, frente && !!(img.andar));
-        desenhar(pega('ataque', d), 3, lin);
-        desenhar(img.pulo ? pega('pulo', d) : pega('andar', d), 4, lin);
-      }
-      finalizarFolha(k, folha, fator, fw, fh, pes, alturaParado, 5);
-    }
-    await montarLobos();
-    await montarTaverna();
-    await montarTreino();
-    await montarTroy();
-    await montarSalao();
-    await montarQuartos();
+    if (VA.bichos.lobos(VA.arte.objetos)) VA.loboLpc = true; // lobos com quadros nas quatro direções (js/bichos.js)
+    VA.bichos.troy(VA.arte.objetos);
+    Object.assign(VA.arte.objetos, VA.moveisCasa()); // js/moveis-casa.js
     if (VA.quartosRetos && VA.arte) Object.assign(VA.arte.objetos, VA.quartosRetos()); // js/quartos-retos.js
   };
-
-  // ---------- fachada da Taverna do Youssef (js/taverna-dados.js, gerada no PixelLab) ----------
-  // Imagem de 136×112 com a porta no centro. Aqui ela é cortada na borda, a placa é alargada para caber
-  // "YOUSSEF" e os estandartes ganham a espada do VANAE. Sem o arquivo, fica a fachada desenhada por código.
-  // ---------- móveis do salão (js/salao-dados.js, gerados no PixelLab) ----------
-  // Cada folha traz vários móveis; aqui cada um é recortado [folha, x, y, largura, altura].
-  // Barril, caixa e vaso também aparecem em Tryburg, na estrada e nos quartos.
-  const MOVEIS_SALAO = {
-    lareira: [1, 5, 41, 46, 51], prateleira: [1, 105, 43, 32, 48],
-    mesa_dados: [2, 7, 7, 30, 26], vaso: [2, 47, 40, 24, 26],
-    mesa: [3, 7, 3, 50, 24], barril: [3, 7, 30, 14, 19], caixa: [3, 24, 31, 18, 18], banquinho: [3, 45, 35, 12, 13],
-  };
-  async function montarSalao() {
-    if (!VA.arte) return;
-    const folhas = [null];
-    for (let i = 1; i <= 3; i++) folhas[i] = await carregarImg(VA['SALAO_' + i + '_PNG']);
-    if (!folhas[1] || !folhas[2] || !folhas[3]) return;
-    const o = VA.arte.objetos;
-    for (const k in MOVEIS_SALAO) {
-      const [f, x, y, w, h] = MOVEIS_SALAO[k];
-      o[k] = obj(w, h, (g) => g.drawImage(folhas[f], x, y, w, h, 0, 0, w, h), true);
-    }
-    // balcão: 22 px do meio saem para caber entre o salão e os barris
-    o.balcao = obj(104, 34, (g) => {
-      g.drawImage(folhas[1], 9, 3, 60, 34, 0, 0, 60, 34);
-      g.drawImage(folhas[1], 91, 3, 44, 34, 60, 0, 44, 34);
-    }, true);
-    // estandarte com o triângulo e a espada do VANAE
-    o.estandarte_salao = obj(25, 27, (g) => {
-      g.drawImage(folhas[2], 81, 39, 25, 27, 0, 0, 25, 27);
-      const W = '#e8e4f0';
-      linha(g, 12, 9, 8, 19, W); linha(g, 12, 9, 16, 19, W); linha(g, 8, 19, 16, 19, W);
-      R(g, W, 12, 11, 1, 10); R(g, W, 11, 13, 3, 1);
-    }, true);
-  }
-  // ---------- móveis dos quartos (js/quartos-dados.js, gerados no PixelLab) ----------
-  const MOVEIS_QUARTOS = {
-    guarda_roupa: [1, 39, 5, 22, 35], penteadeira: [1, 68, 6, 24, 34], escrivaninha: [1, 4, 41, 28, 35],
-    bau: [1, 38, 49, 26, 26], mesinha: [1, 71, 50, 19, 24],
-    armadura: [2, 7, 2, 19, 28], cabeca_dragao: [2, 37, 2, 21, 28], altar: [2, 4, 34, 25, 26],
-    bau_tesouro: [2, 37, 33, 24, 27], carrinho: [2, 67, 39, 25, 21], bigorna: [2, 3, 65, 24, 24],
-    cama_troy: [2, 36, 70, 25, 18], navio_garrafa: [2, 70, 64, 19, 26],
-  };
-  // a IA desenha a sombra do chão em cinza chapado: aqui ela vira uma sombra transparente
-  function sombraSuave(g, w, h) {
-    const im = g.getImageData(0, 0, w, h), d = im.data;
-    for (let x = 0; x < w; x++) for (let y = h - 1; y >= 0; y--) {
-      const i = (y * w + x) * 4;
-      if (!d[i + 3]) continue;
-      if (d[i] !== 62 || d[i + 1] !== 62 || d[i + 2] !== 63) break;
-      d[i] = 16; d[i + 1] = 6; d[i + 2] = 14; d[i + 3] = 90;
-    }
-    g.putImageData(im, 0, 0);
-  }
-  async function montarQuartos() {
-    if (!VA.arte) return;
-    const folhas = [null, await carregarImg(VA.QUARTOS_1_PNG), await carregarImg(VA.QUARTOS_2_PNG)];
-    if (!folhas[1] || !folhas[2]) return;
-    const o = VA.arte.objetos;
-    // ESPELHADOS: na folha eles olham para o lado errado do quarto
-    const ESPELHADOS = [MOVEIS_QUARTOS.bau, MOVEIS_QUARTOS.escrivaninha, MOVEIS_QUARTOS.mesinha];
-    const recorte = ([f, x, y, w, h], extra) => obj(w, h, (g) => {
-      g.save();
-      if (ESPELHADOS.some((m) => m[0] === f && m[1] === x && m[2] === y)) { g.translate(w, 0); g.scale(-1, 1); }
-      g.drawImage(folhas[f], x, y, w, h, 0, 0, w, h);
-      g.restore();
-      sombraSuave(g, w, h);
-      if (extra) extra(g);
-    }, true);
-    for (const k in MOVEIS_QUARTOS) o[k] = recorte(MOVEIS_QUARTOS[k]);
-    // o baú do Youssef é de madeira mais escura
-    o.bau_escuro = recorte(MOVEIS_QUARTOS.bau, (g) => {
-      g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(24,8,20,0.35)'; g.fillRect(0, 0, 26, 26);
-      g.globalCompositeOperation = 'source-over';
-    });
-    // o navio do pirata, dentro da garrafa
-    o.navio_garrafa = recorte(MOVEIS_QUARTOS.navio_garrafa, (g) => {
-      R(g, '#9ad0e0', 6, 9, 7, 8); R(g, '#3a78b0', 6, 16, 7, 2);
-      R(g, '#5a3018', 6, 14, 7, 1); R(g, '#5a3018', 7, 15, 5, 1);
-      R(g, '#3a2012', 9, 8, 1, 6); R(g, '#f4f0e8', 7, 10, 2, 3); R(g, '#f4f0e8', 10, 9, 2, 4);
-    });
-    // camas: a coberta azul da folha troca de cor para cada dono; "coberta_" cobre quem está deitado
-    const AZUIS = { '66,175,223': 1.18, '48,147,193': 1, '36,116,155': 0.82, '14,81,121': 0.62 };
-    for (const dono in VA.CORES_CAMA || {}) {
-      const [cor, faixa] = VA.CORES_CAMA[dono];
-      const leito = recorte([1, 8, 5, 20, 35], (g) => {
-        const im = g.getImageData(0, 0, 20, 35), d = im.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const f = AZUIS[d[i] + ',' + d[i + 1] + ',' + d[i + 2]];
-          if (!f) continue;
-          const y = Math.floor(i / 80);
-          const rgb = hexRgb(tom(y === 20 || y === 21 ? faixa : cor, f));
-          d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2];
-        }
-        g.putImageData(im, 0, 0);
-      });
-      o['cama_' + dono] = leito;
-      o['coberta_' + dono] = obj(20, 35, (g) => g.drawImage(leito, 0, 16, 20, 19, 0, 16, 20, 19), true);
-    }
-  }
-  // entrada do campo de treinamento (js/treino-dados.js): sem o arquivo, fica a desenhada em moveis.js
-  async function montarTreino() {
-    const img = VA.TREINO_PNG && VA.arte ? await carregarImg(VA.TREINO_PNG) : null;
-    if (!img) return;
-    VA.arte.objetos.portao_treino = obj(96, 77, (g) => {
-      g.drawImage(img, 0, -4);
-      textoPixel(g, 'TREINO', 49, 25, '#2a1208'); // sombra
-      textoPixel(g, 'TREINO', 48, 24, '#ffe08a');
-    }, true);
-  }
-  async function montarTaverna() {
-    if (!VA.TAVERNA_PNG || !VA.arte) return;
-    const img = await carregarImg(VA.TAVERNA_PNG);
-    if (!img) return;
-    const X0 = 15, Y0 = 1;
-    VA.arte.objetos.guilda = obj(106, 110, (g) => {
-      g.drawImage(img, -X0, -Y0);
-      // placa (x 51–83 na imagem): cada metade vai 5 px para fora e o meio repete a madeira
-      const copia = (sx, sw, dx) => g.drawImage(img, sx, 64, sw, 13, dx - X0, 64 - Y0, sw, 13);
-      copia(51, 16, 46); copia(67, 17, 72); copia(62, 10, 62);
-      textoPixel(g, 'YOUSSEF', 68 - X0, 69 - Y0, '#2a1208'); // sombra
-      textoPixel(g, 'YOUSSEF', 67 - X0, 68 - Y0, '#ffe08a');
-      // espada nos estandartes
-      [35, 98].forEach((x) => {
-        R(g, '#e8e4f0', x - X0, 67 - Y0, 2, 10); R(g, '#e8e4f0', x - 1 - X0, 69 - Y0, 4, 1);
-      });
-    }, true);
-  }
-
-  // ---------- lobos LPC (js/lobo-lpc-dados.js: folha do Redshrike, CC-BY/GPL) ----------
-  // A folha tem: à esquerda, quadros de cima (32×64), de frente (colunas 0-4) e de costas (5-9);
-  // à direita, quadros de lado (64×32), olhando para a direita (linhas 0-5) e para a esquerda (6-11).
-  // Cada quadro vira uma textura 'lobo|<dir>|<anim>|<i>' (dir: b baixo, c cima, e esquerda, d direita),
-  // reduzida 2× (mesmo fator dos personagens LPC) e recolorida para a névoa.
-  const LOBO_ANIMS = {
-    // [linha de cima, quadros]  /  [linha de lado, quadros]
-    cima: { andar: [3, 5], correr: [3, 5], morder: [4, 5], uivar: [2, 4], cair: [1, 4] },
-    lado: { cair: [0, 4], uivar: [2, 4], andar: [3, 5], correr: [4, 5], morder: [5, 5] },
-  };
-  const LOBO_CORES = {
-    // cinza-azulado da matilha / quase preto arroxeado do Alfa; os olhos brilham roxo
-    lobo: { m: [1.3, 1.3, 1.4], s: [16, 18, 30], olho: [200, 150, 255] },
-    // o Alfa é quase preto, com o contorno escuro normal: sólido e bem marcado no chão cinza da Toca
-    // (k = contraste: sombras mais escuras e o brilho do pelo mais claro, para não virar uma mancha)
-    lobo_alfa: { m: [0.5, 0.44, 0.62], s: [0, 0, 6], k: 1.6, olho: [255, 120, 255] },
-    // o Troy (cachorro da Celeste) usa a mesma base, caramelo com olhos escuros, e aparece menor no jogo
-  };
-
-  // ---------- Troy: cachorrinho desenhado à mão no estilo LPC (cabeça grande, olhões, orelhas caídas) ----------
-  // O contorno, olhos com brilho, focinho, língua e coleira são pixel a pixel; as patas são animadas por código.
-  const TROY_COR = {
-    O: '#2a1810', B: '#c8863e', D: '#8a5426', L: '#e8b070', C: '#f6e2c0',
-    E: '#1a1014', W: '#ffffff', N: '#1a1014', T: '#e86a7a', R: '#c83a3a', G: '#f0c040',
-  };
-  // de lado, olhando para a direita (a esquerda é espelhada); linhas 0-12 = corpo, as patas vêm depois
-  const TROY_LADO = [
-    '......................',
-    '.............OOOOO....',
-    '............OBBBBBO...',
-    '..OO.......OBBBBLLLO..',
-    '.OBO......ODBBBLWELO..',
-    '.OBO......ODDBBLEELCOO',
-    '..OBO.....ODDBBLLLCCNO',
-    '..OBOOOOOOODDBBBLCCTCO',
-    '...OBBBBBBBRRGBBBOOOO.',
-    '...OBBBBBBBBRRBBBO....',
-    '...OBBBBBBBBBBBBCO....',
-    '...ODBBBBBBBBBBCCO....',
-    '...ODDBBBBBBBBCCO.....',
-  ];
-  const TROY_FRENTE = [
-    '................',
-    '..OO........OO..',
-    '.ODDO......ODDO.',
-    '.ODDOOOOOOOODDO.',
-    '.ODDBBBBBBBBDDO.',
-    '.ODBBBBBBBBBBDO.',
-    '.ODBWEBLLBWEBDO.',
-    '.ODBEEBLLBEEBDO.',
-    '..OBBLCCCCLBBO..',
-    '...OBCCNNCCBO...',
-    '...OBCCTTCCBO...',
-    '...ORRRGGRRRO...',
-    '...OBBCCCCBBO...',
-    '...OBBCCCCBBO...',
-  ];
-  const TROY_COSTAS = [
-    '................',
-    '..OO........OO..',
-    '.ODDO......ODDO.',
-    '.ODDOOOOOOOODDO.',
-    '.ODDBBBBBBBBDDO.',
-    '.ODBBBBBBBBBBDO.',
-    '.ODBBBBBBBBBBDO.',
-    '.ODBBBBBBBBBBDO.',
-    '..OBBBBBBBBBBO..',
-    '...ORRRRRRRRO...',
-    '...OBBBBBBBBO...',
-    '...OBBBOOBBBO...',
-    '...OBBOLLOBBO...',
-    '...ODBOLLOBDO...',
-  ];
-  function desenharTroy() {
-    const px = (g, x, y, k) => { if (k && k !== '.') { g.fillStyle = TROY_COR[k]; g.fillRect(x, y, 1, 1); } };
-    const mapa = (g, linhas, espelhar, w) => linhas.forEach((l, y) => [...l].forEach((k, x) => px(g, espelhar ? w - 1 - x : x, y, k)));
-    const quadros = {};
-    for (let i = 0; i < 5; i++) {
-      const o = Math.round(Math.sin((i / 5) * Math.PI * 2)); // passo: -1, 0 ou 1
-      // de lado: 22×16; patas (x de cada uma, cor) com par diagonal andando junto
-      for (const dir of ['d', 'e']) {
-        const { c, g } = tela(22, 16);
-        const esp = dir === 'e';
-        [[4, 'D', o], [8, 'B', -o], [12, 'D', -o], [15, 'C', o]].forEach(([x, cor, d]) => {
-          const lx = x + d;
-          for (let y = 13; y <= 14; y++) { px(g, esp ? 21 - lx : lx, y, cor); px(g, esp ? 21 - (lx - 1) : lx - 1, y, 'O'); px(g, esp ? 21 - (lx + 1) : lx + 1, y, 'O'); }
-          for (let dx = -1; dx <= 1; dx++) px(g, esp ? 21 - (lx + dx) : lx + dx, 15, 'O');
-        });
-        mapa(g, TROY_LADO, esp, 22);
-        quadros[`troy|${dir}|andar|${i}`] = c;
-      }
-      // de frente e de costas: 16×17; uma pata sobe de cada vez
-      for (const [dir, linhas, pata] of [['b', TROY_FRENTE, 'C'], ['c', TROY_COSTAS, 'B']]) {
-        const { c, g } = tela(16, 17);
-        mapa(g, linhas, false, 16);
-        [[3, o > 0 ? 1 : 0], [9, o < 0 ? 1 : 0]].forEach(([x, sobe]) => {
-          for (let y = 14; y <= 15 - sobe; y++) { px(g, x, y, 'O'); px(g, x + 1, y, pata); px(g, x + 2, y, pata); px(g, x + 3, y, 'O'); }
-          for (let dx = 0; dx < 4; dx++) px(g, x + dx, 16 - sobe, 'O');
-        });
-        quadros[`troy|${dir}|andar|${i}`] = c;
-      }
-    }
-    for (const k in quadros) if (k.includes('|andar|')) quadros[k.replace('|andar|', '|correr|')] = quadros[k];
-    quadros.troy_0 = quadros['troy|d|andar|0'];
-    quadros.troy_1 = quadros['troy|d|andar|1'];
-    return quadros;
-  }
-  // Troy do PixelLab (js/troy-dados.js): troca os quadros desenhados acima. A esquerda é o lado espelhado.
-  async function montarTroy() {
-    const img = VA.TROY_PNG && VA.arte ? await carregarImg(VA.TROY_PNG) : null;
-    if (!img) return;
-    const o = VA.arte.objetos;
-    const quadro = (lin, col, esp) => obj(24, 18, (g) => {
-      if (esp) { g.translate(24, 0); g.scale(-1, 1); }
-      g.drawImage(img, col * 24, lin * 18, 24, 18, 0, 0, 24, 18);
-    }, true);
-    for (const [dir, lin, esp] of [['d', 0], ['e', 0, true], ['b', 1], ['c', 2]]) {
-      o[`troy|${dir}|parado|0`] = quadro(lin, 0, esp);
-      for (let i = 0; i < 8; i++) o[`troy|${dir}|andar|${i}`] = o[`troy|${dir}|correr|${i}`] = quadro(lin, i + 1, esp);
-    }
-    o.troy_0 = o['troy|d|parado|0'];
-    o.troy_1 = o['troy|d|andar|2'];
-    VA.TROY_QUADROS = 8;
-  }
-  async function montarLobos() {
-    if (!VA.LOBO_LPC_PNG || !VA.arte) return;
-    const img = await carregarImg(VA.LOBO_LPC_PNG);
-    if (!img) return;
-    for (const tex in LOBO_CORES) {
-      const cor = LOBO_CORES[tex];
-      const base = document.createElement('canvas');
-      base.width = img.width; base.height = img.height;
-      const bg = base.getContext('2d');
-      bg.drawImage(img, 0, 0);
-      const dados = bg.getImageData(0, 0, base.width, base.height), d = dados.data;
-      for (let p = 0; p < d.length; p += 4) {
-        if (d[p + 3] < 20) continue;
-        const r = d[p], g = d[p + 1], b = d[p + 2];
-        if (b > r + 50 && g > r + 30) { d[p] = cor.olho[0]; d[p + 1] = cor.olho[1]; d[p + 2] = cor.olho[2]; continue; }
-        let L = r * 0.3 + g * 0.59 + b * 0.11;
-        if (cor.k) L = Math.max(0, (L - 128) * cor.k + 128);
-        for (let c = 0; c < 3; c++) d[p + c] = Math.min(255, Math.round(L * cor.m[c] + cor.s[c]));
-      }
-      bg.putImageData(dados, 0, 0);
-      const f = cor.f || 2;
-      const cortar = (x, y, w, h) => {
-        const c = document.createElement('canvas');
-        c.width = Math.ceil(w / f) * f; c.height = Math.ceil(h / f) * f;
-        const g = c.getContext('2d');
-        g.imageSmoothingEnabled = false;
-        g.drawImage(base, x, y, w, h, 0, c.height - h, w, h); // sobra (se houver) fica em cima: pés no chão
-        // onde estão os olhos (na redução, 1 pixel de olho some; aqui ele é garantido)
-        const dd = g.getImageData(0, 0, c.width, c.height).data, olhos = [];
-        for (let p = 0; p < dd.length; p += 4) {
-          if (dd[p + 3] > 20 && dd[p] === cor.olho[0] && dd[p + 1] === cor.olho[1] && dd[p + 2] === cor.olho[2]) {
-            const px = (p / 4) % c.width, py = Math.floor(p / 4 / c.width);
-            olhos.push([Math.floor(px / f), Math.floor(py / f)]);
-          }
-        }
-        const final = reduzirPixelArt(c, f);
-        const fg = final.getContext('2d');
-        const [or, og, ob] = cor.olho;
-        for (const [ex, ey] of olhos) {
-          fg.fillStyle = `rgb(${or},${og},${ob})`; fg.fillRect(ex, ey, 1, 1);
-        }
-        contorno(final, 0, 0, final.width, final.height, cor.contorno || CONTORNO);
-        return final;
-      };
-      const obj = VA.arte.objetos;
-      for (const anim in LOBO_ANIMS.cima) {
-        const [lin, n] = LOBO_ANIMS.cima[anim];
-        for (let i = 0; i < n; i++) {
-          obj[`${tex}|b|${anim}|${i}`] = cortar(i * 32, lin * 64, 32, 64);
-          obj[`${tex}|c|${anim}|${i}`] = cortar((5 + i) * 32, lin * 64, 32, 64);
-        }
-      }
-      for (const anim in LOBO_ANIMS.lado) {
-        const [lin, n] = LOBO_ANIMS.lado[anim];
-        for (let i = 0; i < n; i++) {
-          obj[`${tex}|d|${anim}|${i}`] = cortar(320 + i * 64, lin * 32, 64, 32);
-          obj[`${tex}|e|${anim}|${i}`] = cortar(320 + i * 64, (lin + 6) * 32, 64, 32);
-        }
-      }
-      // nomes antigos (cenas, emboscada, fuga): de lado, olhando para a direita
-      obj[tex + '_0'] = obj[`${tex}|d|andar|0`];
-      obj[tex + '_1'] = obj[`${tex}|d|andar|2`];
-    }
-    VA.loboLpc = true;
-  }
 
   // registra tudo no Phaser (chamado pela cena Boot)
   VA.registrarTexturas = function (scene) {
@@ -1149,6 +625,14 @@
         scene.anims.create({ key: k + '_ag_' + nome, frames: Array.from({ length: m.andar }, (_, i) => ({ key: 'char_' + k, frame: 'ag' + d + '_' + i })), frameRate: 9, repeat: -1 });
       }
       if (m.colDeitado !== undefined) tex.add('deitado', 0, m.colDeitado * m.fw, 0, m.fw, m.fh);
+      for (let d = 0; d < 4; d++) for (let i = 0; i < (m.golpes || 0); i++) tex.add('g' + d + '_' + i, 0, (m.colGolpe + i) * m.fw, d * m.fh, m.fw, m.fh);
+      // parado, mas vivo: respira devagar e pisca de vez em quando
+      if (m.colRespira !== undefined) for (const nome in DIRS) {
+        const d = DIRS[nome], qd = (frame, duration) => ({ key: 'char_' + k, frame, duration });
+        tex.add('r' + d, 0, m.colRespira * m.fw, d * m.fh, m.fw, m.fh); tex.add('p' + d, 0, m.colPisca * m.fw, d * m.fh, m.fw, m.fh);
+        const a = d * QUADROS;
+        scene.anims.create({ key: k + '_quieto_' + nome, frames: [qd(a, 900), qd('r' + d, 700), qd(a, 900), qd('r' + d, 700), qd(a, 500), qd('p' + d, 110), qd(a, 400), qd('r' + d, 700)], frameRate: 20, repeat: -1 });
+      }
       for (const nome in DIRS) {
         const d = DIRS[nome];
         // folhas com caminhada completa (LPC) usam todos os passos; as outras, 2 passos

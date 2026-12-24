@@ -10,9 +10,9 @@
   // dificuldade (Opções do menu). lobo: vida dos lobos · solo: vida das sombras (Capítulo 1, sem grupo)
   // dano/bonus: força dos golpes dos inimigos · grupo: força dos companheiros
   const DIFICULDADES = {
-    facil: { lobo: 0.85, solo: 0.8, dano: 0.7, bonus: -2, bonusSolo: -2, grupo: 0.85, recarga: 1.25 },
-    medio: { lobo: 1.3, solo: 1, dano: 1, bonus: 1, bonusSolo: 0, grupo: 0.6, recarga: 1 },
-    dificil: { lobo: 1.7, solo: 1.3, dano: 1.35, bonus: 2, bonusSolo: 2, grupo: 0.45, recarga: 0.8 },
+    facil: { chefe: 0.7, lobo: 0.85, solo: 0.8, dano: 0.7, bonus: -2, bonusSolo: -2, grupo: 0.85, recarga: 1.25 },
+    medio: { chefe: 0.8, lobo: 1.3, solo: 1, dano: 1, bonus: 1, bonusSolo: 0, grupo: 0.6, recarga: 1 },
+    dificil: { chefe: 1, lobo: 1.7, solo: 1.3, dano: 1.35, bonus: 2, bonusSolo: 2, grupo: 0.45, recarga: 0.8 },
   };
   C.dificuldade = () => DIFICULDADES[(VA.opcoes && VA.opcoes.dificuldade) || 'medio'] || DIFICULDADES.medio;
 
@@ -108,6 +108,15 @@
     cena.alvos.push({ img, x, y, cy: y - 18, raio: 11, pv: 60, pvMax: 60, ca: 10, nome: 'Espantalho', palha, barra, barraAte: 0 });
   }
 
+  // quadros da sombra (js/bichos.js): flutua sempre; golpe e surgir passam por cima e voltam sozinhos
+  function quadroSombra(a, anim, i) { const k = `sombra|${a.vis === 'l' || a.vis === 'c' ? a.vis + '|' : ''}${anim}|${i}`; if (!a.img.active || !a.img.scene.textures.exists(k)) return false; if (a.img.texture.key !== k) a.img.setTexture(k); return true; }
+  function animarSombra(a, dt) {
+    a.idade = (a.idade || 0) + dt; if (a.golpeT !== undefined) a.golpeT += dt;
+    if (a.idade < 540) quadroSombra(a, 'some', 5 - Math.floor(a.idade / 90)); // surge da fumaça
+    else if (a.golpeT < 425) quadroSombra(a, 'golpe', Math.floor(a.golpeT / 85));
+    else quadroSombra(a, 'flutua', Math.floor((a.idade + a.fase0) / 130) % 8);
+  }
+
   // ---------- inimigos: sombras da névoa ----------
   // flutuam até o jogador, batem ao encostar e somem ao morrer (não voltam)
   C.criarSombra = function (cena, x, y, opc = {}) {
@@ -122,7 +131,7 @@
     const a = {
       img, x, y, cy: y - 11, raio: 9, pv: pvS, pvMax: pvS, ca: opc.ca || 11,
       nome: 'Sombra da Névoa', palha, barra, barraAte: 0, inimigo: true, xp: opc.xp || 8,
-      vel: opc.vel || 26, dano: opc.dano || '1d4', bonus: 3, fase: Math.random() * 6, proximoGolpe: 0, alerta: opc.alerta || 150,
+      vel: opc.vel || 26, dano: opc.dano || '1d4', bonus: 3, fase: Math.random() * 6, proximoGolpe: 0, alerta: opc.alerta || 150, sombra: true, fase0: Math.random() * 1000,
     };
     cena.alvos.push(a);
     return a;
@@ -328,8 +337,9 @@
     const p = cena.player;
     for (const a of cena.alvos) {
       if (!a.inimigo || a.quebrado) continue;
+      if (a.mover) { a.mover(cena, a, dt, livre); if (a.barra.visible) desenharBarra(a); continue; } // combate-cap34.js
       if (a.lobo) { moverLobo(cena, a, dt, livre); continue; }
-      a.fase += dt / 300;
+      a.fase += dt / 300; if (a.sombra) animarSombra(a, dt);
       a.img.y = a.y + Math.sin(a.fase) * 1.5;
       a.img.setDepth(a.y);
       if (!livre) continue;
@@ -346,11 +356,11 @@
         const s = (a.vel * dt) / 1000;
         a.x += mx * s; a.y += my * s;
         a.img.x = a.x; a.cy = a.y - 11;
-        a.img.setFlipX(dx < 0);
+        a.img.setFlipX(dx < 0); if (a.sombra) a.vis = VA.arte34.vistaDe(dx, dy)[0];
         if (a.barra.visible) desenharBarra(a);
       }
       if (d < 15 && cena.time.now > a.proximoGolpe) {
-        a.proximoGolpe = cena.time.now + 1500 + Math.random() * 500;
+        a.proximoGolpe = cena.time.now + 1500 + Math.random() * 500; a.golpeT = 0;
         golpeInimigo(cena, a);
       }
     }
@@ -361,15 +371,16 @@
     const est = VA.estado;
     const c = VA.CLASSES[est.classe];
     // agachado fica mais difícil de acertar (+2 na CA)
-    const ca = 10 + (c ? c.at.DES : 0) + (cena.player.agachado ? 2 : 0);
+    const luta = (c && c.luta) || { pele: 0, ca: 0 };
+    const ca = 10 + (c ? c.at.DES : 0) + luta.ca + (cena.player.agachado ? 2 : 0);
     const dif = C.dificuldade();
     const d20 = VA.dados.d(20);
     // os lobos já têm o bônus da dificuldade; as sombras ganham aqui
     const total = d20 + a.bonus + (a.lobo ? 0 : dif.bonusSolo);
-    cena.tweens.add({ targets: a.img, scaleX: 1.25, scaleY: 0.85, duration: 90, yoyo: true });
+    if (!a.chefe) { const e = a.escala || 1; cena.tweens.add({ targets: a.img, scaleX: e * 1.25, scaleY: e * 0.85, duration: 90, yoyo: true, onStop: () => a.img.active && a.img.setScale(e), onComplete: () => a.img.active && a.img.setScale(e) }); }
     if (d20 !== 20 && total < ca) {
       C.flutuarNoJogador('Esquivou', '#9a8fae');
-      VA.sfx('esquiva');
+      VA.sfx('esquiva'); VA.fx.esquiva(cena);
       C.log(`${a.nome}: d20(${d20}) +${a.bonus} = ${total} vs CA ${ca} → errou`);
       return;
     }
@@ -379,9 +390,9 @@
       return;
     }
     const r = VA.dados.rolar(a.dano);
-    const dano = Math.max(1, Math.round(r.total * dif.dano));
+    const dano = Math.max(1, Math.round(r.total * dif.dano * (a.chefe ? dif.chefe : 1) * (1 - luta.pele)));
     est.pv = Math.max(0, est.pv - dano);
-    C.flutuarNoJogador('-' + dano, '#ff6a7a');
+    C.flutuarNoJogador('-' + dano, '#ff6a7a'); VA.fx.ferido(cena, a);
     VA.sfx(est.pv <= 0 ? 'desmaio' : a.lobo ? 'mordida' : 'ferido');
     C.log(`${a.nome}: d20(${d20}) = ${total} vs CA ${ca} → ${r.texto}${dif.dano !== 1 ? ' (dificuldade)' : ''} = ${dano} de dano`);
     const p = cena.player;
@@ -391,6 +402,8 @@
     VA.ui.atualizarHud(est, cena.def.nome);
     if (est.pv <= 0 && VA.historia.desmaio) VA.historia.desmaio(cena);
   }
+
+  C.golpeInimigo = golpeInimigo;
 
   function desenharBarra(a) {
     if (a.chefe) return; // o chefe usa a barra grande no topo da tela
@@ -424,7 +437,7 @@
     }
     // golpes corpo a corpo gastam estamina (armas de fogo/arco não)
     if (it.estilo !== 'distancia') {
-      const custo = it.soco ? 5 : it.estilo === 'impacto' ? 14 : 10;
+      const custo = it.soco ? 5 : ((VA.CLASSES[VA.estado.classe] || {}).luta || {}).folego || 10;
       if (!cena.gastarEstamina(custo)) { C.flutuar(cena, p.x, p.y - 26, 'Sem fôlego!', '#e8c860'); return; }
     }
     // controle e toque: vira para o alvo mais perto; sem ninguém ao alcance, bate para onde já olha
@@ -444,7 +457,8 @@
     const p = cena.player;
     p.atacando = true;
     if (it.estilo !== 'distancia') VA.sfx(it.soco ? 'soco' : it.estilo === 'impacto' ? 'pesado' : it.estilo === 'perfurar' ? 'estocada' : 'balanco');
-    cena.recargaAte = cena.time.now + RECARGA[it.estilo];
+    const luta = (VA.CLASSES[VA.estado.classe] || {}).luta;
+    cena.recargaAte = cena.time.now + RECARGA[it.estilo] * (luta && it.estilo !== 'distancia' ? luta.ritmo : 1);
     p.setVelocity(0, 0);
     p.anims.stop();
     p.setFrame(VA.DIRS[p.dir] * VA.QUADROS + 3);
@@ -496,12 +510,14 @@
         targets: prog, a: ate, duration: pesado ? 300 : 200, ease: pesado ? 'Back.easeIn' : 'Cubic.easeOut',
         onUpdate: (tw) => {
           arma.rotation = rot(prog.a);
+          if (m.golpes) p.setFrame('g' + VA.DIRS[p.dir] + '_' + (tw.progress < 0.4 ? 0 : tw.progress < 0.8 ? 1 : 2)); // prepara, bate, volta
           if (!acertou && tw.progress > 0.5) {
             acertou = true;
             golpe(cena, it, p.x + vx * 14, p.y - 9 + vy * 12);
-            const fx = cena.add.image(p.x + vx * 12, p.y - 9 + vy * 10, 'corte').setDepth(arma.depth + 1)
-              .setRotation(Phaser.Math.DegToRad(base)).setScale(pesado ? 1.1 : 0.9).setAlpha(0.9);
-            cena.tweens.add({ targets: fx, alpha: 0, scale: fx.scale * 1.25, duration: 180, onComplete: () => fx.destroy() });          }
+            const fx = cena.add.image(p.x + vx * 12, p.y - 9 + vy * 10, 'corte').setDepth(900003)
+              .setRotation(Phaser.Math.DegToRad(base)).setScale(pesado ? 1.2 : 1, (pesado ? 1.2 : 1) * sentido).setAlpha(0.95).setTint(VA.fx.corDe(it));
+            cena.tweens.add({ targets: fx, alpha: 0, x: fx.x + vx * 5, y: fx.y + vy * 5, duration: 200, onComplete: () => fx.destroy() });
+          }
         },
         onComplete: () => cena.time.delayedCall(pesado ? 120 : 60, terminar),
       });
@@ -511,7 +527,7 @@
       let furou = false; // onYoyo dispara uma vez por propriedade (x e y): só um golpe
       cena.tweens.add({
         targets: arma, x: hx + vx * 12, y: hy + vy * 12, duration: 110, ease: 'Quad.easeOut', yoyo: true, hold: 60,
-        onYoyo: () => { if (!furou) { furou = true; golpe(cena, it, p.x + vx * 22, p.y - 9 + vy * 18); } },
+        onYoyo: () => { if (!furou) { furou = true; VA.fx.estocada(cena, it, p.x + vx * 24, p.y - 9 + vy * 22, base); golpe(cena, it, p.x + vx * 22, p.y - 9 + vy * 18); } },
         onComplete: terminar,
       });
     } else {
@@ -542,6 +558,7 @@
 
   function disparar(cena, it, x, y, vx, vy) {
     VA.sfx(it.proj === 'bala' ? 'tiro' : 'flecha');
+    VA.fx.tiro(cena, it, x, y, vx, vy);
     const spr = cena.add.image(x, y, it.proj).setRotation(Math.atan2(vy, vx)).setDepth(y + 20);
     const vel = it.proj === 'bala' ? 340 : 260;
     cena.projeteis.push({ spr, vx: vx * vel, vy: vy * vel, resta: ALCANCE.distancia, it });
@@ -658,6 +675,7 @@
     let dano = 0;
     const partes = [];
     for (let i = 0; i < (critico ? mult : 1); i++) { const r = VA.dados.rolar(it.dano); dano += r.total; partes.push(r.texto); }
+    const extra = !it.soco && ((VA.CLASSES[VA.estado.classe] || {}).luta || {}).dano; if (extra) { dano += extra; partes.push(extra); }
     if (golpeDeus) { dano = Math.max(dano, a.pv); partes.push('modo deus'); }
     a.pv = Math.max(0, a.pv - dano);
     C.flutuar(cena, a.x, a.cy - 10, critico ? dano + '!' : dano, critico ? '#ffd54a' : '#ffffff', critico);
@@ -685,8 +703,9 @@
     });
     cena.tweens.getTweensOf(img).forEach((tw) => tw.stop());
     img.angle = 0;
+    img.setScale(a.escala || 1); // o golpe interrompido no meio deixava o inimigo espremido
     cena.tweens.add({ targets: img, angle: critico ? 14 : 8, duration: 60, yoyo: true, repeat: 1, ease: 'Sine.easeOut', onComplete: () => { img.angle = 0; } });
-    a.palha.explode(critico ? 14 : 6, a.x, a.cy);
+    a.palha.explode(critico ? 14 : 6, a.x, a.cy); VA.fx.acerto(cena, a, critico);
     a.barraAte = cena.time.now + 2500;
     desenharBarra(a);
     if (a.pv <= 0) quebrar(cena, a);
@@ -694,7 +713,7 @@
 
   function quebrar(cena, a) {
     VA.sfx(!a.inimigo ? 'quebrar' : a.lobo ? 'libertar' : 'dissipar');
-    a.quebrado = true;
+    a.quebrado = true; VA.fx.queda(cena, a);
     if (a.inimigo) {
       a.palha.explode(30, a.x, a.cy);
       a.barra.setVisible(false);
@@ -723,7 +742,11 @@
         cena.time.delayedCall(2200, () => fumaca.destroy());
       } else {
         C.log(`${a.nome} se desfez em fumaça.`);
-        cena.tweens.add({ targets: a.img, alpha: 0, scaleY: 0.2, duration: 400, onComplete: () => a.img.destroy() });
+        if (a.sombra && quadroSombra(a, 'some', 0)) { // se desmancha em fumaça
+          cena.tweens.getTweensOf(a.img).forEach((tw) => tw.stop()); a.img.setAngle(0).setAlpha(0.92);
+          for (let i = 1; i < 6; i++) cena.time.delayedCall(i * 80, () => quadroSombra(a, 'some', i));
+          cena.time.delayedCall(500, () => a.img.destroy());
+        } else cena.tweens.add({ targets: a.img, alpha: 0, scaleY: 0.2, duration: 400, onComplete: () => a.img.destroy() });
       }
       if (VA.xp && a.xp) VA.xp.soltar(cena, a.x, a.cy, a.xp);
       if (VA.historia.inimigoDerrotado) VA.historia.inimigoDerrotado(cena, a);

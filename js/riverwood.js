@@ -24,7 +24,7 @@
         : { nome: 'Ervas para a Nana', passo: 'Leve as três ervas para a Nana.', prog: '3/3' });
     }
     if (f.q_pipo === 1) lista.push({ nome: 'O menino Pipo', passo: 'Ache o Pipo na mata do noroeste, onde os pinheiros ficam fechados.' });
-    if (f.q_pipo === 2) lista.push({ nome: 'O menino Pipo', passo: 'Leve o Pipo de volta para a Rosa.' });
+    if (f.q_pipo === 2) lista.push({ nome: 'O menino Pipo', passo: 'O Pipo já foi para casa. Fale com a Rosa, em Riverwood.' });
     return lista;
   });
   const LAYSA = (t, op) => F('laysa', 'Laysa', t, op);
@@ -84,7 +84,7 @@
     await VA.ui.falar([
       'Na porta da torre, uma mulher de capa azul-escura está esperando. Na mão, um corvo preto, que voa assim que vocês chegam.',
       LAYSA('Vocês demoraram. O Youssef mandou esse corvo dois dias atrás. "Eles vão com o medalhão. Cuida deles."'),
-      LAYSA('Eu sou a Laysa. E vocês são o grupo que acordou a cidade inteira brigando com a névoa. Mostrem.'),
+      LAYSA('Eu sou a Laysa. E vocês são os que lutaram com a névoa na ponte. Me mostrem o medalhão.'),
       'Você tira o medalhão da mochila. Ele ainda está coberto de geada.',
       'A Laysa segura o medalhão com um pano, sem encostar a pele. As runas da porta da torre acendem, uma por uma.',
     ]);
@@ -97,9 +97,9 @@
         { t: 'Como você sabe tanto sobre a Corte?', v: 'como' },
       ]),
     ]);
-    if (v === 'joia') await VA.ui.falar([LAYSA('Falou. E eu vi o jeito que um de vocês ficou quieto agora. Mas uma coisa de cada vez.')]);
-    else await VA.ui.falar([LAYSA('Porque eu aprendi com quem mais sabia. O Youssef contou da Isadora?')]);
-    await VA.ui.falar([LAYSA('A Isadora foi minha mestra. Tudo o que eu sei, eu sei por causa dela.')]);
+    if (v === 'joia') await VA.ui.falar([LAYSA('Falou certo. E ele aprendeu isso com a mesma pessoa que me ensinou: a Isadora.')]);
+    else await VA.ui.falar([LAYSA('Porque eu tive a melhor professora de todas. O Youssef contou da Isadora?')]);
+    await VA.ui.falar([LAYSA('Eu era menina quando ela me ensinou a ler mapas e estrelas. Tudo o que eu sei veio dela.')]);
     await VA.lore.narrar(['laysa'], 'A Laysa conta');
     await VA.ui.falar([LAYSA('E nos papéis dela tem uma coisa que eu nunca mostrei pra ninguém.')]);
     await VA.lore.narrar(['templo'], 'A Laysa mostra um mapa antigo');
@@ -107,8 +107,8 @@
       LAYSA('Agora, o que importa hoje: a névoa que desce da Toca do Alfa é da Dama. Ela está lá, usando o Alfa da matilha como corpo.'),
       LAYSA('Enquanto ela tiver aquele corpo, os lobos obedecem e a névoa não para de descer. Derrubem o Alfa, e ela perde o corpo.'),
       heroi('barbaro', 'Derrubar lobo grande eu sei. É a minha especialidade.', null),
-      LAYSA('Fiquem com o medalhão. Ele vai atrair a Dama até vocês. Que é exatamente o que a gente quer.'),
-      LAYSA('A trilha da Toca começa ao norte da praça. Mas antes: a vila está com medo. Ajudem quem puder. E passem na Nana, a curandeira.'),
+      LAYSA('Fiquem com o medalhão. A Dama vai sentir que ele está perto e vai aparecer. É isso que a gente quer.'),
+      LAYSA('A trilha da Toca começa ao norte da praça. Antes de ir, ajudem o povo da vila, se puderem. E passem na Nana, a curandeira.'),
     ].filter(Boolean));
     f.c2 = 7;
     VA.lore.liberar('medalhao', true); VA.lore.liberar('laysa', true); VA.lore.liberar('templo', true);
@@ -132,8 +132,8 @@
         LAYSA('Nunca aparece com o próprio rosto. Prefere morar dentro de alguma coisa viva. Hoje, é o Alfa.'),
       ]);
       if (v === 'isadora') return VA.ui.falar([
-        LAYSA('Teimosa. Desenhava mapas de lugares que ainda não existiam. Ria alto. E cantava errado de propósito pra me irritar.'),
-        LAYSA('Se a névoa levou ela... então em algum lugar ela ainda está. A névoa não destrói. Guarda.'),
+        LAYSA('Teimosa. Desenhava mapa até em guardanapo. Ria alto. E cantava errado de propósito pra me irritar.'),
+        LAYSA('Se a névoa levou ela... então em algum lugar ela ainda está. A névoa não mata. Ela guarda.'),
       ]);
       return VA.ui.falar([LAYSA('Vão com cuidado.')]);
     },
@@ -160,7 +160,7 @@
         await VA.ui.falar([
           NANA('Três! E inteirinhas! Deixa eu ver... perfeito.'),
           'A Nana amassa as ervas num pilão. O cheiro é de chuva e hortelã. Em poucos minutos, ela enche dois frascos.',
-          NANA('Uma pra cada um que voltar machucado. E volta, viu?'),
+          NANA('Uma pra agora e outra pra depois. E voltem vivos, viu?'),
         ]);
         f.q_ervas = 2;
         recompensa(cena, 30, 25, [['pocao_cura', 2]]);
@@ -224,12 +224,12 @@
     pescador: () => VA.ui.falar([
       F('aldeao2', 'Pescador', sorteio([
         'De noite o rio fica roxo. Ninguém pesca mais. Ninguém nem chega perto.',
-        'Lá pro norte tem o Lago Espelho. Meu avô dizia que no fundo tem sino tocando. Eu dizia que era cachaça.',
+        'Lá pro norte tem o Lago Espelho. Meu avô dizia que tem sino tocando no fundo. A gente ria dele.',
       ])),
       ...(tem('pirata') ? [F('pirata', 'Jack', 'Esse barquinho aí tá à venda?'), F('aldeao2', 'Pescador', 'Não.'), F('pirata', 'Jack', 'E se eu...'), F('aldeao2', 'Pescador', 'Não.')] : []),
     ]),
     ferreiro_rw: () => VA.ui.falar([F('aldeao3', 'Ferreiro', sorteio([
-      'Antes eu fazia machado. Agora todo mundo só quer tranca e ferrolho.',
+      'Antes eu fazia machado. Agora todo mundo só quer tranca pra porta.',
       'Se forem pra Toca, mirem nas pernas do Alfa. Lobo sem perna não pula.',
     ]))]),
     casa_rw: () => VA.ui.falar([sorteio([
@@ -341,14 +341,14 @@
       PIPO('Vocês mataram os lobos?'),
       'Os dois lobos estão caídos, respirando devagar. A névoa saiu deles.',
       PIPO('Ah, não mataram! Só deixaram eles normais! Que legal!'),
-      PIPO('O Totó? Ah, ele voltou pra casa ontem. Eu que não sabia. Vou pra casa antes que minha mãe me mate!'),
+      PIPO('O Totó? Ele correu pra casa quando viu os lobos. Eu também vou, antes que minha mãe brigue comigo!'),
     ]);
     f.q_pipo = 2;
     VA.salvar();
     cena.andarAte(pipo, pipo.x + 120, pipo.y + 140, 80).then(() => cena.removerNpc(pipo));
     travar(cena, false);
     objetivo();
-    VA.ui.aviso('Leve a notícia para a Rosa');
+    VA.ui.aviso('O Pipo está a salvo! Fale com a Rosa');
   }
 
   async function trilhaNorte(cena) {
@@ -362,7 +362,7 @@
         'A trilha sobe para o norte. Lá em cima, entre as copas, uma névoa roxa escorre da montanha como água.',
         { t: 'Seguir para a Toca do Alfa?', op: [{ t: 'Seguir agora', v: 'sim' }, { t: 'Ainda não', v: 'nao' }] },
       ]);
-      if (v === 'sim') await VA.ui.cartao('Parte 4: A Toca do Alfa', 'Chega na próxima atualização. Obrigado por jogar!');
+      if (v === 'sim') await VA.ui.cartao('Parte 4: A Toca do Alfa', 'A caverna onde a névoa nasce');
     }
     await cena.andarAte(cena.player, cena.player.x, cena.player.y + 40, 90);
     travar(cena, false);

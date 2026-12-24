@@ -48,8 +48,8 @@
       preparar(cena, n);
     });
     const id = cena.mapaId;
-    const todos = (id === 'estrada' && f.c2 === 5) || id === 'toca' || (id === 'riverwood' && (f.c2 === 5 || f.c2 === 10));
-    const quem = todos ? herois : id === 'riverwood' && f.ajudante ? herois.filter((n) => n.dados.id === f.ajudante) : [];
+    const todos = !f.prologo && (cena.def.grupo || (id === 'estrada' && f.c2 === 5) || id === 'toca' || (id === 'riverwood' && (f.c2 === 5 || f.c2 === 10))); // depois do prólogo ninguém segue: js/postos.js
+    const quem = todos ? herois : id === 'riverwood' && f.ajudante && !f.prologo ? herois.filter((n) => n.dados.id === f.ajudante) : [];
     quem.forEach((n, i) => G.seguir(cena, n, i));
   };
 
@@ -111,7 +111,7 @@
   function mover(cena, n, tx, ty, velMax, perto, seguro) {
     const dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
     if (d > 200) { const s = seguro || { x: tx, y: ty }; n.setPosition(s.x, s.y); n.body.reset(s.x, s.y); return true; } // ficou muito para trás
-    if (d < (perto || 3)) { n.setVelocity(0, 0); n.anims.stop(); n.setFrame(VA.DIRS[n.dir] * VA.QUADROS); n.presoMs = 0; return true; }
+    if (d < (perto || 3)) { n.setVelocity(0, 0); cena.quieto(n); n.presoMs = 0; return true; }
     // preso numa parede: depois de um tempo parado, aparece no ponto do caminho
     const andou = Math.hypot(n.x - (n.ultX || 0), n.y - (n.ultY || 0));
     n.ultX = n.x; n.ultY = n.y;
@@ -300,6 +300,7 @@
     cena.tweens.add({
       targets: prog, a: ate, duration: arma.pesado ? 300 : 220, ease: arma.pesado ? 'Back.easeIn' : 'Cubic.easeOut',
       onUpdate: (tw) => {
+        if (m.golpes && n.active) n.setFrame('g' + VA.DIRS[n.dir] + '_' + (tw.progress < 0.4 ? 0 : tw.progress < 0.8 ? 1 : 2));
         if (img) { img.setRotation(rot(prog.a)); img.setPosition(n.x + mao[0] * k, n.y + mao[1] * k); }
         if (!bateu && tw.progress > 0.5) {
           bateu = true;
@@ -344,7 +345,7 @@
       if (n.andando || n.dormindo) continue;
       if (!livre || n.reuniao) {
         n.setVelocity(0, 0);
-        if (!n.reuniao && agora > (n.golpeAte || 0)) { n.anims.stop(); n.setFrame(VA.DIRS[n.dir] * VA.QUADROS); }
+        if (!n.reuniao && agora > (n.golpeAte || 0)) cena.quieto(n);
         continue;
       }
       if (n.lutar && inimigos.length && lutar(cena, n, inimigos)) { n.assentado = false; continue; }

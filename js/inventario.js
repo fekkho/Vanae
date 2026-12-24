@@ -125,8 +125,9 @@
     const h = m.ext ? Math.min(m.fh, 28) : m.fh; // mesma janela dos cards de classe
     if (cv.width !== m.fw || cv.height !== h) {
       cv.width = m.fw; cv.height = h;
-      cv.style.width = m.fw * 3 + 'px';
-      cv.style.height = h * 3 + 'px';
+      const z = innerHeight <= 520 ? 2 : 4;
+      cv.style.width = m.fw * z + 'px';
+      cv.style.height = h * z + 'px';
     }
     const g = cv.getContext('2d');
     g.imageSmoothingEnabled = false;
@@ -135,9 +136,16 @@
     const sy = Math.max(0, m.pes - h);
     if (src) g.drawImage(src, 0, sy, m.fw, h, 0, 0, m.fw, h);
     $('inv-nome').textContent = est.nome;
-    $('inv-classe').textContent = c ? `${c.nome} · Nível 1` : '';
-    $('inv-pv-txt').textContent = `${est.pv} / ${est.pvMax}`;
+    $('inv-classe').textContent = c ? `${c.nome}` : '';
+    $('inv-pv-txt').textContent = `${est.pv}/${est.pvMax}`;
     $('inv-pv-barra').style.width = Math.max(0, (est.pv / est.pvMax) * 100) + '%';
+    VA.xp.garantir(est);
+    const max = est.nivel >= VA.xp.MAX, travado = !max && VA.xp.travado(), precisa = VA.xp.necessario(est.nivel);
+    $('inv-nivel').textContent = est.nivel;
+    $('inv-xp').classList.toggle('travado', travado);
+    $('inv-xp-barra').style.width = (max || travado ? 100 : Math.min(100, (est.xp / precisa) * 100)) + '%';
+    $('inv-xp-txt').textContent = max ? 'máx.' : travado ? 'limite' : `${est.xp}/${precisa}`;
+    $('inv-xp-txt').title = travado ? 'Nível máximo do ' + VA.xp.nomeLimite() : '';
     $('inv-attrs').innerHTML = c ? Object.entries(c.at).map(([k, v]) => `<span><small>${k}</small>+${v}</span>`).join('') : '';
     $('inv-ouro').textContent = est.ouro;
   }
@@ -148,18 +156,18 @@
     const it = i !== null ? inv.item(i) : null;
     if (!it && VA.controles.aparelho !== 'teclado') { el.innerHTML = '<p class="dica">Escolha um item e depois outro espaço para trocar de lugar.<br>Os 8 primeiros espaços são a sua barra de itens.</p>'; return; }
     if (!it) { el.innerHTML = '<p class="dica">Passe o mouse sobre um item.<br>Clique em um item e depois em outro espaço para trocar de lugar.<br>Os 8 primeiros espaços são a sua barra de itens.</p>'; return; }
-    let linhas = '';
+    let tipo = 'Item', linhas = '';
     if (it.tipo === 'arma') {
-      const estilo = { corte: 'Corte', impacto: 'Impacto', perfurar: 'Perfuração', distancia: 'À distância' }[it.estilo];
       const atr = it.estilo === 'distancia' ? 'DES' : 'FOR';
       const crit = it.crit[0] === 20 ? `20 ×${it.crit[1]}` : `${it.crit[0]}–20 ×${it.crit[1]}`;
-      linhas = `<div><b>Tipo</b>Arma · ${estilo}</div><div><b>Ataque</b>d20 +${VA.combate.bonusAtaque(it)} (${atr})</div><div><b>Dano</b>${it.dano}</div><div><b>Crítico</b>${crit}</div>`;
-    } else if (it.tipo === 'consumivel') {
-      linhas = `<div><b>Tipo</b>Consumível</div><div><b>Efeito</b>Recupera ${it.cura} PV</div><div><b>Quantidade</b>${it.q}</div>`;
-    } else linhas = `<div><b>Tipo</b>Item${it.q > 1 ? ` · ${it.q}` : ''}</div>`;
-    el.innerHTML = `<h4>${it.nome}</h4><div class="linhas">${linhas}</div><p>${it.desc || ''}</p>` +
-      (it.tipo === 'consumivel' ? `<button id="inv-usar">Usar</button>` : '');
-    const b = $('inv-usar');
+      tipo = 'Arma de ' + { corte: 'corte', impacto: 'impacto', perfurar: 'perfuração', distancia: 'longo alcance' }[it.estilo];
+      linhas = `<span><b>Ataque</b>d20 +${VA.combate.bonusAtaque(it)} (${atr})</span><span><b>Dano</b>${it.dano}</span><span><b>Crítico</b>${crit}</span>`;
+    } else if (it.tipo === 'consumivel') { tipo = 'Para usar'; linhas = `<span><b>Recupera</b>${it.cura} de vida</span>`; }
+    if (it.q > 1) linhas += `<span><b>Você tem</b>${it.q}</span>`;
+    el.innerHTML = `<div class="det"><div class="slot"><canvas width="16" height="16"></canvas></div>` +
+      `<div><h4>${it.nome}</h4><span class="det-tipo">${tipo}</span><div class="det-linhas">${linhas}</div></div>` +
+      (it.tipo === 'consumivel' ? '<button id="inv-usar">Usar</button>' : '<i></i>') + `<p>${it.desc || ''}</p></div>`;
+    desenharIcone(el.querySelector('canvas'), it.id);    const b = $('inv-usar');
     if (b) b.onclick = () => inv.usar(i);
   }
 
@@ -202,12 +210,20 @@
     inv.render();
   };
 
+  // a mochila é a primeira aba do menu: as outras abrem a janela do Esc (js/main.js)
+  inv.irPara = function (aba) {
+    if (aba === 'mochila') return;
+    inv.fechar(); VA.pausa.alternar(true, aba);
+  };
+
   window.addEventListener('keydown', (e) => {
     if (!VA.jogo || !VA.estado || !VA.estado.inv) return;
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
     if (inv.aberto) {
       if (k === 'e' || k === 'i' || k === 'tab' || k === 'escape') { e.preventDefault(); if (!e.repeat) inv.fechar(); }
+      else if (k === 'arrowright') { e.preventDefault(); e.stopImmediatePropagation(); inv.irPara('jornada'); }
+      else if (k === 'arrowleft') { e.preventDefault(); e.stopImmediatePropagation(); inv.irPara(VA.testes.dono() ? 'dev' : 'opcoes'); }
       return;
     }
     if (VA.ui.ocupado) return;
@@ -226,6 +242,7 @@
   window.addEventListener('DOMContentLoaded', () => {
     inv.montar();
     $('inv-fechar').onclick = () => inv.fechar();
+    document.querySelectorAll('#inv-abas button, #inventario .aba-dev').forEach((b) => { b.onclick = () => inv.irPara(b.dataset.aba); });
     $('inventario').addEventListener('mousedown', (e) => { if (e.target.id === 'inventario') inv.fechar(); });
   });
 })();

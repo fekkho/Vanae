@@ -4,12 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>VANAE</title>
+  <meta name="description" content="Um RPG em pixel art baseado em uma mesa de RPG. Prólogo completo, com quatro capítulos.">
+  <!-- cartão que aparece quando alguém cola o link do jogo (Discord, WhatsApp) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VANAE">
+  <meta property="og:description" content="Um RPG em pixel art baseado em uma mesa de RPG. Prólogo completo, com quatro capítulos.">
+  <meta property="og:url" content="https://fekkho.github.io/Vanae/">
+  <meta property="og:image" content="https://fekkho.github.io/Vanae/docs/link.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- ícone da aba e do atalho na tela de início (iPhone e Android): abre em tela cheia, como app -->
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/icones/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/icones/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1a1009">
+  <!-- ?v= muda junto com o desenho: sem isso, o navegador continua mostrando o antigo -->
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icones/favicon-16.png?v=100">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icones/favicon-32.png?v=100">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png?v=100">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icones/apple-touch-icon.png?v=100">
+  <link rel="manifest" href="manifest.json?v=100">
+  <meta name="theme-color" content="#1a0f16">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="VANAE">
@@ -17,15 +29,47 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <!-- Cinzel (a fonte do VANAE) vem da pasta fontes/; as outras do Google Fonts -->
   <link rel="preload" href="fontes/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;600;700&family=Jersey+10&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilo.css">
+  <!-- media="print": a página não fica esperando o Google para aparecer -->
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Pixelify+Sans:wght@400;600;700&family=Jersey+10&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <!-- tela de carregamento (js/carregando.js): fica aqui para aparecer antes de qualquer outro arquivo -->
+  <style>
+    html, body { margin: 0; background: #1a0f16; }
+    #carregando { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #ffe6bc; font-family: 'Alegreya', Georgia, serif; text-align: center; background: radial-gradient(circle at 50% 44%, #4a2620 0, #2a1622 34%, #1a0f16 68%); transition: opacity 0.35s; }
+    #carregando[hidden], #carrega-ajuda[hidden] { display: none; }
+    #carregando.sai { opacity: 0; pointer-events: none; }
+    #carrega-fogo { position: relative; width: 130px; height: 140px; }
+    #carrega-fogo canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; animation: carregaFogo 0.56s steps(1) infinite; }
+    #carrega-fogo canvas:nth-child(2) { animation-delay: 0.14s; } #carrega-fogo canvas:nth-child(3) { animation-delay: 0.28s; } #carrega-fogo canvas:nth-child(4) { animation-delay: 0.42s; }
+    @keyframes carregaFogo { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+    #carregando h1 { margin: 0; font: 700 2.6rem/1 'Cinzel', Georgia, serif; letter-spacing: 0.16em; text-indent: 0.16em; color: #fff2d0; text-shadow: 0 3px 0 #2a1622; }
+    .no-jogo h1 { display: none; }
+    .carrega-trilho { box-sizing: border-box; width: min(320px, 70vw); height: 22px; padding: 4px; background: #2a1622; border: 4px solid #a8683c; box-shadow: 0 0 0 3px #2a1622, inset 0 0 0 2px #170c13; overflow: hidden; }
+    .no-jogo .carrega-trilho { display: none; }
+    #carrega-barra { width: 100%; height: 100%; background: linear-gradient(#ffd968 0 40%, #f08a2c 40%); transform: scaleX(0.03); transform-origin: 0 50%; transition: transform 0.3s ease-out; }
+    #carrega-frase { margin: 0; min-height: 1.4em; font-size: 1.2rem; }
+    #carrega-dica { margin: 0; max-width: 84vw; font-size: 1rem; color: #c8a084; }
+    #carrega-ajuda { margin: 0; font-size: 1rem; color: #ffc850; } #carrega-recarregar { background: none; border: 0; padding: 4px; color: #fff2d0; font: inherit; text-decoration: underline; cursor: pointer; }
+    @media (max-height: 520px) { #carregando { gap: 8px; } #carrega-fogo { width: 78px; height: 84px; } #carregando h1 { font-size: 1.8rem; } }
+  </style>
 </head>
 <body>
+  <div id="carregando" role="status">
+    <div id="carrega-fogo" aria-hidden="true"></div>
+    <h1>VANAE</h1>
+    <div class="carrega-trilho" aria-hidden="true"><div id="carrega-barra"></div></div>
+    <p id="carrega-frase">Acendendo a fogueira…</p>
+    <p id="carrega-dica"></p>
+    <p id="carrega-ajuda" hidden><span></span><button id="carrega-recarregar">Tentar de novo</button></p>
+  </div>
+  <script src="js/carregando.js"></script>
+  <!-- depois da tela de carregamento, para ela não esperar por eles -->
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="interface.css">
   <!-- aviso em tela cheia para quem entrou no Discord mas não está na lista (js/acesso.js mostra) -->
   <div id="sem-acesso" class="sem-acesso oculto" role="dialog" aria-modal="true" aria-labelledby="sem-acesso-titulo">
     <div class="sem-acesso-folha" tabindex="-1">
       <p class="sem-acesso-conta">Você entrou como <b id="sem-acesso-conta"></b></p>
-      <h2 id="sem-acesso-titulo">Infelizmente, você não tem acesso ao pré-alpha de VANAE</h2>
+      <h2 id="sem-acesso-titulo">Infelizmente, você não tem acesso ao alpha de VANAE</h2>
       <p>O jogo ainda está em desenvolvimento, e por enquanto só um grupo pequeno de convidados pode jogar.</p>
       <div class="sem-acesso-opcoes">
         <section>
@@ -44,10 +88,19 @@
       </div>
     </div>
   </div>
+  <!-- celular em pé: o VANAE só se joga deitado (estilo.css mostra este aviso) -->
+  <div id="girar" role="alert">
+    <div class="girar-celular"><i></i></div>
+    <h2>Gire o celular</h2>
+    <p>O VANAE é jogado com o celular deitado.</p>
+  </div>
   <div id="jogo"></div>
 
   <!-- TELA INICIAL -->
   <div id="titulo">
+    <!-- o acampamento à noite com os heróis em volta da fogueira (js/menu.js) -->
+    <canvas id="menu-cena"></canvas>
+    <div class="cena-veu"></div>
     <canvas id="menu-brasas"></canvas>
     <div class="nevoa n1"></div><div class="nevoa n2"></div>
     <div class="tela" id="tela-menu">
@@ -66,39 +119,96 @@
         <button id="btn-entrar" disabled><span>Aguarde</span></button>
       </nav>
       <nav id="menu-nav" class="oculto">
-        <button id="btn-historia"><span>História <small>Singleplayer e co-op</small></span></button>
-        <button id="btn-multi" disabled title="Ainda não disponível"><span>Multiplayer <small>Em breve</small></span></button>
-        <button id="btn-opcoes"><span>Opções <small>Controles, sons e jogo</small></span></button>
-      </nav>
-      <!-- submenu História -->
-      <nav id="menu-historia" class="oculto">
         <button id="btn-continuar"><canvas id="continuar-retrato" width="48" height="66"></canvas><span>Continuar <small></small></span></button>
-        <button id="btn-novo"><span>Singleplayer <small>Novo jogo</small></span></button>
-        <button id="btn-coop" disabled title="Ainda não disponível"><span>Co-op <small>Em breve</small></span></button>
-        <button id="btn-hist-voltar" class="voltar"><span>Voltar</span></button>
+        <button id="btn-novo"><i class="ic i-jornada"></i><span>Novo jogo <small>Escolha seu herói</small></span></button>
+        <button id="btn-opcoes"><i class="ic i-opcoes"></i><span>Opções <small>Controles, sons e jogo</small></span></button>
       </nav>
-      <p id="conta" class="conta oculto">Conectado como <b id="conta-nome"></b> <button id="btn-sair">Sair</button></p>
-      <aside class="apoio">
-        <span class="apoio-icone">🪙</span>
-        <div>
-          <b>Quer ajudar a financiar o VANAE?</b>
-          <span>Fale com o Felipe no Discord: <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Abrir perfil</a></span>
-        </div>
-      </aside>
-      <footer><button class="versao" id="btn-notas" title="Notas da versão">Pré-alpha v0.0.4</button> · Prólogo: Capítulos 1 e 2</footer>
-      <!-- notas da versão: sempre comparando com a versão anterior -->
+    </div>
+      <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
+      <footer class="canto">
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v1.0.0</span></button>
+        <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
+        <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
+        <p class="direitos">Prólogo: Capítulos 1 a 4 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
+      </footer>      <!-- notas da versão: sempre comparando com a versão anterior -->
       <aside id="notas" class="notas">
         <header>
           <b>Notas da versão</b>
-          <button id="notas-fechar" title="Fechar">✕</button>
+          <button id="notas-fechar" class="fechar-x" title="Fechar">✕</button>
         </header>
         <div class="notas-abas">
-          <button data-v="v004" class="ativa">v0.0.4</button>
+          <button data-v="v100" class="ativa">v1.0.0</button>
+          <button data-v="v004">v0.0.4</button>
           <button data-v="v003">v0.0.3</button>
           <button data-v="v002">v0.0.2</button>
           <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="notas-corpo" data-v="v004">
+        <div class="notas-corpo" data-v="v100">
+          <h3>Alpha v1.0.0</h3>
+          <p class="notas-data">Lançada em 23 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v0.0.4</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Prólogo: Capítulo 3, O Templo Afundado.</b> A Laysa espera o grupo em Riverwood para ir ao Lago Espelho, onde sinos tocam embaixo d'água.</li>
+            <li><b>Prólogo: Capítulo 4, O Coração do Mar.</b> Uma viagem a Porto Cinza, no Império de Nothingland, e o final do prólogo, com epílogo e uma cena depois dele.</li>
+            <li><b>Cenário vivo:</b> fogueiras, tochas, velas e lareira com chama animada, rios, lago e mar em movimento, e arbustos que balançam quando você passa por dentro deles.</li>
+            <li><b>Acampamento maior,</b> longe da estrada, com uma barraca para cada herói. Na estrada, você dorme na sua.</li>
+            <li><b>Mapas sem fim à vista:</b> a mata e o mar continuam depois da borda, e as praças de pedra vão se desfazendo na grama.</li>
+            <li><b>Quatro lugares novos:</b> Lago Espelho, Templo Afundado, Porto Cinza e Cais Velho, com o chão inteiro pintado em pixel art, vaga-lumes, neve e névoa.</li>
+            <li><b>Porto Cinza é uma capital de verdade:</b> castelo do Imperador com sala do trono para visitar, canal com ponte, sobrados de pedra, porto e moradores que andam, carregam caixas, varrem, pescam, tocam alaúde e brincam na neve.</li>
+            <li><b>Interiores novos:</b> o observatório do Elói, a sala do trono e os três faróis do Cais Velho, agora grandes e em terra firme. Você sobe a escada, enfrenta os afogados lá em cima e acende a lâmpada.</li>
+            <li><b>A Guilda Speratum.</b> Depois do prólogo, a taverna reabre reformada por dentro e por fora: recepção, quadro de missões, bar, palco, mesas cheias e o campo de treino ligado ao salão. Os quartos também ganharam cara nova, e o pátio de treino tem uma galeria coberta com armas, alvos e bonecos.</li>
+            <li><b>Comércio no centro das cidades:</b> padaria, botica, empório e ferraria em volta da guilda de Tryburg, e peixaria, armazém e casa de chá perto do poço de Riverwood. Cada loja tem dono, vitrine e produtos próprios, e as praças ganharam bancas de flores, queijo, peixe e frutas.</li>
+            <li><b>Tryburg e Riverwood maiores,</b> com ruas novas ao sul e mais casas.</li>
+            <li><b>Bolo de mel, torta de maçã e chá de ervas</b> para comprar e recuperar vida.</li>
+            <li><b>Dois minigames de tela cheia:</b> as estrelas vistas pela luneta e a travessia de navio, com neve, tempestade, icebergs, raios, redemoinhos, tentáculos e efeitos sonoros.</li>
+            <li><b>Enigmas e minigames:</b> pedras-sino, espelhos que guiam a luz, comportas, o coro dos sinos, constelações e pescaria. Todos funcionam no teclado, no mouse, no controle e no toque.</li>
+            <li><b>Três chefes e dois inimigos novos.</b> Os golpes fortes aparecem pintados no chão antes de acertar: saia de perto ou pule.</li>
+            <li><b>O grupo inteiro luta junto</b> nos capítulos novos. Se você cair, alguém levanta você e a luta continua.</li>
+            <li><b>Cinco missões secundárias:</b> os peixes-lua do Bento, as páginas da Isadora, as lanternas dos afogados, o pão da Dona Olga e um boneco sem nariz.</li>
+            <li><b>Catorze páginas novas no Diário,</b> com ilustrações. No fim do prólogo, uma linha do tempo resume toda a história para quem está chegando.</li>
+            <li><b>Poções e comidas novas,</b> uma banca para comprar em Porto Cinza e dois chefes para invocar no Campo de Treinamento.</li>
+            <li><b>Sol, chuva e tempestade:</b> em alguns dias chove em Vanae, com respingos no chão e trovões. Nos dias bonitos há raios de sol, sombras de nuvens e borboletas.</li>
+            <li><b>Batalhas mais bonitas:</b> rastro da arma, faíscas no acerto, brilho no crítico, fumaça de tiro e uma borda vermelha quando a vida está baixa. Dá para desligar em Opções, em "Efeitos visuais".</li>
+            <li><b>Trilha sonora nova no jogo inteiro:</b> 13 músicas medievais, uma para cada região, além de noite, batalha, vitória e derrota. A música abaixa sozinha enquanto você lê e volta aos poucos.</li>
+            <li><b>Tela de carregamento:</b> uma fogueira acesa, com dicas, enquanto o jogo abre e na primeira visita a cada lugar. O jogo não espera mais as fontes chegarem para aparecer.</li>
+            <li><b>Mapa à vista no menu:</b> a aba Jornada mostra um pedaço do continente com o lugar onde você está. Clique para abrir o mapa inteiro.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Tela inicial nova,</b> com os botões de madeira do jogo. As notas da versão ficam num botão pequeno, no canto.</li>
+            <li><b>Itens redesenhados:</b> armas, poções, comidas e chaves têm desenho novo, e cada arma tem o seu.</li>
+            <li><b>Móveis da taverna e dos quartos refeitos</b> no mesmo estilo do resto do jogo.</li>
+            <li>A versão do jogo aparece em todas as abas do menu e, bem de leve, no canto da tela.</li>
+            <li><b>Todo mundo foi redesenhado do zero:</b> os cinco heróis, os moradores e a guilda, com rosto nítido, roupas próprias e o tamanho certo. As crianças agora são crianças de verdade, e o anão é mais baixo que os outros. Todos respiram e piscam quando estão parados, e o andar, o pulo e os golpes ganharam animações novas.</li>
+            <li><b>Troy e inimigos novos:</b> o Troy virou um cachorro adulto, que abana o rabo quando você para. As sombras da névoa agora flutuam, atacam com as garras e se desmancham em fumaça. Os lobos, o Lobo-Alfa, os afogados, os vigias e o Guardião de Pedra também foram refeitos, e agora todos eles se viram: têm desenho e golpe de frente, de lado e de costas.</li>
+            <li><b>Todas as falas e textos revisados:</b> palavras mais simples, frases mais curtas e uma história que se conecta de um capítulo ao outro. Os "éditos" de Porto Cinza agora são avisos e leis.</li>
+            <li><b>Casas de Porto Cinza em estilo germânico,</b> com vigas de madeira na fachada, telhado de duas águas e janelas retas.</li>
+            <li><b>A Guilda Speratum ganhou uma fachada nova</b> em Tryburg, com a ala de treino ligada ao salão, e não cobre mais a casa vizinha.</li>
+            <li>O caminho de terra leva ao meio do portão de Porto Cinza, os guardas ficam sempre à vista e uma placa mostra onde fica o porto.</li>
+            <li><b>Contorno escuro em todos os objetos:</b> bancas, balcões, mesas e tudo o que fica em cima deles.</li>
+            <li>O salão da guilda tem uma porta de verdade para o campo de treino.</li>
+            <li>A escada dos faróis foi redesenhada.</li>
+            <li><b>Todos os cenários antigos foram refeitos</b> no estilo dos lugares novos: Tryburg, Campo de Treinamento, Estrada da Floresta, Riverwood, Toca do Alfa, taverna e quartos.</li>
+            <li><b>Casas, taverna, torre, árvores e objetos novos,</b> com hortas, bancas na praça, canteiros, lenha, varais, folhas ao vento e luz nas janelas à noite.</li>
+            <li><b>Telas e menus refeitos</b> em madeira, ouro e pergaminho. O que fica sempre na tela ficou menor e mais discreto.</li>
+            <li><b>Os cinco heróis foram equilibrados.</b> O Tokinho bate mais rápido e mais forte e aguenta mais. Todos ganham 4 de vida por nível, os chefes machucam menos e o Thomas ou a Celeste curam você uma vez por luta de chefe.</li>
+            <li><b>O Carrasco foi redesenhado,</b> com animações para andar, atacar, girar, saltar e se ajoelhar. Ele não fica mais espremido e agora aparece na cena da praça.</li>
+            <li>As partes do boneco de neve ficam em montes de neve que brilham, com a ponta da peça para fora.</li>
+            <li>O navio do correio some do píer enquanto está em Tryburg. Depois do prólogo, ele leva você de uma cidade à outra.</li>
+            <li>O retrato do grupo entra na moldura certa, sem quadro repetido.</li>
+            <li>Um lobo da emboscada na Toca não nasce mais dentro da parede.</li>
+            <li>O jogo abre bem mais rápido, e o motor dele agora vem junto com o jogo, sem depender de outro site.</li>
+            <li>O limite de nível subiu para 9 no Capítulo 3 e 12 no Capítulo 4.</li>
+            <li><b>Mapa de Vanae refeito:</b> a taverna fica dentro de Tryburg, o Cais Velho fica na beira do mar, a Toca e o lago aparecem ao norte de Riverwood, e Porto Cinza fica do outro lado da baía. As estradas seguem os caminhos do jogo, e as viagens de navio aparecem tracejadas no mar.</li>
+            <li><b>Cada um no seu canto:</b> depois do prólogo, o grupo não anda mais atrás de você. Em cada cenário, cada amigo tem um lugar só dele e uma fala nova. O Troy fica com a Celeste (se você joga com ela, ele vai junto).</li>
+            <li><b>Barco para Porto Cinza:</b> depois da primeira viagem, fale com a Laysa no Lago Espelho para atravessar a baía de novo.</li>
+            <li><b>Depois do prólogo,</b> a Jornada avisa que a próxima missão principal virá da Guilda Speratum e que cada herói terá a sua própria história.</li>
+            <li><b>Ícone novo em pixel art</b> na aba do navegador e no atalho do celular: a espada do VANAE com um d20 na guarda.</li>
+            <li>A trilha ao norte de Riverwood agora deixa escolher entre a Toca do Alfa e o Lago Espelho.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v004">
           <h3>Pré-alpha v0.0.4</h3>
           <p class="notas-data">Lançada em 18 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v0.0.3</p>
@@ -110,6 +220,11 @@
             <li><b>Efeitos sonoros:</b> menus, diálogos (cada personagem tem uma voz), golpes, lobos, portas, baús, moedas, XP e momentos da história agora têm som. Começam em 5%, e a aba Sons tem uma barra só para eles.</li>
             <li><b>Controle de Xbox e de PlayStation:</b> dá para jogar tudo com ele, no PC ou no celular: andar, lutar, diálogos, menus, inventário, baús, cadeado e mapa. O ataque mira no inimigo mais perto, e o nome do herói pode ser escrito num teclado na tela.</li>
             <li><b>Toque no celular e no tablet:</b> analógico na tela à esquerda e botões à direita para atacar, interagir, pular, agachar e correr. Deite o celular para ver mais do mapa.</li>
+            <li><b>Menu principal novo:</b> o grupo acampado na floresta, à noite, em volta da fogueira. Passe o mouse num herói para ver quem é e clique para ele atacar, pular e falar. A fogueira solta faíscas e o Troy late.</li>
+            <li><b>Escolha de herói nova:</b> o herói aparece grande num palco, vira para o mouse e ataca quando você clica. A ficha mostra os atributos em barrinhas e uma fala de cada um, e as setas ou os retratos trocam de herói.</li>
+            <li><b>Acampamento redesenhado:</b> barracas de lona com cama e lampião dentro, fogueira com roda de pedras, gramado com clareira de terra e um céu azul com lua cheia e nuvens passando.</li>
+            <li><b>Mapa de Vanae novo:</b> o continente em pixel art, com as regiões da campanha, rios, florestas e serras. Uma névoa roxa cobre o que o grupo ainda não conhece e some conforme a história avança. Clique num lugar já visitado para ver o que tem lá e clique de novo para viajar até ele (a viagem rápida libera no fim do Capítulo 1). O mapa abre perto de onde você está, e o botão Ver o continente mostra tudo.</li>
+            <li><b>Celular só deitado:</b> com o celular em pé aparece um aviso para girar, e o jogo pausa se você girar no meio da partida. Instalado como app, o VANAE já abre deitado.</li>
           </ul>
           <h4>Melhorado</h4>
           <ul>
@@ -171,7 +286,7 @@
             <li>Na luta contra o Alfa, o grupo não fica mais na frente dele (antes ele sumia atrás dos companheiros).</li>
             <li>Nas lutas contra lobos a tela não treme mais quando você leva dano.</li>
             <li>Os lobos (e o Alfa) não entram mais nas paredes durante o bote: batem na rocha e recuam.</li>
-            <li>Lobos com sprite novo no estilo LPC: andam, correm e mordem em 4 direções, o Alfa ergue a cabeça para uivar e eles deitam ao ser libertados. O Alfa agora é um lobo preto sólido de olhos roxos, que se destaca no chão da Toca.</li>
+            <li>Lobos com desenho novo: andam, correm e mordem em 4 direções, o Alfa ergue a cabeça para uivar e eles deitam ao ser libertados. O Alfa agora é um lobo preto sólido de olhos roxos, que se destaca no chão da Toca.</li>
             <li>Tela inicial nova: <b>História</b> (Continuar, Singleplayer e Co-op em breve), <b>Multiplayer</b> (em breve) e <b>Opções</b>, que abre Controles, Sons e Opções sem precisar entrar no jogo.</li>
             <li>Menu do jogo (<kbd>Esc</kbd>) reorganizado:
               <ul>
@@ -261,85 +376,115 @@
           </ul>
         </div>
       </aside>
-    </div>
+    <!-- escolha de herói: palco com o herói animado, ficha e retratos (js/menu.js) -->
     <div class="tela oculto" id="tela-classe">
-      <h2 id="classe-titulo">Escolha seu aventureiro</h2>
-      <p class="classe-aviso oculto" id="classe-aviso">Sua história continua de onde parou. O inventário e o ouro passam a ser os do novo herói.</p>
-      <div class="classes" id="lista-classes"></div>
-      <div class="nome-linha">
-        <label for="nome">Nome</label>
-        <input id="nome" maxlength="14" placeholder="Seu nome" autocomplete="off">
-        <button id="btn-comecar" disabled>Começar</button>
+      <header class="hc-topo">
+        <button class="voltar" id="btn-voltar">← Voltar</button>
+        <div>
+          <h2 id="classe-titulo">Escolha seu aventureiro</h2>
+          <p class="classe-aviso oculto" id="classe-aviso">Sua história continua de onde parou. O inventário e o ouro passam a ser os do novo herói.</p>
+        </div>
+      </header>
+      <div class="hc-corpo">
+        <div class="hc-palco" id="hc-palco">
+          <div class="hc-aura"></div>
+          <div class="hc-pedestal"></div>
+          <canvas id="hc-heroi" title="Clique no herói"></canvas>
+          <p class="hc-fala" id="hc-fala"></p>
+          <button class="hc-seta esq" id="hc-ant" aria-label="Herói anterior">‹</button>
+          <button class="hc-seta dir" id="hc-prox" aria-label="Próximo herói">›</button>
+        </div>
+        <section class="hc-ficha moldura" id="hc-ficha">
+          <p class="hc-classe" id="hc-classe"></p>
+          <h3 id="hc-nome-heroi"></h3>
+          <p class="hc-sub" id="hc-sub"></p>
+          <blockquote id="hc-fala-txt"></blockquote>
+          <div class="hc-numeros">
+            <span class="hc-pv"><i>♥</i><b id="hc-pv"></b><small>Vida</small></span>
+            <span class="hc-ouro"><i></i><b id="hc-ouro"></b><small>Ouro</small></span>
+          </div>
+          <div class="hc-attrs" id="hc-attrs"></div>
+          <dl>
+            <dt>Arma</dt><dd id="hc-arma"></dd>
+            <dt>Habilidades</dt><dd><ul id="hc-hab"></ul></dd>
+          </dl>
+          <div class="nome-linha">
+            <label for="nome">Nome</label>
+            <input id="nome" maxlength="14" placeholder="Seu nome" autocomplete="off">
+          </div>
+          <button id="btn-comecar" disabled>Começar a aventura</button>
+        </section>
       </div>
-      <button class="voltar" id="btn-voltar">← Voltar</button>
+      <div class="classes" id="lista-classes"></div>
     </div>
   </div>
 
   <!-- HUD -->
   <div id="hud" class="oculto">
-    <div class="relogio">
-      <div class="dia" id="hud-dia">Dia 1</div>
-      <div class="hora" id="hud-hora">19:00</div>
-      <div class="local" id="hud-local"></div>
-    </div>
-    <div class="status">
-      <span id="hud-nome"></span>
-      <span class="pv">PV <b id="hud-pv"></b></span>
-      <span class="ouro"><i></i><b id="hud-ouro">0</b></span>
+    <div class="placa">
+      <i id="hud-ceu" class="ic i-sol"></i><b id="hud-hora">19:00</b><small id="hud-dia">Dia 1</small>
+      <span class="ouro"><i class="ic i-moeda"></i><b id="hud-ouro">0</b></span>
     </div>
   </div>
-  <div id="objetivo" class="oculto"><small>Objetivo</small><span id="obj-texto"></span></div>
+  <div id="objetivo" class="oculto"><i class="ic i-alvo"></i><div><small>Novo objetivo</small><span id="obj-texto"></span></div></div>
   <div id="dicas" class="oculto" data-frase="menu"><b>Esc</b> menu e controles</div>
+  <div id="assinatura" class="oculto"></div>
   <div id="hotbar-area" class="oculto">
     <div id="hotbar-nome"></div>
     <!-- vida | bola do nível com o anel de experiência | estamina -->
     <div id="barras">
-      <div id="vida" class="barra" title="Pontos de vida">
-        <div class="cab"><span class="rotulo">Vida</span><b id="vida-num"></b><span class="icone">♥</span></div>
-        <canvas class="trilho" width="98" height="10"></canvas>
+      <div id="vida" class="barra" title="Vida">
+        <i class="ic i-vida"></i><canvas class="trilho" width="72" height="7"></canvas><b id="vida-num"></b>
       </div>
       <div id="xp" title="Experiência">
-        <canvas class="xp-medalha" width="30" height="30"></canvas>
+        <canvas class="xp-medalha" width="24" height="24"></canvas>
         <span class="xp-nivel">1</span><span class="xp-num"></span>
       </div>
       <div id="estamina" class="barra" title="Estamina: correr, pular e golpes corpo a corpo gastam">
-        <div class="cab"><span class="raio">⚡</span><span class="rotulo">Estamina</span></div>
-        <canvas class="trilho" width="98" height="10"></canvas>
+        <i class="ic i-estamina"></i><canvas class="trilho" width="72" height="7"></canvas>
       </div>
-    </div>
-    <div id="hotbar"></div>
+    </div>    <div id="hotbar"></div>
   </div>
   <div id="dica-f"><kbd data-frase="dica">F</kbd><span>Interagir</span></div>
   <!-- rolagens de dados: aba recolhível (tecla R) -->
   <div id="log" class="oculto recolhido">
-    <button id="log-aba" title="Mostrar/esconder rolagens (R)">
-      <span class="dado">⚄</span> Rolagens <b id="log-novas" class="oculto">0</b><span class="seta-aba">▴</span>
-    </button>
+    <button id="log-aba" title="Rolagens de dados (R)"><i class="ic i-dado"></i><b id="log-novas" class="oculto">0</b></button>
     <div id="log-lista"></div>
   </div>
 
   <!-- INVENTÁRIO -->
   <div id="inventario" class="oculto">
-    <div class="inv-janela">
-      <header><h3>Inventário</h3><span><span data-frase="inv">E ou Esc para fechar</span> <button id="inv-fechar" class="fechar-x" title="Fechar">✕</button></span></header>
-      <div class="inv-corpo">
-        <div>
-          <div class="inv-grade" id="inv-grade"></div>
-          <div class="inv-detalhe" id="inv-detalhe"></div>
-        </div>
-        <aside class="inv-ficha">
-          <div class="inv-topo">
-            <canvas id="inv-retrato" width="16" height="24"></canvas>
+    <div class="livro">
+      <nav class="abas" id="inv-abas">
+        <button data-aba="mochila" class="ativa" title="Mochila"><i class="ic i-mochila"></i><span>Mochila</span></button>
+        <button data-aba="jornada" title="Jornada"><i class="ic i-jornada"></i><span>Jornada</span></button>
+        <button data-aba="diario" title="Diário"><i class="ic i-diario"></i><span>Diário</span></button>
+        <button data-aba="historia" title="História"><i class="ic i-historia"></i><span>História</span></button>
+        <button data-aba="controles" title="Controles"><i class="ic i-controles"></i><span>Controles</span></button>
+        <button data-aba="sons" title="Sons"><i class="ic i-sons"></i><span>Sons</span></button>
+        <button data-aba="opcoes" title="Opções"><i class="ic i-opcoes"></i><span>Opções</span></button>
+      </nav>
+      <div class="inv-janela">
+        <button id="inv-fechar" class="fechar-x" title="Fechar">✕</button>
+        <button data-aba="dev" class="aba-dev oculto" title="Dev"><i class="ic i-dev"></i>Dev</button>
+        <em class="pausa-versao"></em>
+        <div class="inv-corpo">
+          <aside class="inv-ficha">
+            <div class="inv-cena"><canvas id="inv-retrato" width="16" height="24"></canvas></div>
             <div><h4 id="inv-nome"></h4><small id="inv-classe"></small></div>
+            <div class="medida"><i class="ic i-vida"></i><div class="trilho"><div id="inv-pv-barra"></div></div><b id="inv-pv-txt"></b></div>
+            <div class="medida xp" id="inv-xp"><span class="nv" id="inv-nivel" title="Nível">1</span><div class="trilho"><div id="inv-xp-barra"></div></div><b id="inv-xp-txt"></b></div>
+            <div class="inv-attrs" id="inv-attrs"></div>
+            <div class="inv-ouro"><i class="ic i-moeda"></i><b id="inv-ouro"></b> de ouro</div>
+          </aside>
+          <div class="inv-lado">
+            <div class="inv-grade" id="inv-grade"></div>
+            <div class="inv-detalhe" id="inv-detalhe"></div>
           </div>
-          <div class="inv-pv"><span>PV</span><div class="trilho"><div id="inv-pv-barra"></div></div><b id="inv-pv-txt"></b></div>
-          <div class="inv-attrs" id="inv-attrs"></div>
-          <div class="inv-ouro"><i></i><b id="inv-ouro"></b> peças de ouro</div>
-        </aside>
+        </div>
       </div>
     </div>
   </div>
-
   <!-- BAÚ (32 espaços) -->
   <div id="bau" class="oculto">
     <div class="inv-janela bau-janela">
@@ -360,7 +505,7 @@
       <div class="cad-pinos" id="cad-pinos"></div>
       <div class="cad-trilho" id="cad-trilho"><div class="cad-zona" id="cad-zona"></div><div class="cad-gazua" id="cad-gazua"></div></div>
       <div class="cad-rodape"><span id="cad-vidas"></span><span><button id="cad-desistir">Desistir</button> <button id="cad-botao">Destravar</button></span></div>
-      <p class="cad-dica" data-frase="cad">Aperte <kbd>Espaço</kbd> ou <kbd>F</kbd> (ou clique) quando a gazua estiver na marca dourada · <kbd>Esc</kbd> desiste</p>
+      <p class="cad-dica" data-frase="cad">Aperte <kbd>Espaço</kbd> ou <kbd>F</kbd> (ou clique) quando o grampo estiver na marca dourada · <kbd>Esc</kbd> desiste</p>
     </div>
   </div>
 
@@ -377,31 +522,32 @@
 
   <!-- MENU DE PAUSA (ESC) -->
   <div id="pausa" class="oculto">
-    <div class="tocha esq"><i></i></div>
-    <div class="pausa-janela moldura">
+    <div class="livro">
       <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
-      <button id="pausa-fechar" class="fechar-x" title="Fechar">✕</button>
-      <em id="pausa-versao" class="pausa-versao"></em>
-      <div class="pausa-corpo">
       <nav class="abas" id="pausa-abas">
-        <button data-aba="jornada" class="ativa"><i>⚔</i>Jornada</button>
-        <button data-aba="diario"><i>📜</i>Diário</button>
-        <button data-aba="historia"><i>⌛</i>História</button>
-        <button data-aba="controles"><i>⌨</i>Controles</button>
-        <button data-aba="sons"><i>♫</i>Sons</button>
-        <button data-aba="opcoes"><i>⚙</i>Opções</button>
+        <button data-aba="mochila" title="Mochila"><i class="ic i-mochila"></i><span>Mochila</span></button>
+        <button data-aba="jornada" class="ativa" title="Jornada"><i class="ic i-jornada"></i><span>Jornada</span></button>
+        <button data-aba="diario" title="Diário"><i class="ic i-diario"></i><span>Diário</span></button>
+        <button data-aba="historia" title="História"><i class="ic i-historia"></i><span>História</span></button>
+        <button data-aba="controles" title="Controles"><i class="ic i-controles"></i><span>Controles</span></button>
+        <button data-aba="sons" title="Sons"><i class="ic i-sons"></i><span>Sons</span></button>
+        <button data-aba="opcoes" title="Opções"><i class="ic i-opcoes"></i><span>Opções</span></button>
       </nav>
-
+      <div class="pausa-janela">
+      <button id="pausa-fechar" class="fechar-x" title="Fechar">✕</button>
+      <button data-aba="dev" class="aba-dev oculto" title="Dev"><i class="ic i-dev"></i>Dev</button>
+      <em class="pausa-versao"></em>
+      <div class="pausa-corpo">
       <div class="pausa-conteudo">
       <section class="aba" data-aba="jornada">
-        <div class="pausa-obj"><small>⚜ Missão principal</small><span id="pausa-obj"></span></div>
+        <div class="pausa-obj"><small>Missão principal</small><span id="pausa-obj"></span></div>
         <div class="pausa-secundarias">
-          <h5>Missões secundárias ativas</h5>
+          <h5>Missões secundárias</h5>
           <div id="pausa-secundarias"></div>
         </div>
+        <button id="pausa-mapa" class="mapa-cartao" title="Mapa de Vanae"><canvas id="pausa-mapinha" width="260" height="70"></canvas><span><i class="ic i-mapa"></i>Mapa de Vanae <kbd>M</kbd></span></button>
         <div class="pausa-botoes" id="pausa-botoes">
           <button id="pausa-continuar">Continuar</button>
-          <button id="pausa-mapa">Mapa de Vanae</button>
           <button id="pausa-heroi">Trocar herói</button>
           <button id="pausa-inicio">Sair</button>
         </div>
@@ -478,7 +624,7 @@
           <label class="volume"><span>Efeitos sonoros</span><input type="range" id="som-efeitos" min="0" max="100" step="1"><b id="som-efeitos-v"></b></label>
           <label class="opcao"><span>Silenciar tudo</span><input type="checkbox" id="som-mudo"><i></i></label>
         </div>
-        <p class="pausa-nota">O jogo começa com o volume geral em 5%, para não assustar ninguém. Música e efeitos são uma parte do volume geral: efeitos em 100% tocam nos 5% do geral. Solte a barra para ouvir como ficou.<br>Músicas: Taverna do Youssef e Campo de Treinamento.</p>
+        <p class="pausa-nota">O jogo começa com o volume geral em 5%, para não assustar ninguém. Música e efeitos são uma parte do volume geral: efeitos em 100% tocam nos 5% do geral. Solte a barra para ouvir como ficou.<br>A música abaixa sozinha nos diálogos e leituras. Trilha: RandomMind (OpenGameArt, CC0).</p>
       </section>
 
       <section class="aba oculto" data-aba="opcoes">
@@ -492,13 +638,9 @@
           <label class="opcao"><span>Rolagens de dados abertas</span><input type="checkbox" id="op-log"><i></i></label>
           <label class="opcao"><span>Texto dos diálogos rápido</span><input type="checkbox" id="op-texto"><i></i></label>
           <label class="opcao"><span>Mostrar a dica "Esc menu"</span><input type="checkbox" id="op-dicas" checked><i></i></label>
+          <label class="opcao"><span>Efeitos visuais<small>Chuva, raios de sol e efeitos de golpe. Desligue se o jogo ficar lento.</small></span><input type="checkbox" id="op-efeitos"><i></i></label>
           <label class="opcao"><span>Esconder a HUD<small>Some com vida, objetivo, relógio, itens, rolagens e avisos. Bom para prints.</small></span><input type="checkbox" id="op-semhud"><i></i></label>
         </div>
-        <!-- modo deus: recolhido por padrão -->
-        <details class="recolhivel historia-deus" id="deus-caixa">
-          <summary>Modo deus <small>para testar</small></summary>
-          <div class="opcoes-lista" id="deus-lista"></div>
-        </details>
         <div class="zerar">
           <div class="zerar-texto"><b>Zerar o save</b><span>Apaga todo o progresso: herói, história, itens, baús e nível. Não dá para desfazer.</span></div>
           <button id="zerar-btn">Zerar save</button>
@@ -509,28 +651,42 @@
           </div>
         </div>
       </section>
+      <!-- Dev: só o dono vê (js/dev.js) -->
+      <section class="aba oculto" data-aba="dev">
+        <h5>Modo deus</h5>
+        <div class="dev-duas" id="deus-lista"></div>
+        <div class="dev-duas"><div class="dev-col"><h5>Mundo</h5>
+        <div class="dev-linha"><b>Tempo</b><div class="dif-botoes" id="dev-tempo"></div></div>
+        <div class="dev-linha"><b>Hora</b><div class="dif-botoes" id="dev-hora"></div></div>
+        <div class="dev-linha"><b>Lugar</b><select id="dev-lugar"></select><button class="acao" id="dev-ir">Ir</button></div>
+        </div><div class="dev-col"><h5>Herói</h5>
+        <div class="dev-linha"><b>Item</b><select id="dev-item"></select><button class="acao" id="dev-dar">Dar</button></div>
+        <div class="dev-linha"><b>Ganhar</b><button class="acao" id="dev-ouro">500 de ouro</button><button class="acao" id="dev-nivel">Um nível</button><button class="acao" id="dev-vida">Vida cheia</button></div>
+        </div></div>
+        <p id="dev-aviso" role="status"></p>
+        <h5>Testes</h5>
+        <div class="deus-teste"><span>Cenário de teste<small>Um gramado com todos os personagens e inimigos, para ver as animações. Não mexe no seu save.</small></span><button id="btn-teste">Abrir</button></div>
+        <label class="opcao"><span>Mostrar FPS e posição</span><input type="checkbox" id="dev-fps"><i></i></label>
+      </section>
       </div>
 
       <aside class="pausa-lado">
         <div class="pausa-heroi">
-          <canvas id="pausa-retrato" width="48" height="66"></canvas>
-          <h4 id="pausa-nome"></h4>
-          <small id="pausa-classe"></small>
-          <div class="pausa-nivel"><span>Nível <b id="pausa-nivel">1</b></span><div class="trilho"><div id="pausa-xp-barra"></div></div><em id="pausa-xp"></em></div>
-          <div class="pausa-pv"><span>PV</span><div class="trilho"><div id="pausa-pv-barra"></div></div><b id="pausa-pv"></b></div>
-          <div class="pausa-info"><span id="pausa-local"></span><span id="pausa-hora"></span><span><span class="moeda"></span><b id="pausa-ouro"></b></span></div>
-        </div>
-        <div class="pausa-apoio">
-          <b>Está gostando?</b>
-          <span>O VANAE é feito por uma pessoa só. Se quiser ajudar financeiramente o jogo a crescer, fale com o Felipe no Discord.</span>
-          <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">🪙 Apoiar o VANAE</a>
+          <div class="inv-cena"><canvas id="pausa-retrato" width="48" height="66"></canvas></div>
+          <div><h4 id="pausa-nome"></h4><small id="pausa-classe"></small></div>
+          <div class="medida"><i class="ic i-vida"></i><div class="trilho"><div id="pausa-pv-barra"></div></div><b id="pausa-pv"></b></div>
+          <div class="medida xp pausa-nivel"><span class="nv" id="pausa-nivel" title="Nível">1</span><div class="trilho"><div id="pausa-xp-barra"></div></div><b id="pausa-xp"></b></div>
+          <div class="pausa-info"><span id="pausa-local"></span><span id="pausa-hora"></span><span><span class="moeda"></span> <b id="pausa-ouro"></b></span></div>
+        </div>        <div class="pausa-apoio">
+          
+          <span>O VANAE é feito por uma pessoa só. Quer ajudar o jogo a crescer?</span>
+          <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar no Discord</a>
         </div>
       </aside>
       </div>
 
-      <small class="pausa-rodape">⚜ Seu progresso é salvo automaticamente ⚜</small>
+      </div>
     </div>
-    <div class="tocha dir"><i></i></div>
   </div>
 
   <!-- CUTSCENES -->
@@ -546,32 +702,57 @@
     </div>
   </div>
   <div id="cartao" class="oculto"><div><h1 id="cartao-titulo"></h1><p id="cartao-sub"></p></div></div>
+  <!-- Mapa de Vanae: desenhado em js/mapa.js, com névoa e viagem rápida -->
   <div id="mapa-mundo" class="oculto">
-    <img src="assets/mapa-vanae.jpeg" alt="Mapa de Vanae">
-    <p><b id="mapa-local"></b> · <span data-frase="mapa">clique, M ou Esc para fechar</span></p>
+    <div class="mp-quadro">
+      <header class="mp-topo"><button id="mp-zoom">Ver o continente</button><h2>Mapa de Vanae</h2><button id="mp-fechar" class="fechar-x" aria-label="Fechar">✕</button></header>
+      <div id="mp-area" class="mp-area">
+        <div id="mp-mundo">
+          <canvas id="mp-canvas" width="400" height="192"></canvas>
+          <div id="mp-rotulos"></div>
+          <div id="mp-pinos"></div>
+        </div>
+      </div>
+      <div class="mp-rodape">
+        <div class="mp-info"><b id="mp-info-nome"></b><span id="mp-info-desc"></span></div>
+        <button id="mp-viajar" disabled>Viajar</button>
+      </div>
+      <p class="mp-dica"><b id="mapa-local"></b> · <span data-frase="mapa">clique num lugar para ver e de novo para viajar · M ou Esc fecha</span></p>
+    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/lobo-lpc-dados.js"></script>
-  <script src="js/taverna-dados.js"></script>
-  <script src="js/salao-dados.js"></script>
-  <script src="js/quartos-dados.js"></script>
-  <script src="js/treino-dados.js"></script>
-  <script src="js/troy-dados.js"></script>
+  <script src="lib/phaser.min.js"></script>
   <script src="js/arte.js"></script>
+<script src="js/bonecos.js"></script>
+  <script src="js/bonecos-elenco.js"></script>
+  <script src="js/bichos.js"></script>
   <script src="js/quartos-retos.js"></script>
   <script src="js/moveis.js"></script>
   <script src="js/mapas.js"></script>
+  <script src="js/pintor.js"></script>
+  <script src="js/arte-cap34.js"></script>
+  <script src="js/arte-vilas.js"></script>
+<script src="js/arte-reino.js"></script>
+<script src="js/arte-cidade.js"></script>
+  <script src="js/mapas-cap34.js"></script>
+<script src="js/mapas-reino.js"></script>
+<script src="js/moradores.js"></script>
+  <script src="js/cenarios.js"></script>
+  <script src="js/vivo.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/interface.js"></script>
+  <script src="js/mapa.js"></script>
   <script src="js/controles.js"></script>
   <script src="js/itens.js"></script>
   <script src="js/inventario.js"></script>
   <script src="js/bau.js"></script>
   <script src="js/som.js"></script>
   <script src="js/efeitos.js"></script>
-  <script src="js/combate.js"></script>
+  <script src="js/atmosfera.js"></script>
+<script src="js/combate.js"></script>
+  <script src="js/combate-cap34.js"></script>
   <script src="js/lore.js"></script>
+  <script src="js/lore-cap34.js"></script>
   <script src="js/xp.js"></script>
   <script src="js/historia.js"></script>
   <script src="js/capitulo2.js"></script>
@@ -579,10 +760,22 @@
   <script src="js/riverwood.js"></script>
   <script src="js/toca.js"></script>
   <script src="js/grupo.js"></script>
+  <script src="js/enigmas.js"></script>
+<script src="js/travessia.js"></script>
+  <script src="js/capitulo3.js"></script>
+  <script src="js/capitulo4.js"></script>
+<script src="js/guilda.js"></script>
+  <script src="js/moveis-casa.js"></script>
+<script src="js/itens-arte.js"></script>
+<script src="js/comercio.js"></script>
   <script src="js/testes.js"></script>
+  <script src="js/cenario-teste.js"></script>
+<script src="js/postos.js"></script>
+<script src="js/dev.js"></script>
   <script src="js/cenas.js"></script>
   <script src="js/config.js"></script>
   <script src="js/acesso.js"></script>
+  <script src="js/menu.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

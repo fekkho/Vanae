@@ -16,9 +16,9 @@
   const heroi = (c, t, nar) => (tem(c) ? F(c, curto(c), t) : nar || null);
   const DAMA = (t) => ({ n: 'A Dama', t });
   // lobos da emboscada, deitados parecendo montes de ossos (mapas.js usa as mesmas posições)
-  const EMBOSCADA = [[130, 384], [156, 440], [108, 424]];
+  const EMBOSCADA = [[130, 384], [156, 440], [146, 414]];
   VA.EMBOSCADA_TOCA = EMBOSCADA;
-  const ENC = (t) => F('maria', '???', t);
+  const ENC = (t) => F('encapuzado', '???', t);
 
   // ---------- objetivos ----------
   const antes = H.objetivoCap2;
@@ -28,7 +28,7 @@
     if (f.c2 === 8) return 'Derrote o Lobo-Alfa';
     if (f.c2 === 9) return 'Apague a vela negra no altar da Toca';
     if (f.c2 === 10) return 'Volte para Riverwood e conte tudo para a Laysa';
-    if (f.c2 >= 11) return 'Fim do Capítulo 2. O Capítulo 3 chega em breve: explore à vontade!';
+    if (f.c2 >= 11) return 'Fale com a Laysa em Riverwood para seguir viagem';
     return antes();
   };
 
@@ -64,8 +64,8 @@
         travar(cena, true);
         await VA.esperar(700);
         await VA.ui.falar([
-          'A Toca do Alfa. A boca da caverna respira um ar gelado, e a névoa roxa escorre pelo chão como água.',
-          'O grupo acende tochas e se espalha pelo túnel. O Troy vai na frente, de pelo eriçado.',
+          'A Toca do Alfa. Um ar gelado sai da caverna, e a névoa roxa corre pelo chão como água.',
+          'O grupo acende tochas e se espalha pelo túnel. O Troy vai na frente, com o pelo todo arrepiado.',
           'Lá do fundo, um rosnado. Grosso demais para ser de lobo comum.',
         ]);
         travar(cena, false);
@@ -131,7 +131,7 @@
     await VA.esperar(300);
     cam.shake(200, 0.0015);
     VA.sfx('rosnado');
-    await VA.ui.falar(['Os ossos se mexem. Não: são três lobos, deitados no escuro, que agora levantam.']);
+    await VA.ui.falar(['Os ossos se mexem. Mas não são ossos: são três lobos, que se levantam no escuro.']);
     cam.startFollow(cena.player, true, 0.15, 0.15);
     cam.setFollowOffset(0, 12);
     travar(cena, false);
@@ -166,13 +166,13 @@
       'Do lado da vela, deitado, um lobo do tamanho de um cavalo. Os olhos abrem devagar. Roxos.',
       'Quando ele fala, a boca não mexe. A voz é de mulher, e vem de todo lugar ao mesmo tempo.',
       DAMA('Ah. O meu medalhão voltou pra casa. E trouxe o jantar.'),
-      DAMA('Laysa mandou vocês, não foi? A menininha da Isadora. Ela sempre foi teimosa como a mestra.'),
+      DAMA('A Laysa mandou vocês, não foi? A aluna da Isadora. Tão teimosa quanto ela.'),
       heroi('barbaro', 'Lobo que fala. Melhor ainda. Assim ele pede desculpa antes de apanhar.', null),
-      DAMA('Me entreguem o medalhão, e eu deixo vocês voltarem pra taverna do velho Youssef. Ele já perdeu gente demais pra mim.'),
+      DAMA('Me entreguem o medalhão, e eu deixo vocês voltarem pra taverna do velho Youssef. Ele já perdeu a Isadora. Não precisa perder vocês.'),
       { t: 'O que você responde?', op: [{ t: '"Vem buscar."', v: 'luta' }, { t: '"O que você fez com a Isadora?"', v: 'isadora' }] },
     ].filter(Boolean));
     await VA.ui.falar(resp === 'isadora'
-      ? [DAMA('A Isadora? Ela está onde todos acabam. Lá embaixo, com quem dorme. Vocês vão conhecer.'), DAMA('Chega de conversa.')]
+      ? [DAMA('A Isadora? A névoa levou, e o que a névoa leva, não volta. Vocês vão ver.'), DAMA('Chega de conversa.')]
       : [DAMA('Com prazer.')]);
     cam.shake(500, 0.002);
     alfa.destroy();
@@ -273,7 +273,7 @@
     if (VA.cena && VA.cena.mapaId === 'toca') {
       const f = fl();
       const L = f.c2 >= 9 ? {
-        templario: 'Meu rubi... ela sentiu ele. Eu senti ela sentindo.', paladina: 'O Troy parou de rosnar. Acabou. Por enquanto.',
+        templario: 'Meu rubi... Ela percebeu que ele estava aqui. Ela quer ele.', paladina: 'O Troy parou de rosnar. Acabou. Por enquanto.',
         barbaro: 'Ela fugiu! Covarde! Volta aqui, névoa!', pirata: 'Mulher de névoa com coroa de galho. Já vi coisa estranha no mar, mas essa ganhou.',
         anao: 'Essa caverna é boa. Pena que tem cheiro de lobo molhado.',
       } : {
@@ -310,7 +310,7 @@
     await VA.ui.falar([
       'Vocês descem a trilha no fim da tarde. Em Riverwood, as janelas estão abertas pela primeira vez.',
       'Alguém viu a névoa sumir da montanha. A vila inteira está na praça, e a Laysa espera vocês perto do poço.',
-      F('laysa', 'Laysa', 'Vocês voltaram. Todos. Então a Isadora não estava errada sobre gente teimosa.'),
+      F('laysa', 'Laysa', 'Vocês voltaram. Todos. A Isadora dizia que gente teimosa vai longe. Ela estava certa.'),
       'Vocês contam tudo: o Alfa, a voz, a mulher de névoa, a vela negra.',
       F('laysa', 'Laysa', 'Ela disse "a joia também"? ...Me mostrem o medalhão. E quem tiver a joia, chega perto.'),
     ]);
@@ -320,12 +320,12 @@
       `${quem} e aproxima do medalhão.`,
       'O rubi acende, vermelho como brasa, e o buraco no meio da mão negra brilha junto. Os dois batem no mesmo ritmo. Como um coração.',
       F('laysa', 'Laysa', 'A joia de sangue. Era isso. Esse tempo todo, ela estava na taverna do Youssef, no bolso de um templário.'),
-      sou('templario') ? 'Você sente o peso do rubi como nunca antes. Ele não é só uma lembrança do mosteiro.' : heroi('templario', 'Os homens de mão pintada de preto... eles queimaram o mosteiro procurando isso. E eu levei embora sem saber.'),
-      F('laysa', 'Laysa', 'A Dama vai voltar pelos dois. E o templo no Lago Espelho está esperando. Mas não hoje.'),
+      sou('templario') ? 'O mosteiro queimou por causa desta pedra. Era ela que os homens de mão preta procuravam.' : heroi('templario', 'Os homens de mão pintada de preto queimaram o mosteiro procurando isso. E eu levei embora sem saber.'),
+      F('laysa', 'Laysa', 'A Dama vai voltar para buscar os dois. A resposta deve estar no templo do Lago Espelho. Mas não hoje.'),
       F('laysa', 'Laysa', 'Hoje vocês descansam. Riverwood deve a vida a vocês.'),
     ].filter(Boolean));
     // o Encapuzado
-    const enc = cena.criarNpc({ id: 'encapuzado', char: 'maria', x: 60, y: 300, dir: 'right', fala: 'encapuzado' });
+    const enc = cena.criarNpc({ id: 'encapuzado', char: 'encapuzado', x: 60, y: 300, dir: 'right', fala: 'encapuzado' });
     enc.setAlpha(0);
     cena.tweens.add({ targets: enc, alpha: 1, duration: 1200 });
     const cam = cena.cameras.main;
@@ -358,7 +358,7 @@
     VA.salvar();
     await new Promise((r) => { cam.once('camerafadeoutcomplete', r); cam.fade(1400, 0, 0, 0, true); });
     await VA.esperar(400);
-    await VA.ui.cartao('Fim do Capítulo 2', 'A seguir: Prólogo: Capítulo 3 · em breve', async () => {
+    await VA.ui.cartao('Fim do Capítulo 2', 'A seguir: O Templo Afundado', async () => {
       cena.reiniciarNoLugar();
       await VA.esperar(300);
     });

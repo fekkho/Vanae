@@ -20,7 +20,7 @@
     estrada: 'Siga a estrada da floresta para o leste',
     clareira: 'Siga até a clareira depois do riacho e monte acampamento',
     fogueira: 'Ouça as histórias do grupo na fogueira',
-    dormir: 'Durma no saco de dormir, perto da fogueira',
+    dormir: 'Durma na sua barraca, de frente para a fogueira',
     noite: 'Defenda o acampamento! Fique perto da fogueira: o grupo ajuda',
     riverwood: 'Siga para Riverwood (fim da estrada, a leste)',
     laysa: 'Encontre a Laysa na torre de pedra, perto do rio',
@@ -127,13 +127,13 @@
       ]),
     ]);
     if (v === 'porque') await VA.ui.falar([F('youssef', 'Youssef', 'Porque quem conta isso em voz alta costuma sumir. E porque doía. Agora deixa eu terminar.')]);
-    else await VA.ui.falar([F('youssef', 'Youssef', 'Você é atento, {nome}. Foi. O nome dela era Isadora.')]);
+    else await VA.ui.falar([F('youssef', 'Youssef', 'Você presta atenção, {nome}. Foi. O nome dela era Isadora.')]);
     await VA.lore.narrar(['youssef'], 'O Youssef conta');
     await VA.ui.falar([
       'Ninguém fala nada por um tempo. O Youssef limpa o mesmo copo pela terceira vez.',
       F('youssef', 'Youssef', 'Aquele medalhão que vocês trouxeram... é igual ao que os da Corte usavam naquela noite.'),
       F('youssef', 'Youssef', 'A Laysa, em Riverwood, estudou a Mão Negra a vida toda. Ela pode ler o que tem nele. Eu não consigo.'),
-      F('youssef', 'Youssef', 'E dizem que tem lobos de olhos roxos rondando a estrada. Não é coincidência. Nada disso é.'),
+      F('youssef', 'Youssef', 'E dizem que tem lobos de olhos roxos rondando a estrada. Não é coincidência. O medalhão chama essas coisas.'),
     ]);
     // o Troy entra no grupo
     if (souClasse('paladina')) {
@@ -152,7 +152,7 @@
     cena.criarTroy(cena.player.x - 14, cena.player.y + 4);
     VA.ui.aviso('O Troy entrou no grupo!');
     await VA.ui.falar([
-      F('youssef', 'Youssef', 'Antes de sair, passa no balcão. Tenho poção, comida pra estrada e um preço especial pra quem não vai voltar me devendo.'),
+      F('youssef', 'Youssef', 'Antes de sair, passa no balcão. Tenho poção e comida pra estrada. Com preço de amigo.'),
       F('youssef', 'Youssef', 'O resto do grupo espera vocês na estrada leste, depois da ponte. Vai com cuidado.'),
     ]);
     f.c2 = 1;
@@ -187,19 +187,19 @@
       primeira = false;
       if (v === 'sair' || !v) break;
       const item = LOJA.find((l) => l.id === v);
-      if (est.ouro < item.preco) { await VA.ui.falar([F('youssef', 'Youssef', 'Fiado só pro Jack. E olha como isso terminou pro meu livro-caixa.')]); continue; }
+      if (est.ouro < item.preco) { await VA.ui.falar([F('youssef', 'Youssef', 'Fiado eu só faço pro Jack. E olha no que deu: ele nunca pagou.')]); continue; }
       if (VA.inv.dar(item.id) === false) { await VA.ui.falar([F('youssef', 'Youssef', 'Sua mochila tá cheia. Larga alguma coisa antes.')]); continue; }
       est.ouro -= item.preco;
       VA.ui.atualizarHud(est, VA.cena.def.nome);
       VA.ui.aviso('Comprou: ' + VA.ITENS[item.id].nome);
       VA.salvar();
     }
-    await VA.ui.falar([F('youssef', 'Youssef', 'Volta inteiro. É a única coisa que eu cobro de verdade.')]);
+    await VA.ui.falar([F('youssef', 'Youssef', 'Volta com vida. É a única coisa que eu cobro de verdade.')]);
   }
   H.youssefCap2 = async function (cena) {
     const f = fl();
     if (!f.c2) return abertura(cena || VA.cena);
-    const v = await VA.ui.falar([F('youssef', 'Youssef', sorteio(['E aí, pronto pra estrada?', 'Esqueceu alguma coisa?', 'Os outros já estão lá fora, na estrada leste.']), [
+    const v = await VA.ui.falar([F('youssef', 'Youssef', sorteio(['E aí, vamos pra estrada?', 'Esqueceu alguma coisa?', 'Os outros já estão lá fora, na estrada leste.']), [
       { t: 'Ver os suprimentos', v: 'loja' },
       { t: 'Me conta mais sobre a Isadora', v: 'isadora' },
       { t: 'O que você sabe da Laysa?', v: 'laysa' },
@@ -207,11 +207,11 @@
     ])]);
     if (v === 'loja') return loja();
     if (v === 'isadora') return VA.ui.falar([
-      F('youssef', 'Youssef', 'Ela desenhava mapas de lugares que não existiam ainda. Dizia que um dia alguém ia precisar deles.'),
+      F('youssef', 'Youssef', 'Ela desenhava mapas de todo lugar por onde passava. Dizia que um dia alguém ia precisar deles.'),
       F('youssef', 'Youssef', 'O mapa do salão, aquele na parede, foi ela que fez. Repara no canto de baixo: tem um "I" pequenininho.'),
     ]);
     if (v === 'laysa') return VA.ui.falar([
-      F('youssef', 'Youssef', 'Mora na casa da torre, em Riverwood. Lê runa, lê estrela, lê gente. Às vezes lê demais.'),
+      F('youssef', 'Youssef', 'Mora na casa da torre, em Riverwood. Aprendeu tudo com a Isadora: mapas, runas e estrelas.'),
       F('youssef', 'Youssef', 'Fala que fui eu que mandei vocês. Ela me deve um favor, ou eu devo pra ela. Nunca lembro.'),
     ]);
     return VA.ui.falar([F('youssef', 'Youssef', 'Vai com cuidado, {nome}.')]);

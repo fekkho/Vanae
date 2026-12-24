@@ -22,6 +22,13 @@
   const FOGUEIRA_FEITA = (est) => ({ c2estrada: true, c2fogueira: true, c2historias: true, memorias: outros(est), c2vigia: outros(est)[0] });
 
   // cada ponto: onde você aparece, a hora, as flags e as páginas do Diário até ali
+  // Capítulos 3 e 4
+  const FIM2 = { c2toca: true, c2tocaIntro: true, c2emboscada: true, cap2: true };
+  const C3 = (e, c3, extra) => C2(11, { ...FOGUEIRA_FEITA(e), ...FIM2, capitulo3: true, c3, ...extra });
+  const SELOS = { c3chegou: true, c3viu: true, c3luz: true, c3agua: true };
+  const C4 = (e, c4, extra) => C3(e, 9, { ...SELOS, c3coroVisto: true, c3arena: true, isadora: true, rubiRoubado: true, cap3: true, capitulo4: true, c4, ...extra });
+  const PISTAS = { c4chegou: true, rep: 4, pistas: 3 }, CAIS = { ...PISTAS, c4carrasco: true, c4cais: true, farois: [0, 1, 2] };
+  const LORE_C2 = (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e), 'medalhao', 'laysa', 'templo', 'dama'], LORE_C3 = (e) => [...LORE_C2(e), 'cantiga', 'murais', 'espelho', 'guardiao', 'nothingland'];
   T.PONTOS = [
     { cap: 'Prólogo: Capítulo 1 · A Névoa sobre Tryburg', itens: [
       { id: 'c1_inicio', nome: 'Começo', sub: 'Acordar no quarto (a abertura)', mapa: 'quartos', spawn: (e) => 'quarto_' + e.classe, min: hora(19), dia: 1, nivel: 1, flags: () => ({}) },
@@ -37,13 +44,34 @@
       { id: 'c2_partida', nome: 'A partida de Tryburg', sub: 'O grupo espera na clareira do leste', mapa: 'tryburg', spawn: 'guilda_porta', min: hora(7, 30), dia: 2, nivel: 3, medalhao: true, lore: LORE_ABERTURA, flags: () => C2(1) },
       { id: 'c2_bruna', nome: 'A Estrada e a caçadora Bruna', sub: 'Primeira luta contra os lobos', mapa: 'estrada', spawn: 'oeste', min: hora(9), dia: 2, nivel: 3, medalhao: true, lore: LORE_ABERTURA, flags: () => C2(2) },
       { id: 'c2_fogueira', nome: 'O acampamento e a fogueira', sub: 'As histórias de cada herói', mapa: 'estrada', spawn: 'acampamento', min: hora(19, 30), dia: 2, nivel: 4, medalhao: true, lore: [...LORE_ABERTURA, 'lobos'], flags: () => C2(4, { c2estrada: true }) },
-      { id: 'c2_noite', nome: 'A noite dos lobos', sub: 'Dormir no saco de dormir e defender o acampamento', mapa: 'estrada', spawn: 'acampamento', min: hora(22), dia: 2, nivel: 4, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e)], flags: (e) => C2(4, FOGUEIRA_FEITA(e)) },
+      { id: 'c2_noite', nome: 'A noite dos lobos', sub: 'Dormir na sua barraca e defender o acampamento', mapa: 'estrada', spawn: 'acampamento', min: hora(22), dia: 2, nivel: 4, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e)], flags: (e) => C2(4, FOGUEIRA_FEITA(e)) },
       { id: 'c2_chegada', nome: 'A chegada em Riverwood', sub: 'A vila e a torre da Laysa', mapa: 'riverwood', spawn: 'oeste', min: hora(9), dia: 3, nivel: 5, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e)], flags: (e) => C2(5, { ...FOGUEIRA_FEITA(e), c2dormiu: true }) },
       { id: 'c2_laysa', nome: 'A Laysa e as missões da vila', sub: 'O medalhão, as ervas da Nana e o Pipo', mapa: 'riverwood', spawn: 'oeste', min: hora(10), dia: 3, nivel: 5, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e)], flags: (e) => C2(6, { ...FOGUEIRA_FEITA(e), c2dormiu: true }) },
       { id: 'c2_toca', nome: 'A Toca do Alfa', sub: 'A caverna e a emboscada', mapa: 'toca', spawn: 'entrada', min: hora(14), dia: 3, nivel: 6, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e), 'medalhao', 'laysa', 'templo'], flags: (e) => C2(7, { ...FOGUEIRA_FEITA(e), c2dormiu: true, c2toca: true }) },
       { id: 'c2_alfa', nome: 'O chefe: Lobo-Alfa', sub: 'Direto para a luta na arena', mapa: 'toca', spawn: 'arena', min: hora(15), dia: 3, nivel: 6, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e), 'medalhao', 'laysa', 'templo'], flags: (e) => C2(7, { ...FOGUEIRA_FEITA(e), c2dormiu: true, c2toca: true, c2tocaIntro: true, c2emboscada: true }) },
       { id: 'c2_final', nome: 'O final do capítulo', sub: 'O rubi, a Laysa e o Encapuzado', mapa: 'riverwood', spawn: 'norte', min: hora(17), dia: 3, nivel: 6, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e), 'medalhao', 'laysa', 'templo', 'dama'], flags: (e) => C2(10, { ...FOGUEIRA_FEITA(e), c2dormiu: true, c2toca: true, c2tocaIntro: true, c2emboscada: true }) },
       { id: 'c2_depois', nome: 'Depois do Capítulo 2', sub: 'Explorar Riverwood à vontade', mapa: 'riverwood', spawn: 'oeste', min: hora(9), dia: 4, nivel: 6, medalhao: true, lore: (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e), 'medalhao', 'laysa', 'templo', 'dama'], flags: (e) => C2(11, { ...FOGUEIRA_FEITA(e), c2dormiu: true, c2toca: true, c2tocaIntro: true, c2emboscada: true, cap2: true }) },
+    ] },
+    { cap: 'Prólogo: Capítulo 3 · O Templo Afundado', itens: [
+      { id: 'c3_laysa', nome: 'O convite da Laysa', sub: 'Fale com ela em Riverwood para ir ao Lago Espelho', mapa: 'riverwood', spawn: 'norte', min: hora(9), dia: 4, nivel: 6, medalhao: true, lore: LORE_C2, flags: (e) => C2(11, { ...FOGUEIRA_FEITA(e), ...FIM2 }) },
+      { id: 'c3_lago', nome: 'O Lago Espelho', sub: 'O Bento, a cantiga e as pedras-sino', mapa: 'lago', spawn: 'sul', min: hora(10), dia: 4, nivel: 6, medalhao: true, lore: LORE_C2, flags: (e) => C3(e, 1) },
+      { id: 'c3_agua', nome: 'A água baixa', sub: 'O caminho até o templo', mapa: 'lago', spawn: 'sul', min: hora(12), dia: 4, nivel: 7, medalhao: true, lore: LORE_C2, flags: (e) => C3(e, 3, { c3chegou: true }) },
+      { id: 'c3_templo', nome: 'Os dois selos', sub: 'Os espelhos e as comportas', mapa: 'templo', spawn: 'entrada', min: hora(13), dia: 4, nivel: 7, medalhao: true, lore: LORE_C2, flags: (e) => C3(e, 4, { c3chegou: true, c3viu: true }) },
+      { id: 'c3_coro', nome: 'O coro dos sinos', sub: 'A galeria, a melodia e os Vigias', mapa: 'templo', spawn: 'galeria', min: hora(15), dia: 4, nivel: 8, medalhao: true, lore: LORE_C2, flags: (e) => C3(e, 5, SELOS) },
+      { id: 'c3_guardiao', nome: 'O chefe: Guardião de Pedra', sub: 'Direto para a luta no salão', mapa: 'templo', spawn: 'arena', min: hora(16), dia: 4, nivel: 8, medalhao: true, lore: LORE_C2, flags: (e) => C3(e, 6, { ...SELOS, c3coroVisto: true }) },
+      { id: 'c3_isadora', nome: 'A mulher no espelho', sub: 'Isadora e o Encapuzado', mapa: 'templo', spawn: 'arena', min: hora(17), dia: 4, nivel: 8, medalhao: true, lore: LORE_C2, flags: (e) => C3(e, 7, { ...SELOS, c3coroVisto: true, c3arena: true }) },
+    ] },
+    { cap: 'Prólogo: Capítulo 4 · O Coração do Mar', itens: [
+      { id: 'c4_portao', nome: 'O portão de Porto Cinza', sub: 'Os três avisos e as perguntas da Capitã Vera', mapa: 'nothing', spawn: 'portao', min: hora(10), dia: 6, nivel: 9, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 1) },
+      { id: 'c4_faro', nome: 'O faro do Troy', sub: 'Três pistas pela cidade', mapa: 'nothing', spawn: 'portao', min: hora(11), dia: 6, nivel: 9, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 2, { c4chegou: true, rep: 3 }) },
+      { id: 'c4_ceu', nome: 'O observatório', sub: 'O Elói e as constelações', mapa: 'nothing', spawn: 'observatorio', min: hora(17), dia: 6, nivel: 10, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 3, PISTAS) },
+      { id: 'c4_carrasco', nome: 'O chefe: Carrasco', sub: 'A luta na praça', mapa: 'nothing', spawn: 'praca', min: hora(18), dia: 6, nivel: 10, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 4, PISTAS) },
+      { id: 'c4_navio', nome: 'A travessia', sub: 'Embarcar no píer norte', mapa: 'nothing', spawn: 'porto', min: hora(20), dia: 6, nivel: 11, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 5, { ...PISTAS, c4carrasco: true }) },
+      { id: 'c4_cais', nome: 'O Cais Velho', sub: 'Os três faróis na névoa', mapa: 'cais', spawn: 'navio', min: hora(22), dia: 6, nivel: 11, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 6, { ...PISTAS, c4carrasco: true }) },
+      { id: 'c4_encapuzado', nome: 'O chefe: o Encapuzado', sub: 'A luta final do prólogo', mapa: 'cais', spawn: 'arena', min: hora(22), dia: 6, nivel: 12, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 7, CAIS) },
+      { id: 'c4_olho', nome: 'O olho e a canção', sub: 'Fazer Vanae dormir', mapa: 'cais', spawn: 'arena', min: hora(23), dia: 6, nivel: 12, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 8, { ...CAIS, c4enc: true, paiRevelado: true }) },
+      { id: 'c4_epilogo', nome: 'O epílogo', sub: 'A Guilda Speratum e o fim do prólogo', mapa: 'guilda', spawn: 'porta', min: hora(19, 30), dia: 13, nivel: 12, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 9, { ...CAIS, c4enc: true, paiRevelado: true }) },
+      { id: 'c4_depois', nome: 'Depois do prólogo', sub: 'Explorar tudo à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 14, nivel: 12, medalhao: true, lore: (e) => [...LORE_C3(e), 'pacto', 'carrasco', 'pai', 'olho', 'speratum', 'destinos', 'volta', 'cronologia'], flags: (e) => C4(e, 10, { ...CAIS, c4enc: true, paiRevelado: true, cap4: true, prologo: true }) },
     ] },
   ];
 
@@ -52,7 +80,7 @@
   T.irPara = function (id) {
     const p = T.PONTOS.flatMap((c) => c.itens).find((x) => x.id === id);
     if (!p) return;
-    const est = VA.estado;
+    const est = (VA.cenarioTeste.ativo && VA.carregar()) || VA.estado; // no cenário de teste, parte do save de verdade
     const val = (v) => (typeof v === 'function' ? v(est) : v);
     est.flags = val(p.flags);
     est.lore = val(p.lore) || [];
@@ -153,28 +181,17 @@
     ['deusGolpe', 'Golpe que mata', 'Todo ataque acerta e derruba o inimigo de uma vez.'],
     ['deusRapido', 'Andar rápido', 'O herói anda e corre bem mais depressa.'],
   ];
-  T.ativo = (k) => !!(VA.opcoes && VA.opcoes[k]);
+  // só o dono do jogo, com o Discord dele, vê e usa o modo deus e o cenário de teste
+  const DONO = 'fekkho';
+  T.dono = () => !!VA.acesso && String(VA.acesso.usuario || '').toLowerCase() === DONO;
+  T.ativo = (k) => T.dono() && !!(VA.opcoes && VA.opcoes[k]);
   T.algum = () => OPCOES.some(([k]) => T.ativo(k));
   T.selo = function () {
     let s = $('selo-deus');
     if (!s) { s = document.createElement('div'); s.id = 'selo-deus'; s.textContent = 'MODO DEUS'; document.body.appendChild(s); }
     s.classList.toggle('oculto', !T.algum() || !VA.jogo);
   };
-  T.montarDeus = function () {
-    const el = $('deus-lista');
-    if (!el) return;
-    el.innerHTML = '';
-    OPCOES.forEach(([k, nome, dica]) => {
-      const l = document.createElement('label');
-      l.className = 'opcao';
-      l.title = dica;
-      l.innerHTML = `<span>${nome}<small>${dica}</small></span><input type="checkbox"><i></i>`;
-      const cx = l.querySelector('input');
-      cx.checked = T.ativo(k);
-      cx.onchange = () => { VA.opcoes[k] = cx.checked; VA.salvarOpcoes(); T.selo(); };
-      el.appendChild(l);
-    });
-  };
+  T.OPCOES = OPCOES; // T.montarDeus (os botões) fica na aba Dev: js/dev.js
 
   window.addEventListener('DOMContentLoaded', () => { T.montarDeus(); T.renderHistoria(); });
 })();

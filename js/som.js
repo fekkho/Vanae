@@ -1,4 +1,5 @@
-// VANAE — música por mapa e volumes (aba "Sons" do menu de pausa).
+// VANAE — música de cada lugar, da noite e das batalhas, e os volumes (aba "Sons" do menu de pausa).
+// As 13 faixas são do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, mude MUSICAS.
 (function () {
   const VA = window.VA;
   const CHAVE = 'vanae_som_v1';
@@ -7,18 +8,25 @@
 
   // que música toca em cada mapa (o andar de cima faz parte da taverna)
   const MUSICAS = {
-    guilda: 'assets/musica/taverna.mp3',
-    quartos: 'assets/musica/taverna.mp3',
-    treino: 'assets/musica/area_treinamento.mp3',
+    tryburg: 'tryburg', guilda: 'taverna', quartos: 'taverna', treino: 'treino', estrada: 'estrada', riverwood: 'riverwood', toca: 'noite',
+    lago: 'noite', templo: 'lamento', nothing: 'porto-cinza', castelo: 'porto-cinza', observatorio: 'noite', cais: 'lamento', farol: 'lamento',
   };
+  // ao ar livre, das 20h às 5h, estes lugares trocam para a música da noite
+  const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing'];
+  // acerto de cada faixa, para todas soarem na mesma altura (medido nos arquivos)
+  const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.55, derrota: 0.47 };
 
-  let atual = null; // { src, audio }
-  const volumeMusica = () => (som.mudo ? 0 : (som.geral / 100) * (som.musica / 100));
+  // a de batalha recomeça antes do silêncio do final; vitória e derrota somem depois destes segundos
+  const FIM = { batalha: 70.5, vitoria: 30, derrota: 14 };
+
+  const faixas = {}; // nome → Audio: cada uma só é baixada quando vai tocar, e volta de onde parou
+  let atual = null, nivel = 1, luta = false, fimLuta = 0, chefe = false, vinheta = null, caiu = false, baixoAte = 0;
+  const volumeMusica = (n) => (som.mudo ? 0 : Math.min(1, (som.geral / 100) * (som.musica / 100) * (GANHO[n] || 1) * nivel));
   const salvar = () => localStorage.setItem(CHAVE, JSON.stringify({ geral: som.geral, musica: som.musica, efeitos: som.efeitos, mudo: som.mudo, efx: 1 }));
   // primeira vez com efeitos sonoros: começam em 5% de verdade, mesmo para quem já tinha aumentado o volume geral
   if (!som.efx) { som.efeitos = som.geral > 5 ? Math.max(1, Math.round(500 / som.geral)) : 100; salvar(); }
 
-  // aumenta ou abaixa o volume aos poucos; ao chegar em 0, pode parar o áudio
+  // aumenta ou abaixa o volume aos poucos; no fim, pode parar o áudio
   function fade(audio, alvo, ms, fim) {
     clearInterval(audio._fade);
     const ini = audio.volume, t0 = performance.now();
@@ -29,30 +37,83 @@
     }, 40);
   }
 
-  som.tocarMapa = function (mapaId) {
-    const src = MUSICAS[mapaId] || null;
-    if (atual && atual.src === src) return; // mesma música (ex.: taverna ↔ quartos): continua tocando
-    if (atual) { const velho = atual.audio; fade(velho, 0, 900, () => velho.pause()); }
-    atual = null;
-    if (!src) return;
-    const audio = new Audio(src);
-    audio.loop = true;
-    audio.volume = 0;
-    atual = { src, audio };
-    const p = audio.play();
-    if (p && p.catch) p.catch(() => {
-      // navegador bloqueou o som até o primeiro clique/tecla: tenta de novo nessa hora
-      const liberar = () => { if (atual && atual.audio === audio) audio.play().catch(() => {}); };
-      window.addEventListener('pointerdown', liberar, { once: true });
-      window.addEventListener('pointerup', liberar, { once: true }); // no celular só soltar o dedo libera
-      window.addEventListener('keydown', liberar, { once: true });
-    });
-    fade(audio, volumeMusica(), 1400);
-  };
-  som.tentar = function () { if (atual && atual.audio.paused) atual.audio.play().catch(() => {}); };
-  som.parar = function () { if (atual) { const a = atual.audio; fade(a, 0, 600, () => a.pause()); atual = null; } };
+  const visivel = (id) => { const e = document.getElementById(id); return !!e && !e.classList.contains('oculto'); };
+
+  // inimigo vivo e perto, luta de história ou barra de chefe na tela
+  function emLuta(c) {
+    if (c.def && c.def.teste) return false;
+    if (c.lutando || visivel('chefe')) return true;
+    const p = c.player;
+    return (c.alvos || []).some((a) => a.inimigo && !a.quebrado && a.pv > 0 && Math.hypot(a.x - p.x, a.y - p.y) < 190);
+  }
+
+  function escolher() {
+    const c = VA.cena, est = VA.estado;
+    if (!c || !c.player || !est) return visivel('titulo') ? 'titulo' : atual;
+    const agora = performance.now();
+    if (c.desmaiando && !caiu) { caiu = true; vinheta = 'derrota'; luta = chefe = false; recomecar('derrota'); }
+    if (!c.desmaiando) caiu = false;
+    if (!c.desmaiando && emLuta(c)) { luta = true; fimLuta = agora + 1800; chefe = chefe || visivel('chefe'); vinheta = null; }
+    else if (luta && agora > fimLuta) { luta = false; if (chefe && !c.desmaiando) { vinheta = 'vitoria'; recomecar('vitoria'); } chefe = false; }
+    if (luta) return 'batalha';
+    if (vinheta) { const v = faixas[vinheta]; if (!v || (!v.ended && v.currentTime < FIM[vinheta])) return vinheta; vinheta = null; }
+    const j = VA.enigmas && VA.enigmas.atual && VA.enigmas.atual();
+    if (j && j.cheia) return 'noite'; // luneta e travessia
+    if (c.mapaId === 'guilda' && est.flags && est.flags.prologo) return 'guilda';
+    const h = est.min / 60;
+    if (TEM_NOITE.includes(c.mapaId) && (h >= 20 || h < 5)) return 'noite';
+    return MUSICAS[c.mapaId] || null;
+  }
+
+  // quem está lendo não pode brigar com a música: ela abaixa e volta sozinha
+  function alturaCerta() {
+    if (performance.now() < baixoAte) return 0.12;
+    const j = VA.enigmas && VA.enigmas.atual && VA.enigmas.atual();
+    if (j && !j.cheia) return 0.15; // enigmas de som precisam de silêncio
+    if (document.body.classList.contains('em-dialogo') || visivel('narracao')) return 0.4;
+    if (visivel('pausa') && !(VA.cena && VA.cena.player)) return 1; // Opções da tela inicial: dá para ouvir o volume que está ajustando
+    if (visivel('pausa')) return document.getElementById('pausa').dataset.aba === 'sons' ? 1 : 0.5;
+    if (visivel('inventario') || visivel('bau') || visivel('mapa-mundo')) return 0.6;
+    return 1;
+  }
+
+  const recomecar = (n) => { if (faixas[n]) faixas[n].currentTime = 0; };
+
+  function trocar(nome) {
+    if (nome === atual) return;
+    const velho = faixas[atual]; if (velho) fade(velho, 0, nome === 'batalha' ? 500 : 1200, () => velho.pause());
+    atual = nome;
+    if (!nome) return;
+    let a = faixas[nome];
+    if (!a) { a = faixas[nome] = new Audio('assets/musica/' + nome + '.mp3'); a.volume = 0; }
+    a.loop = nome !== 'vitoria' && nome !== 'derrota';
+    if (nome === 'batalha') a.currentTime = 0;
+    tocar(a);
+    fade(a, volumeMusica(nome), nome === 'batalha' || !a.loop ? 400 : 2000);
+  }
+  // o navegador bloqueia o som até o primeiro clique ou tecla: os eventos abaixo tentam de novo
+  function tocar(a) { const p = a.play(); if (p && p.catch) p.catch(() => { if (!a.loop && a.error) vinheta = null; }); }
+  som.tentar = function () { const a = faixas[atual]; if (a && a.paused && !a.ended && !document.hidden) tocar(a); };
+  ['pointerdown', 'pointerup', 'keydown'].forEach((e) => window.addEventListener(e, () => som.tentar(), true)); // no celular só soltar o dedo libera
+
+  let chegou = document.readyState === 'complete'; // a música não disputa a internet com os arquivos do jogo
+  window.addEventListener('load', () => { chegou = true; });
+  function passo() {
+    if (!chegou) return;
+    trocar(escolher());
+    if (atual === 'batalha' && faixas.batalha.currentTime > FIM.batalha) recomecar('batalha');
+    const n = alturaCerta();
+    if (n !== nivel) { const desce = n < nivel; nivel = n; if (faixas[atual]) fade(faixas[atual], volumeMusica(atual), desce ? 350 : 1400); }
+  }
+  setInterval(passo, 200);
+  som.tocarMapa = passo; // troca de mapa (js/cenas.js)
+  som.abaixar = function (ms) { baixoAte = Math.max(baixoAte, performance.now() + ms); passo(); }; // sinos e notas dos enigmas
+  som.agora = () => ({ faixa: atual, nivel, volume: faixas[atual] ? faixas[atual].volume : 0, tocando: !!faixas[atual] && !faixas[atual].paused }); // usado pelos testes
+  // aba do navegador escondida: a música para junto com o jogo
+  document.addEventListener('visibilitychange', () => { const a = faixas[atual]; if (a) { if (document.hidden) a.pause(); else som.tentar(); } });
   som.aplicar = function () {
-    if (atual) { clearInterval(atual.audio._fade); atual.audio.volume = volumeMusica(); }
+    const a = faixas[atual];
+    if (a) { clearInterval(a._fade); a.volume = volumeMusica(atual); }
     VA.sfx.aplicar();
     salvar();
   };
