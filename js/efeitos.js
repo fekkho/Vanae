@@ -1,5 +1,5 @@
 // VANAE — efeitos sonoros. Nenhum arquivo de áudio: cada som é montado na hora (Web Audio).
-// Uso: VA.sfx('nome') ou VA.sfx('nome', { vol: 0.5 }). O volume vem da aba "Sons" (geral × efeitos).
+// Uso: VA.sfx('nome') ou VA.sfx('nome', { vol: 0.5 }). O volume vem da aba "Volume" (geral × efeitos).
 (function () {
   const VA = window.VA;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -153,7 +153,26 @@
     passagem: ({ chiado }) => chiado({ f: 350, f2: 1200, d: 0.4, v: 0.22, a: 0.1, tipo: 'bandpass' }),
     cama: ({ chiado }) => { chiado({ f: 1000, f2: 350, d: 0.25, v: 0.35, a: 0.03 }); chiado({ f: 700, f2: 1300, d: 0.2, v: 0.2, a: 0.04, tipo: 'bandpass', t: 0.2 }); },
     bau: ({ nota, chiado }) => { nota({ f: 160, meio: 260, f2: 200, d: 0.26, v: 0.14, a: 0.03, tipo: ser, corte: 1000, vib: 22, vibF: 0.08 }); chiado({ f: 900, d: 0.05, v: 0.35 }); },
+    martelo: ({ nota, chiado }) => { chiado({ f: 3600, f2: 1200, d: 0.05, v: 0.4, tipo: 'bandpass' }); nota({ f: 190, f2: 70, d: 0.12, v: 0.6, tipo: tri }); [1480, 2230, 3310].forEach((f, i) => nota({ f, d: 0.34 - i * 0.08, v: 0.13 - i * 0.03, tipo: sen })); }, // ferraria
     bau_fecha: ({ nota, chiado }) => { nota({ f: 140, f2: 58, d: 0.13, v: 0.6, tipo: tri }); chiado({ f: 900, d: 0.05, v: 0.35 }); },
+    // cozinha: um som para cada coisa que se faz, e um para cada coisa pronta
+    corte: ({ nota, chiado }) => { chiado({ f: 3200, f2: 1400, d: 0.05, v: 0.3, tipo: 'bandpass' }); nota({ f: 210, f2: 95, d: 0.08, v: 0.5, tipo: tri, t: 0.03 }); chiado({ f: 900, d: 0.03, v: 0.25, t: 0.03 }); },
+    corte_torto: ({ nota, chiado }) => { nota({ f: 150, f2: 70, d: 0.14, v: 0.4, tipo: tri }); chiado({ f: 500, d: 0.09, v: 0.25 }); },
+    borbulha: ({ nota }) => [0, 0.09, 0.2].forEach((t) => { const f = 170 + Math.random() * 240; nota({ f, f2: f * 2.1, d: 0.07, v: 0.16, tipo: sen, t: t + Math.random() * 0.05 }); }),
+    estala: ({ chiado }) => [0, 0.07, 0.19].forEach((t) => chiado({ f: 2400 + Math.random() * 2400, d: 0.016, v: 0.14, tipo: 'bandpass', t: t + Math.random() * 0.04 })),
+    transborda: ({ chiado }) => chiado({ f: 5200, f2: 2600, d: 0.35, v: 0.13, a: 0.04, tipo: 'bandpass' }),
+    tempero: ({ chiado }) => [0, 0.09, 0.18].forEach((t) => chiado({ f: 6200, f2: 4200, d: 0.045, v: 0.3, a: 0.01, tipo: 'bandpass', t })),
+    esteira: ({ nota, chiado }) => { nota({ f: 74, f2: 60, d: 0.09, v: 0.2, tipo: tri }); chiado({ f: 420, d: 0.05, v: 0.1 }); nota({ f: 88, f2: 70, d: 0.07, v: 0.14, tipo: tri, t: 0.16 }); },
+    concha: ({ nota, chiado }) => { chiado({ f: 700, f2: 1500, d: 0.16, v: 0.2, tipo: 'bandpass' }); nota({ f: 260, f2: 520, d: 0.1, v: 0.16, tipo: sen, t: 0.05 }); },
+    pingo: ({ nota }) => { nota({ f: 420, f2: 190, d: 0.08, v: 0.3, tipo: tri }); nota({ f: 640, f2: 900, d: 0.05, v: 0.1, tipo: sen, t: 0.05 }); },
+    // Pedra da Volta (js/pedra.js)
+    pedra_liga: ({ nota, chiado }) => { [330, 494, 659].forEach((f, i) => nota({ f, d: 0.7, a: 0.05, v: 0.1, tipo: sen, t: i * 0.09, vib: 6, vibF: 0.01 })); chiado({ f: 2400, f2: 5200, d: 0.5, v: 0.04, tipo: 'bandpass', a: 0.1 }); },
+    pedra_sobe: ({ nota, arpejo }) => { nota({ f: 165, f2: 660, d: 1.1, a: 0.25, v: 0.14, tipo: tri }); arpejo([659, 784, 988, 1175, 1319, 1568, 1976, 2349], { passo: 0.13, d: 0.22, v: 0.07, tipo: sen }); },
+    pedra_vai: ({ nota, chiado }) => { nota({ f: 1760, f2: 110, d: 0.45, v: 0.16, tipo: tri }); chiado({ f: 6000, f2: 300, d: 0.5, v: 0.2, tipo: 'bandpass' }); nota({ f: 82, f2: 41, d: 0.5, v: 0.26, tipo: sen }); },
+    pedra_chega: ({ nota, chiado, arpejo }) => { chiado({ f: 400, f2: 6000, d: 0.25, v: 0.14, tipo: 'bandpass' }); nota({ f: 98, f2: 55, d: 0.4, v: 0.24, tipo: sen, t: 0.22 }); arpejo([1976, 1568, 1319, 988], { passo: 0.1, d: 0.5, v: 0.08, tipo: sen, t: 0.24 }); },
+    servido: ({ nota }) => [[784, 0], [1175, 0.08]].forEach(([f, t]) => { nota({ f, d: 0.4, v: 0.18, tipo: sen, t }); nota({ f: f * 2.76, d: 0.12, v: 0.05, tipo: tri, t }); }),
+    passo_feito: ({ arpejo, nota }) => { arpejo([392, 523, 659, 784], { passo: 0.09, d: 0.2, v: 0.22, tipo: tri }); [523, 659, 1047].forEach((f) => nota({ f, d: 0.7, v: 0.12, tipo: tri, t: 0.38 })); },
+    prato_feito: ({ arpejo, nota }) => { arpejo([523, 523, 523, 698, 880], { passo: 0.12, d: 0.18, v: 0.2, tipo: tri }); [698, 880, 1047, 1397].forEach((f) => nota({ f, d: 1.1, v: 0.11, tipo: tri, t: 0.62 })); },
     pino: ({ nota }) => { nota({ f: 1250, d: 0.03, v: 0.24 }); nota({ f: 1700, d: 0.09, v: 0.2, t: 0.03, tipo: tri }); },
     alaude: ({ nota }) => { const e = [262, 294, 330, 392, 440, 523][(Math.random() * 6) | 0]; nota({ f: e, d: 0.5, v: 0.3, a: 0.005, tipo: 'triangle' }); nota({ f: e * 2, d: 0.22, v: 0.08, tipo: 'triangle' }); },
     trovao: ({ nota, chiado }) => { chiado({ f: 3800, f2: 300, d: 0.22, v: 0.6 }); chiado({ f: 260, f2: 60, d: 2.1, v: 0.75, a: 0.05, t: 0.08 }); nota({ f: 62, f2: 34, d: 1.6, v: 0.4, t: 0.1, a: 0.05 }); },

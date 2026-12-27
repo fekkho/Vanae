@@ -29,6 +29,8 @@
   const C4 = (e, c4, extra) => C3(e, 9, { ...SELOS, c3coroVisto: true, c3arena: true, isadora: true, rubiRoubado: true, cap3: true, capitulo4: true, c4, ...extra });
   const PISTAS = { c4chegou: true, rep: 4, pistas: 3 }, CAIS = { ...PISTAS, c4carrasco: true, c4cais: true, farois: [0, 1, 2] };
   const LORE_C2 = (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e), 'medalhao', 'laysa', 'templo', 'dama'], LORE_C3 = (e) => [...LORE_C2(e), 'cantiga', 'murais', 'espelho', 'guardiao', 'nothingland'];
+  const A1 = (e, a1, extra) => C4(e, 10, { ...CAIS, c4enc: true, paiRevelado: true, cap4: true, prologo: true, guildaVista: true, a1, ...extra }), PEDIDOS_A1 = { a1rato: true, a1ing: [0, 1, 2], a1janta: true, a1carroca: true };
+  const LORE_P = (e) => [...LORE_C3(e), 'pacto', 'carrasco', 'pai', 'olho', 'speratum', 'destinos', 'volta', 'cronologia'];
   T.PONTOS = [
     { cap: 'Prólogo: Capítulo 1 · A Névoa sobre Tryburg', itens: [
       { id: 'c1_inicio', nome: 'Começo', sub: 'Acordar no quarto (a abertura)', mapa: 'quartos', spawn: (e) => 'quarto_' + e.classe, min: hora(19), dia: 1, nivel: 1, flags: () => ({}) },
@@ -73,6 +75,19 @@
       { id: 'c4_epilogo', nome: 'O epílogo', sub: 'A Guilda Speratum e o fim do prólogo', mapa: 'guilda', spawn: 'porta', min: hora(19, 30), dia: 13, nivel: 12, medalhao: true, lore: LORE_C3, flags: (e) => C4(e, 9, { ...CAIS, c4enc: true, paiRevelado: true }) },
       { id: 'c4_depois', nome: 'Depois do prólogo', sub: 'Explorar tudo à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 14, nivel: 12, medalhao: true, lore: (e) => [...LORE_C3(e), 'pacto', 'carrasco', 'pai', 'olho', 'speratum', 'destinos', 'volta', 'cronologia'], flags: (e) => C4(e, 10, { ...CAIS, c4enc: true, paiRevelado: true, cap4: true, prologo: true }) },
     ] },
+    { cap: 'Ato I: Capítulo 1 · O quadro de avisos', itens: [
+      { id: 'a1_pedidos', nome: 'Os três pedidos', sub: 'Ratos, jantar e carroça, em qualquer ordem', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 15, nivel: 12, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 1) },
+      { id: 'a1_porao', nome: 'Os ratos do porão', sub: 'Primeira luta contra os Ratos da Névoa', mapa: 'adega', spawn: 'entrada', min: hora(10), dia: 15, nivel: 12, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 1) },
+      { id: 'a1_jantar', nome: 'O jantar para cinquenta', sub: 'Cozinhar com o Bastião', mapa: 'guilda', spawn: 'inicio', min: hora(17), dia: 15, nivel: 12, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 1, { a1rato: true, a1ing: [0, 1, 2] }) },
+      { id: 'a1_carroca', nome: 'A carroça que sumiu', sub: 'Depois do riacho, na Estrada da Floresta', mapa: 'estrada', spawn: 'acampamento', min: hora(10), dia: 16, nivel: 12, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 1, { a1rato: true, a1ing: [0, 1, 2], a1janta: true }) },
+      { id: 'a1_dormem', nome: 'Os três que dormem', sub: 'Contar tudo para a Dalila', mapa: 'guilda', spawn: 'inicio', min: hora(15), dia: 16, nivel: 13, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 2, PEDIDOS_A1) },
+      { id: 'a1_laysa', nome: 'A Laysa e a canção', sub: 'Em Riverwood', mapa: 'riverwood', spawn: 'oeste', min: hora(10), dia: 17, nivel: 13, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 3, PEDIDOS_A1) },
+      { id: 'a1_bento', nome: 'A nota que falta', sub: 'O Bento, no Lago Espelho', mapa: 'lago', spawn: 'sul', min: hora(14), dia: 17, nivel: 13, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 4, PEDIDOS_A1) },
+      { id: 'a1_adega', nome: 'A Adega Funda', sub: 'O túnel atrás do porão', mapa: 'adega', spawn: 'entrada', min: hora(18), dia: 18, nivel: 13, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 7, PEDIDOS_A1) },
+      { id: 'a1_chefe', nome: 'O chefe: Rei dos Ratos', sub: 'Direto para a luta', mapa: 'adega', spawn: 'ninho', min: hora(19), dia: 18, nivel: 14, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 7, { ...PEDIDOS_A1, a1pipas: true, a1sala: 2 }) },
+      { id: 'a1_carta', nome: 'A carta do Elói', sub: 'O fim do Capítulo 1', mapa: 'guilda', spawn: 'alcapao', min: hora(20), dia: 18, nivel: 14, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 8, { ...PEDIDOS_A1, a1pipas: true, a1sala: 2, a1rei: true }) },
+      { id: 'a1_depois', nome: 'Depois do Capítulo 1', sub: 'Explorar à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 19, nivel: 15, medalhao: true, lore: (e) => [...LORE_P(e), 'a1_sono', 'a1_rei', 'a1_carta'], flags: (e) => A1(e, 9, { ...PEDIDOS_A1, a1pipas: true, a1sala: 2, a1rei: true, a1fim: true }) },
+    ] },
   ];
 
   // volta o save para o ponto escolhido e recarrega a página já dentro do jogo.
@@ -109,69 +124,20 @@
     const f = est.flags || {};
     const val = (q) => (q ? (typeof q.flags === 'function' ? q.flags(est) : q.flags) : {});
     const precisa = val(p), antes = val(anterior);
-    return Object.entries(precisa).filter(([k, v]) => !OPCIONAL.test(k) && antes[k] !== v).every(([k, v]) => {
+    const novas = Object.entries(precisa).filter(([k, v]) => !OPCIONAL.test(k) && antes[k] !== v);
+    if (!novas.length && anterior) return false; // igual ao ponto de antes: só conta quando a história passar dele
+    return novas.every(([k, v]) => {
       if (!v) return true;
       if (typeof v === 'number') return typeof f[k] === 'number' && f[k] >= v;
       return !!f[k];
     });
   }
-  const abertos = new Set(); // capítulos que a pessoa abriu (começam todos recolhidos)
-  T.renderHistoria = function () {
-    const el = $('historia-lista');
-    if (!el || !VA.estado) return;
-    const est = VA.estado;
-    // onde o herói está agora: o último ponto alcançado
+  // o último momento alcançado (a aba História desenha com isto: js/menu-historia.js)
+  T.progresso = function () {
     const todos = T.PONTOS.flatMap((c) => c.itens);
     let atual = -1;
-    todos.forEach((p, i) => { if (alcancou(p, est, todos[i - 1])) atual = i; });
-    const feitos = Math.max(0, atual + 1);
-    // barra geral
-    const pr = $('historia-progresso');
-    if (pr) {
-      const pct = Math.round((feitos / todos.length) * 100);
-      const aqui = todos[atual];
-      pr.innerHTML = `<div class="hp-topo"><b>Progresso da história</b><span>${pct}%</span></div>
-        <div class="hp-trilho"><div style="width:${pct}%"></div></div>
-        <small>${aqui ? 'Você está em: <b>' + aqui.nome + '</b>' : 'A história ainda vai começar.'}</small>`;
-    }
-    el.innerHTML = '';
-    let base = 0;
-    T.PONTOS.forEach((cap, ci) => {
-      const ini = base;
-      base += cap.itens.length;
-      const feitosCap = cap.itens.filter((_, n) => ini + n <= atual).length;
-      const completo = feitosCap === cap.itens.length;
-      const [titulo, nome] = cap.cap.split(' · ');
-      const bloco = document.createElement('section');
-      bloco.className = 'cap' + (abertos.has(ci) ? ' aberto' : '') + (completo ? ' completo' : feitosCap ? ' andamento' : ' futuro');
-      bloco.innerHTML = `<button class="cap-topo"><span class="cap-selo">${completo ? '✓' : ci + 1}</span>
-        <span class="cap-nome"><small>${titulo}</small><b>${nome || ''}</b></span>
-        <span class="cap-prog"><i style="width:${(feitosCap / cap.itens.length) * 100}%"></i></span>
-        <em>${feitosCap}/${cap.itens.length}</em><span class="cap-seta">▾</span></button>
-        <div class="linha-tempo"></div>`;
-      bloco.querySelector('.cap-topo').onclick = () => {
-        if (abertos.has(ci)) abertos.delete(ci); else abertos.add(ci);
-        bloco.classList.toggle('aberto', abertos.has(ci));
-      };
-      const linha = bloco.querySelector('.linha-tempo');
-      cap.itens.forEach((p, n) => {
-        const i = ini + n;
-        const estado = i < atual ? 'feito' : i === atual ? 'atual' : 'futuro';
-        const b = document.createElement('button');
-        b.className = 'ponto ' + estado;
-        b.innerHTML = `<i></i><span><b>${p.nome}</b><small>${estado === 'atual' ? 'Você está aqui · ' : ''}${p.sub}</small></span>`;
-        const sub = b.querySelector('small'), texto = sub.textContent;
-        b.onclick = () => {
-          const confirma = el.querySelector('.ponto.confirma');
-          if (confirma && confirma !== b) confirma.classList.remove('confirma');
-          if (!b.classList.contains('confirma')) { b.classList.add('confirma'); sub.textContent = 'Escolha de novo para jogar a partir daqui'; return; }
-          T.irPara(p.id);
-        };
-        b.onmouseleave = () => { if (b.classList.contains('confirma')) { b.classList.remove('confirma'); sub.textContent = texto; } };
-        linha.appendChild(b);
-      });
-      el.appendChild(bloco);
-    });
+    todos.forEach((p, i) => { if (alcancou(p, VA.estado, todos[i - 1])) atual = i; });
+    return { atual, total: todos.length };
   };
 
   // ---------- modo deus ----------
@@ -193,5 +159,5 @@
   };
   T.OPCOES = OPCOES; // T.montarDeus (os botões) fica na aba Dev: js/dev.js
 
-  window.addEventListener('DOMContentLoaded', () => { T.montarDeus(); T.renderHistoria(); });
+  window.addEventListener('DOMContentLoaded', () => { T.montarDeus(); });
 })();

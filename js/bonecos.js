@@ -22,7 +22,10 @@ window.VA = window.VA || {};
   const OX = 5; // o desenho tem 20 de largura; o meio do corpo fica entre as colunas 9 e 10
   // colunas da folha: 0 parado, 1-2 passos, 3 golpe, 4 pulo, 5-12 andar, 13 agachado, 14 deitado,
   // 15-22 andar agachado, 23-25 golpe em três tempos, 26 respirando, 27 piscando
-  const COL = { golpe: 3, pulo: 4, andar: 5, agachar: 13, deitado: 14, agAndar: 15, golpe3: 23, respira: 26, pisca: 27 }, COLS = 28;
+  const COL = { golpe: 3, pulo: 4, andar: 5, agachar: 13, deitado: 14, agAndar: 15, golpe3: 23, respira: 26, pisca: 27, pedra: 28 }, COLS = 28;
+  // só os heróis têm as três poses da Pedra da Volta (colunas 28-30): segura no peito, ergue, concentra
+  const HEROIS = ['anao', 'templario', 'barbaro', 'paladina', 'pirata'];
+  const PEDRA = ['..0..', '.012.', '00123', '01123', '.123.', '..3..'], COR_PEDRA = [{ 0: '#f4e0ff', 1: '#c890ff', 2: '#9a50e8', 3: '#6a2cb0' }, { 0: '#ffffff', 1: '#f4e0ff', 2: '#c890ff', 3: '#9a50e8' }];
 
   // ---------- cores: cada parte tem uma rampa do claro ao escuro ----------
   const TINTAS = {
@@ -45,6 +48,7 @@ window.VA = window.VA || {};
     E: ['capa', 0], F: ['capa', 1], I: ['capa', 2], Q: ['capa', 3],
     e: ['detalhe', 0], f: ['detalhe', 1], h: ['detalhe', 2], i: ['detalhe', 3], // avental, camisa de baixo, faixa do tabardo
     '5': ['escudo', 0], '6': ['escudo', 1], '7': ['escudo', 2], '8': ['escudo', 3], '9': ['escudo', 4], '0': ['escudo', 5],
+    '#': ['festa', 0], '+': ['festa', 1], '*': ['festa', 2], '=': ['festa', 3], '%': ['festa', 4], // enfeites do chapéu: vermelho, vermelho escuro, amarelo, verde, branco
     '1': ['olhos', 0], '2': ['olhos', 1], '3': ['olhos', 2], R: ['olhos', 3],
   };
   const CORES = {
@@ -53,6 +57,7 @@ window.VA = window.VA || {};
     capa: ['#ffffff', '#e4e0ea', '#b8b4c8', '#8a869e'],
     escudo: ['#fffaf0', '#dcd4c8', '#c0303a', '#a8b0c8', '#6a7090', '#6a4224'], // frente, sombra, cruz, aro claro, aro escuro, madeira
     detalhe: '#d8cdb8',
+    festa: ['#e8443c', '#a82430', '#ffd24c', '#3c9c54', '#fff6e0'],
     olhos: ['#ffffff', '#1c1626', '#2f6fc0', '#8e3024'], // branco, contorno, íris, boca
   };
 
@@ -114,6 +119,15 @@ window.VA = window.VA || {};
         lado: ['E..', 'EF.', 'EFI', 'EFI', 'EFI', 'EFI', 'EFI', 'EFI', 'FFI', '.II'],
         costas: ['EEEFFFFI', 'EFFFFFII', 'EFFIFFII', 'EFFIFFII', 'EFFIFFII', 'EFFIFFFI', 'EFFIFFFI', 'EFFIFFFI', 'FFIIFFII', 'IIIIIIII'],
       },
+      // a capa do Thomas: vai até a canela, tem gola com broche (as listas "Mais") e balança no passo. d = quanto começa antes da capa comum
+      cavaleiro: {
+        balanca: true, d: { frente: -2, lado: 0, costas: -2 },
+        frente: ['', '', 'E............I', 'E............I', 'EF..........FI', 'EF..........FI', 'EF..........FI', 'EFF........FFI', 'EFF........FFI', 'EFF........FFI', 'EFI........FII', 'FFI........FII', '.II........II.'],
+        frenteMais: ['EEFYyFFI', '.E.oO.I.'],
+        lado: ['EF....', 'EFI...', 'EFFI..', 'EFFI..', 'EFFFI.', 'EFIFI.', 'EFIFI.', 'EFIFFI', 'EFIFFI', 'EFIFFI', 'FFIFII', '.IIII.'],
+        ladoMais: ['YEFF'],
+        costas: ['...EEFFFI...', '..EEFFFFFI..', '..EFF55FFI..', '..EFF56FFI..', '.EF555556FI.', '.EF555556FI.', '.EFFF56FFFI.', '.EFIF56FIFI.', 'EEFIFFFFIFFI', 'EFFIFFFFIFFI', 'EFIFFFIFFIFI', 'FFIFFIIFFIII', '.II.III.III.'],
+      },
     },
     saia: { nenhuma: {} }, // o que cobre as pernas: vestido, manto, barra do casaco, avental
     escudo: {
@@ -160,11 +174,11 @@ window.VA = window.VA || {};
       },
     },
     templario: {
-      porte: 'adulto', elmo: 'nenhum', cabelo: 'curto', barba: 'nenhuma', corpo: 'placa', capa: 'longa', escudo: 'cruz',
+      porte: 'adulto', elmo: 'nenhum', cabelo: 'curto', barba: 'nenhuma', corpo: 'placa', capa: 'cavaleiro', escudo: 'cruz',
       cores: {
         roupa: 'aco', manga: ['#7a82a0', '#5e6686', '#464c6a', '#30344c'], calca: ['#4a4456', '#38334a', '#2a2639', '#1c1828'], cinto: ['#7a4a28', '#54301a'],
         cabelo: ['#96502a', '#6e3419', '#4c2110', '#30140a'], barba: ['#7c4022', '#5a2a14', '#40190c', '#2a1008'],
-        bota: ['#c4cbe0', '#8a92b0', '#5e6686', '#3c4260'],
+        bota: ['#c4cbe0', '#8a92b0', '#5e6686', '#3c4260'], capa: ['#e8524a', '#bc2c38', '#861c30', '#561226'],
       },
     },
   };
@@ -187,6 +201,7 @@ window.VA = window.VA || {};
     const tinta = {}, tintaLonge = {};
     for (const l in LETRAS) { const [parte, t] = LETRAS[l], r = rampa(parte, ap.cores[parte]), h = r[Math.min(t, r.length - 1)]; tinta[l] = num(h); tintaLonge[l] = num(clarear(h, 0.72)); }
     const peca = (tipo, vista) => { const p = PECAS[tipo][ap[tipo]] || PECAS[tipo][eu[tipo] || BASE[tipo]]; return p[vista] || []; };
+    const CAPA = PECAS.capa[ap.capa] || {}, dCapa = CAPA.d || {};
     const recuo = (tipo) => (PECAS[tipo][ap[tipo]] || {}).dx || 0;
     // portes mais finos usam o mesmo desenho sem algumas colunas e linhas
     const enxugar = (m, col, lin) => { let r = lin ? lin.map((i) => m[i]).filter((l) => l !== undefined) : m; if (col) r = r.map((l) => col.map((i) => l[i] || '.').join('')); return r; };
@@ -194,7 +209,7 @@ window.VA = window.VA || {};
     const saia = (vista) => enxugar(peca('saia', vista), vista === 'lado' ? C.saiaLado : C.saiaFrente, C.linSaia);
 
     const folha = document.createElement('canvas');
-    folha.width = FW * COLS; folha.height = FH * 4;
+    folha.width = FW * (COLS + (HEROIS.includes(id) ? 3 : 0)); folha.height = FH * 4;
     const g = folha.getContext('2d');
 
     // pose em pixels inteiros, para nunca borrar
@@ -205,38 +220,44 @@ window.VA = window.VA || {};
       const carimbo = (mapa, x0, y0, t = tinta, desvio) => mapa.forEach((l, j) => { const d = desvio ? desvio(j) : 0; for (let i = 0; i < l.length; i++) if (l[i] !== '.') por(x0 + i + d, y0 + j, t[l[i]]); });
       // com contorno próprio, para se destacar do corpo (escudo)
       const recorte = (mapa, x0, y0) => { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) mapa.forEach((l, j) => { for (let i = 0; i < l.length; i++) if (l[i] !== '.') por(x0 + i + a, y0 + j + b, CONTORNO); }); carimbo(mapa, x0, y0); };
+      const pedra = (x0, y0, viva) => { const t = {}; for (const k in COR_PEDRA[0]) t[k] = num(COR_PEDRA[viva ? 1 : 0][k]); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) PEDRA.forEach((l, j) => { for (let i = 0; i < l.length; i++) if (l[i] !== '.') por(x0 + i + a, y0 + j + b, CONTORNO); }); carimbo(PEDRA, x0, y0, t); };
       // perna: o quadril fica no lugar e o pé anda (dx) ou sobe (dy)
       const perna = (mapa, x, [dx, dy], t) => carimbo(mapa, x, C.perna + dy, t, (j) => Math.round(dx * Math.min(1, (j + 1) / (mapa.length - 1))));
       const cabeca = () => {
         const x = 5 + p.dx + p.cabeca, y = C.rosto + p.dy;
-        carimbo(p.pisca && vista !== 'costas' ? PECAS.rosto.normal[vista === 'lado' ? 'piscaLado' : 'piscaFrente'] : peca('rosto', vista), x, y);
+        const cara = PECAS.rosto[ap.rosto] || PECAS.rosto.normal, outro = virar && cara.outroLado ? PECAS.rosto.normal : cara; // outroLado: a peça só aparece de um lado (tapa-olho)
+          carimbo(p.pisca && vista !== 'costas' ? outro[vista === 'lado' ? 'piscaLado' : 'piscaFrente'] : outro[vista] || [], x, y);
         carimbo(peca('barba', vista), x, y + 2);
-        let elmo = peca('elmo', vista);
+        const elmoDe = PECAS.elmo[ap.elmo] || {}, chapeu = p.deitado && elmoDe.soDePe ? PECAS.elmo[eu.elmo || 'nenhum'] : elmoDe; // ninguém dorme de sombreiro
+        let elmo = chapeu[vista] || [];
         if (p.deitado && elmo.length > 5) elmo = [elmo[0], elmo[1], ...elmo.slice(-2)]; // deitado, o elmo aparece mais curto e sobra rosto fora da coberta
-        const tipo = elmo.length ? 'elmo' : 'cabelo', topo = elmo.length ? elmo : peca('cabelo', vista), chapeu = PECAS.elmo[ap.elmo] || {};
+        const topo = elmo.length ? elmo : peca('cabelo', vista), dx = elmo.length ? chapeu.dx || 0 : recuo('cabelo');
         // cabelo comprido e abas do capuz passam por cima do rosto e dos ombros
         if (!chapeu.esconde) carimbo(peca('cabelo', vista + 'Mais').slice(0, p.deitado ? 5 : 20), x + recuo('cabelo'), y);
-        carimbo(topo, x + recuo(tipo), y - topo.length);
-        carimbo(peca('elmo', vista + 'Mais').slice(0, p.deitado ? 5 : 20), x + recuo('elmo'), y);
+        carimbo(topo, x + dx, y - topo.length);
+        carimbo((chapeu[vista + 'Mais'] || []).slice(0, p.deitado ? 5 : 20), x + (chapeu.dx || 0), y);
       };
       const bx = C.bx + p.dx, by = C.corpo + p.dy, capa = p.deitado ? [] : peca('capa', vista), escudo = p.deitado ? [] : peca('escudo', vista);
+      const vento = CAPA.balanca ? (j) => (j < 7 ? 0 : vista === 'lado' ? (Math.abs(p.bE) > 1 ? 1 : 0) : j > 9 ? Math.sign(p.bE) : 0) : null, gola = (x) => { if (!p.deitado) carimbo(peca('capa', vista + 'Mais'), x + p.dx, by); };
       // a barra da roupa balança um pouco no passo e nunca passa do chão
       const vestir = (x, vai) => { const m = p.semPernas ? [] : saia(vista); carimbo(m.slice(0, Math.max(0, C.alto - 1 - C.perna - p.dy)), x + p.dx, C.perna + p.dy, tinta, (j) => (j > 2 ? Math.round((vai || 0) / 3) : 0)); };
       if (vista !== 'lado') {
         const costas = vista === 'costas';
-        if (!costas) carimbo(capa, 5 + p.dx, by);
+        if (!costas) carimbo(capa, 5 + (dCapa.frente || 0) + p.dx, by, tinta, vento);
         if (!p.semPernas) { perna(C.pernaE[1], C.pernaE[0], p.pE, tinta); perna(C.pernaD[1], C.pernaD[0], p.pD, tinta); if (C.vao) { por(C.vao, C.perna, tinta.W); por(C.vao + 1, C.perna, tinta.W); } }
         const ergue = (soUm) => { carimbo(C.ergueE, C.be - 1 + p.dx, by - p.ergue); if (!soUm) carimbo(C.ergueD, C.bd + 1 + p.dx, by - p.ergue); };
         if (costas && escudo.length) recorte(escudo, 11 + p.dx, by + 1 + p.bD);
         if (costas && p.ergue) ergue(escudo.length);
         carimbo(corpo(vista), bx, by); vestir(C.sx || 5);
         if (!p.ergue && !(p.segura && C.duasMaos)) carimbo(C.bracoE, C.be + p.dx, by + p.bE);
-        if ((!p.ergue || (costas && escudo.length)) && !p.segura) carimbo(C.bracoD, C.bd + p.dx, by + p.bD);
-        if (costas) carimbo(capa, 6 + p.dx, by);
+        if ((!p.ergue || (costas && escudo.length)) && !p.segura && !(p.pedra > 1)) carimbo(C.bracoD, C.bd + p.dx, by + p.bD);
+        if (costas) carimbo(capa, 6 + (dCapa.costas || 0) + p.dx, by, tinta, vento); else gola(6);
         cabeca();
         if (!costas && p.ergue) ergue();
         if (p.segura) carimbo(C.segura[2], C.segura[0] + p.dx, by + C.segura[1]);
         if (!costas && escudo.length) recorte(escudo, 2 + p.dx, by + 2 + p.bE);
+        if (p.pedra === 1) { carimbo(['Ss.....sz', 'sz.....zZ'], 6, by + 4); pedra(8, by + 1); }
+        if (p.pedra > 1) { carimbo(C.ergueD, C.bd + 1, by - 5); pedra(C.bd, by - 11, p.pedra === 3); }
       } else {
         // braço de trás, perna de trás, corpo, perna da frente, cabeça, braço da frente
         const meio = Math.ceil(C.bracoLado.length / 2);
@@ -244,7 +265,7 @@ window.VA = window.VA || {};
         perna(C.pernaLado, 7, p.pD, tintaLonge);
         perna(C.pernaLado, 7, p.pE, tinta);
         carimbo(corpo(vista), C.cl + p.dx, by); vestir(C.sl || 6, p.bE);
-        carimbo(capa, 11 + p.dx, by + 1);
+        carimbo(capa, 11 + p.dx, by + 1, tinta, vento); gola(8);
         cabeca();
         if (p.estica) carimbo(C.estica[2], C.estica[0] + p.dx + (p.alcance || 0), by + C.estica[1] + (p.estica === 2 ? 1 : 0));
         else carimbo(C.bracoLado, C.bl + p.dx, by, tinta, (j) => Math.round((p.bE * Math.max(0, j - 1)) / 4));
@@ -291,6 +312,7 @@ window.VA = window.VA || {};
       for (let n = 0; n < 3; n++) q(COL.golpe3 + n, golpe(n));
       q(COL.respira, { ...pe0, dy: 1 });
       q(COL.pisca, { ...pe0, pisca: true });
+      if (lin === 0 && HEROIS.includes(id)) for (let n = 0; n < 3; n++) q(COL.pedra + n, { pedra: n + 1, pisca: n === 2 });
       quadro(COL.deitado, lin, 'frente', { pisca: true, semPernas: true, deitado: true });
     }
     return folha;
@@ -301,12 +323,11 @@ window.VA = window.VA || {};
     // monta a folha com o visual pedido e troca em todo lugar (mundo, retrato, menus)
     vestir(id, muda) {
       if (!novo(id)) return; // com o antigo ligado não há peças para trocar
-      const folha = montar(id, muda), chave = 'char_' + id;
+      const folha = montar(id, muda), chave = 'char_' + id, porte = PORTES[BONECOS[id].porte], alto = porte.alto, chapeu = ((PECAS.elmo[(muda && muda.elmo) || BONECOS[id].elmo] || {}).frente || []).length, sobra = Math.max(0, chapeu - porte.rosto);
       const jogo = VA.cena && VA.cena.textures && VA.cena.textures.exists(chave) && VA.cena.textures.get(chave);
-      if (jogo) { const c = jogo.getSourceImage().getContext('2d'); c.clearRect(0, 0, folha.width, folha.height); c.drawImage(folha, 0, 0); jogo.refresh(); return; } // a folha do jogo é a mesma dos menus
-      const alto = PORTES[BONECOS[id].porte].alto, chapeu = ((PECAS.elmo[BONECOS[id].elmo] || {}).frente || []).length;
+      if (jogo) { VA.DIMS[id].sobra = sobra; const c = jogo.getSourceImage().getContext('2d'); c.clearRect(0, 0, folha.width, folha.height); c.drawImage(folha, 0, 0); jogo.refresh(); return; } // a folha do jogo é a mesma dos menus
       VA.folhasExternas[id] = folha;
-      VA.DIMS[id] = { fw: FW, fh: FH, pes: PES, esc: 1, alt: alto, ext: true, pulo: true, retrato: 16, sobra: Math.max(0, chapeu - PORTES[BONECOS[id].porte].rosto), andar: 8, colAndar: COL.andar, colAgachar: COL.agachar, colAgAndar: COL.agAndar, colDeitado: COL.deitado, colGolpe: COL.golpe3, golpes: 3, colRespira: COL.respira, colPisca: COL.pisca };
+      VA.DIMS[id] = { fw: FW, fh: FH, pes: PES, esc: 1, alt: alto, ext: true, pulo: true, retrato: 16, sobra, andar: 8, colAndar: COL.andar, colAgachar: COL.agachar, colAgAndar: COL.agAndar, colDeitado: COL.deitado, colGolpe: COL.golpe3, golpes: 3, colRespira: COL.respira, colPisca: COL.pisca, colPedra: HEROIS.includes(id) ? COL.pedra : undefined };
       if (VA.arte) VA.arte.chars[id] = folha;
     },
   };

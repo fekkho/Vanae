@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>VANAE</title>
-  <meta name="description" content="Um RPG em pixel art baseado em uma mesa de RPG. Prólogo completo, com quatro capítulos.">
+  <meta name="description" content="Um RPG em pixel art baseado em uma mesa de RPG. Prólogo completo e o começo do Ato I.">
   <!-- cartão que aparece quando alguém cola o link do jogo (Discord, WhatsApp) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="VANAE">
-  <meta property="og:description" content="Um RPG em pixel art baseado em uma mesa de RPG. Prólogo completo, com quatro capítulos.">
+  <meta property="og:description" content="Um RPG em pixel art baseado em uma mesa de RPG. Prólogo completo e o começo do Ato I.">
   <meta property="og:url" content="https://fekkho.github.io/Vanae/">
   <meta property="og:image" content="https://fekkho.github.io/Vanae/docs/link.jpg">
   <meta property="og:image:width" content="1200">
@@ -65,6 +65,7 @@
   <!-- depois da tela de carregamento, para ela não esperar por eles -->
   <link rel="stylesheet" href="estilo.css">
   <link rel="stylesheet" href="interface.css">
+<link rel="stylesheet" href="menu.css">
   <!-- aviso em tela cheia para quem entrou no Discord mas não está na lista (js/acesso.js mostra) -->
   <div id="sem-acesso" class="sem-acesso oculto" role="dialog" aria-modal="true" aria-labelledby="sem-acesso-titulo">
     <div class="sem-acesso-folha" tabindex="-1">
@@ -126,10 +127,10 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v1.0.0</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.0.0</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
-        <p class="direitos">Prólogo: Capítulos 1 a 4 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
+        <p class="direitos">Prólogo completo e Ato I: Capítulo 1 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
       </footer>      <!-- notas da versão: sempre comparando com a versão anterior -->
       <aside id="notas" class="notas">
         <header>
@@ -137,13 +138,62 @@
           <button id="notas-fechar" class="fechar-x" title="Fechar">✕</button>
         </header>
         <div class="notas-abas">
-          <button data-v="v100" class="ativa">v1.0.0</button>
+          <button data-v="v200" class="ativa">v2.0.0</button>
+          <button data-v="v100">v1.0.0</button>
           <button data-v="v004">v0.0.4</button>
           <button data-v="v003">v0.0.3</button>
           <button data-v="v002">v0.0.2</button>
           <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="notas-corpo" data-v="v100">
+        <div class="notas-corpo" data-v="v200">
+          <h3>Alpha v2.0.0</h3>
+          <p class="notas-data">Lançada em 26 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v1.0.0</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>A história continua! Ato I, Capítulo 1: O quadro de avisos.</b> Depois do prólogo, fale com a Dalila na Guilda Speratum. Ela tem três pedidos, e as pessoas de Tryburg começaram a dormir sem acordar.</li>
+            <li><b>Três pedidos, na ordem que você quiser:</b> ratos no porão, um jantar para cinquenta pessoas e uma carroça que sumiu.</li>
+            <li><b>Lugar novo: a Adega Funda,</b> embaixo da guilda. A entrada é o alçapão do restaurante.</li>
+            <li><b>A guilda cresceu:</b> agora ela tem uma sala de descanso, ao lado da recepção, e um restaurante com palco.</li>
+            <li><b>Chefe novo: o Rei dos Ratos,</b> com três fases. E um inimigo novo, o Rato da Névoa.</li>
+            <li><b>Minigame de cozinha em tela cheia:</b> pique, ferva, tempere e sirva as tigelas na esteira. Vale até três estrelas. Depois do jantar, fale com o Bastião para cozinhar quando quiser e ganhar moedas.</li>
+            <li><b>Enigma das pipas:</b> leia a placa e abra as torneiras na ordem certa.</li>
+            <li><b>Loja de roupa em Tryburg:</b> no lugar da botica, a Zulmira vende capas, chapéus e roupas para os cinco heróis. Prove antes de comprar. A Iara agora vende as poções dentro da mercearia.</li>
+            <li><b>Personalização:</b> mude o visual do seu herói no provador da loja ou no armário do seu quarto. Dá para trocar ou tirar elmo, chapéu e capa. O escudo do Thomas e o da Celeste só aparecem se estiverem no inventário.</li>
+            <li><b>Capa nova do Thomas:</b> vermelha, com uma cruz branca nas costas.</li>
+            <li><b>Chapéu Alpha Teste:</b> um chapéu mexicano de presente para todos os heróis, por jogarem durante os testes.</li>
+            <li><b>Lojas por dentro:</b> agora dá para entrar na ferraria, na padaria, na mercearia e na loja de roupa de Tryburg, e na peixaria de Riverwood. Cada uma tem a sua cara, e o vendedor atende no balcão.</li>
+            <li><b>Câmera perto ou longe:</b> aperte <kbd>+</kbd> para aproximar, <kbd>-</kbd> para afastar e <kbd>0</kbd> para voltar ao normal. No controle, use o analógico direito. No celular, use os botões em Ajustes.</li>
+            <li><b>Melhoria do baú:</b> fale com a Brida, na ferraria de Tryburg. Com ouro, ela aumenta o seu baú de 32 para 64, 128 e até 256 espaços.</li>
+            <li><b>Aviso do baú:</b> quando o seu baú está quase cheio, o jogo avisa e diz quanto custa aumentar com a Brida.</li>
+            <li><b>Três páginas novas no Diário.</b></li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Menu novo (<kbd>Esc</kbd>).</b> Tudo em uma janela só, com as abas do lado: Personagem, Jornada, História, Ajustes, Volume e Controles.</li>
+            <li><b>Personagem:</b> o seu herói, as armas e o inventário juntos. Escolha uma arma e ela vai para a mão.</li>
+            <li><b>Jornada:</b> a missão principal em cima, com os alertas da guilda, e as missões secundárias embaixo.</li>
+            <li><b>História:</b> o Prólogo, as Histórias de personagem e o Ato I abrem e fecham. Dentro do Prólogo e do Ato I ficam os capítulos e o Diário.</li>
+            <li><b>Baú novo:</b> a janela mostra só armas, só comida e poções ou tudo. O botão Organizar junta os itens iguais e põe tudo em ordem.</li>
+            <li><b>Controles:</b> uma lista para cada um: teclado, toque, Xbox e PlayStation.</li>
+            <li><b>Botão Seguir:</b> escolha qual missão aparece na tela enquanto você joga.</li>
+            <li><b>Ver no mapa:</b> cada missão mostra no mapa onde ela acontece.</li>
+            <li>O limite de nível sobe para 15 no Ato I.</li>
+          </ul>
+          <h4>Corrigido</h4>
+          <ul>
+            <li>Erro que travava algumas batalhas depois de trocar de lugar.</li>
+            <li><b>Pedra da Volta:</b> escolha um lugar no mapa e veja o seu herói erguer uma pedra roxa, sumir na luz e aparecer lá. A pedra precisa estar na mochila. Se ela ficar no baú, você não viaja pelo mapa.</li>
+            <li><b>Rei dos Ratos refeito:</b> a ninhada aparece dormindo, levanta na sua frente e, no fim, cada rato cai para um lado. Você explora a Adega Funda por conta própria, e o grupo chega na hora do chefe para lutar junto.</li>
+            <li>Não dá mais para passar pelo lado das salas da adega sem começar a luta.</li>
+            <li><b>O grupo participa das conversas:</b> no fim do capítulo, todo mundo se junta no balcão da Dalila para ouvir a carta do Elói. Eles também aparecem na sala de descanso e em volta do alçapão.</li>
+            <li><b>Telas de capítulo novas:</b> a tela preta acabou. Cada capítulo e cada parte da história abre com a sua própria pintura animada. O prólogo tem uma moldura dourada; o Ato I, uma moldura de luas.</li>
+            <li><b>Textos do Ato I revisados:</b> falas mais simples e claras, e a história mais bem ligada do começo ao fim.</li>
+            <li>O personagem não entra mais dentro das mesas e dos balcões da guilda.</li>
+            <li>Volume da música no iPhone, que não obedecia ao menu.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v100">
           <h3>Alpha v1.0.0</h3>
           <p class="notas-data">Lançada em 23 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v0.0.4</p>
@@ -446,6 +496,7 @@
       </div>
     </div>    <div id="hotbar"></div>
   </div>
+  <div id="cam-aviso" role="status"></div>
   <div id="dica-f"><kbd data-frase="dica">F</kbd><span>Interagir</span></div>
   <!-- rolagens de dados: aba recolhível (tecla R) -->
   <div id="log" class="oculto recolhido">
@@ -453,51 +504,58 @@
     <div id="log-lista"></div>
   </div>
 
-  <!-- INVENTÁRIO -->
-  <div id="inventario" class="oculto">
-    <div class="livro">
-      <nav class="abas" id="inv-abas">
-        <button data-aba="mochila" class="ativa" title="Mochila"><i class="ic i-mochila"></i><span>Mochila</span></button>
-        <button data-aba="jornada" title="Jornada"><i class="ic i-jornada"></i><span>Jornada</span></button>
-        <button data-aba="diario" title="Diário"><i class="ic i-diario"></i><span>Diário</span></button>
-        <button data-aba="historia" title="História"><i class="ic i-historia"></i><span>História</span></button>
-        <button data-aba="controles" title="Controles"><i class="ic i-controles"></i><span>Controles</span></button>
-        <button data-aba="sons" title="Sons"><i class="ic i-sons"></i><span>Sons</span></button>
-        <button data-aba="opcoes" title="Opções"><i class="ic i-opcoes"></i><span>Opções</span></button>
-      </nav>
-      <div class="inv-janela">
-        <button id="inv-fechar" class="fechar-x" title="Fechar">✕</button>
-        <button data-aba="dev" class="aba-dev oculto" title="Dev"><i class="ic i-dev"></i>Dev</button>
-        <em class="pausa-versao"></em>
-        <div class="inv-corpo">
-          <aside class="inv-ficha">
-            <div class="inv-cena"><canvas id="inv-retrato" width="16" height="24"></canvas></div>
-            <div><h4 id="inv-nome"></h4><small id="inv-classe"></small></div>
-            <div class="medida"><i class="ic i-vida"></i><div class="trilho"><div id="inv-pv-barra"></div></div><b id="inv-pv-txt"></b></div>
-            <div class="medida xp" id="inv-xp"><span class="nv" id="inv-nivel" title="Nível">1</span><div class="trilho"><div id="inv-xp-barra"></div></div><b id="inv-xp-txt"></b></div>
-            <div class="inv-attrs" id="inv-attrs"></div>
-            <div class="inv-ouro"><i class="ic i-moeda"></i><b id="inv-ouro"></b> de ouro</div>
-          </aside>
-          <div class="inv-lado">
-            <div class="inv-grade" id="inv-grade"></div>
-            <div class="inv-detalhe" id="inv-detalhe"></div>
-          </div>
+  <!-- BAÚ (js/bau.js) -->
+  <div id="bau" class="oculto">
+    <div class="mn bau-janela">
+      <button id="bau-fechar" class="fechar-x" title="Fechar">✕</button>
+      <header class="mn-topo">
+        <div class="bau-nome"><canvas id="bau-arte" width="26" height="24"></canvas><div><h2 id="bau-titulo">Baú</h2><small id="bau-sub"></small></div></div>
+        <div class="bau-ferramentas">
+          <div class="dif-botoes" id="bau-filtros"><button data-f="" class="ativa">Tudo</button><button data-f="arma">Armas</button><button data-f="consumivel">Comida e poções</button><button data-f="item">Outros</button></div>
+          <button class="acao" id="bau-ordenar" title="Junta os itens iguais e põe tudo em ordem">Organizar</button>
+        </div>
+      </header>
+      <div class="bau-corpo">
+        <section><h4>Baú <small id="bau-cont"></small></h4><div class="bau-rola"><div class="inv-grade" id="bau-grade"></div></div></section>
+        <section><h4>Seu inventário <small id="bau-cont-inv"></small></h4><div class="inv-grade" id="bau-inv"></div></section>
+      </div>
+      <p class="bau-alerta oculto" id="bau-alerta" role="status"></p>
+      <div class="bau-info" id="bau-info"></div>
+    </div>
+  </div>
+  <!-- MELHORIA DO BAÚ (js/bau-melhoria.js) -->
+  <div id="melhoria" class="oculto">
+    <div class="mn mel-janela">
+      <button id="mel-fechar" class="fechar-x" title="Fechar">✕</button>
+      <header class="mn-topo"><h2>Melhorar o baú</h2><div class="mel-ouro">Seu ouro <b id="mel-ouro"></b></div></header>
+      <div class="mel-corpo">
+        <div class="mel-cena"><canvas id="mel-cena" width="200" height="130"></canvas><div id="mel-conta" class="oculto"></div><p id="mel-fala"></p></div>
+        <ol id="mel-niveis"></ol>
+      </div>
+      <div class="mel-pe"><p id="mel-aviso" role="status"></p><button class="acao" id="mel-sair">Agora não</button><button class="acao" id="mel-pagar"></button></div>
+    </div>
+  </div>
+
+  <!-- PERSONALIZAÇÃO (js/visual.js): abre no armário do quarto e na loja de roupa -->
+  <div id="provador" class="oculto">
+    <div class="mn prov-janela">
+      <button id="vis-fechar" class="fechar-x" title="Fechar">✕</button>
+      <header class="mn-topo"><h2 id="vis-titulo"></h2><div class="mel-ouro">Seu ouro <b id="vis-ouro"></b></div></header>
+      <div class="pers-visual">
+        <aside class="vis-palco">
+          <div class="pers-cena"><canvas id="vis-retrato" width="30" height="31"></canvas></div>
+          <div class="vis-girar"><button id="vis-esq" title="Virar para a esquerda" aria-label="Virar para a esquerda">◀</button><button id="vis-andar">Andar</button><button id="vis-dir" title="Virar para a direita" aria-label="Virar para a direita">▶</button></div>
+          <div class="pers-nome"><h3 id="vis-nome"></h3><small id="vis-classe"></small></div>
+          <button id="vis-padrao">Voltar ao visual de sempre</button>
+        </aside>
+        <div class="vis-opcoes">
+          <div id="vis-lugares"></div>
+          <p id="vis-desc" role="status"></p>
+          <div class="vis-pe"><small id="vis-dica">Quer mais roupas? Procure a loja de roupa, em Tryburg.</small><button class="acao" id="vis-comprar"></button></div>
         </div>
       </div>
     </div>
   </div>
-  <!-- BAÚ (32 espaços) -->
-  <div id="bau" class="oculto">
-    <div class="inv-janela bau-janela">
-      <header><h3 id="bau-titulo">Baú</h3><span><b id="bau-cont">0/32</b> <span data-frase="bau">· E ou Esc para fechar</span> <button id="bau-fechar" class="fechar-x" title="Fechar">✕</button></span></header>
-      <div class="bau-corpo">
-        <section><h4>Baú</h4><div class="inv-grade" id="bau-grade"></div></section>
-        <section><h4>Seu inventário</h4><div class="inv-grade" id="bau-inv"></div></section>
-      </div>
-      <div class="bau-info" id="bau-info"></div>
-    </div>
-  </div>
-
   <!-- MINIGAME: FORÇAR O CADEADO -->
   <div id="cadeado" class="oculto">
     <div class="cad-janela inv-janela">
@@ -521,129 +579,93 @@
     </div>
   </div>
 
-  <!-- MENU DE PAUSA (ESC) -->
+  <!-- MENU (Esc, E): uma janela só. Visual em menu.css; abas em js/main.js -->
   <div id="pausa" class="oculto">
-    <div class="livro">
-      <div class="pausa-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
-      <nav class="abas" id="pausa-abas">
-        <button data-aba="mochila" title="Mochila"><i class="ic i-mochila"></i><span>Mochila</span></button>
-        <button data-aba="jornada" class="ativa" title="Jornada"><i class="ic i-jornada"></i><span>Jornada</span></button>
-        <button data-aba="diario" title="Diário"><i class="ic i-diario"></i><span>Diário</span></button>
-        <button data-aba="historia" title="História"><i class="ic i-historia"></i><span>História</span></button>
-        <button data-aba="controles" title="Controles"><i class="ic i-controles"></i><span>Controles</span></button>
-        <button data-aba="sons" title="Sons"><i class="ic i-sons"></i><span>Sons</span></button>
-        <button data-aba="opcoes" title="Opções"><i class="ic i-opcoes"></i><span>Opções</span></button>
-      </nav>
-      <div class="pausa-janela">
-      <button id="pausa-fechar" class="fechar-x" title="Fechar">✕</button>
-      <button data-aba="dev" class="aba-dev oculto" title="Dev"><i class="ic i-dev"></i>Dev</button>
-      <em class="pausa-versao"></em>
-      <div class="pausa-corpo">
-      <div class="pausa-conteudo">
-      <section class="aba" data-aba="jornada">
-        <div class="pausa-obj"><small>Missão principal</small><span id="pausa-obj"></span></div>
-        <div class="pausa-secundarias">
-          <h5>Missões secundárias</h5>
-          <div id="pausa-secundarias"></div>
-        </div>
-        <button id="pausa-mapa" class="mapa-cartao" title="Mapa de Vanae"><canvas id="pausa-mapinha" width="260" height="70"></canvas><span><i class="ic i-mapa"></i>Mapa de Vanae <kbd>M</kbd></span></button>
-        <div class="pausa-botoes" id="pausa-botoes">
-          <button id="pausa-continuar">Continuar</button>
+    <div class="mn">
+      <div class="mn-lado">
+        <div class="mn-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
+        <nav id="pausa-abas">
+          <button data-aba="personagem">Personagem</button>
+          <button data-aba="jornada" class="ativa">Jornada</button>
+          <button data-aba="historia">História</button>
+          <button data-aba="ajustes">Ajustes</button>
+          <button data-aba="volume">Volume</button>
+          <button data-aba="controles">Controles</button>
+          <button data-aba="dev" class="aba-dev oculto">Dev</button>
+        </nav>
+        <div class="mn-sair" id="pausa-botoes">
+          <button id="pausa-continuar">Voltar ao jogo</button>
           <button id="pausa-heroi">Trocar herói</button>
-          <button id="pausa-inicio">Sair</button>
+          <button id="pausa-inicio">Sair para o início</button>
+        </div>
+        <em class="pausa-versao"></em>
+      </div>
+
+      <div class="mn-corpo">
+      <button id="pausa-fechar" class="fechar-x" title="Fechar">✕</button>
+
+      <!-- PERSONAGEM (js/inventario.js) -->
+      <section class="aba oculto" data-aba="personagem">
+        <header class="mn-topo"><h2>Personagem</h2>
+          <small class="pers-dica">Para mudar o visual, use o armário do seu quarto ou a loja de roupa.</small>
+        </header>
+        <div class="pers">
+          <aside class="pers-ficha">
+            <div class="pers-cena"><canvas id="inv-retrato" width="16" height="24"></canvas></div>
+            <div class="pers-nome"><h3 id="inv-nome"></h3><small id="inv-classe"></small></div>
+            <div class="medida"><span>Vida</span><b id="inv-pv-txt"></b><div class="trilho"><div id="inv-pv-barra"></div></div></div>
+            <div class="medida xp" id="inv-xp"><span>Nível <i id="inv-nivel">1</i></span><b id="inv-xp-txt"></b><div class="trilho"><div id="inv-xp-barra"></div></div></div>
+            <div class="pers-attrs" id="inv-attrs"></div>
+            <div class="pers-ouro"><span>Ouro</span><b id="inv-ouro"></b></div>
+          </aside>
+          <div class="pers-itens">
+            <h4>Armas</h4>
+            <div class="armas" id="inv-armas"></div>
+            <h4>Inventário <small>os 8 primeiros espaços são a barra de itens</small></h4>
+            <div class="inv-grade" id="inv-grade"></div>
+            <div class="inv-detalhe" id="inv-detalhe"></div>
+          </div>
         </div>
       </section>
 
-      <section class="aba oculto" data-aba="diario">
-        <div class="diario">
-          <nav id="diario-lista"></nav>
-          <article id="diario-pagina"></article>
+      <!-- JORNADA (js/missoes.js) -->
+      <section class="aba" data-aba="jornada">
+        <header class="mn-topo"><h2>Jornada</h2></header>
+        <div class="jorn">
+          <div class="jorn-lista"><div id="m-principal"></div><div id="m-opcionais"></div></div>
+          <aside class="jorn-lado">
+            <button id="pausa-mapa" title="Mapa de Vanae"><canvas id="pausa-mapinha" width="260" height="150"></canvas><span>Abrir o mapa <kbd>M</kbd></span></button>
+            <dl><div><dt>Lugar</dt><dd id="pausa-local"></dd></div><div><dt>Hora</dt><dd id="pausa-hora"></dd></div><div><dt>Ouro</dt><dd id="pausa-ouro"></dd></div></dl>
+          </aside>
         </div>
       </section>
 
+      <!-- HISTÓRIA (js/menu-historia.js) -->
       <section class="aba oculto" data-aba="historia">
-        <div class="historia">
-          <div class="historia-progresso" id="historia-progresso"></div>
-          <div id="historia-lista"></div>
-          <p class="pausa-nota">Escolha um momento para jogar de novo dali. Herói, nome, ouro e itens continuam; a história, o Diário, a hora e o nível voltam para aquele ponto.</p>
-        </div>
+        <header class="mn-topo"><h2>História</h2><div id="historia-progresso"></div></header>
+        <div class="hist"><div id="historia-lista"></div><article id="historia-pagina"></article></div>
       </section>
 
-      <section class="aba oculto" data-aba="controles">
-        <div class="dif-botoes" id="ctl-botoes">
-          <button data-ctl="teclado">Teclado e mouse</button><button data-ctl="controle">Controle</button><button data-ctl="toque">Toque</button>
-        </div>
-        <!-- Xbox e, depois do ponto, PlayStation -->
-        <div class="controles oculto" data-tabela="controle">
-          <div><span>Analógico esquerdo ou <kbd>✚</kbd></span>Andar</div>
-          <div><span><kbd>RT</kbd> · <kbd>R2</kbd></span>Correr (segure)</div>
-          <div><span><kbd>Y</kbd> · <kbd>△</kbd></span>Interagir, confirmar</div>
-          <div><span><kbd>X</kbd> · <kbd>□</kbd></span>Atacar, usar item</div>
-          <div><span><kbd>A</kbd> · <kbd>✕</kbd></span>Pular</div>
-          <div><span><kbd>B</kbd> · <kbd>○</kbd></span>Agachar, voltar</div>
-          <div><span><kbd>LB</kbd><kbd>RB</kbd> · <kbd>L1</kbd><kbd>R1</kbd></span>Trocar de item</div>
-          <div><span><kbd>View</kbd> · <kbd>Create</kbd></span>Inventário</div>
-          <div><span><kbd>LT</kbd> · <kbd>L2</kbd></span>Mapa</div>
-          <div><span><kbd>R3</kbd></span>Rolagens</div>
-          <div><span><kbd>Menu</kbd> · <kbd>Options</kbd></span>Este menu</div>
-          <div><span>Analógico direito</span>Rolar os textos</div>
-        </div>
-        <p class="pausa-nota oculto" data-tabela="controle">Primeiro o botão do Xbox, depois o do PlayStation.<br>O ataque vira para o inimigo mais perto, marcado em vermelho.</p>
-        <div class="controles oculto" data-tabela="toque">
-          <div><span>Lado esquerdo</span>Andar</div>
-          <div><span><i class="ic-toque" data-ic="atacar"></i></span>Atacar, usar item</div>
-          <div><span><i class="ic-toque" data-ic="interagir"></i></span>Interagir</div>
-          <div><span><i class="ic-toque" data-ic="pular"></i></span>Pular</div>
-          <div><span><i class="ic-toque" data-ic="agachar"></i></span>Agachar (não ataca)</div>
-          <div><span><i class="ic-toque" data-ic="correr"></i></span>Correr (liga e desliga)</div>
-          <div><span><i class="ic-toque" data-ic="inventario"></i></span>Inventário</div>
-          <div><span><i class="ic-toque" data-ic="mapa"></i></span>Mapa</div>
-          <div><span><i class="ic-toque" data-ic="rolagens"></i></span>Rolagens</div>
-          <div><span><i class="ic-toque" data-ic="pausa"></i></span>Este menu</div>
-        </div>
-        <p class="pausa-nota oculto" data-tabela="toque">Encoste o dedo no lado esquerdo da tela e arraste para andar. Toque num item da barra para escolher.<br>O ataque vira para o inimigo mais perto, marcado em vermelho.</p>
-        <div class="controles" data-tabela="teclado">
-          <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Andar</div>
-          <div><span><kbd>Shift</kbd></span>Correr</div>
-          <div><span><kbd>F</kbd></span>Interagir</div>
-          <div><span><kbd>Espaço</kbd></span>Pular</div>
-          <div><span><kbd>Ctrl</kbd>/<kbd>C</kbd></span>Agachar (não ataca)</div>
-          <div><span><kbd>Clique</kbd></span>Atacar</div>
-          <div><span><kbd>1</kbd>–<kbd>8</kbd></span>Escolher item</div>
-          <div><span><kbd>E</kbd></span>Inventário</div>
-          <div><span><kbd>M</kbd></span>Mapa</div>
-          <div><span><kbd>R</kbd></span>Rolagens</div>
-          <div><span><kbd>Esc</kbd></span>Este menu</div>
-        </div>
-        <p class="pausa-nota" data-tabela="teclado">Nos diálogos: <kbd>F</kbd> ou <kbd>Enter</kbd> avança · <kbd>W</kbd><kbd>S</kbd> escolhe uma resposta.<br>Correr, pular e golpes corpo a corpo gastam estamina. Deite numa cama (<kbd>F</kbd>) para recuperar PV.</p>
-      </section>
-
-      <section class="aba oculto" data-aba="sons">
-        <div class="sons-lista">
-          <label class="volume"><span>Volume geral</span><input type="range" id="som-geral" min="0" max="100" step="1"><b id="som-geral-v"></b></label>
-          <label class="volume"><span>Música</span><input type="range" id="som-musica" min="0" max="100" step="1"><b id="som-musica-v"></b></label>
-          <label class="volume"><span>Efeitos sonoros</span><input type="range" id="som-efeitos" min="0" max="100" step="1"><b id="som-efeitos-v"></b></label>
-          <label class="opcao"><span>Silenciar tudo</span><input type="checkbox" id="som-mudo"><i></i></label>
-        </div>
-        <p class="pausa-nota">O jogo começa com o volume geral em 5%, para não assustar ninguém. Música e efeitos são uma parte do volume geral: efeitos em 100% tocam nos 5% do geral. Solte a barra para ouvir como ficou.<br>A música abaixa sozinha nos diálogos e leituras. Trilha: RandomMind (OpenGameArt, CC0).</p>
-      </section>
-
-      <section class="aba oculto" data-aba="opcoes">
+      <section class="aba oculto" data-aba="ajustes">
+        <header class="mn-topo"><h2>Ajustes</h2></header>
+        <div class="mn-rola">
+        <h4>Jogo</h4>
         <div class="dificuldade">
           <span>Dificuldade<small id="dif-dica"></small></span>
           <div class="dif-botoes" id="dif-botoes">
             <button data-dif="facil">Fácil</button><button data-dif="medio">Médio</button><button data-dif="dificil">Difícil</button>
           </div>
         </div>
-        <div class="opcoes-lista">
-          <label class="opcao"><span>Rolagens de dados abertas</span><input type="checkbox" id="op-log"><i></i></label>
-          <label class="opcao"><span>Texto dos diálogos rápido</span><input type="checkbox" id="op-texto"><i></i></label>
-          <label class="opcao"><span>Mostrar a dica "Esc menu"</span><input type="checkbox" id="op-dicas" checked><i></i></label>
-          <label class="opcao"><span>Efeitos visuais<small>Chuva, raios de sol e efeitos de golpe. Desligue se o jogo ficar lento.</small></span><input type="checkbox" id="op-efeitos"><i></i></label>
-          <label class="opcao"><span>Esconder a HUD<small>Some com vida, objetivo, relógio, itens, rolagens e avisos. Bom para prints.</small></span><input type="checkbox" id="op-semhud"><i></i></label>
-        </div>
+        <label class="opcao"><span>Texto rápido<small>As falas aparecem inteiras, sem esperar letra por letra.</small></span><input type="checkbox" id="op-texto"><i></i></label>
+        <label class="opcao"><span>Mostrar as rolagens de dados<small>Uma lista no canto da tela, com o resultado de cada ataque.</small></span><input type="checkbox" id="op-log"><i></i></label>
+        <h4>Tela</h4>
+        <div class="dificuldade"><span>Câmera<small>Aproxima ou afasta a tela do jogo. O limite muda em cada lugar.</small></span><div class="dif-botoes cam-botoes"><button id="cam-menos" aria-label="Afastar a câmera">−</button><b id="cam-nome">Normal</b><button id="cam-mais" aria-label="Aproximar a câmera">+</button></div></div>
+        <label class="opcao"><span>Efeitos visuais<small>Chuva, raios de sol e efeitos de golpe. Desligue se o jogo ficar lento.</small></span><input type="checkbox" id="op-efeitos"><i></i></label>
+        <label class="opcao"><span>Mostrar a dica "Esc menu"</span><input type="checkbox" id="op-dicas" checked><i></i></label>
+        <label class="opcao"><span>Esconder tudo da tela<small>Some com vida, objetivo, relógio, itens e avisos. Bom para tirar prints.</small></span><input type="checkbox" id="op-semhud"><i></i></label>
+        <h4>Save</h4>
         <div class="zerar">
-          <div class="zerar-texto"><b>Zerar o save</b><span>Apaga todo o progresso: herói, história, itens, baús e nível. Não dá para desfazer.</span></div>
+          <div class="zerar-texto">Zerar o save<small>Apaga todo o progresso: herói, história, itens, baús e nível. Não dá para desfazer.</small></div>
           <button id="zerar-btn">Zerar save</button>
           <div class="zerar-confirma oculto" id="zerar-confirma">
             <span>Tem certeza? Tudo será apagado.</span>
@@ -651,41 +673,51 @@
             <button id="zerar-nao">Cancelar</button>
           </div>
         </div>
+        <p class="mn-apoio">O VANAE é feito por uma pessoa só. Quer ajudar o jogo a crescer? <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar no Discord</a></p>
+        </div>
       </section>
+
+      <section class="aba oculto" data-aba="volume">
+        <header class="mn-topo"><h2>Volume</h2></header>
+        <div class="mn-rola">
+        <label class="volume"><span>Volume geral<small>Vale para o jogo todo</small></span><input type="range" id="som-geral" min="0" max="100" step="1"><b id="som-geral-v"></b></label>
+        <label class="volume"><span>Música</span><input type="range" id="som-musica" min="0" max="100" step="1"><b id="som-musica-v"></b></label>
+        <label class="volume"><span>Efeitos sonoros<small>Golpes, passos, portas e menus</small></span><input type="range" id="som-efeitos" min="0" max="100" step="1"><b id="som-efeitos-v"></b></label>
+        <label class="opcao"><span>Silenciar tudo</span><input type="checkbox" id="som-mudo"><i></i></label>
+        <p class="mn-nota">O volume geral começa em 5%. Música e efeitos são uma parte dele. A música abaixa sozinha nas conversas e nas leituras.</p>
+        <p class="mn-nota">Trilha: RandomMind (OpenGameArt, CC0).</p>
+        </div>
+      </section>
+
+      <!-- CONTROLES: as listas são montadas em js/controles.js -->
+      <section class="aba oculto" data-aba="controles">
+        <header class="mn-topo"><h2>Controles</h2>
+          <div class="dif-botoes" id="ctl-botoes"><button data-ctl="teclado">Teclado</button><button data-ctl="toque">Toque</button><button data-ctl="xbox">Xbox</button><button data-ctl="ps">PlayStation</button></div>
+        </header>
+        <div class="mn-rola"><div id="ctl-tabela"></div><p class="mn-nota" id="ctl-nota"></p></div>
+      </section>
+
       <!-- Dev: só o dono vê (js/dev.js) -->
       <section class="aba oculto" data-aba="dev">
-        <h5>Modo deus</h5>
+        <header class="mn-topo"><h2>Dev</h2><p id="dev-aviso" role="status"></p></header>
+        <div class="mn-rola">
+        <h4>Modo deus</h4>
         <div class="dev-duas" id="deus-lista"></div>
-        <div class="dev-duas"><div class="dev-col"><h5>Mundo</h5>
+        <div class="dev-duas"><div class="dev-col"><h4>Mundo</h4>
         <div class="dev-linha"><b>Tempo</b><div class="dif-botoes" id="dev-tempo"></div></div>
         <div class="dev-linha"><b>Hora</b><div class="dif-botoes" id="dev-hora"></div></div>
         <div class="dev-linha"><b>Lugar</b><select id="dev-lugar"></select><button class="acao" id="dev-ir">Ir</button></div>
-        </div><div class="dev-col"><h5>Herói</h5>
+        </div><div class="dev-col"><h4>Herói</h4>
         <div class="dev-linha"><b>Item</b><select id="dev-item"></select><button class="acao" id="dev-dar">Dar</button></div>
         <div class="dev-linha"><b>Ganhar</b><button class="acao" id="dev-ouro">500 de ouro</button><button class="acao" id="dev-nivel">Um nível</button><button class="acao" id="dev-vida">Vida cheia</button></div>
         </div></div>
-        <p id="dev-aviso" role="status"></p>
-        <h5>Testes</h5>
-        <div class="deus-teste"><span>Cenário de teste<small>Um gramado com todos os personagens e inimigos, para ver as animações. Não mexe no seu save.</small></span><button id="btn-teste">Abrir</button></div>
+        <h4>Testes</h4>
+        <div class="opcao"><span>Cenário de teste<small>Um gramado com todos os personagens e inimigos, para ver as animações. Não mexe no seu save.</small></span><button class="acao" id="btn-teste">Abrir</button></div>
         <label class="opcao"><span>Mostrar FPS e posição</span><input type="checkbox" id="dev-fps"><i></i></label>
-      </section>
-      </div>
-
-      <aside class="pausa-lado">
-        <div class="pausa-heroi">
-          <div class="inv-cena"><canvas id="pausa-retrato" width="48" height="66"></canvas></div>
-          <div><h4 id="pausa-nome"></h4><small id="pausa-classe"></small></div>
-          <div class="medida"><i class="ic i-vida"></i><div class="trilho"><div id="pausa-pv-barra"></div></div><b id="pausa-pv"></b></div>
-          <div class="medida xp pausa-nivel"><span class="nv" id="pausa-nivel" title="Nível">1</span><div class="trilho"><div id="pausa-xp-barra"></div></div><b id="pausa-xp"></b></div>
-          <div class="pausa-info"><span id="pausa-local"></span><span id="pausa-hora"></span><span><span class="moeda"></span> <b id="pausa-ouro"></b></span></div>
-        </div>        <div class="pausa-apoio">
-          
-          <span>O VANAE é feito por uma pessoa só. Quer ajudar o jogo a crescer?</span>
-          <a href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar no Discord</a>
         </div>
-      </aside>
-      </div>
+      </section>
 
+      <p class="mn-ajuda" data-frase="esc"><kbd>↑</kbd><kbd>↓</kbd> trocam de aba · <kbd>→</kbd> entra · <kbd>Enter</kbd> escolhe · <kbd>Esc</kbd> fecha</p>
       </div>
     </div>
   </div>
@@ -702,7 +734,7 @@
       <div class="narr-rodape"><span id="narr-passo"></span><span data-frase="narr"><kbd>F</kbd> / <kbd>Enter</kbd> / clique para continuar</span></div>
     </div>
   </div>
-  <div id="cartao" class="oculto"><div><h1 id="cartao-titulo"></h1><p id="cartao-sub"></p></div></div>
+  <div id="cartao" class="oculto"></div>
   <!-- Mapa de Vanae: desenhado em js/mapa.js, com névoa e viagem rápida -->
   <div id="mapa-mundo" class="oculto">
     <div class="mp-quadro">
@@ -741,12 +773,16 @@
   <script src="js/cenarios.js"></script>
   <script src="js/vivo.js"></script>
   <script src="js/ui.js"></script>
+<script src="js/capitulos.js"></script>
   <script src="js/interface.js"></script>
-  <script src="js/mapa.js"></script>
+  <script src="js/pedra.js"></script>
+<script src="js/mapa.js"></script>
   <script src="js/controles.js"></script>
+  <script src="js/camera.js"></script>
   <script src="js/itens.js"></script>
   <script src="js/inventario.js"></script>
   <script src="js/bau.js"></script>
+<script src="js/bau-melhoria.js"></script>
   <script src="js/som.js"></script>
   <script src="js/efeitos.js"></script>
   <script src="js/atmosfera.js"></script>
@@ -766,11 +802,19 @@
   <script src="js/capitulo3.js"></script>
   <script src="js/capitulo4.js"></script>
 <script src="js/guilda.js"></script>
+  <script src="js/missoes.js"></script>
+  <script src="js/cozinha.js"></script>
   <script src="js/moveis-casa.js"></script>
 <script src="js/itens-arte.js"></script>
-<script src="js/comercio.js"></script>
+  <script src="js/visual.js"></script>
+  <script src="js/comercio.js"></script>
+  <script src="js/adega.js"></script>
+  <script src="js/ala-guilda.js"></script>
+  <script src="js/ato1.js"></script>
+  <script src="js/lojas.js"></script>
   <script src="js/testes.js"></script>
-  <script src="js/cenario-teste.js"></script>
+  <script src="js/menu-historia.js"></script>
+<script src="js/cenario-teste.js"></script>
 <script src="js/postos.js"></script>
 <script src="js/dev.js"></script>
   <script src="js/cenas.js"></script>

@@ -409,7 +409,7 @@
         el.classList.add('oculto');
         VA.ui.ocupado = false;
         VA.ui.fechouEm = performance.now();
-        if (VA.ui.aviso) VA.ui.aviso(VA.controles.texto('Páginas novas no Diário ({pausa} → Diário)'));
+        if (VA.ui.aviso) VA.ui.aviso(VA.controles.texto('Páginas novas no Diário ({pausa} → História)'));
         fim();
       }
       window.addEventListener('keydown', tecla, true);
@@ -418,38 +418,13 @@
     });
   };
 
-  // ---------- aba "Diário" do menu de pausa ----------
-  const GRUPOS = [['mundo', 'O que veio antes'], ['grupo', 'Memórias do grupo'], ['lugares', 'Lugares e criaturas']];
-  L.renderDiario = function () {
-    const lado = document.getElementById('diario-lista');
-    const pagina = document.getElementById('diario-pagina');
-    if (!lado) return;
-    lado.innerHTML = '';
-    const tem = lista();
-    let primeira = null;
-    GRUPOS.forEach(([g, nome]) => {
-      const ids = Object.keys(L.PAGINAS).filter((id) => L.PAGINAS[id].grupo === g);
-      if (!ids.length) return;
-      const h = document.createElement('h5'); h.textContent = nome; lado.appendChild(h);
-      ids.forEach((id) => {
-        const b = document.createElement('button');
-        const ok = tem.includes(id);
-        b.textContent = ok ? L.PAGINAS[id].titulo : '??? (página em branco)';
-        b.disabled = !ok;
-        b.dataset.id = id;
-        if (ok) { b.onclick = () => abrir(id); if (!primeira) primeira = id; }
-        lado.appendChild(b);
-      });
-    });
-    function abrir(id) {
-      lado.querySelectorAll('button').forEach((b) => b.classList.toggle('ativa', b.dataset.id === id));
-      const pg = L.PAGINAS[id];
-      pagina.innerHTML = '';
-      const c = document.createElement('canvas'); desenharArte(c, id); pagina.appendChild(c);
-      const t = document.createElement('h4'); t.textContent = pg.titulo; pagina.appendChild(t);
-      pg.texto.forEach((par) => { const p = document.createElement('p'); p.textContent = L.nomes(par); pagina.appendChild(p); });
-    }
-    if (primeira) abrir(primeira);
-    else pagina.innerHTML = '<p class="diario-vazio">O diário ainda está em branco. As páginas aparecem conforme a história avança.</p>';
+  // ---------- uma página do Diário, para a aba História do menu (js/menu-historia.js) ----------
+  const GRUPOS = { mundo: 'O que veio antes', grupo: 'Memórias do grupo', lugares: 'Lugares e criaturas' };
+  L.tem = () => lista();
+  L.pagina = function (onde, id) {
+    const pg = L.PAGINAS[id], por = (tag, txt) => { const e = document.createElement(tag); e.textContent = txt; onde.appendChild(e); };
+    const c = document.createElement('canvas'); desenharArte(c, id); onde.appendChild(c);
+    por('small', 'Diário · ' + GRUPOS[pg.grupo]); por('h3', pg.titulo);
+    pg.texto.forEach((par) => por('p', L.nomes(par)));
   };
 })();

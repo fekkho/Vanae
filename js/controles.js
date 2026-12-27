@@ -35,6 +35,7 @@
   const FRASES = {
     controle: {
       menu: '<b>{pausa}</b> pausa e controles',
+      esc: '',
       dica: '{Y}',
       inv: '{Y} pega e troca · {X} usa · {B} fecha',
       bau: '{B} para fechar',
@@ -43,7 +44,7 @@
       mapa: '{Y} escolhe e, de novo, viaja · {B} fecha',
     },
     toque: {
-      menu: '',
+      menu: '', esc: '',
       dica: '<i class="ic-toque" data-ic="interagir"></i>',
       inv: '', bau: '',
       cad: 'Toque em Destravar quando o grampo estiver na marca dourada',
@@ -168,21 +169,23 @@
     if (visivel('teclado-nome')) return 'teclado';
     if (visivel('sem-acesso')) return 'semacesso';
     if (VA.ui.mapaAberto) return 'mapa';
-    for (const id of ['narracao', 'enigma', 'cadeado', 'dialogo', 'bau', 'inventario', 'pausa']) if (visivel(id)) return id;
+    for (const id of ['narracao', 'enigma', 'cadeado', 'dialogo', 'melhoria', 'provador', 'bau', 'pausa']) if (visivel(id)) return id;
     if (visivel('titulo')) return visivel('tela-classe') ? 'classe' : 'menu';
     return VA.jogo ? 'mundo' : null;
   }
+  C.camada = camada;
 
   // ---------- foco dos menus ----------
-  const RAIZ = { mapa: '#mapa-mundo', teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', inventario: '#inventario', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu, .canto, #notas' };
+  const RAIZ = { mapa: '#mapa-mundo', teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', melhoria: '#melhoria', provador: '#provador', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu, .canto, #notas' };
   const FOCAVEIS = 'button:not(:disabled):not(.fechar-x), .slot, label.opcao, input[type=range], summary, #nome';
   // onde o foco começa em cada janela
   const INICIO = {
     menu: ['#btn-continuar', '#btn-novo', '#btn-entrar'],
     classe: ['.classe.sel', '.classe'],
-    pausa: ['#pausa-continuar', '#diario-lista .ativa', '.aba button.ativa', '.aba *', '#pausa-abas .ativa'],
-    inventario: ['.slot.sel'],
+    pausa: ['.slot.sel', '#m-principal .m-mapa', '.hs-item.ativa', '#ctl-botoes .ativa', '.aba input[type=range]', '.aba button.ativa', '.aba *', '#pausa-abas .ativa'],
     bau: ['#bau-grade .slot'],
+    melhoria: ['#mel-pagar', '#mel-sair'],
+    provador: ['.vis-peca.sel', '.vis-peca'],
     mapa: ['.mp-pino.aqui', '.mp-pino'],
   };
   let foco = null, chave = '';
@@ -209,7 +212,7 @@
   }
   function focoInicial(c) {
     const els = listar(c);
-    if (c === 'inventario') {
+    if (c === 'pausa' && VA.inv.aberto) {
       const i = els.find((e) => e.dataset.i !== undefined && +e.dataset.i === VA.inv.foco);
       if (i) return i;
     }
@@ -232,17 +235,38 @@
       const n = dy ? vaoY + vaoX * 3 + meioX * 0.2 : vaoX + vaoY * 3 + meioY * 0.2;
       if (n < nota) { nota = n; melhor = el; }
     }
-    if (melhor) { VA.sfx('passar'); focar(melhor); }
+    if (c === 'pausa' && melhor && melhor.closest('.mn-lado') && !foco.closest('.mn-lado')) melhor = document.querySelector('#pausa-abas .ativa'); // do conteúdo, volta para a aba aberta
+    if (melhor) { VA.sfx('passar'); focar(melhor); if (naColuna() && foco.dataset.aba !== VA.pausa.aba()) foco.click(); }
   }
+  // coluna de abas do menu: andar por ela já troca de aba
+  const naColuna = () => !!foco && foco.isConnected && !!foco.closest('#pausa-abas');
+  // o teclado usa o mesmo foco do controle (js/main.js). A primeira seta começa na aba aberta
+  C.andar = function (dx, dy) {
+    if (!foco || !aparece(foco)) { focar(document.querySelector('#pausa-abas .ativa')); if (dx < 0) return; }
+    if (dx && foco.type === 'range') return ajustarBarra(foco, dx);
+    if (dx > 0 && naColuna()) { VA.sfx('passar'); return focar(focoInicial('pausa')); }
+    andarFoco('pausa', dx, dy);
+  };
+  C.escolher = function () { if (foco && aparece(foco) && foco.type !== 'range') { foco.click(); VA.sfx('clicar'); } };
+  // a janela redesenhou o botão que estava escolhido: o foco passa para o novo. sempre: mesmo que o foco esteja em outro botão
+  C.refocar = (el, sempre) => { if (foco && (sempre || !foco.isConnected)) { foco = null; focar(el); } };
+  // setas e Enter nas outras janelas com o visual do menu (baú e melhoria). Devolve se usou a tecla
+  const SETA = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+  C.teclaJanela = function (c, k) {
+    if (k === 'enter' || k === ' ') { C.escolher(); return true; }
+    if (!SETA[k]) return false;
+    if (!foco || !aparece(foco)) focar(focoInicial(c)); else andarFoco(c, ...SETA[k]);
+    return true;
+  };
   function ajustarBarra(el, s) {
     const v = +el.value, p = (s > 0 ? v >= 10 : v > 10) ? 5 : 1; // volumes baixos mudam de 1 em 1
     el.value = v + s * p;
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  // analógico direito: rola o texto (página do Diário, notas da versão, janela)
+  // analógico direito: rola o texto (aba História, notas da versão, janela)
   function rolar(c, v) {
-    let el = [...document.querySelectorAll(c === 'pausa' ? '#diario-pagina' : c === 'menu' ? '#notas:not(.fechada) .notas-corpo:not(.oculto)' : ':not(*)')].find(aparece);
+    let el = [...document.querySelectorAll(c === 'pausa' ? '#historia-pagina, .mn-rola' : c === 'menu' ? '#notas:not(.fechada) .notas-corpo:not(.oculto)' : ':not(*)')].find(aparece);
     for (let p = foco; !el && p; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) el = p;
     if (el) el.scrollTop += v * 14;
   }
@@ -250,9 +274,11 @@
   function voltar(c) {
     if (c === 'teclado') apagarLetra();
     else if (c === 'bau') VA.bau.fechar();
-    else if (c === 'inventario') {
-      if (VA.inv.pegado !== null) { VA.inv.pegado = null; VA.inv.render(); VA.sfx('voltar'); } else VA.inv.fechar();
-    } else if (c === 'pausa') VA.pausa.alternar(false);
+    else if (c === 'melhoria') VA.bauMelhoria.fechar();
+    else if (c === 'provador') VA.visual.fechar();
+    else if (c === 'pausa') {
+      if (VA.inv.aberto && VA.inv.pegado !== null) { VA.inv.pegado = null; VA.inv.render(); VA.sfx('voltar'); } else VA.pausa.alternar(false);
+    }
     else if (c === 'classe') $('btn-voltar').click();
     else if (c === 'menu') {
       if (!$('notas').classList.contains('fechada')) $('notas-fechar').click();
@@ -274,12 +300,14 @@
     menu: '{Y} escolhe · {B} volta', semacesso: '{Y} escolhe',
     classe: '{LB} {RB} trocam de herói · {Y} escolhe · {B} volta · {pausa} começa',
     pausa: '{Y} escolhe · {B} fecha · {LB} {RB} trocam de aba',
-    bau: '{Y} passa para o outro lado · {B} fecha',
+    personagem: '{Y} pega e troca · {X} usa · {B} fecha · {LB} {RB} trocam de aba',
+    bau: '{Y} passa para o outro lado · {B} fecha', melhoria: '{Y} escolhe · {B} fecha', provador: '{Y} escolhe · {B} fecha',
     teclado: '{Y} escreve · {B} apaga · {pausa} confirma',
     mapa: '{Y} escolhe e, de novo, viaja · {B} fecha',
   };
   let ajudaAtual = null;
   function mostrarAjuda(c) {
+    if (c === 'pausa' && VA.inv.aberto) c = 'personagem';
     const t = ehControle() && AJUDA[c] ? C.texto(AJUDA[c]) : '';
     if (t === ajudaAtual) return;
     ajudaAtual = t;
@@ -300,8 +328,8 @@
       return;
     }
     // janelas com foco: ao abrir (ou trocar de aba) o foco vai para o lugar certo
-    const aba = c === 'pausa' ? document.querySelector('#pausa-abas .ativa').dataset.aba : '';
-    if (c + aba !== chave) { chave = c + aba; focar(focoInicial(c)); }
+    const aba = c === 'pausa' ? VA.pausa.aba() : '';
+    if (c + aba !== chave) { chave = c + aba; if (!naColuna() || foco.dataset.aba !== aba) focar(focoInicial(c)); }
     else if (!foco || foco.disabled || !aparece(foco)) focar(focoInicial(c));
 
     if (d && foco && foco.type === 'range' && (d === 'esq' || d === 'dir')) ajustarBarra(foco, d === 'dir' ? 1 : -1);
@@ -312,16 +340,19 @@
     else if (n.B) voltar(c);
     else if (c === 'pausa' && (n.LB || n.RB)) VA.pausa.trocarAba(n.RB ? 1 : -1);
     else if (c === 'pausa' && n.MENU) VA.pausa.alternar(false);
-    else if (c === 'inventario' && (n.LB || n.RB)) VA.inv.irPara(n.RB ? 'jornada' : 'opcoes');
-    else if (c === 'inventario' && n.X && foco && foco.dataset.i !== undefined) VA.inv.usar(+foco.dataset.i);
-    else if ((c === 'inventario' || c === 'bau') && n.VIEW) { if (c === 'bau') VA.bau.fechar(); else VA.inv.fechar(); }
+    else if (c === 'pausa' && VA.inv.aberto && n.X && foco && foco.dataset.i !== undefined) VA.inv.usar(+foco.dataset.i);
+    else if (n.VIEW && c === 'bau') VA.bau.fechar();
+    else if (n.VIEW && c === 'pausa') VA.pausa.alternar(false);
     else if (c === 'classe' && n.MENU && !$('btn-comecar').disabled) $('btn-comecar').click();
     else if (c === 'classe' && (n.LB || n.RB)) { VA.menu.trocarHeroi(n.RB ? 1 : -1); focar($('lista-classes').querySelector('.sel')); }
     else if (c === 'teclado' && n.MENU) fecharTeclado();
   }
 
+  let olhou = false; // analógico direito: um empurrão, um passo da câmera
   function mundo(e) {
-    const n = e.novo;
+    const n = e.novo, olha = Math.abs(e.ry) > (olhou ? 0.35 : 0.7);
+    if (olha && !olhou && !VA.ui.ocupado) VA.camera.mudar(e.ry < 0 ? 1 : -1);
+    olhou = olha;
     doControle.x = e.x; doControle.y = e.y; doControle.correr = e.RT;
     if (n.Y) acao('interagir');
     if (n.X) acao('atacar');
@@ -508,14 +539,46 @@
     if (e.pointerType !== 'mouse') return;
     const mexeu = mx !== null && Math.hypot(e.screenX - mx, e.screenY - my) > 2;
     mx = e.screenX; my = e.screenY;
-    if (mexeu) C.usar('teclado');
+    if (mexeu) { C.usar('teclado'); if (foco) focar(null); } // o mouse assumiu: some o contorno das setas
   }, true);
 
-  // ---------- aba Controles: uma tabela por aparelho ----------
+  // ---------- aba Controles: uma lista por aparelho ----------
+  // [o que faz, teclado, toque, Xbox, PlayStation]. [x] vira tecla; (x) vira o botão da tela do celular
+  const LISTA = [
+    ['Andar', [
+      ['Andar', '[W][A][S][D]', 'Arraste do lado esquerdo', 'Analógico esquerdo ou [✚]', 'Analógico esquerdo ou [✚]'],
+      ['Correr', '[Shift]', '(correr) liga e desliga', 'Segure [RT]', 'Segure [R2]'],
+      ['Pular', '[Espaço]', '(pular)', '[A]', '[✕]'],
+      ['Agachar', '[Ctrl] ou [C]', '(agachar)', '[B]', '[○]'],
+    ]],
+    ['Agir', [
+      ['Interagir', '[F]', '(interagir)', '[Y]', '[△]'],
+      ['Atacar ou usar', '[Clique]', '(atacar)', '[X]', '[□]'],
+      ['Trocar de item', '[1] a [8]', 'Toque no item', '[LB][RB]', '[L1][R1]'],
+      ['Câmera perto ou longe', '[+] e [-]', 'Em Ajustes', 'Analógico direito', 'Analógico direito'],
+    ]],
+    ['Menus', [
+      ['Este menu', '[Esc]', '(pausa)', '[Menu]', '[Options]'],
+      ['Inventário', '[E]', '(inventario)', '[View]', '[Create]'],
+      ['Mapa', '[M]', '(mapa)', '[LT]', '[L2]'],
+      ['Rolagens', '[R]', '(rolagens)', '[R3]', '[R3]'],
+      ['Trocar de aba', '[↑][↓]', 'Toque na aba', '[LB][RB]', '[L1][R1]'],
+      ['Rolar textos', 'Rodinha do mouse', 'Arraste', 'Analógico direito', 'Analógico direito'],
+    ]],
+  ];
+  const NOTAS = {
+    teclado: 'Nas conversas, [F] ou [Enter] avança, e [W] [S] escolhe a resposta. Agachado, você não ataca. [0] volta a câmera ao normal. Correr, pular e bater de perto gastam estamina.',
+    toque: 'O ataque vira para o inimigo mais perto, marcado em vermelho. Agachado, você não ataca.',
+    xbox: 'Nas conversas, [Y] avança e escolhe. O ataque vira para o inimigo mais perto, marcado em vermelho.',
+    ps: 'Nas conversas, [△] avança e escolhe. O ataque vira para o inimigo mais perto, marcado em vermelho.',
+  };
+  const teclas = (t) => t.replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>').replace(/\((\w+)\)/g, '<i class="ic-toque" data-ic="$1"></i>');
   C.mostrarTabela = function (qual) {
-    const q = qual || (ehControle() ? 'controle' : C.aparelho);
+    const q = qual || C.aparelho, n = ['teclado', 'toque', 'xbox', 'ps'].indexOf(q) + 1;
     document.querySelectorAll('#ctl-botoes button').forEach((b) => b.classList.toggle('ativa', b.dataset.ctl === q));
-    document.querySelectorAll('[data-tabela]').forEach((t) => t.classList.toggle('oculto', t.dataset.tabela !== q));
+    $('ctl-tabela').innerHTML = LISTA.map(([titulo, l]) => `<div><h4>${titulo}</h4><dl>${l.map((x) => `<div><dt>${x[0]}</dt><dd>${teclas(x[n])}</dd></div>`).join('')}</dl></div>`).join('');
+    $('ctl-nota').innerHTML = teclas(NOTAS[q]);
+    pintarIcones();
   };
   window.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('#ctl-botoes button').forEach((b) => { b.onclick = () => C.mostrarTabela(b.dataset.ctl); });

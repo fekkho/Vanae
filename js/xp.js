@@ -19,9 +19,9 @@
   // Quando o Capítulo 2 existir, ele deve ligar VA.estado.flags.capitulo2 = true para destravar.
   X.limite = function () {
     const f = (VA.estado && VA.estado.flags) || {};
-    return f.capitulo4 ? 12 : f.capitulo3 ? 9 : f.capitulo2 ? 6 : 3;
+    return f.a1 ? 15 : f.capitulo4 ? 12 : f.capitulo3 ? 9 : f.capitulo2 ? 6 : 3;
   };
-  X.nomeLimite = () => { const f = (VA.estado && VA.estado.flags) || {}; return 'Prólogo: Capítulo ' + (f.capitulo4 ? 4 : f.capitulo3 ? 3 : f.capitulo2 ? 2 : 1); };
+  X.nomeLimite = () => { const f = (VA.estado && VA.estado.flags) || {}; if (f.a1) return 'Ato I: Capítulo 1'; return 'Prólogo: Capítulo ' + (f.capitulo4 ? 4 : f.capitulo3 ? 3 : f.capitulo2 ? 2 : 1); };
   X.travado = function () {
     const est = VA.estado;
     return !!est && est.nivel >= X.limite() && est.nivel < X.MAX;

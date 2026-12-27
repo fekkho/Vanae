@@ -325,4 +325,5 @@
       cena.travado = false; cena.levantando34 = false;
     }, 1100);
   };
+  L.kit = { novo, anda, por, cabe, ir, poeira, agoraDe, sorte }; // usado pelos inimigos dos atos (js/adega.js)
 })();

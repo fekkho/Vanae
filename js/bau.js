@@ -1,8 +1,8 @@
-// VANAE — baús dos quartos (32 espaços cada) e o minigame de forçar o cadeado.
+// VANAE — baús dos quartos (32 espaços; o do herói cresce até 256, js/bau-melhoria.js) e o minigame de forçar o cadeado.
 (function () {
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
-  const TAM = 32;
+  const TAM = 32; // tamanho dos baús dos outros
   const bau = (VA.bau = { aberto: null });
 
   // o que já está guardado em cada baú no começo do jogo
@@ -18,16 +18,27 @@
   // itens da história não podem ficar no baú
   const NAO_GUARDA = ['medalhao'];
 
+  // a lista só cresce: um baú que já foi grande (de outro herói seu) nunca perde o que está dentro
   function garantir(dono) {
-    const est = VA.estado;
+    const est = VA.estado, precisa = dono === est.classe ? VA.bauMelhoria.NIVEIS[VA.bauMelhoria.nivel()].espacos : TAM;
     est.baus = est.baus || {};
-    if (!Array.isArray(est.baus[dono]) || est.baus[dono].length !== TAM) {
-      est.baus[dono] = Array(TAM).fill(null);
-      (INICIAL[dono] || []).forEach(([id, q], i) => { est.baus[dono][i] = { id, q }; });
-    }
+    if (!Array.isArray(est.baus[dono])) est.baus[dono] = (INICIAL[dono] || []).map(([id, q]) => ({ id, q }));
+    while (est.baus[dono].length < precisa) est.baus[dono].push(null);
     return est.baus[dono];
   }
-
+  bau.lista = garantir;
+  let filtro = '';
+  const ORDEM = { arma: 0, consumivel: 1, item: 2 };
+  // junta os iguais e põe em ordem: armas, comida e poções, outros
+  bau.organizar = function () {
+    if (!bau.aberto) return;
+    const lista = garantir(bau.aberto), junto = [];
+    lista.forEach((s) => { if (!s) return; const igual = VA.ITENS[s.id].tipo !== 'arma' && junto.find((x) => x.id === s.id); if (igual) igual.q += s.q; else junto.push({ ...s }); });
+    junto.sort((a, b) => { const x = VA.ITENS[a.id], y = VA.ITENS[b.id]; return ORDEM[x.tipo] - ORDEM[y.tipo] || x.nome.localeCompare(y.nome, 'pt-BR'); });
+    for (let i = 0; i < lista.length; i++) lista[i] = junto[i] || null;
+    render(); VA.salvar();
+  };
+  function filtrar(f) { filtro = f; document.querySelectorAll('#bau-filtros button').forEach((b) => b.classList.toggle('ativa', b.dataset.f === f)); render(); }
   // põe o item na lista: soma com um igual (se não for arma) ou usa o primeiro espaço vazio
   function guardar(lista, s) {
     if (VA.ITENS[s.id].tipo !== 'arma') {
@@ -57,16 +68,31 @@
   function info(s, aviso) {
     const el = $('bau-info');
     if (aviso) { VA.sfx('negado'); el.innerHTML = `<i>${aviso}</i>`; return; }
-    el.innerHTML = s ? `<b>${VA.ITENS[s.id].nome}</b>${s.q > 1 ? ` ×${s.q}` : ''} — ${VA.ITENS[s.id].desc || ''}` : (VA.controles.aparelho === 'teclado' ? 'Clique num' : 'Escolha um') + ' item para passar de um lado para o outro.';
+    el.innerHTML = s ? `<b>${VA.ITENS[s.id].nome}${s.q > 1 ? ` ×${s.q}` : ''}</b>${VA.ITENS[s.id].desc || ''}` : (VA.controles.aparelho === 'teclado' ? 'Clique num' : 'Escolha um') + ' item para passar de um lado para o outro.';
   }
 
   function render() {
     const dono = bau.aberto;
     if (!dono) return;
     const lista = garantir(dono), inv = VA.estado.inv;
-    [...$('bau-grade').children].forEach((el, i) => pintar(el, lista[i]));
+    [...$('bau-grade').children].forEach((el, i) => { pintar(el, lista[i]); el.classList.toggle('fora', !!filtro && !(lista[i] && VA.ITENS[lista[i].id].tipo === filtro)); });
     [...$('bau-inv').children].forEach((el, i) => { pintar(el, inv[i]); el.classList.toggle('sel', i === VA.estado.sel); });
-    $('bau-cont').textContent = `${lista.filter(Boolean).length}/${TAM}`;
+    $('bau-cont').textContent = `${lista.filter(Boolean).length} de ${lista.length}`;
+    alerta(lista);
+    $('bau-cont-inv').textContent = `${inv.filter(Boolean).length} de ${inv.length}`;
+  }
+
+  // com 80% dos espaços usados, o baú do herói avisa que a Brida pode aumentar. Ao fechar, um recado pula na tela, uma vez por tamanho
+  const CHEIO = 0.8;
+  let avisar = false;
+  function alerta(lista) {
+    avisar = false;
+    const el = $('bau-alerta'), est = VA.estado, BM = VA.bauMelhoria, n = BM.nivel(), prox = BM.NIVEIS[n + 1], usados = lista.filter(Boolean).length;
+    const quase = bau.aberto === est.classe && usados >= Math.floor(lista.length * CHEIO), mostra = quase && !!prox;
+    $('bau-cont').classList.toggle('cheio', quase); el.classList.toggle('oculto', !mostra);
+    if (!mostra) return;
+    el.innerHTML = `<b>Seu baú está ${usados >= lista.length ? 'cheio' : 'quase cheio'}.</b> A Brida, na ferraria de Tryburg, aumenta ele para ${prox.espacos} espaços por ${prox.preco} de ouro.`;
+    avisar = est.bauAvisado !== n;
   }
 
   let aoFechar = null;
@@ -79,10 +105,13 @@
       VA.ui.ocupado = true;
       const meu = VA.estado.classe === dono;
       $('bau-titulo').textContent = meu ? 'Seu baú' : `Baú de ${NOMES()[dono]}`;
+      const BM = VA.bauMelhoria, n = BM.nivel(), arte = VA.construirArte().objetos[BM.textura(dono, VA.estado)], g2 = $('bau-arte').getContext('2d');
+      g2.clearRect(0, 0, 26, 24); if (arte) g2.drawImage(arte, (26 - arte.width) >> 1, 24 - arte.height);
+      $('bau-sub').textContent = !meu ? 'Bom fechar antes que alguém veja.' : n < BM.NIVEIS.length - 1 ? BM.NIVEIS[n].nome + '. Quer mais espaço? Fale com a Brida, na ferraria de Tryburg.' : BM.NIVEIS[n].nome;
       // baú → inventário
       const g = $('bau-grade');
       g.innerHTML = '';
-      for (let i = 0; i < TAM; i++) g.appendChild(slot(lista, i, (j) => {
+      for (let i = 0; i < lista.length; i++) g.appendChild(slot(lista, i, (j) => {
         const s = lista[j];
         if (!s) return;
         if (!guardar(VA.estado.inv, s)) return info(null, 'Seu inventário está cheio.');
@@ -96,13 +125,14 @@
         const inv = VA.estado.inv, s = inv[j];
         if (!s) return;
         if (NAO_GUARDA.includes(s.id)) return info(null, 'Melhor manter isso com você.');
-        if (!guardar(lista, s)) return info(null, 'O baú está cheio.');
+        if (!guardar(lista, s)) return info(null, meu && VA.bauMelhoria.NIVEIS[VA.bauMelhoria.nivel() + 1] ? 'O baú está cheio. A Brida, na ferraria de Tryburg, pode aumentar.' : 'O baú está cheio.');
+        const usava = s.id === 'escudo' && VA.visual.usando(VA.estado, 'escudo') === 'escudo_cruz';
         inv[j] = null;
-        VA.inv.render(); render(); info(null); VA.salvar();
+        VA.inv.render(); render(); info(null, usava && !VA.inv.tem('escudo') ? 'Escudo guardado. Sem ele no inventário, o seu herói fica sem escudo.' : s.id === 'pedra_volta' ? 'Pedra guardada. Sem ela na mochila, você não viaja pelo mapa.' : undefined); VA.salvar();
       }));
       info(null);
       $('bau').classList.remove('oculto');
-      render();
+      filtrar(''); document.querySelector('.bau-rola').scrollTop = 0;
     });
   };
   bau.fechar = function () {
@@ -110,6 +140,7 @@
     bau.aberto = null;
     VA.sfx('bau_fecha');
     $('bau').classList.add('oculto');
+    if (avisar) { avisar = false; VA.estado.bauAvisado = VA.bauMelhoria.nivel(); VA.ui.aviso('Baú quase cheio. A Brida, na ferraria, pode aumentar.'); }
     VA.ui.ocupado = false;
     VA.ui.fechouEm = performance.now();
     VA.salvar();
@@ -225,11 +256,14 @@
       return;
     }
     if (bau.aberto && ['escape', 'e', 'i', 'tab', 'f'].includes(k)) { e.preventDefault(); if (!e.repeat) bau.fechar(); }
+    else if (bau.aberto && VA.controles.teclaJanela('bau', k)) e.preventDefault();
   });
   window.addEventListener('DOMContentLoaded', () => {
     $('cad-trilho').addEventListener('mousedown', tentar);
     $('cad-botao').addEventListener('click', tentar);
     $('cad-desistir').addEventListener('click', () => { if (cad && !cad.fim) terminar(false); });
+    $('bau-ordenar').addEventListener('click', () => bau.organizar());
+    document.querySelectorAll('#bau-filtros button').forEach((b) => { b.onclick = () => filtrar(b.dataset.f); });
     $('bau-fechar').addEventListener('click', () => bau.fechar());
     $('bau').addEventListener('mousedown', (e) => { if (e.target.id === 'bau') bau.fechar(); });
   });

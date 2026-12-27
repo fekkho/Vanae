@@ -20,7 +20,9 @@
     const r = VA.rng(8); [[8, 15, 17, 20], [28, 14, 14, 17], [45, 16, 18, 21], [66, 14, 18, 16], [9, 38, 15, 18], [27, 34, 17, 23], [47, 40, 15, 17], [65, 33, 19, 24]].forEach(([x, y, w, h], i) => { R(g, 'rgba(30,14,20,0.4)', x + 1, y + 2, w, h); R(g, PAPEIS[1 + (i % 2)], x, y, w, h); R(g, PAPEIS[0], x, y + h - 1, w, 1); R(g, PAPEIS[0], x + w - 3, y + h - 3, 3, 3); for (let k = 5; k < h - 3; k += 3) R(g, '#8a6a5a', x + 3, y + k, w - 6 - ((r() * 5) | 0), 1); if (i % 3 === 0) { bola(g, x + w - 5, y + h - 6, 2, 2, ['#5a1420', '#8a2430', '#c03a44', '#e86a64', '#ffb0a0']); } circulo(g, x + (w >> 1), y + 1, 1, ['#e0505a', '#5aa0e0', '#f0c454'][i % 3]); });
     bloco(g, 16, 0, 60, 13, MAD); R(g, MAD[0], 18, 2, 56, 9); textoPixel(g, 'MISSÕES', 46, 5, OURO[4]);
   });
-  const balcaoN = (w, tipo) => obj(w, 46, (g) => {
+  // um ponto de folga em volta, para o contorno fechar dos lados
+const comFolga = (w, h, fn) => obj(w + 2, h + 2, (g, c) => { g.save(); g.translate(1, 1); fn(g, c); g.restore(); });
+const balcaoN = (w, tipo) => comFolga(w, 46, (g) => {
     sombra(g, w / 2, 43, w / 2 - 2, 2); for (let y = 20; y < 42; y++) for (let x = 3; x < w - 3; x++) { const u = x % 22; R(g, tom(MAD, 0.5 - (u === 0 || u === 21 ? 0.3 : u === 1 ? -0.24 : 0) - (y < 23 ? 0.2 : 0) + (y % 19 === 5 ? 0.2 : 0) - (y > 38 ? 0.2 : 0), x, y), x, y); }
     for (let x = 14; x < w - 8; x += 22) { circulo(g, x, 31, 4, ROXO[1]); circulo(g, x, 31, 3, ROXO[2]); R(g, OURO[3], x, 28, 1, 6); R(g, OURO[3], x - 2, 30, 5, 1); }
     tampo(g, 0, 10, w, 10); R(g, OURO[2], 0, 20, w, 1);
@@ -143,7 +145,7 @@
 
   // ---------- o salão ----------
   // 38 x 24 blocos. Tudo se alinha pelo meio (x = 304): porta, passadeira, tapete redondo, arco do pátio e colunas
-  const LUGAR = [[60, 254, 'right'], [148, 254, 'left'], [88, 214, 'down'], [122, 284, 'up']];
+  const LUGAR = [[58, 216, 'right'], [150, 216, 'left'], [88, 180, 'down'], [120, 244, 'up']];
   function salao(est) {
     const W = 38, Hh = 24, X = W * 8, m = Array.from({ length: Hh }, () => Array(W).fill(T.VAZIO)), f = est.flags;
     for (let x = 1; x < W - 1; x++) { for (let y = 0; y < 4; y++) m[y][x] = T.PAREDE; m[4][x] = T.PAREDE_BASE; for (let y = 5; y < Hh - 1; y++) m[y][x] = T.MADEIRA; }
@@ -158,20 +160,19 @@
     O('g_lareira', 505, 90, { solido: [74, 12], luzes: [[38, 60, 130]], acao: 'lareira', ay: 98, raio: 24 }); O('c4_retrato', 505, 22, { plano: true, acao: 'quadro_grupo', ay: 110, raio: 14, luzes: [[18, 10, 40]] });
     O('escada', 567, 136, { plano: true, solidos: [[0, 44, 12, 52], [36, 44, 12, 52]], luzes: [[24, 14, 30], [24, 70, 34]] });
     // recepção e bar
-    O('g_recepcao', 102, 164, { solido: [148, 22], luzes: [[139, 6, 60]], acao: 'recepcionista', ay: 168, raio: 24 }); O('g_bar', 428, 164, { solido: [134, 22], luzes: [[124, 6, 60]] });
+    O('g_recepcao', 102, 138, { luzes: [[139, 6, 60]], acao: 'recepcionista', ay: 142, raio: 24 }); O('gl_pass1', 112, 172, { plano: true }); O('g_bar', 428, 164, { solido: [134, 22], luzes: [[124, 6, 60]] });
     [382, 410, 438, 466].forEach((x) => O('banquinho', x, 180, { solido: [8, 4] }));
     // salão: o tapete redondo fica livre, com uma coluna de cada lado
     O('g_tapete', X, 292, { plano: true });
     [-98, 98].forEach((d) => O('g_coluna', X + d, 290, { solido: [20, 8], luzes: [[5, 24, 76], [29, 24, 76]] }));
-    O('g_mesar', 104, 260, { solido: [54, 22], luzes: [[45, 8, 60]], acao: 'g_mesa', raio: 22 });
+    O('g_mesar', 104, 222, { solido: [54, 22], luzes: [[45, 8, 60]], acao: 'g_mesa', raio: 22 });
     [[496, 256], [496, 334]].forEach(([x, y]) => O('g_mesa', x, y, { solido: [92, 22], luzes: [[46, 12, 62]] }));
-    O('g_palco', 84, 352, { plano: true, luzes: [[60, 20, 70]] });
     O('suporte_armas', 540, 366, { solido: [28, 5], acao: 'suporte_armas' }); O('g_armadura', 500, 366, { solido: [14, 5], acao: 'g_armadura' }); O('suporte_armas', 460, 366, { solido: [28, 5], acao: 'suporte_armas' });
-    [[26, 196], [580, 196], [X - 34, 364], [X + 34, 364]].forEach(([x, y]) => O('vaso', x, y, { solido: [10, 5] })); [[168, 362], [184, 364]].forEach(([x, y]) => O('barril', x, y, { solido: [12, 6], acao: 'barril', raio: 14 }));
+    [[36, 198], [580, 196], [X - 34, 364], [X + 34, 364]].forEach(([x, y]) => O('vaso', x, y, { solido: [10, 5] })); [[168, 362], [184, 364]].forEach(([x, y]) => O('barril', x, y, { solido: [12, 6], acao: 'barril', raio: 14 }));
     [98, 190, 418, 510].forEach((x, i) => O('janela_chao', x, 384, { plano: true, janela: 'chao', espelhar: i > 1, luzes: [[16, 0, 24]] })); O('tapete_porta', X, 380, { plano: true, luzes: [[17, 2, 52]] });
 
     const N = (id, char, x, y, dir, fala, ex) => Object.assign({ id, char, x, y, dir, fala }, ex);
-    const npcs = [N('youssef', 'youssef', 428, 136, 'down', 'youssef', { raio: 40, tarefa: 'limpar', limpa: [4, -2, 9, 1, 40] }), N('g_rec', 'recepcionista', 102, 136, 'down', 'recepcionista', { raio: 40, tarefa: 'ler' }),
+    const npcs = [N('youssef', 'youssef', 428, 136, 'down', 'youssef', { raio: 40, tarefa: 'limpar', limpa: [4, -2, 9, 1, 40] }), N('g_rec', 'recepcionista', 102, 110, 'down', 'recepcionista', { raio: 40, tarefa: 'ler' }),
       N('g_coz', 'cozinheiro', 376, 120, 'down', 'g_coz', { raio: 34, rota: [[376, 120, 3000], [486, 120, 2200]], vel: 26 }), N('g_gar', 'garcom', 556, 200, 'down', 'g_gar', { tarefa: 'servir', vel: 34, rota: [[556, 200, 1200], [432, 200, 1400], [432, 292, 1600], [432, 200, 200]] }),
       N('g_men', 'menestrel', 84, 330, 'down', 'g_men', { tarefa: 'tocar', raio: 30 }), N('g_arq', 'arqueira', 470, 216, 'down', 'g_av', { tarefa: 'beber' }), N('g_mag', 'mago', 522, 216, 'down', 'g_av', { tarefa: 'ler' }), N('g_cav', 'cavaleira', 496, 276, 'up', 'g_av', { tarefa: 'conversar' }),
       N('g_lad', 'ladino', 470, 294, 'down', 'g_av', { tarefa: 'beber' }), N('g_p1', 'aldeao2', 522, 294, 'down', 'patrono', { tarefa: 'beber' }), N('g_p3', 'nortenho1', 560, 326, 'left', 'g_av', { tarefa: 'beber' }),
@@ -222,7 +223,7 @@
   Object.assign(H.falas, {
     recepcionista: async () => {
       const v = await VA.ui.falar([REC('Boas-vindas à Guilda Speratum, {nome}! Eu sou a Dalila. Eu cuido das missões, das reclamações e do Youssef.', [{ t: 'O que tem aqui de novo?', v: 1 }, { t: 'Tem missão pra gente?', v: 2 }, { t: 'Só passando', v: 0 }])]);
-      if (v === 1) return VA.ui.falar([REC('A porta do meio dá no pátio de treino. O Mestre Hálvar mudou pra cá com espantalho e tudo.'), REC('O bar é do Youssef, a escada leva aos quartos, e o palco é de quem tiver coragem.'), REC('A cerveja da casa é por conta da casa. A segunda, não.')]);
+      if (v === 1) return VA.ui.falar([REC('A porta do meio dá no pátio de treino. O Mestre Hálvar mudou pra cá com espantalho e tudo.'), REC('Aqui do lado fica a sala de descanso. Mais para baixo, junto do palco, tem o restaurante do Bastião.'), REC('O bar é do Youssef, a escada leva aos quartos, e o palco é de quem tiver coragem.'), REC('A cerveja da casa é por conta da casa. A segunda, não.')]);
       if (v === 2) return VA.ui.falar([REC('Missão da guilda, ainda não. A próxima é das grandes, e o Youssef quer ler tudo antes de entregar pra vocês.'), REC('No quadro tem cinco pedidos, um para cada um de vocês. São assuntos particulares. Eu só li por cima.'), REC('Descansem um pouco. Quando chegar a hora, eu chamo.')]);
       return VA.ui.falar([REC('Se precisar, é só tocar o sininho. Uma vez. O Jack tocou quarenta.')]);
     },
@@ -235,7 +236,7 @@
     g_mesa: () => VA.ui.falar(['A mesa do grupo. Um mapa de Vanae aberto, cinco canecas e um lugar que sempre fica vazio.']),
     g_armadura: () => VA.ui.falar(['Armadura da guilda, para empréstimo. "Devolver sem flechas", diz a etiqueta.']),
     g_lobo: () => VA.ui.falar(['Uma máscara do Alfa, talhada em madeira. Os olhos roxos são de vidro. Pelo menos é o que dizem.']),
-    g_av: () => VA.ui.falar([F(null, 'Aventureiro', um(['Vocês são os cinco do cais? Eu cantei junto naquela noite. Nem sei por quê.', 'Primeira missão: achar um gato. Terceira semana. O gato está ganhando.', 'Nome bonito, Speratum. "O que se espera." Eu espero o jantar.', 'Vim de Riverwood só pra me inscrever. A Laysa assinou minha carta.']))]),
+    g_av: () => VA.ui.falar([F(null, 'Aventureiro', um(['Vocês são os cinco do cais? Eu cantei junto naquela noite. Nem sei por quê.', 'O meu treino é achar um gato perdido. Já faz três semanas. O gato está ganhando.', 'Nome bonito, Speratum. "O que se espera." Eu espero o jantar.', 'Vim de Riverwood só pra me inscrever. A Laysa assinou minha carta.']))]),
     g_coz: () => VA.ui.falar([F('cozinheiro', 'Bastião', um(['Hoje tem ensopado. Amanhã também. É o mesmo ensopado.', 'O cachorro de vocês já comeu três linguiças. Eu dei duas.']))]),
     g_gar: () => VA.ui.falar([F('garcom', 'Tessa', um(['Licença, licença, caneca passando!', 'Mesa quatro pediu silêncio. Mesa três pediu música. Adivinha quem ganhou.']))]),
     g_men: () => VA.ui.falar([F('menestrel', 'Lírio', um(['Vim lá de Porto Cinza! Aqui eu posso cantar alto sem ter que varrer neve.', 'Estou compondo "Os Cinco do Cais". Só falta rimar "Tokinho".']))]),
@@ -250,9 +251,9 @@
     cena.travado = true; const cam = cena.cameras.main, vai = async (x, y) => { cam.pan(x, y, 1100, 'Sine.easeInOut'); await VA.esperar(1200); }; cam.stopFollow();
     const Y = (t) => F('youssef', 'Youssef', t);
     await VA.ui.falar([Y('Três semanas de martelo, serrote e palavrão. Podem olhar. Olhar é de graça.')]);
-    await vai(140, 130); await VA.ui.falar([Y('Ali é a recepção, com a Dalila. E o quadro de missões, que já encheu.')]);
-    await vai(304, 110); await VA.ui.falar([Y('O pátio do Hálvar agora é parede com parede. Ouço espada batendo até dormindo.')]);
-    await vai(440, 140); await VA.ui.falar([Y('E o bar. O bar ninguém mexe. O bar é MEU. Bem-vindos à Guilda Speratum.')]);
+    await vai(508, 120); await VA.ui.falar([Y('Ali é a recepção, com a Dalila. E o quadro de missões, que já encheu.')]);
+    await vai(672, 110); await VA.ui.falar([Y('O pátio do Hálvar agora é parede com parede. Ouço espada batendo até dormindo.')]);
+    await VA.apresentarAla(vai, Y); await vai(808, 140); await VA.ui.falar([Y('E o bar. O bar ninguém mexe. O bar é MEU. Bem-vindos à Guilda Speratum.')]);
     await vai(cena.player.x, cena.player.y); cam.startFollow(cena.player, true, 0.12, 0.12); cena.travado = false; VA.salvar();
   };
 })();

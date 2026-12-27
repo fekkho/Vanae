@@ -1,4 +1,4 @@
-// VANAE — música de cada lugar, da noite e das batalhas, e os volumes (aba "Sons" do menu de pausa).
+// VANAE — música de cada lugar, da noite e das batalhas, e os volumes (aba "Volume" do menu).
 // As 13 faixas são do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, mude MUSICAS.
 (function () {
   const VA = window.VA;
@@ -9,10 +9,10 @@
   // que música toca em cada mapa (o andar de cima faz parte da taverna)
   const MUSICAS = {
     tryburg: 'tryburg', guilda: 'taverna', quartos: 'taverna', treino: 'treino', estrada: 'estrada', riverwood: 'riverwood', toca: 'noite',
-    lago: 'noite', templo: 'lamento', nothing: 'porto-cinza', castelo: 'porto-cinza', observatorio: 'noite', cais: 'lamento', farol: 'lamento',
+    lago: 'noite', templo: 'lamento', nothing: 'porto-cinza', castelo: 'porto-cinza', observatorio: 'noite', cais: 'lamento', farol: 'lamento', adega: 'lamento', ferraria: 'tryburg', padaria: 'tryburg', emporio: 'tryburg', roupas: 'tryburg', peixaria: 'riverwood',
   };
   // ao ar livre, das 20h às 5h, estes lugares trocam para a música da noite
-  const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing'];
+  const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas']; // as lojas seguem a música da rua
   // acerto de cada faixa, para todas soarem na mesma altura (medido nos arquivos)
   const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.55, derrota: 0.47 };
 
@@ -85,8 +85,8 @@
     if (j && !j.cheia) return 0.15; // enigmas de som precisam de silêncio
     if (document.body.classList.contains('em-dialogo') || visivel('narracao')) return 0.4;
     if (visivel('pausa') && !(VA.cena && VA.cena.player)) return 1; // Opções da tela inicial: dá para ouvir o volume que está ajustando
-    if (visivel('pausa')) return document.getElementById('pausa').dataset.aba === 'sons' ? 1 : 0.5;
-    if (visivel('inventario') || visivel('bau') || visivel('mapa-mundo')) return 0.6;
+    if (visivel('pausa')) return document.getElementById('pausa').dataset.aba === 'volume' ? 1 : 0.5;
+    if (visivel('bau') || visivel('melhoria') || visivel('provador') || visivel('mapa-mundo')) return 0.6;
     return 1;
   }
 
@@ -135,7 +135,7 @@
     salvar();
   };
 
-  // ---------- aba "Sons" ----------
+  // ---------- aba "Volume" ----------
   window.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
     ['geral', 'musica', 'efeitos'].forEach((k) => {

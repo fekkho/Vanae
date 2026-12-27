@@ -94,6 +94,33 @@
       return VA.esperar(i * 150).then(() => irAte(cena, n, x, y)).then(() => { virar(n, cx - n.x, cy - n.y); cena.parar(n); });
     }));
   };
+  // ---------- caminho que desvia de paredes e móveis (cenas dentro da guilda) ----------
+  // procura numa grade de 8 px e depois corta as curvas que não precisam existir
+  G.rota = function (cena, x0, y0, x1, y1) {
+    const C = 8, W = Math.ceil(cena.W / C), A = Math.ceil(cena.H / C), corpos = cena.solidos.filter((z) => z.active && z.body).map((z) => z.body), visto = new Map();
+    const bate = (x, y) => {
+      const l = x - 6, r = x + 6, t = y - 8, b = y; if (l < 0 || t < 0 || r > cena.W || b > cena.H) return true;
+      for (const [a, c] of [[l, t], [r, t], [l, b], [r, b]]) { const q = cena.layer.getTileAtWorldXY(a, c); if (q && q.collides) return true; }
+      return corpos.some((k) => l < k.right && r > k.x && t < k.bottom && b > k.y);
+    };
+    const meio = (i) => [(i % W) * C + 4, Math.floor(i / W) * C + 4], cheia = (i) => { if (!visto.has(i)) visto.set(i, bate(...meio(i))); return visto.get(i); };
+    const perto = (x, y) => { const cx = Math.floor(x / C), cy = Math.floor(y / C); let m = -1, md = 1e9; for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) { const X = cx + a, Y = cy + b; if (X < 0 || Y < 0 || X >= W || Y >= A) continue; const i = Y * W + X, [px, py] = meio(i), d = Math.hypot(px - x, py - y); if (d < md && !cheia(i)) { md = d; m = i; } } return m; };
+    const de = perto(x0, y0), ate = perto(x1, y1); if (de < 0 || ate < 0) return null;
+    const veio = new Map([[de, -1]]), fila = [de];
+    for (let k = 0; k < fila.length && !veio.has(ate); k++) { const i = fila[k], x = i % W; for (const v of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) { if (v < 0 || v >= W * A || veio.has(v) || cheia(v)) continue; veio.set(v, i); fila.push(v); } }
+    if (!veio.has(ate)) return null;
+    const pts = []; for (let i = ate; i !== -1; i = veio.get(i)) pts.unshift(meio(i));
+    const reto = ([a, b], [c, d]) => { const n = Math.ceil(Math.hypot(c - a, d - b) / 4); for (let i = 1; i < n; i++) if (bate(a + ((c - a) * i) / n, b + ((d - b) * i) / n)) return false; return true; };
+    const curto = []; for (let i = 0; i < pts.length - 1;) { let j = pts.length - 1; while (j > i + 1 && !reto(pts[i], pts[j])) j--; curto.push(pts[j]); i = j; }
+    if (curto.length) curto.pop(); curto.push([x1, y1]); return curto;
+  };
+  // anda pelo caminho; quem está longe corre um pouco, para ninguém ficar esperando
+  G.andar = async function (cena, n, x, y, vel) {
+    const r = G.rota(cena, n.x, n.y, x, y); if (!r) { n.setPosition(x, y); n.body.reset(x, y); n.setDepth(y); return; }
+    let d = 0, a = [n.x, n.y]; r.forEach((p) => { d += Math.hypot(p[0] - a[0], p[1] - a[1]); a = p; }); const v = Math.max(vel || 90, d / 3.2);
+    for (const [px, py] of r) { if (!n.active) return; await cena.andarAte(n, px, py, v); }
+    if (n.active) n.body.reset(x, y);
+  };
   // depois da reunião: quem seguia volta a seguir, os outros voltam para o posto
   G.dispersar = function (cena) {
     return Promise.all(G.herois(cena).map((n, i) => {

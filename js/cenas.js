@@ -7,6 +7,8 @@
 
   // arbustos e plantas baixas: heróis, inimigos e moradores passam por eles
   VA.ATRAVESSA = /moita|arbusto|juncos|_cog|cogumelo/;
+  // mesas e balcões: a parte sólida cobre o tampo inteiro [largura, altura], para ninguém andar por dentro do móvel
+  VA.TAMPO = { g_mesa: [92, 36], g_mesar: [58, 36], g_recepcao: [148, 34], g_bar: [134, 34], ob_mesa: [72, 28] };
 
   // escuridão do céu conforme a hora (minutos desde 00:00)
   VA.escuridao = function (min) {
@@ -30,6 +32,7 @@
       VA.registrarTexturas(this);
       VA.registrarItens(this);
       VA.inv.garantir(VA.estado);
+      VA.visual.aplicar(VA.estado);
       const sp = VA.estado.spawnInicial || null;
       VA.estado.spawnInicial = null;
       this.scene.start('Mundo', { mapa: VA.estado.mapa, spawn: sp });
@@ -42,6 +45,7 @@
     init(d) {
       this.mapaId = d.mapa || 'guilda';
       this.spawnId = d.spawn || null;
+      this.chegaMagia = !!d.magia; // veio pelo mapa, com a Pedra da Volta (js/pedra.js)
     }
 
     create() {
@@ -148,31 +152,22 @@
       VA.ui.estamina(est.estamina, 100, false);
 
       if (VA.vivo) seguro('vivo', () => VA.vivo(this));
+      if (VA.lojas) seguro('lojas', () => VA.lojas.iniciar(this));
       if (def.clima && VA.clima34) seguro('clima', () => VA.clima34(this));
       if (VA.atmosfera) seguro('atmosfera', () => VA.atmosfera.iniciar(this));
       VA.ui.hudVisivel(true);
       VA.ui.atualizarHud(est, def.nome);
       if (VA.grupo) seguro('grupo', () => VA.grupo.iniciar(this));
-      if (def.teste) VA.cenarioTeste.iniciar(this); else VA.historia.aoEntrar(this);
+      if (def.teste) VA.cenarioTeste.iniciar(this);
+      else if (this.chegaMagia && VA.pedraVolta) VA.pedraVolta.chegar(this).then((ok) => { if (ok) { VA.historia.aoEntrar(this); VA.salvar(); } }); // a história do lugar espera o herói aparecer
+      else VA.historia.aoEntrar(this);
+      if (VA.pedraVolta && !def.teste) seguro('pedra', () => VA.pedraVolta.garantir());
       VA.salvar();
       (VA.visitados = VA.visitados || new Set()).add(this.mapaId);
       if (VA.carregando.aberta()) VA.carregando.passo().then(VA.carregando.fim);
     }
 
-    ajustarZoom() {
-      const cam = this.cameras.main;
-      const w = this.scale.width, h = this.scale.height;
-      const z = Math.max(2, Math.floor(Math.min(w / 300, h / 210)));
-      cam.setZoom(z);
-      const vw = w / z, vh = h / z;
-      // se o mapa for menor que a tela, centraliza
-      const bx = this.W < vw ? (this.W - vw) / 2 : 0;
-      // a barra de itens (com estamina, XP e nome do item) cobre ~165 px de baixo da tela (menos no celular):
-      // a câmera pode descer além do mapa para que portas e saídas na borda de baixo nunca fiquem escondidas
-      const hud = Math.ceil(VA.controles.alturaHud() / z);
-      const by = this.H + hud < vh ? (this.H + hud - vh) / 2 : 0;
-      cam.setBounds(bx, by, Math.max(this.W, vw), Math.max(this.H + hud, vh));
-    }
+    ajustarZoom() { VA.camera.ajustar(this); } // js/camera.js
 
     criarObjeto(o) {
       const img = this.add.image(o.x, o.y, o.tex).setOrigin(0.5, 1);
@@ -189,7 +184,7 @@
         this.physics.add.existing(z, true);
         this.solidos.push(z);
       };
-      if (o.solido && !VA.ATRAVESSA.test(o.tex)) { const [sw, sh] = o.solido; solido(o.x, o.y - 2 - sh / 2, sw, sh); }
+      if ((o.solido || VA.TAMPO[o.tex]) && !VA.ATRAVESSA.test(o.tex)) { const [sw, sh] = VA.TAMPO[o.tex] || o.solido; solido(o.x, o.y - 2 - sh / 2, sw, sh); }
       // vários blocos sólidos, relativos ao canto de cima-esquerda (ex.: corrimãos da escada)
       (o.solidos || []).forEach(([dx, dy, sw, sh]) => solido(tlx + dx + sw / 2, tly + dy + sh / 2, sw, sh));
       (o.luzes || []).forEach(([dx, dy, r]) => this.luzes.push({ x: tlx + dx, y: tly + dy, r }));
@@ -319,19 +314,19 @@
       });
     }
 
-    irPara(mapa, spawn) {
+    irPara(mapa, spawn, magia) {
       if (this.saindo) return;
       this.saindo = true;
       this.travado = true;
       this.parar(this.player);
       VA.estado.mapa = mapa;
-      const dentro = ['guilda', 'quartos', 'templo', 'observatorio', 'castelo', 'farol'];
-      VA.sfx(dentro.includes(mapa) && dentro.includes(this.mapaId) ? 'escada' : dentro.includes(mapa) || dentro.includes(this.mapaId) ? 'porta' : 'passagem');
+      const dentro = ['guilda', 'quartos', 'templo', 'observatorio', 'castelo', 'farol', 'adega', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas'];
+      if (!magia) VA.sfx(dentro.includes(mapa) && dentro.includes(this.mapaId) ? 'escada' : dentro.includes(mapa) || dentro.includes(this.mapaId) ? 'porta' : 'passagem');
       const cam = this.cameras.main;
       // fade(..., true) força o escurecer mesmo se o clarear da entrada ainda estiver rodando
       // na primeira visita o lugar ainda precisa ser pintado (até 1 segundo): mostra a fogueira
-      const ir = () => this.scene.restart({ mapa, spawn });
-      cam.once('camerafadeoutcomplete', () => { if (VA.visitados.has(mapa)) ir(); else VA.carregando.mostrar(dentro.includes(mapa) ? 'Abrindo a porta…' : 'Pé na estrada…').then(ir); });
+      const ir = () => this.scene.restart({ mapa, spawn, magia: !!magia });
+      cam.once('camerafadeoutcomplete', () => { if (VA.visitados.has(mapa)) ir(); else VA.carregando.mostrar(magia ? 'A pedra procura o caminho…' : dentro.includes(mapa) ? 'Abrindo a porta…' : 'Pé na estrada…').then(ir); });
       cam.fade(300, 0, 0, 0, true);
     }
 
@@ -477,7 +472,7 @@
     atualizarTroy(dt) {
       const t = this.troy, p = this.player;
       if (!t || !t.img.active) return;
-      if (this.cama) { t.img.setVisible(false); return; }
+      if (this.cama || t.sumido) { t.img.setVisible(false); return; } // sumido: viajando pela pedra (js/pedra.js)
       t.img.setVisible(true);
       const atras = { up: [0, 14], down: [0, -10], left: [17, 0], right: [-17, 0] }[p.dir] || [0, 12];
       const ax = t.fixo34 ? t.fixo34.x : p.x + atras[0], ay = t.fixo34 ? t.fixo34.y : p.y + atras[1]; // fixo34: farejando (Capítulo 4)
@@ -578,6 +573,7 @@
 
     update(t, dt) {
       seguro('quadro', () => this.quadro(t, dt));
+      seguro('camera', () => VA.camera.quadro(this, dt));
     }
 
     quadro(t, dt) {

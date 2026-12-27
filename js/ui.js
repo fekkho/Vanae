@@ -300,20 +300,20 @@
     setTimeout(() => a.remove(), 3700);
   };
 
-  // cartão preto de capítulo. `noEscuro` roda enquanto a tela está preta.
+  // tela de capítulo (as pinturas ficam em js/capitulos.js). `noEscuro` roda enquanto ela cobre o jogo.
   ui.cartao = async function (titulo, sub, noEscuro) {
     const el = $('cartao');
     VA.sfx('capitulo');
-    $('cartao-titulo').textContent = titulo;
-    $('cartao-sub').textContent = sub || '';
     el.classList.remove('oculto');
+    VA.capitulos.montar(el, titulo, sub);
     void el.offsetWidth;
     el.classList.add('visivel');
     await VA.esperar(900);
     if (noEscuro) await noEscuro();
-    await VA.esperar(2800);
+    await VA.esperar(3400);
     el.classList.remove('visivel');
     await VA.esperar(900);
+    VA.capitulos.parar();
     el.classList.add('oculto');
   };
 

@@ -53,7 +53,7 @@
     { id: 'chronos', nome: 'Chronos', x: 925, y: 400, p: 2, cor: '#d6bf62', tipo: 'campo' },
     { id: 'yorland', nome: 'Yorland', x: 990, y: 505, p: 5, cor: '#6fae88', tipo: 'mata' },
     { id: 'hermin', nome: 'Hermin', x: 765, y: 425, p: 8, cor: '#c78c9c', tipo: 'morro' },
-    { id: 'nothingland', nome: 'Império de Nothingland', x: 690, y: 215, p: 17, cor: '#9ea6ba', tipo: 'serra', ve: (f) => !!f.capitulo4, rotulo: 'Império de\nNothingland', rx: 692, ry: 168 },    { id: 'choronas', nome: 'Pianices Choronas', x: 495, y: 392, p: 16, cor: '#c9a67c', tipo: 'campo' },
+    { id: 'nothingland', nome: 'Império de Nothingland', x: 690, y: 215, p: 17, cor: '#9ea6ba', tipo: 'serra', ve: (f) => !!f.capitulo4, rotulo: 'Império de\nNothingland', rx: 692, ry: 168 },    { id: 'choronas', nome: 'Planícies Choronas', x: 495, y: 392, p: 16, cor: '#c9a67c', tipo: 'campo' },
     { id: 'carion', nome: 'Carion', x: 315, y: 335, p: 0, cor: '#d5c470', tipo: 'campo' },
     { id: 'njark', nome: 'Njark', x: 352, y: 232, p: 0, cor: '#79b7ae', tipo: 'mata' },
     { id: 'grimel', nome: 'Grimel', x: 488, y: 222, p: 0, cor: '#bea8c2', tipo: 'serra' },
@@ -61,13 +61,13 @@
   ];
   // lugares onde dá para ir (pinos). aberto(f): a história já passou por lá
   const LUGARES = [
-    { id: 'tryburg', nome: 'Tryburg', x: 966, y: 214, lado: 'cima', icone: 'cidade', mapa: 'tryburg', spawn: 'guilda_porta', mapas: ['tryburg', 'treino'], aberto: () => true,
+    { id: 'tryburg', nome: 'Tryburg', x: 966, y: 214, lado: 'cima', icone: 'cidade', mapa: 'tryburg', spawn: 'guilda_porta', mapas: ['tryburg', 'treino', 'ferraria', 'padaria', 'emporio', 'roupas'], aberto: () => true,
       desc: 'Cidade portuária onde o grupo se conheceu. Foi aqui que a névoa subiu do rio.' },
-    { id: 'taverna', get nome() { return VA.estado && VA.estado.flags && VA.estado.flags.prologo ? 'Guilda Speratum' : 'Taverna do Youssef'; }, x: 991, y: 228, icone: 'taverna', mapa: 'guilda', spawn: 'porta', mapas: ['guilda', 'quartos'], aberto: () => true,
+    { id: 'taverna', get nome() { return VA.estado && VA.estado.flags && VA.estado.flags.prologo ? 'Guilda Speratum' : 'Taverna do Youssef'; }, x: 991, y: 228, icone: 'taverna', mapa: 'guilda', spawn: 'porta', mapas: ['guilda', 'quartos', 'adega'], aberto: () => true,
       desc: 'O lar do grupo, dentro de Tryburg: cerveja, histórias e o quadro de uma dama de vermelho.' },
     { id: 'estrada', nome: 'Estrada da Floresta', x: 1036, y: 278, icone: 'estrada', mapa: 'estrada', spawn: 'oeste', mapas: ['estrada'], reg: 'tryburg', aberto: (f) => (f.c2 || 0) >= 2,
       desc: 'Mata de pinheiros entre Tryburg e Riverwood. Os lobos de olhos roxos rondam por aqui.' },
-    { id: 'riverwood', nome: 'Riverwood', x: 1132, y: 304, icone: 'vila', mapa: 'riverwood', spawn: 'oeste', mapas: ['riverwood'], reg: 'riverwood', aberto: (f) => (f.c2 || 0) >= 5,
+    { id: 'riverwood', nome: 'Riverwood', x: 1132, y: 304, icone: 'vila', mapa: 'riverwood', spawn: 'oeste', mapas: ['riverwood', 'peixaria'], reg: 'riverwood', aberto: (f) => (f.c2 || 0) >= 5,
       desc: 'Vila na floresta, à beira do rio. É onde mora a Laysa. A trilha do norte leva à Toca e ao lago.' },
     { id: 'toca', nome: 'Toca do Alfa', x: 1072, y: 202, icone: 'caverna', mapa: 'toca', spawn: 'entrada', mapas: ['toca'], reg: 'riverwood', aberto: (f) => !!f.c2toca,
       desc: 'A caverna ao norte de Riverwood onde o Lobo-Alfa da Névoa fez seu ninho.' },
@@ -329,6 +329,7 @@
     if (!f.cap1) return 'A viagem rápida libera no fim do Capítulo 1.';
     if (f.capitulo2 && (f.c2 || 0) < 5) return 'Agora não: o grupo está no meio da viagem para Riverwood.';
     if (VA.cena.travado || VA.cena.saindo) return 'Agora não dá para viajar.';
+    const semPedra = VA.pedraVolta.motivo(); if (semPedra) return semPedra;
     const p = VA.cena.player;
     if ((VA.cena.alvos || []).some((a) => a.inimigo && a.pv > 0 && Math.hypot(a.x - p.x, a.y - p.y) < 300)) return 'Tem inimigos por perto!';
     return null;
@@ -418,7 +419,7 @@
   function viajar(l) {
     if (porque(l)) return;
     VA.ui.alternarMapa(false);
-    VA.cena.irPara(l.mapa, l.spawn);
+    VA.pedraVolta.ir(VA.cena, l.mapa, l.spawn); // o mapa fecha e a pedra leva o herói (js/pedra.js)
   }
 
   function quadro(agora) {
@@ -445,6 +446,7 @@
 
   // chamado por VA.ui.alternarMapa
   MP.abrir = function () {
+    VA.pedraVolta.garantir(true);
     if (!cv) montarJanela();
     if (!base) montar();
     perto = true;
@@ -453,6 +455,7 @@
     if (!rodando) { rodando = true; t0 = performance.now(); requestAnimationFrame(quadro); }
   };
   MP.fechar = function () { rodando = false; };
+  MP.mostrar = (id) => { const l = LUGARES.find((x) => x.id === id); if (l && l.aberto(flags())) escolher(l, true); }; // usado pela aba de missões
   // o desenho do continente leva uns décimos de segundo: adianta quando o navegador estiver à toa
   addEventListener('load', () => {
     const cedo = window.requestIdleCallback || ((f) => setTimeout(f, 2500));

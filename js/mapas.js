@@ -68,7 +68,7 @@
       caminho(Math.floor(x / 16), Math.floor(y / 16), 27, 24);
     });
 
-    [['emporio', 174, 262], ['padaria', 304, 262], ['boticario', 688, 262], ['ferraria', 648, 540]].forEach(([id, x, y]) =>
+    [['emporio', 174, 262], ['padaria', 304, 262], ['roupas', 688, 262], ['ferraria', 648, 540]].forEach(([id, x, y]) =>
       add({ tex: 'loja_' + id, x, y, solido: [92, 26], r: 60, grande: 57, luzes: [[37, 92, 40], [84, 91, 24], [99, 87, 34]], acao: 'loja_' + id, ay: y + 4, raio: 26, rotulo: 'Comprar' }));
     [[120, 1040, 1], [248, 1040, 3], [376, 1040, 5], [520, 1040, 1], [648, 1040, 3], [104, 818, 0], [236, 818, 2], [560, 818, 4], [692, 818, 2]].forEach(([x, y, i]) =>
       add({ tex: 'casa' + i, x, y, solido: [56, 26], r: 46, luzes: [[15, 40, 26], [51, 40, 26]], acao: 'casa', raio: 16 }));
@@ -113,7 +113,7 @@
       npcs.push({ char: 'aldeao3', x: 200, y: 300, vagar: true, fala: 'aldeao' });
       npcs.push({ char: 'aldeao2', x: 640, y: 380, vagar: true, fala: 'aldeao' });
       // lojistas na porta e gente na feira
-      [['padeira', 356, 272, 'padaria'], ['boticaria', 740, 272, 'boticario'], ['merceeiro', 226, 272, 'emporio'], ['armeira', 700, 550, 'ferraria']].forEach(([c, x, y, l]) => npcs.push({ id: 'lj_' + l, char: c, x, y, dir: 'down', fala: 'loja_' + l }));
+      [['padeira', 356, 272, 'padaria'], ['merceeiro', 226, 272, 'emporio'], ['armeira', 700, 550, 'ferraria']].forEach(([c, x, y, l]) => npcs.push({ id: 'lj_' + l, char: c, x, y, dir: 'down', fala: 'loja_' + l }));
       npcs.push({ id: 'florista', char: 'florista', x: 510, y: 454, dir: 'down', fala: 'florista' }, { id: 'queijeiro', char: 'aldeao2', x: 510, y: 338, dir: 'down', fala: 'queijeiro' });
       npcs.push({ char: 'crianca1', x: 400, y: 850, vagar: true, fala: 'feira_crianca' }, { char: 'crianca2', x: 500, y: 856, vagar: true, fala: 'feira_crianca' }, { char: 'dama', x: 400, y: 330, vagar: true, fala: 'feira_povo' });
     }
@@ -625,22 +625,23 @@
     barbaro: { col: 5, cima: false }, pirata: { col: 15, cima: false }, anao: { col: 25, cima: false },
   };
   // o que cada quarto tem (posições relativas: x a partir da esquerda do quarto, y a partir do pé da parede)
+  // armario: onde fica o armário (js/visual.js abre a personalização no do seu herói)
   const DECOR = {
-    templario: { tapete: 'tapete_creme', parede: [['estandarte_cruz', 80, 'q_estandarte']], coisas: [
+    templario: { armario: [96, 9], tapete: 'tapete_creme', parede: [['estandarte_cruz', 80, 'q_estandarte']], coisas: [
       { tex: 'armadura', x: 124, y: 34, solido: [12, 5], acao: 'q_armadura' },
       { tex: 'altar', x: 112, y: 82, solido: [22, 7], acao: 'q_altar', luzes: [[4, 5, 34], [18, 7, 34]] }] },
-    paladina: { tapete: 'tapete_azul', parede: [['simbolo_sol', 80, 'q_sol']], coisas: [
+    paladina: { armario: [96, 9], tapete: 'tapete_azul', parede: [['simbolo_sol', 80, 'q_sol']], coisas: [
       { tex: 'penteadeira', x: 124, y: 32, solido: [20, 5], acao: 'q_penteadeira' },
       { tex: 'cama_troy', x: 112, y: 80, solido: [16, 4], acao: 'q_troy' }] },
-    barbaro: { tapete: 'tapete_urso', parede: [['cabeca_dragao', 72, 'q_dragao'], ['machados', 118, 'q_machados']], coisas: [
+    barbaro: { armario: [126, 88], tapete: 'tapete_urso', parede: [['cabeca_dragao', 72, 'q_dragao'], ['machados', 118, 'q_machados']], coisas: [
       { tex: 'barril', x: 126, y: 40, solido: [12, 6], acao: 'q_hidromel' },
       { tex: 'barril', x: 112, y: 40, solido: [12, 6], acao: 'q_hidromel' }] },
-    pirata: { tapete: 'tapete_vermelho', parede: [['mapa_tesouro', 72, 'q_mapa'], ['leme', 116, 'q_leme']], coisas: [
+    pirata: { armario: [26, 84], tapete: 'tapete_vermelho', parede: [['mapa_tesouro', 72, 'q_mapa'], ['leme', 116, 'q_leme']], coisas: [
       { tex: 'bau_tesouro', x: 124, y: 38, solido: [20, 8], acao: 'q_bau_pirata', rotulo: 'Abrir' },
       { tex: 'navio_garrafa', x: 112, y: 82, solido: [14, 5], acao: 'q_navio' }] },
-    anao: { tapete: 'tapete_marrom', parede: [['picaretas', 80, 'q_picaretas']], coisas: [
+    anao: { armario: [128, 78], tapete: 'tapete_marrom', parede: [['picaretas', 80, 'q_picaretas']], coisas: [
       { tex: 'bigorna', x: 122, y: 36, solido: [18, 6], acao: 'q_bigorna' },
-      { tex: 'carrinho', x: 112, y: 82, solido: [22, 6], acao: 'q_carrinho' }] },
+      { tex: 'carrinho', x: 100, y: 100, solido: [22, 6], acao: 'q_carrinho' }] },
     youssef: { tapete: 'tapete_roxo', parede: [['quadro_dama', 80, 'q_dama']], coisas: [
       { tex: 'escrivaninha', x: 118, y: 36, solido: [26, 8], acao: 'q_escrivaninha', luzes: [[11, 9, 36]] },
       { tex: 'guarda_roupa', x: 128, y: 84, solido: [22, 6], acao: 'q_guarda_roupa' }] },
@@ -677,7 +678,8 @@
       const posParede = q.cima ? (d.parede.length === 1 ? [72] : [40, 104]) : (d.parede.length === 1 ? [120] : [32, 120]);
       const yParede = q.cima ? topo - 12 : topo - 4;
       d.parede.forEach(([tex, , acao], i) => objetos.push({ tex, x: L + posParede[i], y: yParede, plano: true, acao, ay: topo - 8, raio: 16 }));
-      d.coisas.forEach((c) => objetos.push({ ...c, x: L + c.x, y: topo + c.y }));
+      d.coisas.forEach((c) => objetos.push({ ...c, tex: c.acao === 'q_bau_pirata' ? VA.bauMelhoria.textura(dono, est) : c.tex, x: L + c.x, y: topo + c.y }));
+      if (d.armario) objetos.push({ tex: 'guarda_roupa', x: L + d.armario[0], y: topo + d.armario[1], solido: [22, 6], acao: 'q_armario_' + dono, rotulo: dono === est.classe ? 'Trocar roupa' : 'Olhar', raio: 18 });
       // janelas: nos quartos de cima, na parede do fundo (dos lados do quadro);
       // nos de baixo, na parede de fora, lá embaixo (a parede do fundo dá para o corredor)
       // a lua (ou o sol) aparece numa janela só do andar: a do seu quarto (ou a do Youssef)
@@ -686,7 +688,7 @@
       else [40, 104].forEach((x, i) => objetos.push({ tex: 'janela_chao', x: L + x, y: H * 16, plano: true, janela: 'chao', espelhar: i === 1, luzes: [[16, 0, 24]] }));
       objetos.push({ tex: 'cama_' + dono, x: L + 32, y: topo + 40, solido: [20, 26], cama: dono, raio: 18, saida: { x: L + 54, y: topo + 40 } });
       objetos.push({ tex: 'mesinha', x: L + 11, y: topo + 20, solido: [14, 5], luzes: [[10, 2, 34]] });
-      if (dono !== 'pirata') objetos.push({ tex: dono === 'youssef' ? 'bau_escuro' : 'bau', x: L + 34, y: topo + 82, solido: [22, 8], acao: 'q_bau_' + dono, rotulo: 'Abrir' });
+      if (dono !== 'pirata') objetos.push({ tex: VA.bauMelhoria.textura(dono, est), x: L + 34, y: topo + 82, solido: [22, 8], acao: 'q_bau_' + dono, rotulo: 'Abrir' });
       // plaquinha com o nome, ao lado da porta (com lampião)
       objetos.push({ tex: 'placa_' + dono, x: L + 112, y: q.cima ? 160 : 224, plano: true, acao: 'porta_' + dono, rotulo: 'Ler', luzes: [[8, 0, 36]], raio: 16 });
       spawns['quarto_' + dono] = { x: L + 54, y: topo + 42, dir: 'down' };

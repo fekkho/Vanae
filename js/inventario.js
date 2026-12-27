@@ -1,4 +1,4 @@
-// VANAE — inventário: barra de itens (1-8 / rodinha) + janela completa (I ou Tab).
+// VANAE — inventário: barra de itens (1-8 / rodinha) e a aba Personagem do menu (E, I ou Tab).
 (function () {
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
@@ -83,8 +83,10 @@
 
   inv.render = function () {
     if (!VA.estado || !VA.estado.inv) return;
+    VA.visual.conferir();
     [...$('hotbar').children].forEach((el, i) => pintarSlot(el, i));
     if (inv.aberto) {
+      mostrarArmas();
       [...$('inv-grade').children].forEach((el, i) => pintarSlot(el, i));
       mostrarFicha();
       mostrarDetalhe();
@@ -118,25 +120,43 @@
     VA.salvar();
   }
 
+  // armas que o herói tem, em qualquer espaço; escolher uma põe na mão
+  function mostrarArmas() {
+    const cx = $('inv-armas'), est = VA.estado; cx.innerHTML = '';
+    est.inv.forEach((s, i) => {
+      if (!s || VA.ITENS[s.id].tipo !== 'arma') return;
+      const it = VA.ITENS[s.id], b = document.createElement('button');
+      b.className = 'arma' + (i === est.sel ? ' sel' : '');
+      b.innerHTML = `<canvas width="16" height="16"></canvas><span>${it.nome}<small>${i === est.sel ? 'Na mão' : 'Dano ' + it.dano}</small></span>`;
+      desenharIcone(b.querySelector('canvas'), s.id);
+      b.onmouseenter = () => { inv.foco = est.inv.indexOf(s); mostrarDetalhe(); };
+      b.onclick = () => empunhar(i);
+      cx.appendChild(b);
+    });
+    if (!cx.children.length) cx.innerHTML = '<p>Nenhuma arma. Você luta com os punhos.</p>';
+  }
+  function empunhar(i) {
+    const est = VA.estado;
+    if (i < BARRA) est.sel = i;
+    else { const a = est.inv[est.sel]; est.inv[est.sel] = est.inv[i]; est.inv[i] = a; } // veio da mochila: troca com o que estava na mão
+    inv.pegado = null; inv.foco = est.sel;
+    inv.render(); VA.salvar();
+  }
+
+  // o corpo inteiro do herói, ampliado sem borrar
+  function desenharHeroi(cv, z) {
+    const m = VA.dims(VA.estado.classe), h = Math.min(m.fh, m.ext ? (m.sobra > 2 ? 30 : 28) : m.fh), src = (VA.arte || VA.construirArte()).chars[VA.estado.classe];
+    cv.width = m.fw; cv.height = h; cv.style.width = m.fw * z + 'px'; cv.style.height = h * z + 'px';
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    if (src) g.drawImage(src, 0, Math.max(0, m.pes - h), m.fw, h, 0, 0, m.fw, h);
+  }
+
   function mostrarFicha() {
     const est = VA.estado, c = VA.CLASSES[est.classe];
-    const cv = $('inv-retrato');
-    const m = VA.dims(est.classe);
-    const h = m.ext ? Math.min(m.fh, 28) : m.fh; // mesma janela dos cards de classe
-    if (cv.width !== m.fw || cv.height !== h) {
-      cv.width = m.fw; cv.height = h;
-      const z = innerHeight <= 520 ? 2 : 4;
-      cv.style.width = m.fw * z + 'px';
-      cv.style.height = h * z + 'px';
-    }
-    const g = cv.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    g.clearRect(0, 0, cv.width, cv.height);
-    const src = (VA.arte || VA.construirArte()).chars[est.classe];
-    const sy = Math.max(0, m.pes - h);
-    if (src) g.drawImage(src, 0, sy, m.fw, h, 0, 0, m.fw, h);
+    const baixa = innerHeight <= 520;
+    desenharHeroi($('inv-retrato'), baixa ? 3 : 5);
     $('inv-nome').textContent = est.nome;
-    $('inv-classe').textContent = c ? `${c.nome}` : '';
+    $('inv-classe').textContent = c ? c.nome : '';
     $('inv-pv-txt').textContent = `${est.pv}/${est.pvMax}`;
     $('inv-pv-barra').style.width = Math.max(0, (est.pv / est.pvMax) * 100) + '%';
     VA.xp.garantir(est);
@@ -164,10 +184,10 @@
       linhas = `<span><b>Ataque</b>d20 +${VA.combate.bonusAtaque(it)} (${atr})</span><span><b>Dano</b>${it.dano}</span><span><b>Crítico</b>${crit}</span>`;
     } else if (it.tipo === 'consumivel') { tipo = 'Para usar'; linhas = `<span><b>Recupera</b>${it.cura} de vida</span>`; }
     if (it.q > 1) linhas += `<span><b>Você tem</b>${it.q}</span>`;
-    el.innerHTML = `<div class="det"><div class="slot"><canvas width="16" height="16"></canvas></div>` +
-      `<div><h4>${it.nome}</h4><span class="det-tipo">${tipo}</span><div class="det-linhas">${linhas}</div></div>` +
+    el.innerHTML = `<div class="det"><canvas width="16" height="16"></canvas><div><h5>${it.nome}<small>${tipo}</small></h5><div class="det-linhas">${linhas}</div></div>` +
       (it.tipo === 'consumivel' ? '<button id="inv-usar">Usar</button>' : '<i></i>') + `<p>${it.desc || ''}</p></div>`;
-    desenharIcone(el.querySelector('canvas'), it.id);    const b = $('inv-usar');
+    desenharIcone(el.querySelector('canvas'), it.id);
+    const b = $('inv-usar');
     if (b) b.onclick = () => inv.usar(i);
   }
 
@@ -190,48 +210,22 @@
     VA.salvar();
   };
 
-  inv.abrir = function () {
-    if (VA.ui.ocupado || !VA.cena) return;
-    inv.aberto = true;
-    VA.sfx('mochila');
-    inv.pegado = null;
-    inv.foco = VA.estado.sel;
-    VA.ui.ocupado = true;
-    $('inventario').classList.remove('oculto');
-    inv.render();
-  };
-  inv.fechar = function () {
-    inv.aberto = false;
-    VA.sfx('mochila');
-    inv.pegado = null;
-    $('inventario').classList.add('oculto');
-    VA.ui.ocupado = false;
-    VA.ui.fechouEm = performance.now();
-    inv.render();
-  };
-
-  // a mochila é a primeira aba do menu: as outras abrem a janela do Esc (js/main.js)
-  inv.irPara = function (aba) {
-    if (aba === 'mochila') return;
-    inv.fechar(); VA.pausa.alternar(true, aba);
-  };
+  // o inventário mora na aba Personagem do menu (js/main.js avisa quando ela abre e quando fecha)
+  inv.abrir = () => VA.pausa.alternar(true, 'personagem');
+  inv.fechar = () => VA.pausa.alternar(false);
+  inv.entrar = function () { inv.aberto = true; inv.pegado = null; inv.foco = VA.estado.sel; inv.render(); };
+  inv.sair = function () { if (!inv.aberto) return; inv.aberto = false; inv.pegado = null; inv.render(); };
 
   window.addEventListener('keydown', (e) => {
     if (!VA.jogo || !VA.estado || !VA.estado.inv) return;
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
-    if (inv.aberto) {
-      if (k === 'e' || k === 'i' || k === 'tab' || k === 'escape') { e.preventDefault(); if (!e.repeat) inv.fechar(); }
-      else if (k === 'arrowright') { e.preventDefault(); e.stopImmediatePropagation(); inv.irPara('jornada'); }
-      else if (k === 'arrowleft') { e.preventDefault(); e.stopImmediatePropagation(); inv.irPara(VA.testes.dono() ? 'dev' : 'opcoes'); }
-      return;
-    }
     if (VA.ui.ocupado) return;
     if (k === 'e' || k === 'i' || k === 'tab') {
       e.preventDefault();
       // não abre no mesmo toque que fechou um diálogo
       if (e.repeat || performance.now() - (VA.ui.fechouEm || 0) < 250) return;
-      inv.abrir(); return;
+      e.stopImmediatePropagation(); inv.abrir(); return; // o menu não pode ler esta mesma tecla e fechar
     }
     if (k >= '1' && k <= '8') inv.selecionar(+k - 1);
   });
@@ -241,8 +235,5 @@
   }, { passive: true });
   window.addEventListener('DOMContentLoaded', () => {
     inv.montar();
-    $('inv-fechar').onclick = () => inv.fechar();
-    document.querySelectorAll('#inv-abas button, #inventario .aba-dev').forEach((b) => { b.onclick = () => inv.irPara(b.dataset.aba); });
-    $('inventario').addEventListener('mousedown', (e) => { if (e.target.id === 'inventario') inv.fechar(); });
   });
 })();

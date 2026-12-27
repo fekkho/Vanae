@@ -45,9 +45,10 @@
     caldo_mar: { nome: 'Caldo do Mar', tipo: 'consumivel', cura: '3d4+4', icone: 'caldo', desc: 'Sopa da Dona Olga. Cura frio, fome e tristeza.' },
     sino_prata: { nome: 'Sininho de Prata', tipo: 'item', icone: 'sininho', desc: 'Era do pai da Lia. Quando ninguém está olhando, ele toca sozinho.' },
     joia_rubi: { nome: 'Joia de Rubi', tipo: 'item', icone: 'rubi', desc: 'Vale umas 600 peças de ouro.' },
-    escudo: { nome: 'Escudo', tipo: 'item', icone: 'escudo', desc: 'Escudo com a cruz vermelha.' },
+    escudo: { nome: 'Escudo', tipo: 'item', icone: 'escudo', desc: 'Escudo com a cruz vermelha. Com ele no inventário, dá para usar no corpo: vá ao armário do quarto ou ao provador.' },
     livro_nevoas: { nome: 'Livro sobre Névoas', tipo: 'item', icone: 'livro_azul', desc: 'Anotações sobre névoas que falam.' },
     bestiario: { nome: 'Bestiário', tipo: 'item', icone: 'livro_verde', desc: 'Criaturas de Vanae e como matá-las.' },
+    pedra_volta: { nome: 'Pedra da Volta', tipo: 'item', icone: 'pedra_volta', desc: 'Leva você a qualquer lugar conhecido do mapa. Só funciona se estiver na sua mochila.' }, // js/pedra.js
     medalhao: { nome: 'Medalhão da Mão Negra', tipo: 'item', icone: 'medalhao', desc: 'Frio ao toque. Caiu de uma das sombras da névoa.' },
   };
 

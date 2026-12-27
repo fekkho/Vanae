@@ -82,6 +82,7 @@
       anao: [246, 216, 'left', 'Daqui eu vejo o mar inteiro. E ele não me molha. Perfeito.'],
     },
     farol: {},
+    adega: {}, // o herói explora sozinho; o grupo chega na hora do chefe (ninho, em js/ato1.js)
   });
 
   const livre = (est) => !!(est && est.flags && est.flags.prologo);

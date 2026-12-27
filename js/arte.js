@@ -624,6 +624,7 @@
         const d = DIRS[nome];
         scene.anims.create({ key: k + '_ag_' + nome, frames: Array.from({ length: m.andar }, (_, i) => ({ key: 'char_' + k, frame: 'ag' + d + '_' + i })), frameRate: 9, repeat: -1 });
       }
+      if (m.colPedra !== undefined) for (let i = 0; i < 3; i++) tex.add('pedra' + i, 0, (m.colPedra + i) * m.fw, 0, m.fw, m.fh); // js/pedra.js
       if (m.colDeitado !== undefined) tex.add('deitado', 0, m.colDeitado * m.fw, 0, m.fw, m.fh);
       for (let d = 0; d < 4; d++) for (let i = 0; i < (m.golpes || 0); i++) tex.add('g' + d + '_' + i, 0, (m.colGolpe + i) * m.fw, d * m.fh, m.fw, m.fh);
       // parado, mas vivo: respira devagar e pisca de vez em quando

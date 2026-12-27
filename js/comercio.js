@@ -11,7 +11,6 @@
 
   // ---------- mercadorias da vitrine (o fundo da vitrine vai de x 15 a 59 e de y 85 a 103) ----------
   const pao = (g, x, y) => { bola(g, x, y, 5, 3, ['#8a5424', '#b87834', '#d89c50', '#ecbc78', '#fbe0ac']); R(g, '#8a5424', x - 2, y - 1, 1, 2); R(g, '#8a5424', x + 1, y - 1, 1, 2); };
-  const vidro = (g, x, y, c) => { circulo(g, x, y, 3, c); R(g, tomCor(c, 1.4), x - 2, y - 2, 2, 2); R(g, '#d8ecf4', x - 1, y - 6, 2, 3); R(g, MAD[3], x - 1, y - 7, 2, 1); };
   const barrica = (g, x, y) => { for (let k = 0; k < 11; k++) { const l = k < 2 || k > 8 ? 3 : k < 4 || k > 6 ? 4 : 5; for (let a = -l; a <= l; a++) R(g, k === 2 || k === 8 ? PEN[a < 0 ? 3 : 1] : MAD[a < -l + 2 ? 4 : a < 1 ? 3 : a < l - 1 ? 2 : 1], x + a, y - k); } R(g, MAD[0], x, y - 5, 2, 2); };
   const peixe = (g, x, y, c) => { elipse(g, x, y, 5, 2, c); R(g, tomCor(c, 1.3), x - 3, y - 1, 5, 1); R(g, tomCor(c, 0.7), x + 5, y - 2, 2, 5); R(g, '#1a2036', x - 4, y); };
   const queijo = (g, x, y) => { R(g, '#d89a2c', x - 5, y - 3, 11, 5); R(g, '#f8dc78', x - 5, y - 4, 11, 2); R(g, '#a86a1c', x - 2, y - 1, 2, 1); R(g, '#a86a1c', x + 2, y, 2, 1); };
@@ -19,10 +18,10 @@
     padaria: { nome: 'PADARIA', cor: 3, toldo: '#d08a3c', parede: 'reboco', s: 2,
       vitrine: (g) => { [21, 33, 45].forEach((x) => pao(g, x, 91)); R(g, MAD[3], 15, 94, 44, 1); [20, 28].forEach((x) => { R(g, '#f8ecd8', x - 2, 98, 6, 4); R(g, '#e87a94', x - 2, 97, 6, 2); R(g, '#c8303c', x, 96, 2, 1); }); pao(g, 40, 100); pao(g, 52, 100); },
       placa: (g, x, y) => pao(g, x, y) },
-    boticario: { nome: 'BOTICA', cor: 2, toldo: '#3c8a72', parede: 'reboco', s: 3,
-      vitrine: (g) => { [['#c8384a', 20], ['#4a9ad8', 30], ['#9268dc', 40], ['#5cb35e', 50]].forEach(([c, x]) => vidro(g, x, 91, c)); R(g, MAD[3], 15, 94, 44, 1); [20, 34, 48].forEach((x, i) => { bola(g, x, 98, 4, 3, i % 2 ? VERD2 : VERDE, 3); R(g, '#c86a3c', x - 3, 100, 7, 3); }); },
-      placa: (g, x, y) => vidro(g, x, y + 2, '#c8384a') },
-    emporio: { nome: 'EMPÓRIO', cor: 1, toldo: '#4a78aa', parede: 'reboco', s: 4,
+    roupas: { nome: 'ROUPAS', cor: 5, toldo: '#b8508a', parede: 'reboco', s: 3,
+      vitrine: (g) => { [['#c8384a', '#861c30', 22], ['#4a78c8', '#243e74', 36], ['#f0e8dc', '#b8a890', 50]].forEach(([c, e, x]) => { R(g, MAD[3], x - 1, 85, 3, 1); R(g, c, x - 4, 87, 9, 3); for (let k = 0; k < 12; k++) { const l = 2 + (k >> 2); R(g, c, x - l, 88 + k, l * 2 + 1, 1); R(g, e, x + l - 1, 88 + k, 2, 1); } R(g, '#f0c454', x - 2, 92, 5, 1); }); [28, 43].forEach((x, i) => { R(g, i ? '#dcb050' : '#5c5266', x - 4, 101, 9, 2); R(g, i ? '#f8dc88' : '#403848', x - 2, 98, 5, 3); R(g, '#c8384a', x - 2, 100, 5, 1); }); },
+      placa: (g, x, y) => { R(g, '#b8508a', x - 6, y - 4, 13, 4); R(g, '#e88cc0', x - 6, y - 4, 13, 1); R(g, '#b8508a', x - 3, y - 2, 7, 8); R(g, '#8a3466', x + 2, y - 2, 2, 8); R(g, '#f2e2bc', x - 1, y - 5, 3, 2); R(g, '#f0c454', x, y - 1, 1, 6); } },
+    emporio: { nome: 'MERCEARIA', cor: 1, toldo: '#4a78aa', parede: 'reboco', s: 4,
       vitrine: (g) => { [20, 30].forEach((x) => { R(g, '#e8dcc0', x, 85, 1, 3); bola(g, x, 91, 2, 4, ['#6a2028', '#8a3038', '#a84444', '#c86a5c', '#e8a08c']); }); queijo(g, 48, 91); R(g, MAD[3], 15, 94, 44, 1); barrica(g, 21, 103); [[34, '#6a2a4a'], [40, '#3c6a3c'], [46, '#c89a3c']].forEach(([x, c]) => { R(g, c, x, 98, 4, 5); R(g, c, x + 1, 95, 2, 3); }); },
       placa: (g, x, y) => barrica(g, x, y + 5) },
     ferraria: { nome: 'FERRARIA', cor: 0, toldo: '#8a3a3a', parede: 'reboco', s: 5,
@@ -87,12 +86,15 @@
   const LOJAS = {
     padaria: { quem: 'padeira', nome: 'Dona Rute', oi: ['O pão saiu agora. Cuidado que queima a língua.', 'Aqui ninguém sai de barriga vazia. Nem o guarda, que nunca paga.', 'Se quiser fiado, conversa com o fermento. Ele cresce, a dívida também.'],
       itens: [['pao', 5], ['bolo_mel', 14], ['torta_maca', 24]], fim: 'Vai com cuidado. E come devagar!' },
-    boticario: { quem: 'boticaria', nome: 'Iara', oi: ['Dor de quê? Tenho vidro pra tudo. Menos pra coração partido.', 'Não encosta no vidro verde. Nem no roxo. O vermelho pode.', 'O Youssef vende poção mais cara e jura que é a mesma. Não é: a minha tem gosto de morango.'],
+    boticario: { quem: 'boticaria', nome: 'Iara', oi: ['Dor de quê? Tenho vidro pra tudo. Menos pra coração partido.', 'Não encosta no vidro verde. Nem no roxo. O vermelho pode.', 'O Youssef vende poção mais cara e jura que é a mesma. Não é: a minha tem gosto de morango.', 'A Zulmira precisava da casa para as roupas. O Anselmo me deu este canto. Eu gostei: aqui tem queijo.'],
       itens: [['pocao_cura', 55], ['cha_ervas', 20], ['pocao_forte', 90]], fim: 'Agita antes de beber. Ou não. Dá quase na mesma.' },
+    // a Iara atende dentro da mercearia (js/lojas.js)
     emporio: { quem: 'merceeiro', nome: 'Seu Anselmo', oi: ['Tem de tudo. Se não tem, é porque ninguém precisa.', 'Esse salame viajou mais do que você, aventureiro.', 'Preço bom, peso certo e conversa grátis.'],
       itens: [['carne', 11], ['salame', 8], ['cerveja', 5], ['vinho', 9]], fim: 'Volte sempre! E fale bem da gente na estrada.' },
     ferraria: { quem: 'armeira', nome: 'Brida', oi: ['Lâmina boa não faz barulho. Quem faz barulho é o dono.', 'Pode olhar. Pode encostar. Só não balança aqui dentro.', 'Afio a sua de graça se você contar o que ela já cortou.'],
-      itens: [['arco', 180], ['sabre', 160], ['espada', 260], ['maca_pesada', 240]], fim: 'Que ela nunca saia da bainha. Mas, se sair, que seja boa.' },
+      itens: [['arco', 180], ['sabre', 160], ['espada', 260], ['maca_pesada', 240]], servico: ['Melhorar o meu baú', () => VA.bauMelhoria.abrir()], fim: 'Que ela nunca saia da bainha. Mas, se sair, que seja boa.' },
+    roupas: { quem: 'costureira', nome: 'Zulmira', oi: ['Entra, entra! Deixa eu ver o ombro. Hum. Tenho uma coisa pra você.', 'Prova sem medo. Só paga quem leva.', 'Roupa não ganha luta. Mas roupa boa dá coragem.'],
+      itens: [], servico: ['Ver as roupas', () => VA.visual.abrir(true)], fim: 'Volte quando quiser! E cuidado com o barro.' },
     peixaria: { quem: 'peixeiro', nome: 'Remo', oi: ['Fresquinho! Esse aqui ainda tava reclamando agora há pouco.', 'Peixe do rio. Já parou de brilhar roxo, pode confiar.', 'Meu nome é Remo, sim. Meu irmão chama Barco. Meu pai achava graça.'],
       itens: [['peixe_lua', 28], ['caldo_mar', 38]], fim: 'Come hoje. Amanhã ele vira outro assunto.' },
     armazem: { quem: 'armazeneiro', nome: 'Tobias', oi: ['Tudo o que um lenhador precisa. E o que ele acha que precisa.', 'Estrada longa pede mochila cheia.', 'O hidromel é da casa. A dor de cabeça é sua.'],
@@ -100,14 +102,15 @@
     cha: { quem: 'chazeira', nome: 'Mei', oi: ['Senta um pouco. A pressa também cansa quem espera.', 'Este aqui é de camomila com erva-da-lua. A Nana me ensinou.', 'A Laysa toma três por noite. Por isso ela não dorme.'],
       itens: [['cha_ervas', 18], ['bolo_mel', 15], ['pocao_cura', 55]], fim: 'Sopra antes. O mundo espera.' },
   };
-  const fechada = (cena) => { const f = VA.estado.flags; return (cena.mapaId === 'tryburg' && ((f.nevoa || f.noiteNaTaverna) && !f.sombras || (f.tremor && !f.grito))); };
+  VA.lojaFechada = (mapa) => { const f = VA.estado.flags; return mapa === 'tryburg' && !!((f.nevoa || f.noiteNaTaverna) && !f.sombras || (f.tremor && !f.grito)); };
   async function loja(id, cena) {
-    if (fechada(cena)) return VA.ui.falar(['Fechado. Alguém trancou tudo com pressa: ainda tem luz lá dentro.']);
+    if (VA.lojaFechada(cena.mapaId)) return VA.ui.falar(['Fechado. Alguém trancou tudo com pressa: ainda tem luz lá dentro.']);
     const L = LOJAS[id], est = VA.estado, fala = (t, op) => F(L.quem, L.nome, t, op); let texto = sorteio(L.oi);
-    if (cena.mapaId === 'riverwood' && (est.flags.c2 || 0) < 11) texto = sorteio(['Entra e sai rápido. Com esses lobos por aí, fecho cedo.', 'Você é o primeiro freguês em três dias. Ninguém mais sai de casa.']);
+    if (['riverwood', 'peixaria'].includes(cena.mapaId) && (est.flags.c2 || 0) < 11) texto = sorteio(['Entra e sai rápido. Com esses lobos por aí, fecho cedo.', 'Você é o primeiro freguês em três dias. Ninguém mais sai de casa.']);
     for (;;) {
-      const v = await VA.ui.falar([fala(`${texto} (Você tem ${est.ouro} de ouro.)`, [...L.itens.map(([i, p]) => ({ t: `${VA.ITENS[i].nome} · ${p} ouro`, v: i })), { t: 'Só isso', v: 'sair' }])]);
+      const v = await VA.ui.falar([fala(`${texto} (Você tem ${est.ouro} de ouro.)`, [...L.itens.map(([i, p]) => ({ t: `${VA.ITENS[i].nome} · ${p} ouro`, v: i })), ...(L.servico ? [{ t: L.servico[0], v: 'servico' }] : []), { t: 'Só isso', v: 'sair' }])]);
       if (!v || v === 'sair') break;
+      if (v === 'servico') { await L.servico[1](); texto = 'E mais alguma coisa?'; continue; }
       const preco = L.itens.find(([i]) => i === v)[1];
       if (est.ouro < preco) { VA.sfx('negado'); texto = 'Falta ouro aí. Escolhe outra coisa?'; continue; }
       if (VA.inv.dar(v) === false) { texto = 'Sua mochila está cheia. Abre um espaço primeiro.'; continue; }

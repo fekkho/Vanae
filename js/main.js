@@ -230,7 +230,7 @@
     await VA.carregando.passo('Desenhando o mundo…', 0.88);
     VA.construirArte();
     // as folhas dos heróis chegam primeiro: o acampamento do fundo passa a usar a arte final
-    await Promise.all([VA.carregarExternos().then(() => { VA.menu.artePronta(); return tituloPronto(); }), VA.acesso.entrar()]); // só passa daqui quem tem acesso
+    await Promise.all([VA.carregarExternos().then(() => { VA.visual.aplicar(VA.carregar()); VA.menu.artePronta(); return tituloPronto(); }), VA.acesso.entrar()]); // só passa daqui quem tem acesso
     const save = VA.carregar();
     if (!save || !save.classe) $('btn-continuar').classList.add('oculto');
     else {
@@ -240,8 +240,8 @@
     }
 
     // a escolha já abre com um herói no palco; o nome vem sugerido e dá para trocar clicando no campo
-    $('btn-novo').onclick = () => { mostrarTela('tela-classe'); if (!classeEscolhida) VA.menu.escolher(Object.keys(VA.CLASSES)[0], true); };
-    $('btn-voltar').onclick = () => mostrarTela('tela-menu');
+    $('btn-novo').onclick = () => { VA.visual.aplicar(null); mostrarTela('tela-classe'); if (!classeEscolhida) VA.menu.escolher(Object.keys(VA.CLASSES)[0], true); };
+    $('btn-voltar').onclick = () => { VA.visual.aplicar(save); mostrarTela('tela-menu'); };
     $('btn-continuar').onclick = () => {
       VA.estado = save;
       // voltou para um ponto da história (aba História): aparece no lugar certo daquele momento
@@ -263,7 +263,8 @@
     $('pausa-heroi').onclick = () => { VA.salvar(); sessionStorage.setItem('vanae_trocar', '1'); location.reload(); };
     $('pausa-mapa').onclick = () => { alternarPausa(false); VA.ui.alternarMapa(true); };
     $('pausa').addEventListener('mousedown', (e) => { if (e.target.id === 'pausa') alternarPausa(false); });
-    document.querySelectorAll('#pausa-abas button, #pausa .aba-dev').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.aba); });
+    $('pausa').addEventListener('change', (e) => { if (e.target.tagName === 'INPUT') e.target.blur(); }); // solta a barra: as teclas voltam para o menu
+    document.querySelectorAll('#pausa-abas button').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.aba); });
     // zerar o save: pede confirmação; não salva antes de recarregar (as preferências de som ficam)
     $('zerar-btn').onclick = () => $('zerar-confirma').classList.remove('oculto');
     $('zerar-nao').onclick = () => $('zerar-confirma').classList.add('oculto');
@@ -273,7 +274,6 @@
       sessionStorage.removeItem('vanae_trocar');
       location.reload();
     };
-    botoesPausa().forEach((b, i) => b.addEventListener('mouseenter', () => focarBotao(i)));
     // opções
     $('op-log').checked = VA.opcoes.logAberto;
     $('op-texto').checked = VA.opcoes.textoRapido;
@@ -325,115 +325,85 @@
     }
   });
 
-  // ---------- pausa (Esc) ----------
-  let pausaAberta = false;
-  const ABAS = ['mochila', 'jornada', 'diario', 'historia', 'controles', 'sons', 'opcoes'];
-  const abasVisiveis = () => (opcoesTitulo ? ['controles', 'sons', 'opcoes'] : VA.testes.dono() ? [...ABAS, 'dev'] : ABAS); // Dev: só para o dono (js/dev.js)
-  let abaAtual = 'jornada', focoBotao = 0;
-  const botoesPausa = () => [...document.querySelectorAll('#pausa-botoes button'), $('pausa-mapa')];
+  // ---------- menu do jogo (Esc e E) ----------
+  // o visual fica em menu.css. Conteúdo: Personagem (inventario.js), Jornada (missoes.js), História (menu-historia.js),
+  // Volume (som.js), Controles (controles.js) e Dev (dev.js). Os Ajustes são ligados aqui em cima.
+  let pausaAberta = false, opcoesTitulo = false, abaAtual = 'jornada';
+  const ABAS = ['personagem', 'jornada', 'historia', 'ajustes', 'volume', 'controles'];
+  const abasVisiveis = () => (opcoesTitulo ? ['ajustes', 'volume', 'controles'] : VA.testes.dono() ? [...ABAS, 'dev'] : ABAS); // Dev: só para o dono
 
   function mostrarAba(id) {
-    if (id === 'mochila') { alternarPausa(false); VA.inv.abrir(); return; } // a mochila tem a janela dela (js/inventario.js)
     abaAtual = id;
     $('pausa').dataset.aba = id;
-    VA.sfx('passar');
     document.querySelectorAll('#pausa-abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === id));
     document.querySelectorAll('#pausa .aba').forEach((s) => s.classList.toggle('oculto', s.dataset.aba !== id));
-    if (id === 'diario' && VA.lore) VA.lore.renderDiario();
-    if (id === 'historia' && VA.testes) VA.testes.renderHistoria();
+    if (id === 'personagem') VA.inv.entrar(); else VA.inv.sair();
+    if (id === 'jornada') preencherJornada();
+    if (id === 'historia') VA.menuHistoria.desenhar();
+    if (id === 'controles') VA.controles.mostrarTabela();
   }
-  function focarBotao(i) {
-    const bs = botoesPausa();
-    focoBotao = (i + bs.length) % bs.length;
-    VA.sfx('passar');
-    bs.forEach((b, j) => b.classList.toggle('foco', j === focoBotao));
-  }
-  // preenche a aba "Jornada" com o herói, o lugar e o objetivo
-  function preencherPausa() {
-    const est = VA.estado, c = VA.CLASSES[est.classe];
-    $('pausa-nome').textContent = est.nome;
-    $('pausa-classe').textContent = c ? `${c.nome} · ${c.heroi}` : '';
-    $('pausa-pv').textContent = `${est.pv}/${est.pvMax}`;
-    $('pausa-pv-barra').style.width = Math.max(0, (est.pv / est.pvMax) * 100) + '%';
+  function preencherJornada() {
+    const est = VA.estado;
     $('pausa-local').textContent = VA.cena && VA.cena.def ? VA.cena.def.nome : '';
     $('pausa-hora').textContent = `Dia ${est.dia}, ${String(Math.floor(est.min / 60)).padStart(2, '0')}:${String(est.min % 60).padStart(2, '0')}`;
     $('pausa-ouro').textContent = est.ouro;
-    $('pausa-obj').textContent = $('obj-texto').textContent || '—';
-    // missões secundárias ativas (cada parte da história registra as suas em VA.missoesSecundarias)
-    const sec = (VA.missoesSecundarias || []).flatMap((fn) => fn(est.flags || {}) || []);
-    $('pausa-secundarias').innerHTML = sec.length
-      ? sec.map((m) => `<div class="missao"><b>${m.nome}</b><span>${m.passo}</span>${m.prog ? `<i>${m.prog}</i>` : ''}</div>`).join('')
-      : '<p class="vazio">Nenhuma missão secundária ativa. Converse com os moradores para encontrar novas.</p>';
-    VA.ui.desenharRetrato(est.classe, $('pausa-retrato'));
+    VA.missoes.desenhar();
     VA.mapa.miniatura($('pausa-mapinha'));
-    // nível e experiência
-    if (VA.xp) {
-      VA.xp.garantir(est);
-      const max = est.nivel >= VA.xp.MAX, travado = !max && VA.xp.travado();
-      const precisa = VA.xp.necessario(est.nivel);
-      $('pausa-nivel').textContent = est.nivel;
-      $('pausa-xp-barra').style.width = (max || travado ? 100 : Math.min(100, (est.xp / precisa) * 100)) + '%';
-      $('pausa-xp').textContent = max ? 'máx.' : travado ? 'limite' : `${est.xp}/${precisa}`;
-      $('pausa-xp').title = travado ? 'Nível máximo do ' + VA.xp.nomeLimite() : '';
-    document.querySelector('.pausa-nivel').classList.toggle('travado', travado);
-    }
   }
 
-  // "Opções" da tela inicial: a mesma janela do Esc, só com Controles, Sons e Opções
-  let opcoesTitulo = false;
+  // "Opções" da tela inicial: a mesma janela, só com Ajustes, Volume e Controles
   function abrirOpcoesTitulo() {
-    opcoesTitulo = true;
-    pausaAberta = true;
+    opcoesTitulo = pausaAberta = true;
     $('pausa').classList.add('modo-titulo');
     $('pausa').classList.remove('oculto');
-    mostrarAba('controles');
+    $('pausa-continuar').textContent = 'Voltar';
+    mostrarAba('ajustes');
   }
   function alternarPausa(abrir, aba) {
-    if (!abrir && opcoesTitulo) {
-      VA.sfx('voltar');
-      opcoesTitulo = false; pausaAberta = false;
-      $('pausa').classList.add('oculto');
-      $('pausa').classList.remove('modo-titulo');
-      $('zerar-confirma').classList.add('oculto');
-      return;
-    }
     if (abrir && (VA.ui.ocupado || !VA.cena)) return;
+    if (!abrir && !pausaAberta) return;
+    $('zerar-confirma').classList.add('oculto');
     pausaAberta = abrir;
-    VA.sfx(abrir ? 'abrir' : 'voltar');
+    if (abrir) { VA.salvar(); mostrarAba(aba || 'jornada'); } else VA.inv.sair();
+    VA.sfx(aba === 'personagem' ? 'mochila' : abrir ? 'abrir' : 'voltar');
     $('pausa').classList.toggle('oculto', !abrir);
+    if (opcoesTitulo) { opcoesTitulo = false; $('pausa').classList.remove('modo-titulo'); $('pausa-continuar').textContent = 'Voltar ao jogo'; return; }
     VA.ui.ocupado = abrir;
     if (!abrir) { VA.ui.fechouEm = performance.now(); if (VA.testes) VA.testes.selo(); }
-    else { VA.salvar(); preencherPausa(); mostrarAba(aba || 'jornada'); focarBotao(0); }
   }
 
-  // usado pelo controle e pelo toque (js/controles.js)
+  // usado pelo inventário, pelo controle e pelo toque (js/inventario.js e js/controles.js)
   VA.pausa = {
     alternar: alternarPausa,
+    aba: () => (pausaAberta ? abaAtual : ''),
     trocarAba(s) {
       const abas = abasVisiveis();
+      VA.sfx('passar');
       mostrarAba(abas[(abas.indexOf(abaAtual) + s + abas.length) % abas.length]);
     },
   };
 
+  const SETAS = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
-    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    const ativo = document.activeElement, tag = ativo ? ativo.tagName : '';
+    if (tag === 'SELECT' && k !== 'escape') return;
+    if (tag === 'INPUT') { if (!pausaAberta || ativo.type === 'text') return; ativo.blur(); }
     if (pausaAberta && k !== 'escape') {
-      // navegação do menu pelo teclado
-      // na tela inicial só existem as abas de configuração
-      const abas = abasVisiveis();
-      const i = abas.indexOf(abaAtual);
-      // abas na vertical: fora da Jornada, cima/baixo também trocam de aba
-      const outra = abaAtual !== 'jornada';
-      if (k === 'arrowright' || k === 'd' || k === 'tab' || (outra && (k === 'arrowdown' || k === 's'))) { e.preventDefault(); mostrarAba(abas[(i + 1) % abas.length]); }
-      else if (k === 'arrowleft' || k === 'a' || (outra && (k === 'arrowup' || k === 'w'))) { e.preventDefault(); mostrarAba(abas[(i + abas.length - 1) % abas.length]); }
-      else if (abaAtual === 'jornada' && (k === 'arrowdown' || k === 's')) focarBotao(focoBotao + 1);
-      else if (abaAtual === 'jornada' && (k === 'arrowup' || k === 'w')) focarBotao(focoBotao - 1);
-      else if (abaAtual === 'jornada' && (k === 'enter' || k === 'f' || k === ' ')) { e.preventDefault(); botoesPausa()[focoBotao].click(); }
+      // setas ou WASD andam pelo menu, Enter escolhe; E, I e Tab fecham a aba Personagem ou levam até ela
+      const s = SETAS[k];
+      if (s) { e.preventDefault(); VA.controles.andar(s[0], s[1]); }
+      else if (k === 'enter' || k === 'f' || k === ' ') { e.preventDefault(); if (!e.repeat) VA.controles.escolher(); }
+      else if (k === 'e' || k === 'i' || k === 'tab') {
+        e.preventDefault();
+        if (e.repeat || opcoesTitulo) return;
+        if (abaAtual === 'personagem') { e.stopImmediatePropagation(); alternarPausa(false); } else mostrarAba('personagem');
+      }
       return;
     }
     if (k === 'escape') {
-      if (e.defaultPrevented) return; // o inventário já usou o Esc para fechar
+      if (e.defaultPrevented) return;
       if (VA.ui.mapaAberto) VA.ui.alternarMapa(false);
       else if (pausaAberta) alternarPausa(false);
       else if (VA.jogo) alternarPausa(true);

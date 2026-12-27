@@ -327,7 +327,7 @@
     f.c4 = 10; f.cap4 = true; f.prologo = true; VA.xp.ganhar(80, cena); est.ouro += 200; VA.salvar(); await apagar(cena, 1500); await VA.ui.cartao('Fim do Prólogo', 'VANAE', async () => { await VA.esperar(500); });
     await VA.lore.narrar(['volta'], ''); VA.lore.liberar('volta', true);
     await VA.ui.cartao('De volta a hoje', 'Três semanas depois da festa. Obrigado por jogar o prólogo!', async () => { est.min = 9 * 60; est.dia += 21; est.x = 368; est.y = 420; est.dir = 'up'; cena.scene.restart({ mapa: 'guilda', spawn: 'inicio' }); await VA.esperar(700); });
-    await VA.estreiaGuilda(VA.cena); VA.ui.aviso('A linha do tempo de VANAE está no Diário');
+    await VA.estreiaGuilda(VA.cena); VA.ui.aviso('A linha do tempo de VANAE está no Diário, na aba História');
   }
 
   // ---------- missões secundárias e gente da cidade ----------
@@ -381,5 +381,5 @@
   H.youssefCap2 = function (cena) { if (!fl().prologo) return youAntes(cena); return VA.ui.falar([YOU(['Guilda Speratum. Ainda erro quando atendo a porta. "Taverna do... guilda! Guilda!"', 'O retrato ficou bom. O anão piscou, mas ficou bom.', 'Eles ainda ficam uns dias. Aproveita. Depois, cada um tem uma estrada.'][(Math.random() * 3) | 0])]); };
   const quadroAntes = H.falas.quadro_grupo; H.falas.quadro_grupo = function (cena) { return fl().prologo ? VA.ui.falar(['Cinco heróis e um cachorro. No cantinho, em tinta dourada: "Speratum".']) : quadroAntes(cena); };
 
-  VA.missoesSecundarias.push((f) => { const l = []; if (f.prologo) l.push({ nome: 'A história de cada um', passo: 'O que cada herói foi fazer depois do prólogo. Aguardando as missões.', prog: 'em breve' }); if (f.q_pao === 1) l.push({ nome: 'O pão da Dona Olga', passo: (f.paes || []).length >= 3 ? 'Volte até a Dona Olga, no mercado.' : 'Bata na casa marrom do canto oeste, na vermelha lá de cima e na azul perto do lago congelado.', prog: `${(f.paes || []).length}/3` }); if (f.bonecoMissao && !f.bonecoFeito) l.push({ nome: 'Um boneco sem nariz', passo: (f.bonecoPecas || []).length >= 3 ? 'Leve tudo para a Mila.' : 'Procure montinhos de neve que brilham: um no píer norte do porto e dois no lago de gelo, a sudoeste.', prog: `${(f.bonecoPecas || []).length}/3` }); return l; });
+  VA.missoesSecundarias.push((f) => { const l = []; if (f.q_pao === 1) l.push({ nome: 'O pão da Dona Olga', passo: (f.paes || []).length >= 3 ? 'Volte até a Dona Olga, no mercado.' : 'Bata na casa marrom do canto oeste, na vermelha lá de cima e na azul perto do lago congelado.', prog: `${(f.paes || []).length}/3` }); if (f.bonecoMissao && !f.bonecoFeito) l.push({ nome: 'Um boneco sem nariz', passo: (f.bonecoPecas || []).length >= 3 ? 'Leve tudo para a Mila.' : 'Procure montinhos de neve que brilham: um no píer norte do porto e dois no lago de gelo, a sudoeste.', prog: `${(f.bonecoPecas || []).length}/3` }); return l; });
 })();

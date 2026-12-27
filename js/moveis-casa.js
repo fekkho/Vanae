@@ -107,13 +107,20 @@
     tampo(g, 0, 15, 30, 7); solto(g, (q) => { R(q, CREME[3], 9, 16, 9, 5); [17, 19].forEach((y) => R(q, CREME[0], 10, y, 6, 1)); R(q, '#2c3040', 21, 16, 3, 3); linha(q, 23, 15, 27, 11, CREME[4]); vela(q, 4, 14, 3); });
     solto(g, (q) => { bloco(q, 6, 27, 9, 2, MAD); [6, 13].forEach((x) => R(q, MAD[1], x, 29, 2, 5)); R(q, VERM[2], 6, 26, 9, 1); });
   });
-  const bau = (p, fe) => movel(26, 24, 12, 1, (g) => {
+  // extra: enfeite dos baús melhorados (js/bau-melhoria.js)
+  const bau = (p, fe, extra) => movel(26, 24, 12, 1, (g) => {
     for (let y = 1; y < 11; y++) { const l = y < 2 ? 9 : y < 4 ? 11 : 12; for (let x = -l; x < l; x++) R(g, p[y === 1 ? 4 : (x + 24) % 6 === 0 ? 1 : y < 5 ? 3 : 2], 13 + x, y); }
     R(g, '#1c0e18', 1, 11, 24, 1); tabuas(g, 1, 12, 24, 10, p, 6); R(g, p[0], 1, 21, 24, 1);
     [2, 20].forEach((x) => { R(g, fe[2], x, 1, 4, 21); R(g, fe[3], x, 1, 1, 21); R(g, fe[1], x + 3, 1, 1, 21); [3, 8, 14, 19].forEach((y) => R(g, fe[4], x + 1, y)); });
     R(g, fe[2], 1, 10, 24, 1); R(g, fe[3], 1, 9, 24, 1); R(g, fe[1], 1, 12, 24, 1); R(g, fe[1], 1, 20, 24, 2); R(g, fe[3], 1, 20, 24, 1);
     solto(g, (q) => { bloco(q, 10, 8, 6, 7, OURO); R(q, '#2a1620', 12, 11, 2, 2); R(q, '#2a1620', 12, 13, 1, 1); });
+    if (extra) extra(g);
   });
+  const cantos = (g, f) => [[1, 1], [21, 1], [1, 18], [21, 18]].forEach(([x, y]) => { R(g, f[1], x, y, 4, 4); R(g, f[2], x, y, 4, 3); R(g, f[4], x, y, 3, 1); });
+  const CHAPA = ['#363c50', '#525a72', '#6e7892', '#8e98b0', '#c4ccdc'], VINHO = ['#2a1024', '#4a1c3c', '#6c2c54', '#8c4470', '#b86c94'];
+  const bauN1 = () => bau(['#3c161c', '#6a2a28', '#8e4034', '#ae5a42', '#d08058'], FER, (g) => { cantos(g, FER); [7, 17].forEach((x) => { R(g, FER[2], x, 13, 2, 8); R(g, FER[4], x, 14); R(g, FER[4], x, 18); }); });
+  const bauN2 = () => bau(CHAPA, FER, (g) => { cantos(g, OURO); [[7, 4], [18, 4], [7, 16], [18, 16]].forEach(([x, y]) => { R(g, CHAPA[0], x, y + 1); R(g, CHAPA[4], x, y); }); });
+  const bauN3 = () => bau(VINHO, OURO, (g) => { cantos(g, OURO); R(g, OURO[3], 7, 16, 12, 1); R(g, OURO[4], 7, 4, 12, 1); solto(g, (q) => { bola(q, 13, 11, 4, 4, OURO); bola(q, 13, 11, 2, 2, ['#3a2070', '#6040b0', '#8a68dc', '#b49af4', '#f0e4ff']); }); });
   const mesinha = () => movel(19, 24, 8, 1, (g) => {
     bloco(g, 2, 13, 15, 9, MAD); [[3, 14], [3, 18]].forEach(([x, y]) => { R(g, MAD[1], x, y, 13, 3); R(g, MAD[3], x + 1, y, 11, 2); R(g, OURO[3], 9, y + 1, 1, 1); }); R(g, MAD[0], 4, 22, 11, 1); [2, 15].forEach((x) => R(g, MAD[1], x, 22, 2, 1));
     tampo(g, 1, 8, 17, 4); solto(g, (q) => { vela(q, 9, 5, 4); R(q, '#3468b8', 3, 8, 4, 3); R(q, CREME[3], 3, 10, 4, 1); });
@@ -174,7 +181,7 @@
   }
 
   VA.moveisCasa = function () {
-    const o = { lareira: lareira(), prateleira: prateleira(), mesa_dados: mesaDados(), vaso: vaso(), mesa: mesa(), barril: barril(), caixa: caixa(), banquinho: banquinho(), balcao: balcao(), estandarte_salao: estandarte(), guarda_roupa: guardaRoupa(), penteadeira: penteadeira(), escrivaninha: escrivaninha(), bau: bau(MAD, FER), bau_escuro: bau(ESC, OURO), mesinha: mesinha(), armadura: armadura(), altar: altar(), bau_tesouro: tesouro(), carrinho: carrinho(), bigorna: bigorna(), cama_troy: camaTroy(), navio_garrafa: navio() };
+    const o = { lareira: lareira(), prateleira: prateleira(), mesa_dados: mesaDados(), vaso: vaso(), mesa: mesa(), barril: barril(), caixa: caixa(), banquinho: banquinho(), balcao: balcao(), estandarte_salao: estandarte(), guarda_roupa: guardaRoupa(), penteadeira: penteadeira(), escrivaninha: escrivaninha(), bau: bau(MAD, FER), bau_escuro: bau(ESC, OURO), bau_n1: bauN1(), bau_n2: bauN2(), bau_n3: bauN3(), mesinha: mesinha(), armadura: armadura(), altar: altar(), bau_tesouro: tesouro(), carrinho: carrinho(), bigorna: bigorna(), cama_troy: camaTroy(), navio_garrafa: navio() };
     for (const dono in VA.CORES_CAMA || {}) { const [cor, faixa] = VA.CORES_CAMA[dono]; o['cama_' + dono] = cama(cor, faixa); o['coberta_' + dono] = cama(cor, faixa, true); }
     Object.assign(VA.FOGO, { mesa: [[38, 7, 'p', 'fogo']], mesinha: [[10, 5, 'p', 'fogo']], altar: [[4, 9, 'p', 'fogo'], [23, 9, 'p', 'fogo']], escrivaninha: [[5, 14, 'p', 'fogo']] });
     return o;

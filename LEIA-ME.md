@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v1.0.0)
+# VANAE — o jogo (Alpha v2.0.0)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v1.0.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.0.0", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -14,9 +14,9 @@ RPG 2D em pixel art com câmera de cima no estilo Stardew Valley, baseado na cam
 
 **Controle (Xbox ou PlayStation) e toque:** a lista completa está na aba Controles do menu. O jogo mostra as dicas do último aparelho usado, e os botões de toque aparecem quando a tela é tocada.
 
-**Combate:** cada ataque rola d20 + bônus (FOR para corpo a corpo, DES à distância) contra a CA do alvo. Acertando, rola o dano da arma; dá crítico na faixa da arma (ex.: 19–20 ×2). As armas e itens iniciais de cada classe vêm das fichas (`js/itens.js`). Os espantalhos ficam no Campo de Treinamento, ao lado da taverna (`treino` em `js/mapas.js`): tutorial com o Mestre Hálvar, livro de invocação (criaturas já enfrentadas na história) e cristal de cura. Os baús dos quartos têm 32 espaços (`js/bau.js`); o dos amigos só abre forçando o cadeado (3 erros = 3 minutos de espera).
+**Combate:** cada ataque rola d20 + bônus (FOR para corpo a corpo, DES à distância) contra a CA do alvo. Acertando, rola o dano da arma; dá crítico na faixa da arma (ex.: 19–20 ×2). As armas e itens iniciais de cada classe vêm das fichas (`js/itens.js`). Os espantalhos ficam no Campo de Treinamento, ao lado da taverna (`treino` em `js/mapas.js`): tutorial com o Mestre Hálvar, livro de invocação (criaturas já enfrentadas na história) e cristal de cura. Os baús dos quartos têm 32 espaços (`js/bau.js`), e a Brida, na ferraria de Tryburg, aumenta o do herói para 64, 128 e 256 (`js/bau-melhoria.js`); o dos amigos só abre forçando o cadeado (3 erros = 3 minutos de espera).
 
-Música: `assets/musica/`, 13 faixas do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, edite `MUSICAS` em `js/som.js`. Volume na aba "Sons" do menu (começa em 5%).
+Música: `assets/musica/`, 13 faixas do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, edite `MUSICAS` em `js/som.js`. Volume na aba "Volume" do menu (começa em 5%).
 
 | Arquivo | Nome original | Onde toca |
 |---|---|---|
@@ -41,6 +41,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 - **Estamina:** correr, pular e golpes corpo a corpo gastam; a barra fica acima dos itens. Depois de conversar com todos, Tryburg fica livre para explorar.
 - **Prólogo: Capítulo 1 — A Névoa sobre Tryburg**: ao sair da taverna, uma névoa roxa sobe do rio. Na ponte, quatro Sombras da Névoa atacam (elas batem de volta; se o PV zerar, você acorda na sua cama). Uma delas deixa o Medalhão da Mão Negra, e o Youssef conta a lenda de Vanae.
 - **Prólogo: Capítulo 3 — O Templo Afundado** e **Capítulo 4 — O Coração do Mar**: Lago Espelho, templo, Porto Cinza, Cais Velho e o fim do prólogo, com enigmas, chefes e missões secundárias.
+- **Ato I: Capítulo 1 — O quadro de avisos**: a guilda passa três pedidos, as pessoas dormem sem acordar e a Adega Funda se abre embaixo da guilda. Chefe: o Rei dos Ratos.
 - O roteiro antigo (capítulos II a V e o final) está em `VANAE GAME\notas\historia-plano.md`.
 - As cenas do futuro (morte do Jack, "O Grito", do `Vanae.docx`) estão guardadas em `js/historia.js` para o final da história.
 - 5 classes tiradas das fichas: Anão, Bárbaro, Paladina, Pirata e Templário.
@@ -66,6 +67,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/combate.js` | Ataques, projéteis, rolagens d20 e números de dano. |
 | `js/ui.js` | Caixa de diálogo, HUD, objetivo, grito e cartões de capítulo. |
 | `js/controles.js` | Controle de Xbox e PlayStation, botões de toque, foco dos menus e dicas de cada aparelho. |
+| `js/camera.js` | Câmera: aproximar e afastar, com o limite calculado para cada mapa. |
 | `js/mapa.js` | Mapa de Vanae desenhado por código: regiões, névoa conforme a história e viagem rápida entre os lugares já visitados. |
 | `js/pintor.js` | Pinta o chão inteiro de um mapa numa imagem só (grama, água, neve, pedra). Usado nos mapas novos. |
 | `js/arte-cap34.js` | Arte dos Capítulos 3 e 4: objetos, construções, chefes e personagens novos. |
@@ -89,6 +91,17 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/menu.js` | Acampamento animado do menu principal e palco, ficha e retratos da escolha de herói. |
 | `js/carregando.js` | Tela de carregamento (fogueira, dicas e aviso quando um arquivo não chega). É o primeiro arquivo a rodar. |
 | `js/postos.js` | Depois do prólogo: o lugar fixo e a fala de cada amigo em cada cenário. |
+| `js/missoes.js` | Aba Jornada: missão principal, alertas da guilda, histórias de personagem ativas, missões secundárias e o botão Seguir. |
+| `js/menu-historia.js` | Aba História: etapas que abrem e fecham (Prólogo, Histórias de personagem, Ato I), com capítulos e Diário. |
+| `js/bau-melhoria.js` | Melhoria do baú: níveis, preços, janela e animação da Brida. |
+| `menu.css` | Visual do menu do jogo (Esc), do baú e da melhoria do baú. |
+| `js/ato1.js` | História do Ato I, Capítulo 1. |
+| `js/visual.js` | Personalização: peças que o herói veste, tira ou compra (só aparência). A janela abre no armário do quarto e na loja de roupa. |
+| `js/lojas.js` | Lojas por dentro: ferraria, padaria, mercearia, loja de roupa e peixaria (móveis, salas, portas e conversas). |
+| `js/adega.js` | Adega Funda: mapa, arte, Rato da Névoa e Rei dos Ratos. |
+| `js/ala-guilda.js` | Ala nova da guilda: sala de descanso, restaurante, palco e alçapão. |
+| `js/pedra.js` | A Pedra da Volta: viagem pelo mapa, animação de sumir e chegar, e a regra da mochila. |
+| `js/cozinha.js` | Minigame de cozinha em tela cheia: picar, ferver, temperar e servir na esteira. |
 | `js/main.js` | Tela inicial, escolha de classe e save. |
 
 ## Mudando ou criando personagens

@@ -216,6 +216,7 @@
     menestrel: { pele: '#f0c8a8', cabelo: '#8a4a2a', estilo: 'longo', chapeu: '#3c8a62', roupa: '#3c8a62', roupa2: '#f0c454', calca: '#7a2440', capa: '#7a2440' },
     padeira: { pele: '#c89060', cabelo: '#4a3020', estilo: 'curto', chapeu: '#fdf6dc', roupa: '#d08a4c', avental: true, calca: '#5a4038' },
     boticaria: { pele: '#7a5034', cabelo: '#1c1826', estilo: 'curto', roupa: '#3c8a72', roupa2: '#f0c454', calca: '#24563e' },
+    costureira: { pele: '#d8a070', cabelo: '#9c7088', estilo: 'coque', roupa: '#8a3f74', avental: true, calca: '#5a2448' },
     merceeiro: { pele: '#e8c0a0', cabelo: '#9a9aa4', estilo: 'careca', bigode: '#9a9aa4', roupa: '#4a78aa', avental: true, calca: '#4a4450' },
     armeira: { pele: '#f0c8a8', cabelo: '#c8562a', estilo: 'longo', roupa: '#5a5470', avental: true, calca: '#3a3648' },
     florista: { pele: '#e0b080', cabelo: '#4a3020', estilo: 'longo', chapeu: '#d8a83c', roupa: '#9a5aa0', calca: '#5a3a60' },

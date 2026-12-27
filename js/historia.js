@@ -87,6 +87,8 @@
     };
     for (const dono in VA.QUARTOS) {
       f['porta_' + dono] = () => VA.ui.falar([meu(dono) ? 'Seu quarto. Sua plaquinha, com seu nome gravado.' : dono === 'youssef' ? 'Quarto do Youssef. "Bata antes. Duas vezes."' : `Quarto de ${VA.CLASSES[dono].heroi}.`]);
+      // armário: o seu abre a personalização
+      if (dono !== 'youssef') f['q_armario_' + dono] = () => (meu(dono) ? VA.visual.abrir() : VA.ui.falar([`O armário ${dono === 'paladina' ? 'da' : 'do'} ${nome(dono)}. Melhor não mexer nas roupas dos outros.`]));
       // baú: o seu abre direto; o dos outros só forçando o cadeado (minigame)
       f['q_bau_' + dono] = async () => {
         const est = VA.estado;
@@ -658,7 +660,13 @@
       F('youssef', 'Youssef', 'Tem uma mulher em Riverwood, a Laysa. Estudou essas coisas mais do que ninguém. Se a Mão Negra voltou, ela vai saber.'),
       F('youssef', 'Youssef', 'Descansem. Ao amanhecer, vocês partem. E {nome}... se a névoa falar com você, não responda.'),
     ]);
+    await VA.ui.falar([
+      F('youssef', 'Youssef', 'Ah, e leva isto. Era de uma amiga que viajava comigo. Chama Pedra da Volta.'),
+      'É uma pedra roxa e morna. Ela brilha na sua mão, como se reconhecesse você.',
+      F('youssef', 'Youssef', 'Olha o mapa, pensa num lugar que você já conhece e ergue a pedra. Mas tem que estar com ela. Se deixar no baú, vai a pé.'),
+    ]);
     f.cap1 = true;
+    VA.pedraVolta.garantir();
     f.avisoTreino = true; // ao voltar do escuro, o Youssef manda treinar
     VA.salvar();
     // a tela escurece devagar, o cartão aparece no escuro e o salão volta ao normal:

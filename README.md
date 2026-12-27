@@ -4,7 +4,7 @@
 
 <br><br>
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v1.0.0-e0b96a?style=for-the-badge&labelColor=1a1009)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v2.0.0-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Feito com Phaser 3](https://img.shields.io/badge/feito%20com-Phaser%203-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-e0b96a?style=for-the-badge&labelColor=1a1009)
 
@@ -28,6 +28,12 @@ O jogo se inspira em uma campanha de RPG de mesa. O prólogo está completo, com
 | **2** | Os Lobos de Riverwood | A estrada, a fogueira, a vila e a Toca do Lobo-Alfa |
 | **3** | O Templo Afundado | O Lago Espelho, os sinos debaixo d'água e o Guardião de Pedra |
 | **4** | O Coração do Mar | Porto Cinza, a travessia, o Cais Velho e o fim do prólogo |
+
+Depois do prólogo, a Guilda Speratum passa a missão principal. O **Ato I** começou:
+
+| | Capítulo | O que acontece |
+|:---:|---|---|
+| **1** | O quadro de avisos | Três pedidos, gente que não acorda e a Adega Funda embaixo da guilda |
 
 ## 🖼️ Prints
 
@@ -53,8 +59,8 @@ Os outros quatro vão com você na estrada e lutam ao seu lado. O Troy, o cachor
 ## ✨ O que já tem
 
 - 🎲 **Combate com dados:** cada ataque rola um d20 contra a CA do alvo, com críticos e dano por arma.
-- 🐺 **Quatro chefes,** do Lobo-Alfa ao homem de capuz. Os golpes fortes avisam no chão antes de acertar.
-- 🧩 **Enigmas e minigames:** espelhos de luz, comportas, coro de sinos, constelações, pescaria e uma travessia na tempestade.
+- 🐺 **Cinco chefes,** do Lobo-Alfa ao Rei dos Ratos. Os golpes fortes avisam no chão antes de acertar.
+- 🧩 **Enigmas e minigames:** espelhos de luz, comportas, coro de sinos, constelações, pescaria, cozinha e uma travessia na tempestade.
 - 🌗 **Dia e noite:** o relógio anda, os postes acendem e a luz das janelas muda.
 - 🌧️ **Sol, chuva e tempestade:** em alguns dias o tempo muda, com respingos, trovões e raios de sol.
 - 📜 **Diário de Lore:** as páginas da história que você descobre, com ilustrações em pixel art.

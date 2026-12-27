@@ -3,7 +3,7 @@
 //
 // COMO MEXER EM ALGUÉM: ache o nome lá embaixo, em GENTE, e troque peças ou cores.
 //   cabelo: curto, baguncado, penteado, careca, longo, comprido, coque, rabo, tranca, cacheado, chanel
-//   elmo:   tricornio, palha, boina, touca, mago, capuz, capacete, crista, coroa, tiara, peludo, nenhum
+//   elmo:   tricornio, lobo, bandana, sombreiro, palha, boina, touca, mago, capuz, capacete, crista, coroa, tiara, peludo, nenhum
 //   barba:  cheia, curta, longa, bigode, cavanhaque, nenhuma
 //   corpo:  camisa, colete, avental, nu, vestido, casaco, tabardo, manto, placa
 //   saia:   longa, manto, curta, tabardo, casaco, avental, longaAvental, nenhuma
@@ -83,6 +83,14 @@
     },
 
     rosto: {
+      tapaolho: { // tapa-olho de pirata, no olho esquerdo dele: de perfil, só aparece de um lado
+        outroLado: true,
+        frente: ['JsqqS2222J', 'ss12S222sz', 'ss13SS2ssz', '.sSSszSSz.', '..sSRRsz..'],
+        lado: ['2222SSjjJJ', '.222s2jjJJ', 'SS2SSS2jJk', '.sSSssJk.', '.sRSssz...'],
+        costas: ['jHjjjjjjJJ', 'jjHjjHjjJk', '.jjHjjjJk.', '..jJjjJk..', '...zssz...'],
+        piscaFrente: ['JsSSS2222J', 'ssqqS222sz', 'ss22SS2ssz', '.sSSszSSz.', '..sSRRsz..'],
+        piscaLado: ['2222SSjjJJ', '.222s2jjJJ', 'SS2SSS2jJk', '.sSSssJk.', '.sRSssz...'],
+      },
       mulher: { // cílios, sem sobrancelha pesada, boca menor
         frente: ['JsSSSSSSsJ', 'ss22SS22sz', 'ss13SS31sz', '.sSSszSSz.', '..sSRRsz..'],
         lado: ['.SSSSSjjJJ', '.S22SzjjJJ', 'SS31SSsjJk', '.sSSSssJk.', '.sRSssz...'],
@@ -116,6 +124,21 @@
 
     // os que têm "esconde" cobrem o cabelo comprido
     elmo: {
+      lobo: { // capuz de lobo do Ragnar: orelhas, olhos, focinho e dentes em cima da testa
+        dx: -1, esconde: true, soDePe: true,
+        frente: ['.AB......BC.', '.AyB....ByC.', '.AABBBBBBCC.', 'AABBBABBBBCC', 'ABYoBAABoYCD', 'AABBAABBBCCD', '.CBBBooBBCD.'],
+        lado: ['......AB....', '.....AByC...', '..AABBBBCC..', '.AAYoBBBBCC.', 'oABBBBBBBCCD', 'BBBBBBBBBCCD', 'DDCCCBBBBCCD'],
+        costas: ['.AB......BC.', '.ABB....BCC.', '.AABBBBBBCC.', 'AABBBBBBBBCC', 'AABBBCBBBBCD', 'AABBBCBBBCCD', 'AABBCBBBBCCD'],
+        frenteMais: ['ABO.O..O.OCD', 'AB........CD', 'AAB......CCD', '.AB......CD.', '.AAB....CCD.', '..AB....CD..'],
+        ladoMais: ['O.O..ABBBCCD', '.....ABBBCCD', '.....AABBCCD', '....AABBCCD.', '....ABBBCCD.', '...AABBCCD..'],
+        costasMais: ['AABBBBBBBCCD', 'AABBBCBBBCCD', 'AABBBCBBBCCD', '.AABBCBBCCD.', '..ABBCBBCD..', '..AABBBCCD..'],
+      },
+      bandana: { // lenço de pirata com nó atrás
+        frente: ['...AABB...', '.AABBBYBC.', 'AAYBBBBBCC', 'ABBBYBBYCD', 'DCCCCCCCDD'],
+        lado: ['...AABB......', '.AABYBBCC....', 'AABBBBBBCC...', 'AYBBYBBBCDAB.', 'DCCCCCCCDD.BC'],
+        costas: ['...AABB...', '.AABYBBCC.', 'AABBBBYBCC', 'AYBBBBBBCD', 'DCCCABCCDD'],
+        ladoMais: ['..........B.C', '..........B..'], costasMais: ['....AC....', '...AB.C...', '...A..C...', '......C...'],
+      },
       tricornio: {
         dx: -2,
         frente: ['....AABBCC....', '...AABBBBCC...', '.B.ABBBBBCC.D.', 'BAABBBYYBBCCCD', 'yBBBBByyBCCCCo', '..yyyyyyyyyo..'],
@@ -125,6 +148,10 @@
       palha: {
         dx: -2,
         ...iguais(['.....AABB.....', '....AABABC....', '....AABBBC....', '....yyyyyo....', '.AABBABBABCCD.', 'AABABBABBABCCD']),
+      },
+      sombreiro: { // chapéu mexicano (item Alpha Teste): serve em todo mundo e sai da cabeça na hora de dormir
+        dx: -4, soDePe: true,
+        ...iguais(['.......AABC.......', '......AABBCC......', '......ABBBBC......', '.....+#*#*#*+.....', 'A....=%=%=%=%....C', 'BA..AABBBBBBCC..CD', '*BAABBBBBBBBBBCCD*', '#*=#*=#*=#*=#*=#*=', '.DCCDDDDDDDDDDCCD.']),
       },
       boina: {
         dx: -1,
@@ -268,6 +295,32 @@
     },
 
     capa: {
+      sol: { // capa branca da Celeste: barra dourada e um sol nas costas
+        frente: ['', '', '', '', '', 'E........I', 'E........I', 'E........I', 'E........I', 'y........o'],
+        lado: ['E..', 'EF.', 'EFI', 'EFI', 'EFI', 'EFI', 'EFI', 'EFI', 'EFI', 'Yyo'],
+        costas: ['EEEFFFFI', 'EFFFFFII', 'EFFIFFII', 'EFFIFFII', 'EFFIFFII', 'EFyFFyFI', 'EFFYyFFI', 'EFFyoFFI', 'EFyFFyFI', 'YYyyyyoo'],
+      },
+      cla: { // capa do anão, com a marca do clã
+        balanca: true, d: { frente: -2, costas: -1 },
+        frente: ['', '', 'E............I', 'E............I', 'EF..........FI', 'EF..........FI', 'EFF........FFI', 'FFI........FII'],
+        frenteMais: ['EEFYyFFI'], ladoMais: ['YEFF'],
+        lado: ['E..', 'EF.', 'EFI.', 'EFI.', 'EFFI', 'EFIFI', 'EFIFI', '.III.'],
+        costas: ['.EEFFFFFI.', 'EEFFFFFFII', 'EFFYyyoFFI', 'EFFyFFoFFI', 'EFFFyoFFFI', 'EFFFyoFFFI', 'EFIFFFFIFI', 'EFIFFFFIII', 'FII.FI.III'],
+      },
+      viagem: { // capa simples, para gente grande
+        balanca: true, d: { frente: -2, lado: 0, costas: -2 },
+        frente: ['', '', 'E............I', 'E............I', 'EF..........FI', 'EF..........FI', 'EF..........FI', 'EFF........FFI', 'EFF........FFI', 'EFF........FFI', 'EFI........FII', '.II........II.'],
+        frenteMais: ['EEFYyFFI', '.E.oO.I.'], ladoMais: ['YEFF'],
+        lado: ['EF....', 'EFI...', 'EFFI..', 'EFFI..', 'EFFFI.', 'EFIFI.', 'EFIFI.', 'EFIFFI', 'EFIFFI', 'FFIFII', '.IIII.'],
+        costas: ['...EEFFFI...', '..EEFFFFFI..', '..EFFFFFFI..', '..EFFIFFFI..', '.EFFFIFFFFI.', '.EFIFIFFIFI.', '.EFIFFFFIFI.', 'EEFIFFFFIFFI', 'EFFIFFIFIFFI', 'EFIFFFIFFIFI', 'FFIFFIIFFIII', '.II.III.III.'],
+      },
+      viagemAnao: { // a mesma capa, no tamanho do anão
+        balanca: true, d: { frente: -2, costas: -1 },
+        frente: ['', '', 'E............I', 'E............I', 'EF..........FI', 'EF..........FI', 'EFF........FFI', 'FFI........FII'],
+        frenteMais: ['EEFYyFFI'], ladoMais: ['YEFF'],
+        lado: ['E..', 'EF.', 'EFI.', 'EFI.', 'EFFI', 'EFIFI', 'EFIFI', '.III.'],
+        costas: ['.EEFFFFFI.', 'EEFFFFFFII', 'EFFFIFFFFI', 'EFFFIFFFFI', 'EFIFIFFIFI', 'EFIFFFFIFI', 'EFIFFFFIFI', 'EFIFFIFIII', 'FII.FI.III'],
+      },
       curta: { // pele nos ombros e capa até a cintura
         frente: [],
         lado: ['EE.', 'EFI', 'EFI', 'EFI', 'EFI', 'FFI', '.I.'],
@@ -367,10 +420,13 @@
     // comércio de Tryburg e de Riverwood
     padeira: p('mulher', { elmo: 'touca', cabelo: 'curto', corpo: 'avental', saia: 'longaAvental' }, { pele: 'morena', cabelo: 'castanho', elmo: LA, roupa: '#d08a4c', detalhe: LA, olhos: olho(MEL) }), // Dona Rute
     boticaria: p('mulher', { cabelo: 'chanel', corpo: 'manto', saia: 'manto' }, { pele: PELE.negra, cabelo: 'preto', roupa: '#3c8a72', enfeite: 'ouro', bota: ESCURO, olhos: olho(VERDE) }), // Iara
+    costureira: p('mulher', { cabelo: 'coque', corpo: 'vestido', saia: 'longaAvental' }, { pele: PELE.dourada, cabelo: ['#c8a0b0', '#9c7088', '#704a62', '#4a2e42'], roupa: '#8a3f74', manga: '#8a3f74', detalhe: LA, ombro: ['#fbd8e6', '#e8a4c0', '#c8749a', '#a4527a'], olhos: olho(MEL, '#c04858') }), // Zulmira
     merceeiro: p('forte', { cabelo: 'careca', barba: 'bigode', corpo: 'avental', saia: 'avental' }, { pele: PELE.rosada, cabelo: GRISALHO, roupa: '#4a78aa', detalhe: LA, calca: '#4a4450', olhos: olho(AZUL) }), // Seu Anselmo
     armeira: p('mulher', { cabelo: 'rabo', corpo: 'avental', saia: 'avental' }, { pele: PELE.rosada, cabelo: RUIVO2, enfeite: '#c8445a', roupa: '#5a5470', detalhe: ['#a06c40', '#784c2a', '#54321c', '#362012'], calca: '#3a3648', olhos: olho('#5a7a9a') }), // Brida
     florista: p('mulher', { elmo: 'palha', cabelo: 'cacheado', corpo: 'vestido', saia: 'longa' }, { pele: PELE.dourada, cabelo: 'castanho', elmo: ['#f8dc88', '#dcb050', '#a87c30', '#74521c'], enfeite: '#e87a94', roupa: '#9a5aa0', olhos: olho(VERDE) }), // Violeta
     peixeiro: p('forte', { elmo: 'palha', cabelo: 'curto', barba: 'cheia', corpo: 'avental', saia: 'avental' }, { pele: 'morena', cabelo: 'preto', elmo: ['#f8dc88', '#dcb050', '#a87c30', '#74521c'], enfeite: '#3a6a9a', roupa: '#3c8a9a', detalhe: ['#d8e4ec', '#a8bac8', '#788c9c', '#50606e'], calca: '#42505c' }), // Remo
+    aprendiz: p('adulto', { cabelo: 'baguncado', corpo: 'avental', saia: 'avental' }, { pele: PELE.rosada, cabelo: 'loiro', roupa: '#7a5a3a', manga: PELE.rosada, detalhe: ['#a06c40', '#784c2a', '#54321c', '#362012'], calca: '#444054', olhos: olho(AZUL) }), // da ferraria
+    barco: p('forte', { elmo: 'boina', cabelo: 'curto', barba: 'cheia', corpo: 'camisa' }, { pele: 'morena', cabelo: 'preto', elmo: '#3a5a86', roupa: '#d8a83c', calca: '#42505c' }), // irmão do Remo
     armazeneiro: p('adulto', { elmo: 'boina', cabelo: 'curto', barba: 'curta', corpo: 'colete' }, { pele: PELE.dourada, cabelo: 'castanho', elmo: '#7a5a3a', enfeite: 'ouro', roupa: '#7a4a34', manga: LA, detalhe: LA, calca: '#4e4638' }), // Tobias
     chazeira: p('mulher', { cabelo: 'coque', corpo: 'manto', saia: 'manto' }, { pele: PELE.rosada, cabelo: 'preto', roupa: '#7a5aa0', enfeite: ['#f8dce8', '#e8a4c0', '#b8708c', '#7a4660'], olhos: olho(MEL, '#c04858') }), // Mei
     // Guilda Speratum
