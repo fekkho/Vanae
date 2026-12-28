@@ -123,6 +123,9 @@
   };
   const navega = (cena) => { const f = cena.add.particles(0, 0, 'particula', { x: { min: 820, max: 1000 }, y: { onEmit: () => (Math.random() < 0.5 ? 150 + Math.random() * 90 : 560 + Math.random() * 90) }, speedX: { min: -190, max: -120 }, lifespan: 6200, scaleX: { min: 6, max: 14 }, scaleY: 1, alpha: { start: 0.5, end: 0.1 }, tint: [0xa8d4ec, 0xeefaff], frequency: 130 }).setDepth(0.6); return (tudo) => { f.stop(); if (tudo) f.destroy(); }; };
 
+  // o capítulo 2 do Ato I usa os mesmos ajudantes (js/cap2-cenas.js)
+  VA.cenaKit = { com, po, CORES, aparece, caido, brota, anda, olha, vai, espera, sinal, T9, mostra, vulto, lembra, raio, horaVai, hora, escuro, abre, luz, pessoa, tirar, boss, pula, pose, joelho, notas, voa, gotas, lascas, sobe, joga9, portaAbre, sorte };
+
   // ============================================================ THOMAS
   const T = G('templario', 'Thomas'), INES = G('ines', 'Inês'), TICO = G('tico', 'Tico'), DUDA = G('duda', 'Duda'), IRI = G('irineu', 'Irineu'), HOM = G('irineu', 'Homem de mãos pintadas'), VOV = G('vovo1', 'Vovó da aldeia');
   const SIN = (t) => ({ n: 'Sineiro de Cinza', t });

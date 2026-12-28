@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v2.1.0)
+# VANAE — o jogo (Alpha v2.2.0)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.1.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.2.0", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -31,7 +31,7 @@ Música: `assets/musica/`, 13 faixas do RandomMind (OpenGameArt), todas CC0. Par
 | `noite.mp3` | [Rising Moon](https://opengameart.org/content/fantasy-rising-moon) | Noite, lago, observatório, Toca, luneta e travessia |
 | `lamento.mp3` | [Lament for a Warrior's Soul](https://opengameart.org/content/fantasy-lament-for-a-warriors-soul) | Templo, Cais Velho e faróis |
 | `batalha.mp3` | [Battle](https://opengameart.org/content/medieval-battle) | Lutas e chefes |
-| `vitoria.mp3` | [Victory](https://opengameart.org/content/medieval-victory-theme) | Depois de vencer um chefe |
+| `vitoria.mp3` | [Victory](https://opengameart.org/content/medieval-victory-theme) | Depois de vencer um chefe (cortada em 6 segundos) |
 | `derrota.mp3` | [Defeat](https://opengameart.org/content/medieval-defeat-theme) | Quando o herói desmaia |
 
 O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial).
@@ -42,6 +42,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 - **Prólogo: Capítulo 1 — A Névoa sobre Tryburg**: ao sair da taverna, uma névoa roxa sobe do rio. Na ponte, quatro Sombras da Névoa atacam (elas batem de volta; se o PV zerar, você acorda na sua cama). Uma delas deixa o Medalhão da Mão Negra, e o Youssef conta a lenda de Vanae.
 - **Prólogo: Capítulo 3 — O Templo Afundado** e **Capítulo 4 — O Coração do Mar**: Lago Espelho, templo, Porto Cinza, Cais Velho e o fim do prólogo, com enigmas, chefes e missões secundárias.
 - **Ato I: Capítulo 1 — O quadro de avisos**: a guilda passa três pedidos, as pessoas dormem sem acordar e a Adega Funda se abre embaixo da guilda. Chefe: o Rei dos Ratos.
+- **Ato I: Capítulo 2 — Os campos que não acordam**: Serpiah, a vila que dorme em pé, o Moinho Velho e o torneio de Evergard. Chefes: o Espantalho e o Cavaleiro Oco. Arquivos: `js/cap2-arte.js` (desenhos), `js/cultura.js` (o que só existe em cada vila), `js/cap2-mapas.js` (mapas), `js/cap2-jogos.js` (minigames), `js/cap2-cenas.js` (cenas) e `js/ato1-cap2.js` (passos e falas curtas).
 - **Histórias de personagem**: uma história solo e opcional para cada herói, em três partes, com minigame, chefe e lugares próprios. Abrem na aba História do menu, em qualquer momento. O herói principal fica guardado e volta igual.
 - O roteiro antigo (capítulos II a V e o final) está em `VANAE GAME\notas\historia-plano.md`.
 - As cenas do futuro (morte do Jack, "O Grito", do `Vanae.docx`) estão guardadas em `js/historia.js` para o final da história.

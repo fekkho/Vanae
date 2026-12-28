@@ -29,10 +29,11 @@
     for (let i = 0; i < n; i++) R(g, cores[(r() * cores.length) | 0], x0 + ((r() * w) | 0), y0 + ((r() * h) | 0));
   }
   function circulo(g, cx, cy, r, cor) {
-    for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) R(g, cor, cx + x, cy + y);
+    // uma pincelada por fileira: o mesmo desenho, dezenas de vezes mais rápido
+    for (let y = -r; y <= r; y++) for (let x = -r; x <= 0; x++) if (x * x + y * y <= r * r + r * 0.6) { let f = x; while (f + 1 <= r && (f + 1) * (f + 1) + y * y <= r * r + r * 0.6) f++; R(g, cor, cx + x, cy + y, f - x + 1, 1); break; }
   }
   function elipse(g, cx, cy, rx, ry, cor) {
-    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1) R(g, cor, cx + x, cy + y);
+    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1) { let f = x; while (f + 1 <= rx && ((f + 1) * (f + 1)) / (rx * rx) + (y * y) / (ry * ry) <= 1) f++; R(g, cor, cx + x, cy + y, f - x + 1, 1); break; }
   }
   function linha(g, x0, y0, x1, y1, cor) {
     let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1, e = dx + dy;
@@ -97,6 +98,8 @@
     '>': ['100', '010', '001', '001', '010', '100'], '<': ['001', '010', '100', '100', '010', '001'],
     J: ['0011', '0001', '0001', '0001', '1001', '0110'], Q: ['0110', '1001', '1001', '1001', '0110', '0011'], X: ['1001', '1001', '0110', '0110', '1001', '1001'],
     Z: ['1111', '0001', '0010', '0100', '1000', '1111'],
+    0: ['0110', '1001', '1001', '1001', '1001', '0110'], 1: ['010', '110', '010', '010', '010', '111'], 2: ['1110', '0001', '0001', '0110', '1000', '1111'], 3: ['1110', '0001', '0110', '0001', '0001', '1110'],
+    4: ['1001', '1001', '1111', '0001', '0001', '0001'], 5: ['1111', '1000', '1110', '0001', '0001', '1110'], 6: ['0110', '1000', '1110', '1001', '1001', '0110'], 7: ['1111', '0001', '0010', '0010', '0100', '0100'], 8: ['0110', '1001', '0110', '1001', '1001', '0110'], 9: ['0110', '1001', '1001', '0111', '0001', '0110'],
     ' ': ['00', '00', '00', '00', '00', '00'],
   };
   // escreve centrado em cx, com o topo em y
@@ -109,6 +112,8 @@
       l.forEach((linha, dy) => { for (let dx = 0; dx < linha.length; dx++) if (linha[dx] === '1') g.fillRect(x + dx, y + dy, 1, 1); });
       const m = l[0].length >> 1; // acento agudo e til, um pixel acima da letra
       if (l.sinal === '\u0301') g.fillRect(x + m, y - 2, 2, 1);
+      if (l.sinal === '\u0302') [[0, 2], [1, 3], [2, 3], [3, 2]].forEach(([dx, dy]) => g.fillRect(x + dx, y - dy, 1, 1));
+      if (l.sinal === '\u0327') { g.fillRect(x + m, y + 6, 1, 1); g.fillRect(x + m - 1, y + 7, 2, 1); } // o rabinho do c
       if (l.sinal === '\u0303') [[0, 2], [1, 3], [2, 2], [3, 3]].forEach(([dx, dy]) => g.fillRect(x + dx, y - dy, 1, 1));
       x += l[0].length + 1;
     }

@@ -44,6 +44,13 @@
     const s = VA.arte.chars[id]; if (!s) return; const m = VA.dims(id), { c, g: q } = tela(m.fw, m.fh);
     q.drawImage(s, col * m.fw, dir * m.fh, m.fw, m.fh, 0, 0, m.fw, m.fh); g.drawImage(peca(c, cor, a), Math.round(x - m.fw / 2), Math.round(y - m.pes));
   }
+  // colina com casas: o morro fica plano embaixo de cada casa e a grama cobre o pe dela, para nada flutuar. casas: [desenho, x, cor da sombra, quanto escurece]
+  function morroCasas(g, W, H, base, amp, f, cor, borda, s, casas) {
+    const v = (x) => base - (Math.sin(x * f + s) * 0.6 + Math.sin(x * f * 2.3 + s * 2) * 0.3) * amp, meia = (n) => ((VA.arte.objetos[n] || { width: 40 }).width >> 1) - 4;
+    const alto = (x) => { let y = v(x); casas.forEach(([n, bx]) => { const d = Math.abs(x - bx) - meia(n), k = d <= 0 ? 1 : d > 40 ? 0 : 1 - d / 40; y += (v(bx) - y) * k * k * (3 - 2 * k); }); return Math.round(y); };
+    const pinta = (m) => { for (let x = 0; x < W; x++) { const y = alto(x) + m; R(g, cor, x, y, 1, H - y); R(g, borda, x, y); } };
+    pinta(0); casas.forEach(([n, x, c, a]) => por(g, n, x, alto(x) + 5, c, a)); pinta(3);
+  }
   function colinas(g, W, H, base, amp, f, cor, borda, s) { for (let x = 0; x < W; x++) { const v = Math.sin(x * f + s) * 0.6 + Math.sin(x * f * 2.3 + s * 2) * 0.3, y = Math.round(base - v * amp); R(g, cor, x, y, 1, H - y); R(g, borda, x, y); } }
   const PINHO = {
     longe: { borda: '#1a2450', sombra: '#1e2a5a', corpo: '#243264', luz: '#2c3c70', lua: '#38497e', tr: ['#141a3a', '#1a2146', '#222a52'] },
@@ -264,6 +271,35 @@
       return (q, t) => { chama(q, cx, y - 5, t, 1); povo.forEach((p, i) => { const x = cx + (i - 6.5) * 34; if (Math.abs(x - cx) > 30) gente(q, p, 0, 0, x, y - (Math.sin(t * 5 + i * 1.7) > 0.4 ? 1 : 0), '#4a2030', 0.16); }); [-240, -144, -48, 48, 144, 240].forEach((d) => { por(q, 'g_mesa', cx + d, y + 38); [-30, -10, 10, 30].forEach((k) => { por(q, 'gl_tigela', cx + d + k, y + 8); const v = (t * 0.5 + (k + d) / 37 + 20) % 1; q.globalAlpha = 0.35 * (1 - v); R(q, '#ffffff', cx + d + k + Math.round(Math.sin(v * 7) * 2), y - 6 - Math.round(v * 12), 1, 3); q.globalAlpha = 1; }); }); const p = Math.sin(t * 8) * 3; luz(q, cx, y - 14, 92 + p, '#ff8a30', 0.42); [-66, 66, -154, 154].forEach((d) => luz(q, cx + d, y - 52, 30 + p / 2, '#ffb050', 0.34)); b(q, t); };
     },
     // o fim do Capítulo 1 do Ato I: a vila que dormiu na colheita
+    // Capítulo 2: o trigal de Serpiah de manhã, com a vila dormindo em pé
+    serpiah(g, W, H) {
+      const y = Math.round(H * 0.58), cx = W >> 1; faixas(g, 0, y + 10, W, ['#3a4a8c', '#6a78b4', '#a8a0c4', '#e8bca4', '#fbdc9c']); luz(g, cx - 150, y - 10, 150, '#fff0b0', 0.55); circulo(g, cx - 150, y - 12, 17, '#fff6d0');
+      colinas(g, W, H, y - 14, 18, 0.014, '#7a7ea8', '#b8b0c8', 2); morroCasas(g, W, H, y, 9, 0.022, '#8a7a5c', '#d0b070', 5, [['c2_moinho', cx + 168, '#6a5468', 0.45], ['c2_casa0', cx - 60, '#8a6a5c', 0.3], ['c2_casa1', cx + 44, '#8a6a5c', 0.3]]);
+      const r = VA.rng(8), tr = []; for (let l = 0; l < 7; l++) for (let x = -20; x < W + 30; x += 23) tr.push([x + ((r() * 9) | 0), y + 34 + l * 17, l, (r() * 2) | 0, r() * 3]); const G = [['ceifeira', -96, 62, 0], ['cota', -18, 78, 2], ['lavrador', 66, 60, 1], ['aldeao2', 128, 92, 0], ['vovo2', -160, 98, 2]].filter((q) => VA.arte.chars[q[0]]);
+      const nv = nevoa(W, 60, '#b8a0f0', 0.09, 34, 6), po = graos(W, H, 26, 5, (q, x, yy, k, f, t) => { q.globalAlpha = 0.4 + Math.sin(t + f) * 0.4; R(q, '#fff4c0', volta(x + t * 7, W) | 0, (yy + Math.sin(t + f) * 6) | 0); q.globalAlpha = 1; });
+      return (q, t) => { tr.forEach(([x, yy, l, s, f], i) => { por(q, 'c2_trigo' + s + ['', '_1', '_2', '_1'][((t * 2 + f) | 0) % 4], x, yy); if (i % 1 === 0 && (!tr[i + 1] || tr[i + 1][2] !== l)) G.forEach(([c, dx, dy, d], k) => { if (Math.floor((dy - 34) / 17) === l) { gente(q, c, d, 0, cx + dx + Math.round(Math.sin(t * 1.1 + k)), y + dy - 13); const v = (t * 0.35 + k * 0.23) % 1, zx = Math.round(cx + dx + 9 + v * 7), zy = Math.round(y + dy - 47 - v * 15); q.globalAlpha = Math.sin(v * 3.14); R(q, '#fff0ff', zx, zy, 4, 1); for (let a = 0; a < 4; a++) R(q, '#fff0ff', zx + 3 - a, zy + a); R(q, '#fff0ff', zx, zy + 3, 4, 1); q.globalAlpha = 1; } }); }); nv(q, y + 24, t, 6); po(q, t); };
+    },
+    // a chuva em Serpiah: o toldo aceso e o moinho no alto
+    camas(g, W, H) {
+      const y = Math.round(H * 0.67), cx = W >> 1; faixas(g, 0, y, W, ['#141830', '#242c50', '#3a4468', '#5a6280']); for (let i = 0; i < 12; i++) elipse(g, (i * 67) % W, 12 + (i % 3) * 11, 46, 9, i % 2 ? '#2c3456' : '#363f62'); morroCasas(g, W, H, y - 20, 18, 0.012, '#262e4a', '#4a5676', 1, [['c2_moinho', cx + 150, '#2a3050', 0.55]]); colinas(g, W, H, y, 5, 0.02, '#4a4038', '#7a6a50', 3);
+      por(g, 'c2_casa2', cx - 180, y + 14, '#2a2c48', 0.4); por(g, 'c2_toldo', cx - 6, y + 46); luz(g, cx - 6, y + 18, 120, '#ffc878', 0.42); [['cota', -52], ['vovo2', -6], ['lavrador', 40]].forEach(([c, dx], i) => { const X = cx + dx, Y = y + 62 + (i % 2) * 6, T = VA.cena && VA.cena.textures, fr = T && T.exists('char_' + c) && T.get('char_' + c).frames.deitado, mt = T && T.exists('a1_manta0') && T.get('a1_manta' + i).getSourceImage(); por(g, 'c2_cama', X, Y); if (fr) { g.save(); g.translate(X, Y - 18 - (VA.dims(c).sobeDeitado || 0)); g.scale(1, -1); g.drawImage(fr.source.image, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, -(fr.cutWidth >> 1), -(fr.cutHeight >> 1), fr.cutWidth, fr.cutHeight); g.restore(); } if (mt) g.drawImage(mt, X - (mt.width >> 1), Y - 1 - mt.height); }); gente(g, 'laysa', 0, 0, cx - 88, y + 66); gente(g, 'juca', 1, 0, cx + 84, y + 66); gente(g, VA.estado ? VA.estado.classe : 'barbaro', 1, 0, cx + 108, y + 74);
+      return (q, t) => { luz(q, cx - 6, y + 6, 60 + Math.sin(t * 5) * 3, '#ffd890', 0.22); for (let i = 0; i < 130; i++) { const x = volta(i * 83 - t * 60, W), yy = volta(i * 47 + t * 330, H); linha(q, x | 0, yy | 0, (x - 2) | 0, (yy + 7) | 0, i % 3 ? '#8aa4d0' : '#c4d8f4'); } for (let i = 0; i < 26; i++) { const k = (t * 1.6 + i * 0.37) % 1; q.globalAlpha = 1 - k; elipse(q, (i * 71) % W, y + 26 + ((i * 29) % (H - y)), Math.round(1 + k * 4), 1, '#a8c0e4'); } q.globalAlpha = 1; };
+    },
+    // a estrada para Evergard, cheia de bandeiras
+    evergard(g, W, H) {
+      const y = Math.round(H * 0.7), cx = W >> 1; faixas(g, 0, y, W, ['#3a7ac4', '#5c9ad8', '#8cbce6', '#c0dcec', '#f0ead0']); [[0.16, 0.16, 34], [0.8, 0.12, 42], [0.62, 0.28, 24]].forEach(([a, b, k]) => { elipse(g, (a * W) | 0, (b * H) | 0, k, 6, '#dcecf6'); elipse(g, ((a * W) | 0) - 6, ((b * H) | 0) - 4, (k * 0.6) | 0, 6, '#ffffff'); });
+      colinas(g, W, H, y - 26, 16, 0.013, '#6a94a8', '#a4c4c8', 2); morroCasas(g, W, H, y + 1, 6, 0.018, '#4e8a48', '#8cc06a', 4, [['c2_casteloL', cx, '#6a94a8', 0.12]]); for (let k = y + 6; k < H; k++) { const u = (k - y) / (H - y), m = 10 + u * u * 120, d = Math.sin(u * 3) * 26; R(g, '#d8bc84', (cx + d - m) | 0, k, (m * 2) | 0, 1); R(g, '#a88850', (cx + d - m) | 0, k, 2, 1); R(g, '#a88850', (cx + d + m) | 0, k, 2, 1); }
+      const pet = folhas(W, H, 26, ['#ffffff', '#e8b84c', '#6490d4']); return (q, t) => { const k = ((t * 6) | 0) % 4; [[-60, 14], [70, 16], [-112, 44], [126, 48], [-190, 82], [204, 88]].forEach(([dx, dy], i) => por(q, 'c2_band' + ['', '_1', '_2', '_3'][(k + i) % 4], cx + dx, y + dy)); por(q, 'carroca', cx - 8, y + 92 + (((t * 5) | 0) % 2)); pet(q, t); };
+    },
+    // a cidade da hora parada: a torre do relógio, sempre às três
+    chronos(g, W, H, volta2) {
+      const y = Math.round(H * 0.72), cx = W >> 1; let e = estrelas(W, H * 0.7, 110, 63); faixas(g, 0, y, W, ['#080a20', '#101638', '#1e2856', '#3a4478', '#6a6a9c']); const livre = ceuLivre(g, W, H), rr = Math.round(H * (volta2 ? 0.2 : 0.17)), ry = Math.round(H * (volta2 ? 0.27 : 0.44)); luz(g, cx, ry, rr * 2.4, '#ffe0a0', 0.3);
+      if (volta2) { colinas(g, W, H, y - 20, 18, 0.014, '#1c2248', '#4a5488', 3); colinas(g, W, H, y + 4, 6, 0.02, '#141632', '#3a4070', 6); }
+      else { const casa = (x, w, h, c, b) => { R(g, c, x, y - h, w, h + 40); R(g, b, x, y - h, w, 1); for (let k = 0; k < w / 2 + 3; k++) R(g, c, x - 3 + k, y - h - k, w + 6 - k * 2, 1); for (let a = 6; a < h - 6; a += 13) for (let u = 5; u < w - 6; u += 11) if ((a * 7 + u * 3 + x) % 5 < 2) R(g, '#c89858', x + u, y - h + a, 3, 5); }; const r = VA.rng(77); for (let x = -10; x < W; ) { const w = 26 + ((r() * 24) | 0); casa(x, w, 34 + ((r() * 40) | 0), '#1a1e42', '#4a5488'); x += w + 3; } const tw = Math.round(rr * 1.2); R(g, '#0c0e24', cx - tw - 1, ry - rr - 9, tw * 2 + 2, H); R(g, '#2a305c', cx - tw, ry - rr - 8, tw * 2, H); R(g, '#4a5488', cx - tw, ry - rr - 8, 2, H); for (let k = 0; k < tw + 6; k++) { R(g, '#0c0e24', cx - k - 1, ry - rr - 8 - (tw + 6 - k) - 1, k * 2 + 2, 1); R(g, '#3a4478', cx - k, ry - rr - 8 - (tw + 6 - k), k * 2, 1); } for (let a = ry + rr + 12; a < y; a += 11) for (let u = -tw + 4 + (((a / 11) | 0) % 2) * 6; u < tw - 8; u += 14) R(g, '#232850', cx + u, a, 10, 7); }
+      circulo(g, cx, ry, rr + 4, '#140c14'); circulo(g, cx, ry, rr + 3, '#8a5a24'); circulo(g, cx, ry, rr + 1, '#e0aa48'); circulo(g, cx, ry, rr - 2, '#fbf2d8'); for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283, k = rr - 7; R(g, '#5a4030', Math.round(cx + Math.cos(a) * k) - 1, Math.round(ry + Math.sin(a) * k) - 1, i % 3 ? 2 : 4, i % 3 ? 2 : 4); }
+      if (!volta2) { R(g, '#141632', 0, y, W, H - y); R(g, '#4a5488', 0, y, W, 1); for (let i = 0; i < 90; i++) R(g, '#22284e', (i * 53) % W, y + 5 + ((i * 17) % (H - y)), 9, 1); } e = livre(e); const nv = nevoa(W, 54, '#8a80c8', 0.09, 34, 9);
+      return (q, t) => { brilhar(q, e, t); const tic = t % 4 < 0.12 ? 1 : 0; for (let i = -1; i < 2; i++) { linha(q, cx, ry + i, cx + Math.round(rr * 0.52), ry + i + tic, '#2a1c2c'); linha(q, cx + i, ry, cx + i + tic, ry - Math.round(rr * 0.74), '#2a1c2c'); } circulo(q, cx, ry, 3, '#c8544c'); if (volta2) { por(q, 'carroca', cx + 4, y + 26 + (((t * 5) | 0) % 2)); } nv(q, y - 8, t, 5); };
+    },
     colheita(g, W, H) {
       let e = estrelas(W, H * 0.4, 80, 27); const y = Math.round(H * 0.47), cx = W >> 1; faixas(g, 0, y + 14, W, ['#1a1040', '#342058', '#643468', '#a85470', '#e08a68', '#f8c880']); const livre = ceuLivre(g, W, H); lua(g, cx + 128, Math.round(H * 0.24), Math.round(H * 0.11), ['#e8a868', '#f8cc88', '#fff0bc', '#ecb878']);
       colinas(g, W, H, y - 6, 12, 0.026, '#58305e', '#c87078', 2); rua(g, W, y + 6, [['v_cabana2', -264], ['v_cabana1', -168], ['v_cabana3', -72], ['v_cabana4', 24], ['v_cabana5', 262]], '#2e1848', 0.66, true); e = livre(e); colinas(g, W, H, y + 9, 4, 0.03, '#6a4048', '#d89060', 5);
@@ -322,6 +358,7 @@
     [/^Ao anoitecer/, 0, 'acampamento', 0, 'lobo', P, SOB],
     [/^Amanhecer/, 0, 'estrada', 1, 'lobo', P, SOB],
     [/^Parte 4/, 0, 'toca', 0, 'lobo', P, (t, s) => ['Capítulo 2 · Parte 4', t.split(': ')[1], s]],
+    [/^Fim do Capítulo 2/, /hora parada/, 'chronos', 0, 'lua', A1, SOBRE],
     [/^Fim do Capítulo 2/, /Templo/, 'lobos', 1, 'lobo', P, SOBRE],
     [/^Prólogo: Capítulo 3/, 0, 'templo', 0, 'templo', P, DOIS],
     [/^Fim do Capítulo 3/, /Coração/, 'templo', 1, 'templo', P, SOBRE],
@@ -331,12 +368,16 @@
     [/^Epílogo/, 0, 'taverna', 0, 'casa', P, SOBRE],
     [/^Fim do Prólogo/, 0, 'alvorada', 0, 'estrela', P, SOB],
     [/^De volta a hoje/, 0, 'taverna', 1, 'casa', A1, SOBRE],
+    [/^Ato I:/, /Capítulo 2/, 'serpiah', 0, 'lua', A1, (t, s) => { const [c, n] = s.split(': '); return [`${t} · ${c}`, n, '']; }],
+    [/^A chuva cai/, 0, 'camas', 0, 'casa', A1, SOB],
+    [/^Siga as bandeiras/, 0, 'evergard', 0, 'estrela', A1, SOB],
+    [/^A estrada de volta/, 0, 'chronos', 1, 'lua', A1, SOB],
     [/^Ato I:/, 0, 'sono', 0, 'lua', A1, (t, s) => { const [c, n] = s.split(': '); return [`${t} · ${c}`, n, '']; }],
     [/^Naquela noite/, 0, 'jantar', 0, 'casa', A1, SOB],
     [/^Fim do Capítulo 1/, /colheita/, 'colheita', 0, 'lua', A1, SOBRE],
   ];
   // quantos pixels de altura cada pintura precisa, no mínimo (cidades e navios pedem mais espaço)
-  const ALTURA = { hpThomas: 250, hpCeleste: 240, hpRagnar: 235, hpJack: 300, hpTokinho: 230, nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260 };
+  const ALTURA = { hpThomas: 250, hpCeleste: 240, hpRagnar: 235, hpJack: 300, hpTokinho: 230, nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260, serpiah: 272, camas: 276, evergard: 300, chronos: 262 };
   C.TELAS = TELAS; C.CENAS = CENAS;
   C.achar = (t, s) => TELAS.find(([a, b]) => a.test(t) && (!b || b.test(s || ''))) || null;
 

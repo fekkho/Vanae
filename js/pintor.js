@@ -188,7 +188,7 @@
       let cor;
       if (t === cg || t === cn) {
         const pl = t === cg ? c32.g : c32.n;
-        const v = 0.42 + (ruido(x, y, 46, 3) - 0.5) * 0.62 + (ruido(x, y, 13, 4) - 0.5) * 0.3;
+        const v = 0.42 + (ruido(x, y, 46, 3) - 0.5) * 0.62 + (ruido(x, y, 13, 4) - 0.5) * 0.3 + (tema === 'evergard' ? (((x + y) >> 5) & 1 ? 0.1 : -0.1) : 0); // em Evergard a grama é aparada em faixas
         cor = pl[Math.min(3, Math.max(1, nivel(v, x, y, 0.8)))];
         const baixo = T(x, y + 1), cima = T(x, y - 1), e = T(x - 1, y), d = T(x + 1, y);
         if (!alto(baixo) && baixo !== cP) cor = c32.gb;
@@ -238,7 +238,13 @@
       } else if (t === cp) {
         const u = x & 15, v = y & 15, tx = x >> 4, ty = y >> 4, s = N0(tx, ty, 6);
         let q = 2 + (s < 0.18 ? -1 : s > 0.86 ? 1 : 0);
-        if (u === 15 || v === 15) cor = c32.pb;
+        if (tema === 'evergard') { // mármore da cidade real: xadrez claro, guia branca, fio de ouro e estrelas
+          let b = 9; for (let k = 1; k < 9; k++) if (T(x - k, y) !== cp || T(x + k, y) !== cp || T(x, y - k) !== cp || T(x, y + k) !== cp) { b = k; break; }
+          const a = Math.abs(u - 7.5), c = Math.abs(v - 7.5), estrela = tx % 4 === 1 && ty % 4 === 1;
+          if (b === 1) cor = c32.pb; else if (b < 5) cor = c32.p[b === 2 ? 4 : b === 4 ? 1 : 3]; else if (b < 7) cor = c32.ouro[b === 5 ? 1 : 0];
+          else if (estrela && a + c < 7) cor = a + c < 2.5 ? c32.ouro[2] : a < 1 || c < 1 ? c32.ouro[1] : c32.azul[u + v < 15 ? 1 : 0];
+          else if (u === 15 || v === 15) cor = c32.p[0]; else { let k = (tx + ty) & 1 ? 3 : 2; if (u === 0 || v === 0) k++; else if (ruido(x + tx * 40, y * 0.6 + ty * 30, 6, 11) > 0.74) k--; cor = c32.p[k]; }
+        } else if (u === 15 || v === 15) cor = c32.pb;
         else {
           if (u === 0 || v === 0) q++;
           if (u === 14 || v === 14) q--;

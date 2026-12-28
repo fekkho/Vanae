@@ -47,7 +47,7 @@
     ['nortenho3', 'O carroceiro', ...VA.alaGuilda.CAMAS[2], 'O carroceiro dorme com um grão de trigo preso na barba. O peito dele sobe e desce bem devagar.', (f) => f.a1carroca],
   ];
   function deitar(cena, char, x, y, acao) {
-    const d = VA.dims(char), img = cena.add.image(x, y - 20, 'char_' + char, 'deitado').setScale(d.esc || 1).setFlipY(true).setDepth(y - 12);
+    const d = VA.dims(char), img = cena.add.image(x, y - 20 - (d.sobeDeitado || 0), 'char_' + char, 'deitado').setScale(d.esc || 1).setFlipY(true).setDepth(y - 12);
     const manta = cena.add.image(x, y + 1, 'a1_manta' + ({ aldeao2: 1, nortenho3: 2 }[char] || 0)).setOrigin(0.5, 1).setDepth(y - 11); img.once('destroy', () => manta.destroy());
     cena.tweens.add({ targets: img, scaleY: (d.esc || 1) * 1.05, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); // os três respiram juntos
     if (acao) cena.interativos = cena.interativos.filter((i) => !(i.acao === 'g_cama' && Math.abs(i.x - x) < 4)); if (acao) cena.interativos.push({ x, y: y - 4, raio: 20, acao, topo: y - 22, rotulo: 'Olhar' });
@@ -80,6 +80,7 @@
       if (n.ferr) n.ferr.setVisible(true); if (n.colPlayer) n.colPlayer.active = !n.grupo;
     }));
   }
+  VA.ato1 = { reunir, voltar, preparar, acha, olharPara: (c, a) => olharPara(c, a), deitar: (...a) => deitar(...a) }; // o capítulo 2 usa também
   const olharPara = (cena, alvo) => cena.npcs.concat(cena.player).forEach((n) => { if ((!n.antes34 && n !== cena.player) || n === alvo) return; const dx = alvo.x - n.x, dy = alvo.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; cena.parar(n); });
 
   // ---------- mapas: o que muda durante o capítulo ----------
@@ -247,7 +248,7 @@
     relogio.remove(); await camera(cena, lx, ly + 22, 1100); boca(lenh, 'ha ha...'); await VA.esperar(900); boca(lenh, '...', '#d8c8ff'); await VA.esperar(900);
     if (VA.moradores.tem(lenh.dados)) { lenh.dados.tarefa = null; if (lenh.ferr) lenh.ferr.setVisible(false); }
     cena.tweens.add({ targets: lenh, angle: 7, duration: 420, yoyo: true, ease: 'Sine.easeInOut' }); await VA.esperar(900);
-    const d = VA.dims('aldeao2'), dorme = cena.add.image(lenh.x, lenh.y - 12, 'char_aldeao2', 'deitado').setScale(d.esc || 1).setFlipY(true).setDepth(ly + 43); lenh.setVisible(false); // de olhos fechados, atrás da mesa
+    const d = VA.dims('aldeao2'), dorme = cena.add.image(lenh.x, lenh.y - 12 - (d.sobeDeitado || 0), 'char_aldeao2', 'deitado').setScale(d.esc || 1).setFlipY(true).setDepth(ly + 43); lenh.setVisible(false); // de olhos fechados, atrás da mesa
     await new Promise((r) => cena.tweens.add({ targets: dorme, y: lenh.y + 1, duration: 520, ease: 'Quad.easeIn', onComplete: r })); VA.sfx('baque', { vol: 0.6 }); cena.cameras.main.shake(120, 0.002);
     cena.tweens.add({ targets: dorme, scaleY: (d.esc || 1) * 1.05, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const z = cena.time.addEvent({ delay: 1500, loop: true, startAt: 900, callback: () => VA.combate.flutuar(cena, dorme.x + 8, dorme.y - 16, 'z', '#d8c8ff') });
@@ -495,7 +496,7 @@
   // ---------- Diário ----------
   const L = VA.lore, D = VA.desenho, { R, circulo, elipse } = D, W = 120, Hh = 64;
   Object.assign(L.ARTES, {
-    a1_sono(g) { L.ceu(g, '#1a1438', '#5a3a6a'); R(g, '#5a3a2c', 0, 44, W, 20); for (let y = 48; y < Hh; y += 5) R(g, '#4a2e24', 0, y, W, 1); [['mercador', 24], ['aldeao2', 60], ['nortenho3', 96]].forEach(([c, x], i) => { const s = VA.arte.chars[c], m = VA.dims(c); R(g, '#c8a468', x - 16, 46, 32, 11); R(g, '#7a2a44', x - 16, 46, 32, 1); if (s && m.colDeitado !== undefined) g.drawImage(s, m.colDeitado * m.fw, 0, m.fw, m.fh, Math.round(x - m.fw / 2), Math.round(51 - m.fh / 2), m.fw, m.fh); ['lua', 'peixe', 'folha'].forEach((k, j) => { if (j === i) VA.arte34.glifo(g, k, x - 3, 20 - i * 3, '#d8c8ff'); }); }); circulo(g, 106, 10, 2, '#4a3a6a'); },
+    a1_sono(g) { L.ceu(g, '#1a1438', '#5a3a6a'); R(g, '#5a3a2c', 0, 44, W, 20); for (let y = 48; y < Hh; y += 5) R(g, '#4a2e24', 0, y, W, 1); [['mercador', 24], ['aldeao2', 60], ['nortenho3', 96]].forEach(([c, x], i) => { const s = VA.arte.chars[c], m = VA.dims(c); R(g, '#c8a468', x - 16, 46, 32, 11); R(g, '#7a2a44', x - 16, 46, 32, 1); if (s && m.colDeitado !== undefined) g.drawImage(s, m.colDeitado * m.fw, 0, m.fw, m.fh, Math.round(x - m.fw / 2), Math.round(51 - m.fh / 2) + (m.sobeDeitado || 0), m.fw, m.fh); ['lua', 'peixe', 'folha'].forEach((k, j) => { if (j === i) VA.arte34.glifo(g, k, x - 3, 20 - i * 3, '#d8c8ff'); }); }); circulo(g, 106, 10, 2, '#4a3a6a'); },
     a1_rei(g) { L.ceu(g, '#1c1420', '#4a363e'); for (let i = 0; i < 40; i++) R(g, '#c8a050', 20 + ((i * 37) % 80), 56 + ((i * 7) % 7), 5, 1); g.drawImage(VA.arte34.tiras.a1_rei[0], 0, 0, 88, 74, 16, -8, 88, 74); [6, 110].forEach((x) => { R(g, '#f4e8c8', x, 40, 4, 16); R(g, '#ffd060', x + 1, 35, 2, 5); }); },
     a1_carta(g) { L.ceu(g, '#0c1030', '#28408a'); L.estrelas(g, 60, 17); const P = [[36, 40], [44, 48], [76, 48], [84, 40], [60, 40], [60, 12], [78, 32], [60, 34]]; [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7]].forEach(([a, b]) => D.linha(g, ...P[a], ...P[b], '#8ab0f0')); P.forEach(([x, y]) => { R(g, '#ffffff', x - 1, y, 3, 1); R(g, '#ffffff', x, y - 1, 1, 3); }); elipse(g, 67, 25, 3, 3, '#e04a54'); R(g, '#e04a54', 66, 28, 3, 2); },
   });

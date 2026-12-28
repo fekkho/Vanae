@@ -25,6 +25,7 @@
     q.fim = (id, nome, tema, spawns, ex) => { const d = M34.fechar(id, Object.assign({ nome, m, objetos, npcs, spawns, escuro: 'externo' }, ex), tema); d.grupo = false; d.semTroy = hid !== 'paladina' || HP.passo(VA.estado, hid) === 99 && VA.estado.classe !== 'paladina'; return d; };
     return q;
   }
+  VA.mapaKit = { nova };
   const saida = (x, y, w, h) => ({ tipo: 'evento', id: 'saida', x, y, w, h });
 
   // ==================== THOMAS: o mosteiro no morro ====================

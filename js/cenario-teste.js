@@ -17,7 +17,8 @@
     giovanni: 'Giovanni', breno: 'Breno', leo: 'Leo', guarda: 'Guarda', aldeao1: 'Bruna', aldeao2: 'Morador', aldeao3: 'Morador idoso', aldeao4: 'Rosa', laysa: 'Laysa', nana: 'Nana', pipo: 'Pipo',
     encapuzado: 'Encapuzado', pai: 'Pai', bento: 'Bento', lia: 'Lia', vera: 'Capitã Vera', imperial: 'Soldado', ivo: 'Ivo', olga: 'Dona Olga', mila: 'Mila', eloi: 'Elói',
     nortenho1: 'Nortenho 1', nortenho2: 'Nortenho 2', nortenho3: 'Nortenho 3', aldric: 'Rei Aldric', ferreiro: 'Ferreiro', crianca1: 'Criança 1', crianca2: 'Criança 2', crianca3: 'Criança 3',
-    mercador: 'Mercador', pescadora: 'Pescadora', menestrel: 'Menestrel', dama: 'Dama', recepcionista: 'Recepção', cozinheiro: 'Cozinheiro', garcom: 'Tessa', arqueira: 'Arqueira', mago: 'Mago', cavaleira: 'Cavaleira', ladino: 'Ladino',
+    mercador: 'Mercador', pescadora: 'Pescadora', menestrel: 'Menestrel', dama: 'Dama', recepcionista: 'Recepção', cozinheiro: 'Cozinheiro', garcom: 'Tessa', juca: 'Juca', cota: 'Dona Cota', abel: 'Seu Abel', ceifeira: 'Marta', lavrador: 'Lavrador', arauto: 'Arauto', isolda: 'Dama Isolda', godo: 'Sir Godofredo', calado: 'Cavaleiro Calado',
+    arqueira: 'Arqueira', mago: 'Mago', cavaleira: 'Cavaleira', ladino: 'Ladino',
   };
   // ordem e nome dos botões; cada personagem só mostra os que sabe fazer
   const ACOES = { parado: 'Parado', andar: 'Andar', correr: 'Correr', atacar: 'Atacar', pular: 'Pular', agachar: 'Agachar', agandar: 'Andar agachado', deitar: 'Deitar', uivar: 'Uivar', erguer: 'Preparar golpe', girar: 'Girar machado', corrente: 'Corrente', ferido: 'Levar dano', joelhos: 'Ajoelhar', surgir: 'Surgir', cair: 'Cair / sumir' };
@@ -55,6 +56,10 @@
     { id: 'rato', nome: 'Rato da Névoa', tex: 'a1_rato', quadro: true, pes: 0.9, larg: 44, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 85, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 0, 0][ciclo(t, 150, 6)]) } },
     { id: 'rei_ratos', nome: 'Rei dos Ratos', tex: 'a1_rei', quadro: true, pes: 0.93, larg: 96, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 140, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 160, 7)]) } },
     { id: 'guardiao', nome: 'Guardião de Pedra', tex: 'c3_guardiao', quadro: true, pes: 0.94, larg: 100, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 230, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 220, 7)]) } },
+    { id: 'corvo', nome: 'Corvo de Palha', tex: 'hp_corvo', quadro: true, pes: 0.92, larg: 46, faz: { parado: folha3((t) => 1 + ciclo(t, 150, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 1, 2][ciclo(t, 150, 6)]) } },
+    { id: 'saco', nome: 'Saco de Névoa', tex: 'hp_saco', quadro: true, pes: 0.92, larg: 44, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 110, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 0, 0][ciclo(t, 150, 6)]) } },
+    { id: 'espantalho', nome: 'O Espantalho', tex: 'hp_espantalho', quadro: true, pes: 0.95, larg: 100, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 170, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 200, 7)]) } },
+    { id: 'oco', nome: 'Cavaleiro Oco', tex: 'hp_oco', quadro: true, pes: 0.95, larg: 100, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 170, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 200, 7)]) } },
     { id: 'carrasco', nome: 'Carrasco', tex: 'c4_carrasco', quadro: true, pes: () => VA.arte34.CARRASCO.pes, larg: 84, faz: {
       parado: carrasco((t) => ciclo(t, 480, 2)), andar: carrasco((t) => 2 + ciclo(t, 140, 4)), erguer: carrasco((t) => 6 + umaVez(t, 300, 2, 600)), atacar: carrasco((t) => [6, 6, 7, 7, 8, 9, 9, 9, 0, 0][ciclo(t, 130, 10)]),
       girar: (a, t) => { const d = a.dir; a.dir = RODA[ciclo(t, 62, 4)]; carrasco(() => 8)(a, t); a.dir = d; }, corrente: carrasco((t) => 6 + umaVez(t, 300, 2, 700) * 6), ferido: carrasco(() => 10), joelhos: carrasco(() => 11) } },

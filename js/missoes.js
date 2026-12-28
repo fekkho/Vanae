@@ -20,6 +20,7 @@
     ['Prólogo', 3, 'O Templo Afundado', (f) => !!f.capitulo4],
     ['Prólogo', 4, 'O Coração do Mar', (f) => !!f.prologo],
     ['Ato I · O Sono', 1, 'O quadro de avisos', (f) => !!f.a1fim],
+    ['Ato I · O Sono', 2, 'Os campos que não acordam', (f) => !!f.a2fim],
   ]);
   const TOTAL = { 'Prólogo': 4 }, totalDe = (ato) => TOTAL[ato] || 13; // a história principal tem 13 capítulos
 

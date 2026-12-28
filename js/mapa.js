@@ -48,8 +48,8 @@
   const REGIOES = [
     { id: 'tryburg', nome: 'Tryburg', x: 965, y: 210, p: 6, cor: '#7fb25c', tipo: 'mata', ve: () => true, rx: 1040, ry: 150 },
     { id: 'riverwood', nome: 'Riverwood', x: 1145, y: 230, p: 6, cor: '#c49cbe', tipo: 'mata', ve: (f) => (f.c2 || 0) >= 5, rx: 1150, ry: 352 },
-    { id: 'serpiah', nome: 'Serpiah', x: 1050, y: 408, p: -2, cor: '#d8b75c', tipo: 'campo' },
-    { id: 'evergard', nome: 'Evergard', x: 1150, y: 440, p: -2, cor: '#8fa6c8', tipo: 'campo' },
+    { id: 'serpiah', nome: 'Serpiah', x: 1050, y: 408, p: -2, cor: '#d8b75c', tipo: 'campo', ve: (f) => (f.a2 || 0) >= 1 },
+    { id: 'evergard', nome: 'Evergard', x: 1150, y: 440, p: -2, cor: '#8fa6c8', tipo: 'campo', ve: (f) => (f.a2 || 0) >= 9 },
     { id: 'chronos', nome: 'Chronos', x: 925, y: 400, p: 2, cor: '#d6bf62', tipo: 'campo' },
     { id: 'yorland', nome: 'Yorland', x: 990, y: 505, p: 5, cor: '#6fae88', tipo: 'mata' },
     { id: 'hermin', nome: 'Hermin', x: 765, y: 425, p: 8, cor: '#c78c9c', tipo: 'morro' },
@@ -79,10 +79,15 @@
       desc: 'A capital do Império de Nothingland, do outro lado da baía: neve, muralhas e uma lei para cada coisa. O porto fica do lado leste.' },
     { id: 'cais', nome: 'Cais Velho', x: 912, y: 194, lado: 'cima', icone: 'farol', mapa: 'cais', spawn: 'cidade', mapas: ['cais', 'farol'], reg: 'tryburg', aberto: (f) => !!f.c4cais,
       desc: 'O porto antigo de Tryburg, na baía, com três faróis. Foi aqui que cinco vozes fecharam o olho.' },
+    { id: 'serpiah', nome: 'Serpiah', x: 1050, y: 400, lado: 'esq', icone: 'vila', mapa: 'serpiah', spawn: 'oeste', mapas: ['serpiah', 'moinho', 'moinho2'], reg: 'serpiah', aberto: (f) => (f.a2 || 0) >= 1,
+      desc: 'A vila do trigo, ao sul da floresta. Uma serpente enrolada numa espiga é a marca dela. O pão daqui é famoso.' },
+    { id: 'evergard', nome: 'Evergard', x: 1150, y: 436, icone: 'castelo', mapa: 'evergard', spawn: 'oeste', mapas: ['evergard'], reg: 'evergard', aberto: (f) => (f.a2 || 0) >= 9,
+      desc: 'A cidade do rei Otto, com muralhas claras e telhados azuis. Todo ano tem torneio na arena.' },
   ];
   // caminhos de terra, com as curvas; o de Riverwood se divide entre a Toca e o lago, como no jogo
   const ESTRADAS = [
     [[966, 214], [940, 200], [912, 194]], [[991, 230], [1016, 256], [1036, 278]], [[1036, 278], [1086, 288], [1132, 304]],
+    [[1036, 278], [1028, 316], [1042, 360], [1050, 400]], [[1050, 400], [1084, 424], [1118, 428], [1150, 436]],
     [[1132, 304], [1128, 276], [1120, 252]], [[1120, 252], [1094, 236], [1072, 202]], [[1120, 252], [1134, 240], [1146, 228]],
     [[1146, 228], [1186, 216], [1196, 170], [1200, 124]], [[806, 286], [784, 262], [778, 214]],
   ];

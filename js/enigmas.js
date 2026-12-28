@@ -53,6 +53,8 @@
   };
   E.aberto = () => !!atual;
 
+  // com o minigame em tela cheia, o mapa atrás dele não é pintado: sobra velocidade para o jogo
+  const mundo = (ve) => { const c = VA.cena; if (c && c.cameras && c.cameras.main) c.cameras.main.setVisible(ve); };
   function abrir(j) {
     montar();
     if (atual) fim(false);
@@ -61,7 +63,7 @@
       cv.width = j.w; cv.height = j.h; g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
       document.getElementById('eni-titulo').textContent = j.titulo; document.getElementById('eni-sub').textContent = j.sub;
       document.getElementById('eni-sair').textContent = j.sair || 'Desistir'; placar('');
-      el.classList.remove('oculto'); el.classList.remove('ok'); el.classList.toggle('cheia', !!j.cheia); VA.ui.ocupado = true; VA.sfx('abrir'); ajustar(); j.ini();
+      el.classList.remove('oculto'); el.classList.remove('ok'); el.classList.toggle('cheia', !!j.cheia); el.classList.toggle('mesa', !!j.mesa); VA.ui.ocupado = true; VA.sfx('abrir'); ajustar(); mundo(!j.cheia); j.ini();
       let ult = performance.now();
       const passo = (t) => {
         if (atual !== j) return;
@@ -79,10 +81,13 @@
   const placar = (t) => { document.getElementById('eni-placar').textContent = t; };
   function fim(ok) {
     const j = atual; if (!j) return;
-    atual = null; cancelAnimationFrame(raf); el.classList.add('oculto');
+    atual = null; cancelAnimationFrame(raf); el.classList.add('oculto'); mundo(true);
     VA.ui.ocupado = false; VA.ui.fechouEm = performance.now(); if (!ok) VA.sfx('voltar'); j.res(ok);
   }
   function venceu(j, ms) { if (j.pronto) return; j.pronto = true; el.classList.add('ok'); VA.sfx('brilho'); setTimeout(() => { if (atual === j) fim(true); }, ms || 1100); }
+
+  // perder também termina sozinho: a tela mostra o que houve e depois fecha
+  function perdeu(j, ms) { if (j.pronto) return; j.pronto = true; VA.sfx('errou'); setTimeout(() => { if (atual === j) fim(false); }, ms || 1100); }
 
   const moldura = (g, w, h, a, b, c) => { R(g, a, 0, 0, w, h); R(g, b, 2, 2, w - 4, h - 4); R(g, c, 4, 4, w - 8, h - 8); };
   const cursor = (g, x, y, w, h) => { const c = '#ffe08a'; [[x - 1, y - 1, 5, 1], [x - 1, y - 1, 1, 5], [x + w - 4, y - 1, 5, 1], [x + w, y - 1, 1, 5], [x - 1, y + h, 5, 1], [x - 1, y + h - 4, 1, 5], [x + w - 4, y + h, 5, 1], [x + w, y + h - 4, 1, 5]].forEach((q) => R(g, c, ...q)); };
@@ -218,5 +223,5 @@
   };
 
   // As estrelas do Elói e a travessia de navio (tela cheia) ficam em js/travessia.js
-  E.kit = { abrir, venceu, placar, cursor, atual: () => atual };
+  E.kit = { abrir, venceu, perdeu, placar, cursor, atual: () => atual };
 })();

@@ -43,6 +43,7 @@
   const doPrincipal = (fn) => (...a) => { const e = VA.estado; if (!e || !e.principal) return fn(...a); VA.estado = e.principal; try { return fn(...a); } finally { VA.estado = e; } };
   HM.desenhar = doPrincipal(() => {
     if (!VA.estado) return;
+    T.consertarDiario();
     const { lista, atual, total } = etapas(), tem = L.tem(), pct = Math.round(((atual + 1) / total) * 100);
     const capAgora = lista.flatMap((e) => e.caps).find((c) => c.atual) || lista[0].caps[0];
     // a história andou desde a última vez: mostra o capítulo de agora

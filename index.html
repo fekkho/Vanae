@@ -127,7 +127,7 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.1.0</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.2.0</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
         <p class="direitos">Prólogo completo e Ato I: Capítulo 1 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
@@ -138,7 +138,8 @@
           <button id="notas-fechar" class="fechar-x" title="Fechar">✕</button>
         </header>
         <div class="notas-abas">
-          <button data-v="v210" class="ativa">v2.1.0</button>
+          <button data-v="v220" class="ativa">v2.2.0</button>
+            <button data-v="v210">v2.1.0</button>
           <button data-v="v200">v2.0.0</button>
           <button data-v="v100">v1.0.0</button>
           <button data-v="v004">v0.0.4</button>
@@ -146,7 +147,33 @@
           <button data-v="v002">v0.0.2</button>
           <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="notas-corpo" data-v="v210">
+        <div class="notas-corpo" data-v="v220">
+          <h3>Alpha v2.2.0</h3>
+          <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v2.1.0</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Ato I, Capítulo 2: Os campos que não acordam.</b> O corvo voltou de Serpiah com a carta fechada. Fale com a Dalila, na guilda, para começar.</li>
+            <li><b>Serpiah,</b> a vila do trigo, com o Moinho Velho no alto do morro. Dentro dele, as engrenagens giram, as esteiras empurram e as pontes mudam de lado.</li>
+            <li><b>Evergard,</b> a cidade do rei, em dia de torneio: ruas de mármore, castelo com vitrais, duas fontes, joias na feira e muita gente gritando na arena.</li>
+            <li><b>Quatro minigames novos,</b> em tela cheia: colher o trigo no ritmo, montar as engrenagens do moinho (seis partes, com poucas peças e óleo contado), tiro ao alvo com vento e a justa a cavalo.</li>
+            <li><b>Dois chefes novos,</b> que o grupo enfrenta junto. Cada um tem um ponto fraco para descobrir.</li>
+            <li><b>Uma escolha</b> no fim do torneio, que os personagens não vão esquecer.</li>
+            <li><b>Gente nova:</b> o Juca, o Seu Abel, a Dama Isolda, o Sir Godofredo e um cavaleiro que não fala com ninguém.</li>
+            <li><b>Telas de capítulo novas,</b> uma pintura para cada parte da viagem.</li>
+            <li><b>Quatro páginas novas no Diário</b> e dois lugares novos no mapa. Dá para voltar a Serpiah e a Evergard depois.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Ninguém fica preso:</b> quem errar um minigame do capítulo três vezes pode pedir ajuda a um amigo.</li>
+            <li><b>Grupo na estrada:</b> durante a viagem, os heróis saem da guilda e aparecem nos lugares novos, cada um com o que dizer.</li>
+            <li><b>Cada vila com a sua cara:</b> Tryburg ganhou a estátua da primeira aventureira e os estandartes das cinco classes. Riverwood ganhou lanternas de papel, um totem de tora, a serra e a rede de peixe.</li>
+            <li><b>Diário corrigido:</b> as páginas novas voltaram a entrar no Diário. Quem jogou antes recebe de volta as que faltavam.</li>
+            <li><b>Música de vitória mais curta:</b> toca só a melhor parte e a música do lugar volta logo.</li>
+            <li><b>Minigames mais leves:</b> os jogos de tela cheia rodam bem mais lisos.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v210">
           <h3>Alpha v2.1.0</h3>
           <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v2.0.0</p>
@@ -845,6 +872,7 @@
   <script src="js/ala-guilda.js"></script>
   <script src="js/ato1.js"></script>
   <script src="js/lojas.js"></script>
+<script src="js/ato1-cap2.js"></script>
   <script src="js/testes.js"></script>
   <script src="js/historias-arte.js"></script>
 <script src="js/historias-mosteiro.js"></script>
@@ -854,6 +882,11 @@
   <script src="js/historias-jogos.js"></script>
   <script src="js/historias-mapas.js"></script>
   <script src="js/historias-cenas.js"></script>
+  <script src="js/cap2-arte.js"></script>
+<script src="js/cultura.js"></script>
+<script src="js/cap2-mapas.js"></script>
+<script src="js/cap2-jogos.js"></script>
+<script src="js/cap2-cenas.js"></script>
   <script src="js/menu-historia.js"></script>
 <script src="js/cenario-teste.js"></script>
 <script src="js/postos.js"></script>

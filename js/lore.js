@@ -347,7 +347,7 @@
 
   // ---------- estado ----------
   const lista = () => { const est = VA.estado; if (!est.lore) est.lore = []; return est.lore; };
-  L.tem = (id) => lista().includes(id);
+  L.tem = (id) => (id === undefined ? lista() : lista().includes(id)); // sem id: todas as que a pessoa tem
   L.liberar = function (id, silencioso) {
     if (!L.PAGINAS[id] || L.tem(id)) return;
     lista().push(id);
@@ -420,7 +420,6 @@
 
   // ---------- uma página do Diário, para a aba História do menu (js/menu-historia.js) ----------
   const GRUPOS = { mundo: 'O que veio antes', grupo: 'Memórias do grupo', lugares: 'Lugares e criaturas' };
-  L.tem = () => lista();
   L.pagina = function (onde, id) {
     const pg = L.PAGINAS[id], por = (tag, txt) => { const e = document.createElement(tag); e.textContent = txt; onde.appendChild(e); };
     const c = document.createElement('canvas'); desenharArte(c, id); onde.appendChild(c);

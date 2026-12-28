@@ -218,7 +218,7 @@ window.VA = window.VA || {};
     const corpo = (vista) => enxugar(peca('corpo', vista), vista === 'lado' ? C.colLado : C.colFrente, C.linCorpo);
     const saia = (vista) => enxugar(peca('saia', vista), vista === 'lado' ? C.saiaLado : C.saiaFrente, C.linSaia);
 
-    const folha = document.createElement('canvas');
+    let folga = 0; const folha = document.createElement('canvas');
     folha.width = soJoelho ? FW : FW * (COLS + (HEROIS.includes(id) ? 3 : 0)); folha.height = FH * 4;
     const g = folha.getContext('2d');
 
@@ -290,12 +290,14 @@ window.VA = window.VA || {};
       }
       // contorno de 1 pixel e saída
       const im = g.createImageData(FW, FH), d = im.data;
+      // deitado: chapéu e cabelo altos passavam da beirada do quadro. Desce o desenho até caber; quem mostra sobe a mesma medida (VA.DIMS[id].sobeDeitado)
+      let desce = 0; if (p.deitado) { const t = px.findIndex((c) => c); if (t >= 0) desce = Math.max(0, PES + OY + 1 - (Math.floor(t / FW) - 1) - (FH - 1)); if (desce > folga) folga = desce; }
       for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
         let c = px[y * FW + x];
         if (!c && [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([a, b]) => { const X = x + a, Y = y + b, v = X >= 0 && Y >= 0 && X < FW && Y < FH && px[Y * FW + X]; return v && v !== CONTORNO; })) c = CONTORNO;
         if (!c) continue;
         // deitado: a cena vira o quadro de ponta-cabeça (setFlipY), então ele já sai virado
-        const yy = p.deitado ? PES - (y - OY) + 1 : y, xx = virar ? FW - 1 - x : x;
+        const yy = p.deitado ? PES - (y - OY) + 1 - desce : y, xx = virar ? FW - 1 - x : x;
         if (yy < 0 || yy >= FH) continue;
         const o = (yy * FW + xx) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
       }
@@ -334,7 +336,7 @@ window.VA = window.VA || {};
       if (lin === 0 && HEROIS.includes(id)) for (let n = 0; n < 3; n++) q(COL.pedra + n, { pedra: n + 1, pisca: n === 2 });
       quadro(COL.deitado, lin, 'frente', { pisca: true, semPernas: true, deitado: true });
     }
-    return folha;
+    folha.sobeDeitado = folga; return folha;
   }
 
   VA.bonecos = {
@@ -346,9 +348,9 @@ window.VA = window.VA || {};
       if (!novo(id)) return; // com o antigo ligado não há peças para trocar
       const folha = montar(id, muda), chave = 'char_' + id, porte = PORTES[BONECOS[id].porte], alto = porte.alto, chapeu = ((PECAS.elmo[(muda && muda.elmo) || BONECOS[id].elmo] || {}).frente || []).length, sobra = Math.max(0, chapeu - porte.rosto);
       const jogo = VA.cena && VA.cena.textures && VA.cena.textures.exists(chave) && VA.cena.textures.get(chave);
-      if (jogo) { VA.DIMS[id].sobra = sobra; const c = jogo.getSourceImage().getContext('2d'); c.clearRect(0, 0, folha.width, folha.height); c.drawImage(folha, 0, 0); jogo.refresh(); return; } // a folha do jogo é a mesma dos menus
+      if (jogo) { VA.DIMS[id].sobra = sobra; VA.DIMS[id].sobeDeitado = folha.sobeDeitado; const c = jogo.getSourceImage().getContext('2d'); c.clearRect(0, 0, folha.width, folha.height); c.drawImage(folha, 0, 0); jogo.refresh(); return; } // a folha do jogo é a mesma dos menus
       VA.folhasExternas[id] = folha;
-      VA.DIMS[id] = { fw: FW, fh: FH, pes: PES, esc: 1, alt: alto, ext: true, pulo: true, retrato: 16, sobra, andar: 8, colAndar: COL.andar, colAgachar: COL.agachar, colAgAndar: COL.agAndar, colDeitado: COL.deitado, colGolpe: COL.golpe3, golpes: 3, colRespira: COL.respira, colPisca: COL.pisca, colPedra: HEROIS.includes(id) ? COL.pedra : undefined };
+      VA.DIMS[id] = { fw: FW, fh: FH, pes: PES, esc: 1, alt: alto, ext: true, pulo: true, retrato: 16, sobra, andar: 8, colAndar: COL.andar, colAgachar: COL.agachar, colAgAndar: COL.agAndar, colDeitado: COL.deitado, sobeDeitado: folha.sobeDeitado, colGolpe: COL.golpe3, golpes: 3, colRespira: COL.respira, colPisca: COL.pisca, colPedra: HEROIS.includes(id) ? COL.pedra : undefined };
       if (VA.arte) VA.arte.chars[id] = folha;
     },
   };

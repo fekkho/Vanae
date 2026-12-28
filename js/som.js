@@ -10,15 +10,18 @@
   const MUSICAS = {
     tryburg: 'tryburg', guilda: 'taverna', quartos: 'taverna', treino: 'treino', estrada: 'estrada', riverwood: 'riverwood', toca: 'noite',
     lago: 'noite', templo: 'lamento', nothing: 'porto-cinza', castelo: 'porto-cinza', observatorio: 'noite', cais: 'lamento', farol: 'lamento', adega: 'lamento', ferraria: 'tryburg', padaria: 'tryburg', emporio: 'tryburg', roupas: 'tryburg', peixaria: 'riverwood',
+    serpiah: 'estrada', moinho: 'lamento', moinho2: 'lamento', evergard: 'tryburg', // Ato I, Capítulo 2
     hp_mosteiro: 'lamento', hp_cripta: 'lamento', hp_verao: 'riverwood', hp_solar: 'riverwood', hp_capelain: 'lamento', hp_brasa: 'estrada', hp_covil: 'noite', hp_enseada: 'estrada', hp_rubra: 'porto-cinza', hp_ilhota: 'noite', hp_morro: 'tryburg', hp_veio: 'lamento', // histórias de personagem
   };
   // ao ar livre, das 20h às 5h, estes lugares trocam para a música da noite
-  const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas', 'hp_mosteiro', 'hp_verao', 'hp_solar', 'hp_brasa', 'hp_enseada', 'hp_morro']; // as lojas seguem a música da rua
+  const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas', 'hp_mosteiro', 'hp_verao', 'hp_solar', 'hp_brasa', 'hp_enseada', 'hp_morro', 'serpiah', 'evergard']; // as lojas seguem a música da rua
   // acerto de cada faixa, para todas soarem na mesma altura (medido nos arquivos)
-  const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.55, derrota: 0.47 };
+  const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.47, derrota: 0.47 };
 
   // a de batalha recomeça antes do silêncio do final; vitória e derrota somem depois destes segundos
-  const FIM = { batalha: 70.5, vitoria: 30, derrota: 14 };
+  const FIM = { batalha: 70.5, vitoria: 6.35, derrota: 14 };
+  // o finalzinho some aos poucos, entre estes dois segundos (na de vitória, para não ouvir a plateia gritando)
+  const CAUDA = { vitoria: [5.7, 6.3] };
 
   const faixas = {}; // nome → Audio: cada uma só é baixada quando vai tocar, e volta de onde parou
   let atual = null, nivel = 1, luta = false, fimLuta = 0, chefe = false, vinheta = null, caiu = false, baixoAte = 0;
@@ -38,7 +41,11 @@
       g.gain.value = a._vol || 0; fonte.connect(g); g.connect(ctx.destination); a._ganho = g; a.volume = 1;
     } catch (e) { a._falhou = true; console.warn('[VANAE] música sem controle de volume', e); }
   }
-  function volumeDe(a, v) { a._vol = v; if (a._ganho) a._ganho.gain.value = v; else a.volume = v; }
+  function volumeDe(a, v) { a._vol = v; if (a._corte !== undefined) v *= a._corte; if (a._ganho) a._ganho.gain.value = v; else a.volume = v; }
+  function cauda(a, [ini, fim]) { // acompanha a faixa de perto só enquanto ela toca
+    clearInterval(a._cauda);
+    a._cauda = setInterval(() => { const k = Math.max(0, Math.min(1, (a.currentTime - ini) / (fim - ini))); a._corte = (1 - k) * (1 - k); volumeDe(a, a._vol || 0); if (a.ended || (k >= 1 && a.paused)) clearInterval(a._cauda); }, 30);
+  }
 
   // aumenta ou abaixa o volume aos poucos; no fim, pode parar o áudio
   function fade(audio, alvo, ms, fim) {
@@ -102,6 +109,7 @@
     if (!a) { a = faixas[nome] = new Audio('assets/musica/' + nome + '.mp3'); volumeDe(a, 0); }
     a.loop = nome !== 'vitoria' && nome !== 'derrota';
     if (nome === 'batalha') a.currentTime = 0;
+    if (CAUDA[nome]) cauda(a, CAUDA[nome]);
     tocar(a);
     fade(a, volumeMusica(nome), nome === 'batalha' || !a.loop ? 400 : 2000);
   }
@@ -126,7 +134,7 @@
   setInterval(passo, 200);
   som.tocarMapa = passo; // troca de mapa (js/cenas.js)
   som.abaixar = function (ms) { baixoAte = Math.max(baixoAte, performance.now() + ms); passo(); }; // sinos e notas dos enigmas
-  som.agora = () => ({ faixa: atual, nivel, volume: faixas[atual] ? faixas[atual]._vol : 0, tocando: !!faixas[atual] && !faixas[atual].paused }); // usado pelos testes
+  som.agora = () => ({ faixa: atual, nivel, volume: faixas[atual] ? faixas[atual]._vol : 0, corte: faixas[atual] ? faixas[atual]._corte : 1, tempo: faixas[atual] ? faixas[atual].currentTime : 0, tocando: !!faixas[atual] && !faixas[atual].paused }); // usado pelos testes
   // aba do navegador escondida: a música para junto com o jogo
   document.addEventListener('visibilitychange', () => { const a = faixas[atual]; if (a) { if (document.hidden) a.pause(); else som.tentar(); } });
   som.aplicar = function () {

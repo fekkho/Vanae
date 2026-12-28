@@ -31,6 +31,7 @@
   const LORE_C2 = (e) => [...LORE_ABERTURA, 'lobos', ...LORE_FOGUEIRA(e), 'medalhao', 'laysa', 'templo', 'dama'], LORE_C3 = (e) => [...LORE_C2(e), 'cantiga', 'murais', 'espelho', 'guardiao', 'nothingland'];
   const A1 = (e, a1, extra) => C4(e, 10, { ...CAIS, c4enc: true, paiRevelado: true, cap4: true, prologo: true, guildaVista: true, a1, ...extra }), PEDIDOS_A1 = { a1rato: true, a1ing: [0, 1, 2], a1janta: true, a1carroca: true };
   const LORE_P = (e) => [...LORE_C3(e), 'pacto', 'carrasco', 'pai', 'olho', 'speratum', 'destinos', 'volta', 'cronologia'];
+  const A2 = (e, a2, extra) => A1(e, 9, { ...PEDIDOS_A1, a1pipas: true, a1sala: 2, a1rei: true, a1fim: true, a2, ...extra }), LORE_A2 = (e) => { const p = e.flags.a2 || 0; return [...LORE_P(e), 'a1_sono', 'a1_rei', 'a1_carta', ...(p >= 4 ? ['a2_vila'] : []), ...(p >= 8 ? ['a2_grao'] : []), ...(p >= 14 ? ['a2_oco', 'a2_relogio'] : [])]; };
   T.PONTOS = [
     { cap: 'Prólogo: Capítulo 1 · A Névoa sobre Tryburg', itens: [
       { id: 'c1_inicio', nome: 'Começo', sub: 'Acordar no quarto (a abertura)', mapa: 'quartos', spawn: (e) => 'quarto_' + e.classe, min: hora(19), dia: 1, nivel: 1, flags: () => ({}) },
@@ -88,6 +89,23 @@
       { id: 'a1_carta', nome: 'A carta do Elói', sub: 'O fim do Capítulo 1', mapa: 'guilda', spawn: 'alcapao', min: hora(20), dia: 18, nivel: 14, medalhao: true, lore: LORE_P, flags: (e) => A1(e, 8, { ...PEDIDOS_A1, a1pipas: true, a1sala: 2, a1rei: true }) },
       { id: 'a1_depois', nome: 'Depois do Capítulo 1', sub: 'Explorar à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 19, nivel: 15, medalhao: true, lore: (e) => [...LORE_P(e), 'a1_sono', 'a1_rei', 'a1_carta'], flags: (e) => A1(e, 9, { ...PEDIDOS_A1, a1pipas: true, a1sala: 2, a1rei: true, a1fim: true }) },
     ] },
+    { cap: 'Ato I: Capítulo 2 · Os campos que não acordam', itens: [
+      { id: 'a2_comeco', nome: 'A resposta de Serpiah', sub: 'Falar com a Dalila', mapa: 'guilda', spawn: 'inicio', min: hora(8), dia: 20, nivel: 15, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 0) },
+      { id: 'a2_serpiah', nome: 'A vila que dorme em pé', sub: 'Chegada em Serpiah', mapa: 'serpiah', spawn: 'oeste', min: hora(9), dia: 21, nivel: 15, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 1) },
+      { id: 'a2_colheita', nome: 'A colheita', sub: 'Cortar o trigo no ritmo', mapa: 'serpiah', spawn: 'praca', min: hora(13), dia: 21, nivel: 15, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 2, { a2olhou: [0, 1, 2] }) },
+      { id: 'a2_espantalho', nome: 'O chefe: O Espantalho', sub: 'Direto para a luta', mapa: 'serpiah', spawn: 'campo', min: hora(16), dia: 21, nivel: 15, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 3, { a2olhou: [0, 1, 2] }) },
+      { id: 'a2_moinho', nome: 'O Moinho Velho', sub: 'As engrenagens', mapa: 'moinho', spawn: 'porta', min: hora(19), dia: 21, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 5, { a2olhou: [0, 1, 2] }) },
+      { id: 'a2_cima', nome: 'As pontes que giram', sub: 'O andar de cima do moinho', mapa: 'moinho2', spawn: 'escada', min: hora(20), dia: 21, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 6, { a2olhou: [0, 1, 2] }) },
+      { id: 'a2_silo', nome: 'O grão com névoa', sub: 'O que tem no silo', mapa: 'moinho2', spawn: 'silo', min: hora(21), dia: 21, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 7, { a2olhou: [0, 1, 2], a2giros: [1, 1, 1], a2luta: [1, 2, 3] }) },
+      { id: 'a2_rastro', nome: 'O rastro até Evergard', sub: 'Contar tudo em Serpiah', mapa: 'serpiah', spawn: 'moinho', min: hora(22), dia: 21, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 8, { a2olhou: [0, 1, 2] }) },
+      { id: 'a2_evergard', nome: 'O torneio do rei', sub: 'Chegada em Evergard', mapa: 'evergard', spawn: 'oeste', min: hora(9), dia: 23, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 9) },
+      { id: 'a2_alvo', nome: 'Tiro ao alvo', sub: 'A primeira prova', mapa: 'evergard', spawn: 'arena', min: hora(10), dia: 23, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 10) },
+      { id: 'a2_justa', nome: 'A justa', sub: 'A segunda prova, a cavalo', mapa: 'evergard', spawn: 'arena', min: hora(14), dia: 23, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 11) },
+      { id: 'a2_taca', nome: 'A taça do vencedor', sub: 'Beber ou derrubar', mapa: 'evergard', spawn: 'campo', min: hora(17), dia: 23, nivel: 16, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 12) },
+      { id: 'a2_oco', nome: 'O chefe: Cavaleiro Oco', sub: 'Direto para a luta', mapa: 'evergard', spawn: 'campo', min: hora(18), dia: 23, nivel: 17, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 13, { a2bebeu: true }) },
+      { id: 'a2_fim', nome: 'O relógio parado', sub: 'Contar tudo para a Dalila', mapa: 'guilda', spawn: 'inicio', min: hora(15), dia: 25, nivel: 17, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 15, { a2bebeu: true }) },
+      { id: 'a2_depois', nome: 'Depois do Capítulo 2', sub: 'Explorar à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 26, nivel: 18, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 16, { a2bebeu: true, a2fim: true }) },
+    ] },
   ];
 
   // volta o save para o ponto escolhido e recarrega a página já dentro do jogo.
@@ -126,6 +144,7 @@
     const precisa = val(p), antes = val(anterior);
     const novas = Object.entries(precisa).filter(([k, v]) => !OPCIONAL.test(k) && antes[k] !== v);
     if (!novas.length && anterior) return false; // igual ao ponto de antes: só conta quando a história passar dele
+    if (anterior && novas.every(([, v]) => !v)) return novas.every(([k, v]) => f[k] === v); // só valores zerados: precisa estar mesmo naquele ponto
     return novas.every(([k, v]) => {
       if (!v) return true;
       if (typeof v === 'number') return typeof f[k] === 'number' && f[k] >= v;
@@ -138,6 +157,12 @@
     let atual = -1;
     todos.forEach((p, i) => { if (alcancou(p, VA.estado, todos[i - 1])) atual = i; });
     return { atual, total: todos.length };
+  };
+  // saves de antes da v2.2.0: um erro não deixava as páginas do Diário entrarem. Uma vez só, devolve as que a história já passou.
+  T.consertarDiario = function () {
+    const est = VA.estado; if (!est || est.diarioOk) return; est.diarioOk = true; if (!est.lore) est.lore = [];
+    const p = T.PONTOS.flatMap((c) => c.itens)[T.progresso().atual], l = p ? (typeof p.lore === 'function' ? p.lore(est) : p.lore) || [] : [];
+    l.forEach((id) => { if (VA.lore.PAGINAS[id] && !est.lore.includes(id)) est.lore.push(id); });
   };
 
   // ---------- modo deus ----------

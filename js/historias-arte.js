@@ -171,6 +171,8 @@
   OS.hp_tent = obj(150, 22, (g) => { for (let i = 0; i < 74; i++) { const x = 3 + i * 1.95, r = Math.max(2, 8 - i * 0.085) | 0, y = 11 + Math.sin(i / 7) * 2; circulo(g, x | 0, y | 0, r, LULA[1]); circulo(g, x | 0, (y - 1) | 0, Math.max(1, r - 2), LULA[3]); if (i % 5 === 0) R(g, '#fbd8c8', x | 0, (y + r - 2) | 0, 2, 2); } }, '#240a1c');
 
   Object.assign(VA.FOGO, { hp_vela1: [[9, 8, 'p', 'fogo']], hp_fogo1: [[24, 30, 'm', 'fogo'], [36, 30, 'm', 'fogo'], [30, 27, 'g', 'fogo']] });
+  // peças que outros arquivos também usam (js/cap2-arte.js)
+  A.kit = { obj, tingir, tijolos, hera, sinoD, folha, manto, braco, olhos, lasca, CINZA, FERRO, TELHA, CAL, ROXO, GELO, CIANO, PELO };
   const construir = VA.construirArte;
   VA.construirArte = function () {
     if (VA.arte) return VA.arte; const a = construir(), o = a.objetos; Object.assign(o, OS);
@@ -190,7 +192,7 @@
   const vira = (a, dx, dy) => { [a.vis, a.esq] = A.vistaDe(dx, dy); }, faz = (a, q) => VA.bichos.pose(a.img, a.vis, q, a.esq);
   // inimigo comum: chega perto, avisa e dá uma mordida curta; os que cospem mantêm distância
   L.pequeno = (cena, tipo, x, y, opc = {}) => {
-    const T = { cinza: ['hp_cinza', 'Noviço de Cinza', 15, 10, 46, 'Virou pó!', [0x625a68, 0xff8a3c, 0x2a2630]], boca: ['hp_boca', 'Boca da Névoa', 15, 11, 40, 'Sumiu!', [0x6a5aa4, 0x978ac8, 0xccc4ec]], siri: ['hp_siri', 'Siri de Casco Duro', 12, 12, 56, 'Virou caldo!', [0xc85a2c, 0xfcc080, 0x6a2418]], aranha: ['hp_aranha', 'Aranha de Cristal', 14, 12, 60, 'Quebrou!', [0x3cb8bc, 0x80e4d8, 0x9478d4]] }[tipo];
+    const T = { cinza: ['hp_cinza', 'Noviço de Cinza', 15, 10, 46, 'Virou pó!', [0x625a68, 0xff8a3c, 0x2a2630]], boca: ['hp_boca', 'Boca da Névoa', 15, 11, 40, 'Sumiu!', [0x6a5aa4, 0x978ac8, 0xccc4ec]], siri: ['hp_siri', 'Siri de Casco Duro', 12, 12, 56, 'Virou caldo!', [0xc85a2c, 0xfcc080, 0x6a2418]], aranha: ['hp_aranha', 'Aranha de Cristal', 14, 12, 60, 'Quebrou!', [0x3cb8bc, 0x80e4d8, 0x9478d4]] }[tipo] || L.novosPequenos[tipo];
     return novo(cena, T[0], x, y, Object.assign({ nome: T[1], pv: Math.round(26 * forca()), ca: 13, meio: T[2], raio: T[3], xp: 14, vel: T[4], dano: '1d6+1', bonus: 4, morte: T[5], pes: 0.92, poeira: T[6], voa: tipo === 'boca',
       mover(c, a, dt, livre) {
         a.fase += dt; por(a, tipo === 'boca' ? Math.sin(a.fase / 260) * 3 : 0); if (!livre) return; const p = c.player, dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy); a.t -= dt; a.jeito = a.jeito || sorte(-1, 1);
@@ -224,6 +226,8 @@
   const chuva = (tex, r, n) => golpe((c, a, p) => { const q = a.fase2 ? n + 3 : n; for (let i = 0; i < q; i++) c.time.delayedCall(i * 210, () => { if (a.quebrado || !c.luta34) return; const x = p.x + (i % 2 ? sorte(-74, 74) : 0), y = p.y + (i % 2 ? sorte(-52, 52) : 0), s = c.add.image(x, y - 170, tex).setOrigin(0.5, 0.8).setDepth(y + 60).setAlpha(0); c.tweens.add({ targets: s, y, alpha: 1, delay: 380, duration: 560, ease: 'Quad.easeIn', onComplete: () => c.tweens.add({ targets: s, alpha: 0, delay: 160, duration: 260, onComplete: () => s.destroy() }) }); aviso(c, { dono: a, x, y, r, ms: 940, fim: (pegou) => { VA.sfx('pesado', { vol: 0.3 }); poeira(c, x, y, r); if (pegou) acertar(c, a, '1d6+2', 3); } }); }); c.time.delayedCall(q * 210, () => { if (!a.quebrado && a.est === 'prep') fim(c, a, 700); }); });
   const leque = (n, abre) => golpe((c, a, p, ang) => { VA.sfx('sombrio', { vol: 0.4 }); [0, a.fase2 ? 520 : null].forEach((e) => { if (e === null) return; c.time.delayedCall(560 + e, () => { if (a.quebrado || !c.luta34) return; for (let i = 0; i < n; i++) L.orbe(c, a, a.x, a.cy + 6, ang + (i - (n - 1) / 2) * abre + (e ? abre / 2 : 0), 92); }); }); c.time.delayedCall(a.fase2 ? 1200 : 720, () => { if (!a.quebrado && a.est === 'prep') fim(c, a, 700); }); }, 50);
 
+  L.novosPequenos = {}; // outros arquivos põem os seus aqui
+  L.kitChefe = { chefe, fim, golpe, baque, correr, rastro, chuva, leque, faz, vira };
   // Thomas: o toque do sino de verdade deixa o Sineiro tonto (acao "corda", em historias-cenas.js)
   L.sineiro = (cena, x, y) => chefe(cena, 'hp_sineiro', x, y, { nome: 'Sineiro de Cinza', pv: 300, meio: 44, raio: 20, xp: 120, vel: 32, morte: 'O sino calou.', poeira: [0x625a68, 0xff8a3c, 0xb0a6ac], grito: 'NINGUÉM TOCA ANTES DE MIM!', perto: 52,
     golpes: [baque(58, 980), rastro(null, 30, 21), chuva('hp_pilha', 18, 5)], metade: (c, a) => { L.pequeno(c, 'cinza', a.x - 60, a.y + 24); L.pequeno(c, 'cinza', a.x + 60, a.y + 24); } });

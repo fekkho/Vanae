@@ -14,6 +14,8 @@
   const letra = (g, t, x, y, c) => { D.textoPixel(g, t, x + 1, y + 1, '#1a1220'); D.textoPixel(g, t, x, y, c || '#fff0c8'); };
   const cheia = (o) => K.abrir(Object.assign(o, { w: 400, h: 250, cheia: true })); // o mesmo objeto: a vitória é marcada nele
 
+  VA.jogoKit = { ceu, morros, peca, pessoa, estrelas, letra, cheia, lim, mistura };
+
   // ==================== Thomas: pedra sobre pedra ====================
   // A torre é montada de verdade, peça por peça (desenhos em js/historias-mosteiro.js). A roldana balança; soltar deixa a peça cair reta.
   // Perto do meio: encaixa. Um pouco torta: as crianças empurram. Muito torta: escorrega, gira, bate no chão e quebra; aí é só tentar de novo.

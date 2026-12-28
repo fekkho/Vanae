@@ -96,6 +96,7 @@
       if (!livre(est)) return d;
       d.grupo = false;
       d.npcs = (d.npcs || []).filter((n) => !VA.CLASSES[n.id]);
+      if (VA.grupoLonge && VA.grupoLonge(est)) return d; // capítulo 2: o grupo está viajando
       Object.entries(POSTOS[id]).forEach(([c, [x, y, dir]]) => { if (c !== est.classe) d.npcs.push({ id: c, char: c, x, y, dir, fala: 'heroi_' + c }); });
       return d;
     };
