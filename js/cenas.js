@@ -320,7 +320,7 @@
       this.travado = true;
       this.parar(this.player);
       VA.estado.mapa = mapa;
-      const dentro = ['guilda', 'quartos', 'templo', 'observatorio', 'castelo', 'farol', 'adega', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas'];
+      const dentro = ['guilda', 'quartos', 'templo', 'observatorio', 'castelo', 'farol', 'adega', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas', 'hp_cripta', 'hp_veio', 'hp_capelain'];
       if (!magia) VA.sfx(dentro.includes(mapa) && dentro.includes(this.mapaId) ? 'escada' : dentro.includes(mapa) || dentro.includes(this.mapaId) ? 'porta' : 'passagem');
       const cam = this.cameras.main;
       // fade(..., true) força o escurecer mesmo se o clarear da entrada ainda estiver rodando

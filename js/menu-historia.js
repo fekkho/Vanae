@@ -39,7 +39,9 @@
     b.onclick = () => escolher(tipo, id); return b;
   }
 
-  HM.desenhar = function () {
+  // com uma história de personagem aberta, o progresso mostrado é o do jogo principal (js/historias.js)
+  const doPrincipal = (fn) => (...a) => { const e = VA.estado; if (!e || !e.principal) return fn(...a); VA.estado = e.principal; try { return fn(...a); } finally { VA.estado = e; } };
+  HM.desenhar = doPrincipal(() => {
     if (!VA.estado) return;
     const { lista, atual, total } = etapas(), tem = L.tem(), pct = Math.round(((atual + 1) / total) * 100);
     const capAgora = lista.flatMap((e) => e.caps).find((c) => c.atual) || lista[0].caps[0];
@@ -69,9 +71,9 @@
       }
     });
     pagina(lista, atual);
-  };
+  });
 
-  function escolher(tipo, id) { escolhido = [tipo, id]; const { lista, atual } = etapas(); pagina(lista, atual); }
+  const escolher = doPrincipal((tipo, id) => { escolhido = [tipo, id]; const { lista, atual } = etapas(); pagina(lista, atual); });
 
   function pagina(lista, atual) {
     const P = $('historia-pagina'), [tipo, id] = escolhido; P.innerHTML = ''; P.scrollTop = 0;
@@ -81,9 +83,7 @@
       const c = VA.CLASSES[id], nome = M.PERSONAGEM.find((p) => p[0] === id)[1], m = M.personagens().find((p) => p.heroi === id) || {};
       const cv = el('canvas', 'hs-rosto'); cv.width = 48; cv.height = 66; VA.ui.desenharRetrato(id, cv);
       P.append(cv, el('small', '', `História de personagem · ${c.nome}`), el('h3', '', nome));
-      P.append(el('p', '', m.feito ? 'História completa.' : m.passo || 'Em breve.'));
-      P.append(el('p', 'fraco', m.passo ? 'Ela também aparece na aba Jornada enquanto estiver ativa.' : 'Cada herói vai ter a sua história, em três partes. Quando ela começar, vai aparecer também na aba Jornada.'));
-      return;
+      void m; VA.historias.pagina(P, id); return;
     }
     const e = lista.find((x) => x.caps.some((c) => c.ci === id)), c = e.caps.find((x) => x.ci === id);
     P.append(el('small', '', `${e.nome} · ${c.numero}`), el('h3', '', c.nome), el('p', 'fraco', 'Escolha um momento para jogar de novo dali. Herói, nome, ouro e itens continuam. A história, o Diário, a hora e o nível voltam para aquele ponto.'));

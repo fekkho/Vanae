@@ -320,7 +320,7 @@
       p.setAngle(0); est.pv = Math.ceil(est.pvMax * 0.85); if (l) l.curou = false; est.estamina = 100;
       if (l && l.volta) { p.setPosition(l.volta.x, l.volta.y); p.body.reset(l.volta.x, l.volta.y); }
       const quem = VA.historia.companheiros(), c = quem[(Math.random() * quem.length) | 0];
-      VA.sfx('cura'); C.flutuarNoJogador('De pé!', '#7dff8a'); VA.ui.aviso(`${VA.CLASSES[c].curto} levanta você. A luta continua!`); VA.ui.atualizarHud(est, cena.def.nome);
+      VA.sfx('cura'); C.flutuarNoJogador('De pé!', '#7dff8a'); VA.ui.aviso(c ? `${VA.CLASSES[c].curto} levanta você. A luta continua!` : 'Você se levanta. A luta continua!'); VA.ui.atualizarHud(est, cena.def.nome);
       cena.protegido34 = cena.time.now + 2500; cena.tweens.add({ targets: p, alpha: 0.35, duration: 180, yoyo: true, repeat: 6, onComplete: () => p.setAlpha(1) });
       cena.travado = false; cena.levantando34 = false;
     }, 1100);

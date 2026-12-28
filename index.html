@@ -127,7 +127,7 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.0.0</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.1.0</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
         <p class="direitos">Prólogo completo e Ato I: Capítulo 1 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
@@ -138,14 +138,47 @@
           <button id="notas-fechar" class="fechar-x" title="Fechar">✕</button>
         </header>
         <div class="notas-abas">
-          <button data-v="v200" class="ativa">v2.0.0</button>
+          <button data-v="v210" class="ativa">v2.1.0</button>
+          <button data-v="v200">v2.0.0</button>
           <button data-v="v100">v1.0.0</button>
           <button data-v="v004">v0.0.4</button>
           <button data-v="v003">v0.0.3</button>
           <button data-v="v002">v0.0.2</button>
           <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="notas-corpo" data-v="v200">
+        <div class="notas-corpo" data-v="v210">
+          <h3>Alpha v2.1.0</h3>
+          <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v2.0.0</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>As cinco histórias de personagem!</b> Uma história completa para cada herói, em três partes. Você joga com o dono da história, mesmo que o seu herói seja outro.</li>
+            <li><b>Thomas: O mosteiro em ruínas.</b> Ele volta para a casa onde cresceu, e encontra alguém morando lá.</li>
+            <li><b>Celeste: A guarda do rei.</b> Toda noite, o jovem rei some do quarto. O Troy sente o cheiro de um segredo.</li>
+            <li><b>Ragnar: O profeta do norte.</b> Uma aldeia acha que ele é um homem santo. Até pedirem para ele ler.</li>
+            <li><b>Jack: O navio de caveira vermelha.</b> A Caveira Rubra foge toda noite, sozinha. Alguém precisa saber para onde.</li>
+            <li><b>Tokinho: A mina que canta.</b> A mina fechada do clã voltou a cantar.</li>
+            <li><b>Volta no tempo:</b> as histórias são do passado. O relógio gira para trás quando você entra e para a frente quando você volta.</li>
+            <li><b>Jogue quando quiser:</b> elas são opcionais e abrem na aba História do menu (<kbd>Esc</kbd>). Dá para parar no meio e continuar depois. O seu herói, a mochila e a missão ficam guardados.</li>
+            <li><b>Cinco minigames novos,</b> um para cada história: levantar uma torre, seguir o rei sem ser visto, aprender a ler, segurar o leme e tocar o berrante.</li>
+            <li><b>Doze lugares novos,</b> do mosteiro na serra à vila na praia, da aldeia na neve à mina que canta. Quem termina uma história ganha o lugar dela no mapa e pode voltar para visitar.</li>
+            <li><b>Cinco chefes novos,</b> cada um com um jeito próprio de vencer.</li>
+            <li><b>Cenas vivas:</b> o que os personagens contam aparece na tela, como as lembranças, os bichos, a luz e a música.</li>
+            <li><b>Prêmio:</b> ouro, experiência e uma lembrança de cada história, na primeira vez que você termina.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Aba História:</b> cada herói tem a sua página, com o resumo, o botão de jogar e o ponto onde você parou.</li>
+            <li><b>Telas de abertura:</b> cada história tem a sua própria pintura.</li>
+          </ul>
+          <h4>Corrigido</h4>
+          <ul>
+            <li>Quando o herói luta sozinho e cai, a luta recomeça sem falar de amigos que não estão ali.</li>
+            <li><b>Capas compridas:</b> a barra da capa não some mais quando o herói agacha ou se ajoelha.</li>
+            <li><b>Golpe nos chefes:</b> agora o ataque acerta quando encosta no corpo do chefe, de qualquer lado. Não precisa mais entrar dentro dele.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v200">
           <h3>Alpha v2.0.0</h3>
           <p class="notas-data">Lançada em 26 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v1.0.0</p>
@@ -813,6 +846,14 @@
   <script src="js/ato1.js"></script>
   <script src="js/lojas.js"></script>
   <script src="js/testes.js"></script>
+  <script src="js/historias-arte.js"></script>
+<script src="js/historias-mosteiro.js"></script>
+  <script src="js/historias-sol.js"></script>
+  <script src="js/historias-lugares.js"></script>
+  <script src="js/historias.js"></script>
+  <script src="js/historias-jogos.js"></script>
+  <script src="js/historias-mapas.js"></script>
+  <script src="js/historias-cenas.js"></script>
   <script src="js/menu-historia.js"></script>
 <script src="js/cenario-teste.js"></script>
 <script src="js/postos.js"></script>

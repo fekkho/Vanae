@@ -19,7 +19,7 @@
   };
   AT.tempo = function (cena) {
     const d = cena && cena.def; if (!d || d.escuro !== 'externo' || !ligado()) return 'dentro';
-    if (d.clima === 'neve') return 'dentro';
+    if (d.clima === 'neve') return 'dentro'; if (d.sol) return 'limpo'; // cena que pede céu aberto
     if (d.clima === 'nevoa') return cena.alvos && cena.alvos.some((a) => a.chefe && !a.quebrado) ? 'tempestade' : 'dentro'; // a luta com o Carrasco é debaixo de temporal
     const p = AT.previsao(VA.estado);
     return d.clima === 'vagalume' && p !== 'limpo' && !VA.opcoes.devClima ? 'limpo' : p;

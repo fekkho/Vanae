@@ -548,11 +548,19 @@
     }
   }
 
+  // distância até o corpo do alvo. Chefe é grande: vale a caixa do desenho, dos pés à cabeça, e não só o meio dele
+  function distCorpo(a, x, y) {
+    if (!a.chefe || !a.img || !a.img.active || !(a.meio > 18)) return Math.hypot(a.x - x, a.cy - y) - (a.raio || 0);
+    const l = Math.max(a.raio, a.img.displayWidth * 0.32), pe = a.cy + a.meio, topo = a.cy - a.meio * 0.8;
+    return Math.hypot(Math.max(0, Math.abs(a.x - x) - l), Math.max(0, topo - y, y - pe));
+  }
+  VA.combate.distCorpo = distCorpo;
+
   function golpe(cena, it, x, y) {
     const alcance = ALCANCE[it.estilo] * 0.6;
     for (const a of cena.alvos) {
       if (a.quebrado) continue;
-      if (Math.hypot(a.x - x, a.cy - y) < alcance + a.raio) acertar(cena, a, it);
+      if (distCorpo(a, x, y) < alcance) acertar(cena, a, it);
     }
   }
 
@@ -601,7 +609,7 @@
     for (const a of cena.alvos) {
       if (a.quebrado || !a.img.active || a.img.alpha < 0.3) continue;
       const dx = a.x - p.x, dy = a.cy - (p.y - 10), d = Math.hypot(dx, dy) || 0.01;
-      if (d > alcance + a.raio) continue;
+      if (distCorpo(a, p.x, p.y - 10) > alcance) continue;
       const frente = (dx * vx + dy * vy) / d;
       if (andando && frente < 0.3) continue;
       const n = d - frente * 12; // entre dois parecidos, prefere quem está na frente
@@ -635,7 +643,7 @@
       pj.spr.y += pj.vy * s;
       pj.spr.setDepth(pj.spr.y + 20);
       pj.resta -= Math.hypot(pj.vx, pj.vy) * s;
-      const alvo = cena.alvos.find((a) => !a.quebrado && Math.hypot(a.x - pj.spr.x, a.cy - pj.spr.y) < a.raio + 3);
+      const alvo = cena.alvos.find((a) => !a.quebrado && distCorpo(a, pj.spr.x, pj.spr.y) < 3);
       if (alvo) { acertar(cena, alvo, pj.it); pj.morto = true; }
       else {
         const t = cena.layer.getTileAtWorldXY(pj.spr.x, pj.spr.y);

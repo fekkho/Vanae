@@ -234,8 +234,8 @@
     const save = VA.carregar();
     if (!save || !save.classe) $('btn-continuar').classList.add('oculto');
     else {
-      $('btn-continuar').querySelector('small').textContent = `${save.nome} · ${VA.CLASSES[save.classe] ? VA.CLASSES[save.classe].nome : ''}`;
-      VA.ui.desenharRetrato(save.classe, $('continuar-retrato'));
+      $('btn-continuar').querySelector('small').textContent = save.hist && save.principal ? `${save.principal.nome} · na história de ${save.nome}` : `${save.nome} · ${VA.CLASSES[save.classe] ? VA.CLASSES[save.classe].nome : ''}`;
+      VA.ui.desenharRetrato(save.hist && save.principal ? save.principal.classe : save.classe, $('continuar-retrato'));
       $('btn-novo').querySelector('small').textContent = 'Começa do zero no lugar do save atual';
     }
 

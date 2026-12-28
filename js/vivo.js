@@ -53,7 +53,7 @@
     const def = cena.def, tx = cena.textures;
     // fogo
     const chamas = [];
-    def.objetos.forEach((o) => {
+    const acende = (o) => {
       const F = FOGO[o.tex]; if (!F) return;
       const im = tx.get(o.tex).getSourceImage(), x0 = o.x - im.width / 2, y0 = o.y - im.height, dono = o.id && cena.objs[o.id];
       F.forEach(([x, y, tam, cor], i) => {
@@ -69,7 +69,7 @@
         }
         chamas.push(c);
       });
-    });
+    }; def.objetos.forEach(acende); cena.acende = acende; // cena.acende: fogo que pega no meio de uma cena
     // água
     const p = def.pintura, chao = p && p.tela(), aguas = [];
     if (chao && chao.terra) {
@@ -81,6 +81,9 @@
       });
     }
     const fontes = def.objetos.filter((o) => o.tex === 'fonte').map((o) => cena.children.list.find((c) => c.texture && c.texture.key === 'fonte' && c.x === o.x && c.y === o.y)).filter(Boolean);
+    // anima: [texturas] troca o desenho do objeto (precisa de id) · fumaca: [x, y] solta fumaça daquele ponto do desenho
+    const animados = def.objetos.filter((o) => o.anima && o.id).map((o) => ({ id: o.id, q: o.anima, passo: o.ritmo || 2, f: (o.x + o.y) % o.anima.length }));
+    def.objetos.filter((o) => o.fumaca).forEach((o) => { const im = tx.get(o.tex).getSourceImage(); cena.add.particles(o.x - im.width / 2 + o.fumaca[0], o.y - im.height + o.fumaca[1], 'particula', { speedY: { min: -16, max: -9 }, speedX: { min: -2, max: 7 }, lifespan: 2600, frequency: 330, scale: { start: 1.4, end: 4 }, alpha: { start: 0.5, end: 0 }, tint: [0xe8e4ee, 0xc8c4d4] }).setDepth(o.y + 2); });
     const moitas = cena.children.list.filter((c) => c.texture && /moita/.test(c.texture.key));
 
     // ritmo de pixel art: 11 passos por segundo
@@ -93,6 +96,7 @@
         else { a.tilePositionX = Math.floor(n * 0.45); a.tilePositionY = Math.round(Math.sin(n / 9) * 2); b.tilePositionX = -Math.floor(n * 0.25); b.tilePositionY = Math.round(Math.cos(n / 12) * 2); a.alpha = 0.75 + Math.sin(n / 7) * 0.25; }
       }
       fontes.forEach((f) => f.setTexture(n % 4 ? 'fonte_' + (n % 4) : 'fonte'));
+      animados.forEach((a) => { const o = cena.objs[a.id]; if (o && o.active && n % a.passo === 0) o.setTexture(a.q[(n / a.passo + a.f) % a.q.length]); });
       chamas.forEach((c) => { if (!c.dono) return; const on = c.dono.active && c.dono.texture.key === c.tex; c.s.setVisible(on); if (c.luz) c.luz.setVisible(on); });
       const h = cena.player;
       if (h && h.body && h.body.velocity.lengthSq() > 100) moitas.forEach((m) => {

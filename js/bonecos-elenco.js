@@ -437,6 +437,26 @@
     mago: p('adulto', { elmo: 'mago', cabelo: 'comprido', barba: 'longa', corpo: 'manto', saia: 'manto' }, { pele: PELE.rosada, cabelo: 'branco', elmo: '#3c64a0', roupa: '#345a94', enfeite: 'ouro', bota: ESCURO, olhos: olho(AZUL) }),
     cavaleira: p('mulher', { cabelo: 'chanel', corpo: 'couraca', capa: 'longa' }, { detalhe: '#b83c50',  pele: 'morena', cabelo: 'preto', roupa: ['#d4dcec', '#9aa4c0', '#6a7492', '#464e6a'], ombro: ['#d4dcec', '#9aa4c0', '#6a7492', '#464e6a'], manga: '#b83c50', capa: ['#cc4450', '#a02c3a', '#70202c', '#48141e'], calca: '#5a6284', bota: ['#c4cbe0', '#8a92b0', '#5e6686', '#3c4260'] }),
     ladino: p('adulto', { elmo: 'capuz', cabelo: 'curto', corpo: 'camisa', saia: 'curta' }, { pele: PELE.rosada, cabelo: 'preto', elmo: '#4c4068', roupa: '#40365a', cinto: ['#b07c4c', '#6c4628'], calca: ESCURO, bota: ESCURO, olhos: olho('#7a5ac0') }),
+    // histórias de personagem (js/historias-cenas.js)
+    ines: p('crianca', { cabelo: 'tranca', corpo: 'vestido', saia: 'curta' }, { pele: 'morena', cabelo: 'preto', enfeite: '#e0b048', roupa: '#8a5a3c', olhos: olho(MEL) }),
+    tico: p('crianca', { cabelo: 'baguncado', corpo: 'colete' }, { pele: PELE.rosada, cabelo: 'ruivo', roupa: '#5a6a8a', manga: LA, detalhe: LA, calca: '#5a4a3a', olhos: olho(VERDE) }),
+    duda: p('crianca', { elmo: 'boina', cabelo: 'curto', corpo: 'camisa' }, { pele: 'escura', cabelo: 'preto', elmo: '#a8503c', roupa: '#6a8a5a', calca: '#4a4450' }),
+    irineu: p('adulto', { cabelo: 'comprido', barba: 'cheia', corpo: 'camisa' }, { pele: PELE.dourada, cabelo: GRISALHO, roupa: '#6a5a4c', manga: ['#3a3440', '#26222c', '#18151e', '#0e0c14'], calca: '#4a4038', olhos: olho('#6a7a8a') }),
+    bastos: p('forte', { elmo: 'capacete', cabelo: 'curto', barba: 'bigode', corpo: 'tabardo', saia: 'tabardo' }, { pele: 'morena', cabelo: 'branco', elmo: 'aco', enfeite: '#4668b0', roupa: '#34589c', detalhe: '#e0b048', ombro: 'aco', manga: ['#9aa2bc', '#6e7694', '#4c5270', '#343a52'], calca: ESCURO }),
+    otto: p('adulto', { cabelo: 'penteado', corpo: 'casaco', saia: 'casaco' }, { pele: PELE.rosada, cabelo: 'loiro', roupa: '#3c5ca8', detalhe: 'ouro', calca: LA, olhos: olho(AZUL) }),
+    celina: p('mulher', { cabelo: 'coque', corpo: 'vestido', saia: 'longa' }, { pele: 'escura', cabelo: 'branco', enfeite: '#e0b048', roupa: '#c8783c', olhos: olho(MEL) }),
+    nilo: p('forte', { elmo: 'palha', cabelo: 'curto', barba: 'cheia', corpo: 'camisa' }, { pele: 'morena', cabelo: 'preto', elmo: ['#f8dc88', '#dcb050', '#a87c30', '#74521c'], enfeite: '#4a8a5a', roupa: '#d8c8a0', calca: '#5a6a4a' }),
+    zefa: p('mulher', { cabelo: 'cacheado', corpo: 'avental', saia: 'longaAvental' }, { pele: PELE.dourada, cabelo: 'castanho', enfeite: LA, roupa: '#4a8a9a', detalhe: LA, olhos: olho(VERDE) }),
+    halla: p('mulher', { elmo: 'capuz', cabelo: 'longo', corpo: 'manto', saia: 'manto' }, { pele: PELE.rosada, cabelo: 'branco', elmo: '#6a5a78', roupa: '#544864', enfeite: ['#f0e4cc', '#d4c4a4', '#a89878', '#786a50'], olhos: olho(AZUL) }),
+    sigrid: p('crianca', { cabelo: 'tranca', corpo: 'colete', capa: 'curta' }, { pele: PELE.rosada, cabelo: 'loiro', enfeite: '#c8445a', roupa: '#a8443c', manga: LA, detalhe: LA, capa: PELO_URSO, calca: '#5a4a40', olhos: olho(AZUL) }),
+    orm: p('forte', { elmo: 'peludo', cabelo: 'curto', barba: 'cheia', corpo: 'colete' }, { pele: PELE.rosada, cabelo: 'ruivo', elmo: PELO_URSO, enfeite: PELO_URSO, roupa: '#5a7a6a', manga: '#c8b890', detalhe: '#c8b890', calca: '#4a4450' }),
+    gume: p('forte', { cabelo: 'careca', barba: 'bigode', corpo: 'avental', saia: 'avental' }, { pele: ['#e4d8a4', '#bcb47c', '#8c8858', '#5e5c3c'], cabelo: 'preto', roupa: '#5a7a9a', manga: LA, detalhe: LA, calca: '#3c4458' }),
+    nerina: p('mulher', { elmo: 'boina', cabelo: 'rabo', corpo: 'colete' }, { pele: 'escura', cabelo: 'preto', elmo: '#2c6a7a', enfeite: '#e0b048', roupa: '#c8a04c', manga: '#e8dcc0', detalhe: '#e8dcc0', calca: '#34506a', olhos: olho(VERDE) }),
+    tika: p('anao', { cabelo: 'tranca', corpo: 'colete' }, { pele: PELE.rosada, cabelo: 'ruivo', enfeite: 'ouro', roupa: '#4a7a8a', manga: '#e0c890', detalhe: '#e0c890', calca: '#5a4638', olhos: olho(VERDE) }),
+    brum: p('anao', { cabelo: 'careca', barba: 'longa', corpo: 'avental' }, { pele: PELE.dourada, cabelo: 'branco', roupa: '#6a4a5a', detalhe: ['#a06c40', '#784c2a', '#54321c', '#362012'], calca: '#444054' }),
+    vovo1: p('mulher', { elmo: 'touca', cabelo: 'coque', corpo: 'avental', saia: 'longaAvental' }, { pele: PELE.rosada, cabelo: 'branco', elmo: LA, roupa: '#8a4a5a', detalhe: LA }),
+    vovo2: p('mulher', { cabelo: 'cacheado', corpo: 'vestido', saia: 'longa' }, { pele: 'escura', cabelo: 'branco', enfeite: '#c8445a', roupa: '#5a6a9a' }),
+    dori: p('anao', { elmo: 'capacete', cabelo: 'curto', barba: 'cheia', corpo: 'colete' }, { pele: 'morena', cabelo: 'preto', elmo: ['#fff0a0', '#f0c048', '#b8842a', '#7a5018'], roupa: '#4a6a8a', manga: '#e0c890', detalhe: '#e0c890', calca: '#5a4638' }),
   };
 
   B.entrar({ pecas, portes, gente });

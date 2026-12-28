@@ -279,6 +279,7 @@
     [/toma (a )?forma|névoa roxa|aura negra|olhos .*roxos|sussurr|pontinhos roxos|boca não mexe|capuz escuro/i, 'sombrio'],
   ];
   sfx.deixa = (f) => {
+    if (f.som) { if (Array.isArray(f.som)) sfx(...f.som); else sfx(f.som); return; } // som escolhido para esta frase
     if (f.n) { if (/dama/i.test(f.n)) sfx('sombrio', { vol: 0.6 }); return; }
     const d = DEIXAS.find(([re]) => re.test(f.t));
     if (d) sfx(d[1]);

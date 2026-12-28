@@ -319,7 +319,7 @@
 
   // ---------- janela ----------
   let cv, g, nevoa, ng, k = 3, rodando = false, t0 = 0, escolhido = null;
-  const flags = () => (VA.estado && VA.estado.flags) || {};
+  const flags = () => (VA.estado && (VA.estado.principal || VA.estado).flags) || {}; // numa história de personagem vale o jogo principal
   const lugarAtual = () => { const id = VA.cena && VA.cena.mapaId; return LUGARES.find((l) => l.mapas.includes(id)) || null; };
 
   function porque(l) {

@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v2.0.0)
+# VANAE — o jogo (Alpha v2.1.0)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.0.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.1.0", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -42,6 +42,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 - **Prólogo: Capítulo 1 — A Névoa sobre Tryburg**: ao sair da taverna, uma névoa roxa sobe do rio. Na ponte, quatro Sombras da Névoa atacam (elas batem de volta; se o PV zerar, você acorda na sua cama). Uma delas deixa o Medalhão da Mão Negra, e o Youssef conta a lenda de Vanae.
 - **Prólogo: Capítulo 3 — O Templo Afundado** e **Capítulo 4 — O Coração do Mar**: Lago Espelho, templo, Porto Cinza, Cais Velho e o fim do prólogo, com enigmas, chefes e missões secundárias.
 - **Ato I: Capítulo 1 — O quadro de avisos**: a guilda passa três pedidos, as pessoas dormem sem acordar e a Adega Funda se abre embaixo da guilda. Chefe: o Rei dos Ratos.
+- **Histórias de personagem**: uma história solo e opcional para cada herói, em três partes, com minigame, chefe e lugares próprios. Abrem na aba História do menu, em qualquer momento. O herói principal fica guardado e volta igual.
 - O roteiro antigo (capítulos II a V e o final) está em `VANAE GAME\notas\historia-plano.md`.
 - As cenas do futuro (morte do Jack, "O Grito", do `Vanae.docx`) estão guardadas em `js/historia.js` para o final da história.
 - 5 classes tiradas das fichas: Anão, Bárbaro, Paladina, Pirata e Templário.
@@ -102,6 +103,14 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/ala-guilda.js` | Ala nova da guilda: sala de descanso, restaurante, palco e alçapão. |
 | `js/pedra.js` | A Pedra da Volta: viagem pelo mapa, animação de sumir e chegar, e a regra da mochila. |
 | `js/cozinha.js` | Minigame de cozinha em tela cheia: picar, ferver, temperar e servir na esteira. |
+| `js/historias.js` | Motor das histórias de personagem: entrar, parar, continuar, terminar, guardar o herói principal e a volta no tempo. |
+| `js/historias-cenas.js` | As cinco histórias: falas, passos, objetivos e lugares no mapa. É aqui que se muda o texto delas. |
+| `js/historias-mapas.js` | Os doze mapas das histórias. |
+| `js/historias-arte.js` | Objetos, chefes e lembranças das histórias. |
+| `js/historias-mosteiro.js` | O mosteiro da história do Thomas: em ruínas e reconstruído. |
+| `js/historias-sol.js` | O palacete, a vila de praia e a capela da história da Celeste. |
+| `js/historias-lugares.js` | A aldeia da neve, o navio, a ilhota, o morro e a mina das histórias do Ragnar, do Jack e do Tokinho. |
+| `js/historias-jogos.js` | Os cinco minigames das histórias. |
 | `js/main.js` | Tela inicial, escolha de classe e save. |
 
 ## Mudando ou criando personagens
@@ -112,4 +121,4 @@ Os personagens são desenhados por código: corpo, cabelo, chapéu, roupa e core
 
 ## Próximos passos
 1. Capítulo I, O Funeral: a carta do "R", a bebida rubi do Kreve e o esgoto.
-2. A primeira história de cada herói depois do prólogo.
+2. Ato I, Capítulo 2.

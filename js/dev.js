@@ -9,7 +9,7 @@
 
   const TEMPOS = [['', 'Normal'], ['limpo', 'Sol'], ['chuva', 'Chuva'], ['tempestade', 'Tempestade']];
   const HORAS = [[8, 'Manhã'], [13, 'Tarde'], [18, 'Pôr do sol'], [23, 'Noite']];
-  const LUGARES = { tryburg: 'Tryburg', guilda: 'Taverna / Guilda', quartos: 'Quartos', treino: 'Campo de Treinamento', ferraria: 'Ferraria', padaria: 'Padaria', emporio: 'Mercearia', roupas: 'Loja de Roupa', peixaria: 'Peixaria', estrada: 'Estrada da Floresta', riverwood: 'Riverwood', toca: 'Toca dos Lobos', lago: 'Lago Espelho', templo: 'Templo Afundado', nothing: 'Porto Cinza', castelo: 'Castelo', observatorio: 'Observatório', cais: 'Cais Velho', farol: 'Farol', adega: 'Adega Funda' };
+  const LUGARES = { tryburg: 'Tryburg', guilda: 'Taverna / Guilda', quartos: 'Quartos', treino: 'Campo de Treinamento', ferraria: 'Ferraria', padaria: 'Padaria', emporio: 'Mercearia', roupas: 'Loja de Roupa', peixaria: 'Peixaria', estrada: 'Estrada da Floresta', riverwood: 'Riverwood', toca: 'Toca dos Lobos', lago: 'Lago Espelho', templo: 'Templo Afundado', nothing: 'Porto Cinza', castelo: 'Castelo', observatorio: 'Observatório', cais: 'Cais Velho', farol: 'Farol', adega: 'Adega Funda', ...VA.LUGARES_HIST };
 
   function botoes(el, lista, ativo, fn) {
     el.innerHTML = '';

@@ -164,6 +164,16 @@ window.VA = window.VA || {};
     },
   };
 
+  // de joelhos: o corpo desce, as coxas aparecem de frente e as mãos se juntam. As pernas ocupam só as últimas linhas
+  const JOELHO = {
+    frente: [['.VVvw', 'VVvvW', 'VvvwW'], ['Vvvw.', 'VVvwW', 'VvvwW']],
+    costas: [['.VvvW', '.XXxg', '.gggG'], ['Vvvw.', 'XXxg.', 'gggG.']],
+    lado: ['.VVvW.....', '.VVvvwXxg.', '.VvvwWXxgG'],
+  };
+
+  // sentado numa cadeira, de frente: as coxas vêm para a frente e as botas ficam penduradas
+  const SENTA = [['VVvvW', 'VvvwW', '.XXxg', '.gggG'], ['VVvwW', 'VvvwW', 'XXxg.', 'gggG.']];
+
   // ---------- quem é quem ----------
   const BONECOS = {
     anao: {
@@ -196,7 +206,7 @@ window.VA = window.VA || {};
     return rampa(parte, CORES[parte]);
   }
 
-  function montar(id, muda) {
+  function montar(id, muda, soJoelho) {
     const eu = BONECOS[id], ap = { ...BASE, ...eu, ...muda, cores: { ...CORES, ...eu.cores, ...((muda && muda.cores) || {}) } }, C = { bx: 6, be: 4, bd: 14, bl: 9, cl: 7, ...PORTES[eu.porte] }, OY = PES - C.alto;
     const tinta = {}, tintaLonge = {};
     for (const l in LETRAS) { const [parte, t] = LETRAS[l], r = rampa(parte, ap.cores[parte]), h = r[Math.min(t, r.length - 1)]; tinta[l] = num(h); tintaLonge[l] = num(clarear(h, 0.72)); }
@@ -209,7 +219,7 @@ window.VA = window.VA || {};
     const saia = (vista) => enxugar(peca('saia', vista), vista === 'lado' ? C.saiaLado : C.saiaFrente, C.linSaia);
 
     const folha = document.createElement('canvas');
-    folha.width = FW * (COLS + (HEROIS.includes(id) ? 3 : 0)); folha.height = FH * 4;
+    folha.width = soJoelho ? FW : FW * (COLS + (HEROIS.includes(id) ? 3 : 0)); folha.height = FH * 4;
     const g = folha.getContext('2d');
 
     // pose em pixels inteiros, para nunca borrar
@@ -224,7 +234,7 @@ window.VA = window.VA || {};
       // perna: o quadril fica no lugar e o pé anda (dx) ou sobe (dy)
       const perna = (mapa, x, [dx, dy], t) => carimbo(mapa, x, C.perna + dy, t, (j) => Math.round(dx * Math.min(1, (j + 1) / (mapa.length - 1))));
       const cabeca = () => {
-        const x = 5 + p.dx + p.cabeca, y = C.rosto + p.dy;
+        const x = 5 + p.dx + p.cabeca, y = C.rosto + p.dy + (p.joelho ? 1 : 0);
         const cara = PECAS.rosto[ap.rosto] || PECAS.rosto.normal, outro = virar && cara.outroLado ? PECAS.rosto.normal : cara; // outroLado: a peça só aparece de um lado (tapa-olho)
           carimbo(p.pisca && vista !== 'costas' ? outro[vista === 'lado' ? 'piscaLado' : 'piscaFrente'] : outro[vista] || [], x, y);
         carimbo(peca('barba', vista), x, y + 2);
@@ -237,20 +247,28 @@ window.VA = window.VA || {};
         carimbo(topo, x + dx, y - topo.length);
         carimbo((chapeu[vista + 'Mais'] || []).slice(0, p.deitado ? 5 : 20), x + (chapeu.dx || 0), y);
       };
-      const bx = C.bx + p.dx, by = C.corpo + p.dy, capa = p.deitado ? [] : peca('capa', vista), escudo = p.deitado ? [] : peca('escudo', vista);
-      const vento = CAPA.balanca ? (j) => (j < 7 ? 0 : vista === 'lado' ? (Math.abs(p.bE) > 1 ? 1 : 0) : j > 9 ? Math.sign(p.bE) : 0) : null, gola = (x) => { if (!p.deitado) carimbo(peca('capa', vista + 'Mais'), x + p.dx, by); };
+      // pano comprido em corpo abaixado: dobra no meio (tira linhas dali) para a barra de baixo aparecer inteira e nunca passar do chão
+      const dobrar = (m, y, fim) => { const n = Math.min(Math.max(0, y + m.length - fim), Math.max(0, m.length - 2)); return n ? [...m.slice(0, m.length - 2 - n), ...m.slice(-2)] : m; };
+      const bx = C.bx + p.dx, by = C.corpo + p.dy, capaToda = p.deitado ? [] : peca('capa', vista), capa = dobrar(capaToda, by + (vista === 'lado' ? 1 : 0), C.alto - (p.dy > 1 && !p.joelho ? 1 : 0)), dobra = capaToda.length - capa.length, escudo = p.deitado ? [] : peca('escudo', vista);
+      const vento = CAPA.balanca ? (k, j = k + (k >= capa.length - 2 ? dobra : 0)) => (j < 7 ? 0 : vista === 'lado' ? (Math.abs(p.bE) > 1 ? 1 : 0) : j > 9 ? Math.sign(p.bE) : 0) : null, gola = (x) => { if (!p.deitado) carimbo(peca('capa', vista + 'Mais'), x + p.dx, by); };
       // a barra da roupa balança um pouco no passo e nunca passa do chão
-      const vestir = (x, vai) => { const m = p.semPernas ? [] : saia(vista); carimbo(m.slice(0, Math.max(0, C.alto - 1 - C.perna - p.dy)), x + p.dx, C.perna + p.dy, tinta, (j) => (j > 2 ? Math.round((vai || 0) / 3) : 0)); };
+      // roupa comprida de quem se ajoelha: a barra se abre no chão
+      const pernasJ = () => { const n = p.joelho, y = C.alto - n, l = vista === 'lado' ? null : JOELHO[vista].map((m) => m.slice(-n)); if (!l) carimbo(JOELHO.lado.slice(-n), 6, y); else { carimbo(l[0], 5, y); carimbo(l[1], 10, y); } };
+      const barraJ = (x) => { const m = saia(vista); if (!m.length) return; const n = p.joelho; for (let j = 0; j < n; j++) { const l = m[Math.min(m.length - 1, Math.round((j / Math.max(1, n - 1)) * (m.length - 1)))], a = l.search(/[^.]/), b = l.length - 1 - [...l].reverse().join('').search(/[^.]/); if (a < 0) continue; const abre = j + (n > 2 ? 0 : 1), q = l[a].repeat(abre) + l.slice(a, b + 1) + l[b].repeat(vista === 'lado' ? abre * 2 : abre); carimbo([q], x + a - abre, C.alto - n + j); } };
+      const vestir = (x, vai) => { if (p.joelho) { barraJ(x); return; } const m = p.semPernas ? [] : saia(vista); carimbo(dobrar(m, C.perna + p.dy, C.alto - 1), x + p.dx, C.perna + p.dy, tinta, (j) => (j > 2 ? Math.round((vai || 0) / 3) : 0)); };
       if (vista !== 'lado') {
         const costas = vista === 'costas';
         if (!costas) carimbo(capa, 5 + (dCapa.frente || 0) + p.dx, by, tinta, vento);
-        if (!p.semPernas) { perna(C.pernaE[1], C.pernaE[0], p.pE, tinta); perna(C.pernaD[1], C.pernaD[0], p.pD, tinta); if (C.vao) { por(C.vao, C.perna, tinta.W); por(C.vao + 1, C.perna, tinta.W); } }
+        if (p.joelho) pernasJ(); else if (p.senta) SENTA.forEach((m, k) => { const s = p.senta === k + 1 ? 1 : 0; carimbo(m.slice(0, 2), k ? 10 : 5, C.perna); carimbo(m.slice(2), k ? 10 : 5, C.perna + 2 - s); }); else if (!p.semPernas) { perna(C.pernaE[1], C.pernaE[0], p.pE, tinta); perna(C.pernaD[1], C.pernaD[0], p.pD, tinta); if (C.vao) { por(C.vao, C.perna, tinta.W); por(C.vao + 1, C.perna, tinta.W); } }
         const ergue = (soUm) => { carimbo(C.ergueE, C.be - 1 + p.dx, by - p.ergue); if (!soUm) carimbo(C.ergueD, C.bd + 1 + p.dx, by - p.ergue); };
         if (costas && escudo.length) recorte(escudo, 11 + p.dx, by + 1 + p.bD);
         if (costas && p.ergue) ergue(escudo.length);
         carimbo(corpo(vista), bx, by); vestir(C.sx || 5);
-        if (!p.ergue && !(p.segura && C.duasMaos)) carimbo(C.bracoE, C.be + p.dx, by + p.bE);
-        if ((!p.ergue || (costas && escudo.length)) && !p.segura && !(p.pedra > 1)) carimbo(C.bracoD, C.bd + p.dx, by + p.bD);
+        if (p.joelho || p.senta) {
+          const m = Math.ceil(C.bracoE.length / 2); carimbo(C.bracoE.slice(0, m), C.be, by); carimbo(C.bracoD.slice(0, m), C.bd, by);
+          if (!costas) { const L = C.bd + C.bracoD[0].length - C.be, meio = (a, k, b) => a + k.repeat(L - a.length - b.length) + b, e = (L - 6) >> 1, f = L - e - 6; carimbo([meio('Mm', '.', 'mN'), 'M' + 'm'.repeat(e) + 'SSsz' + 'm'.repeat(f) + 'N', '.'.repeat(e + 1) + 'sszz'], C.be, by + m); }
+        } else if (!p.ergue && !(p.segura && C.duasMaos)) carimbo(C.bracoE, C.be + p.dx, by + p.bE);
+        if ((!p.ergue || (costas && escudo.length)) && !p.segura && !p.joelho && !p.senta && !(p.pedra > 1)) carimbo(C.bracoD, C.bd + p.dx, by + p.bD);
         if (costas) carimbo(capa, 6 + (dCapa.costas || 0) + p.dx, by, tinta, vento); else gola(6);
         cabeca();
         if (!costas && p.ergue) ergue();
@@ -262,8 +280,7 @@ window.VA = window.VA || {};
         // braço de trás, perna de trás, corpo, perna da frente, cabeça, braço da frente
         const meio = Math.ceil(C.bracoLado.length / 2);
         if (!p.estica) carimbo(C.bracoLado.slice(meio), 8 + p.dx, by + meio, tintaLonge, (j) => Math.round((-p.bE * (j + 1)) / 3));
-        perna(C.pernaLado, 7, p.pD, tintaLonge);
-        perna(C.pernaLado, 7, p.pE, tinta);
+        if (p.joelho) pernasJ(); else { perna(C.pernaLado, 7, p.pD, tintaLonge); perna(C.pernaLado, 7, p.pE, tinta); }
         carimbo(corpo(vista), C.cl + p.dx, by); vestir(C.sl || 6, p.bE);
         carimbo(capa, 11 + p.dx, by + 1, tinta, vento); gola(8);
         cabeca();
@@ -304,6 +321,8 @@ window.VA = window.VA || {};
         ? { estica: n === 2 ? 2 : 1, alcance: [2, 0, 0][n], dx: [1, -1, -1][n], dy: [0, 0, 1][n], pE: [[-1, 0], [-C.passo, 0], [-C.passo, 0]][n], pD: [2, 0] }
         : vista === 'costas' ? { ergue: [4, 4, 2][n], dy: [0, -1, 1][n], pE: [-1, 0], pD: [1, 0] }
           : { segura: true, cabeca: [1, 0, -1][n], dy: [-1, 0, 1][n], pE: [-1, 0], pD: [1, 0] });
+      if (soJoelho === 'senta') { if (lin < 2) quadro(0, lin, 'frente', { senta: lin + 1 }, false); continue; } // dois quadros: os pés balançam
+      if (soJoelho) { const n = C.alto - C.perna > 5 ? 3 : 2; quadro(0, lin, vista, { joelho: n, dy: C.alto - C.perna - n, bE: lado ? -4 : 0, pisca: true }, virar); continue; }
       const pe0 = lado ? { pE: [1, 0], pD: [-1, 0] } : {}; // de lado, um pé um pouco à frente do outro
       q(0, pe0); q(1, passo(2)); q(2, passo(6)); q(COL.golpe, golpe(1));
       q(COL.pulo, lado ? { pE: [-2, -1], pD: [2, -2], bE: -3, dy: -1 } : { ergue: 3, pE: [-1, -1], pD: [1, -2], dy: -1 });
@@ -319,6 +338,8 @@ window.VA = window.VA || {};
   }
 
   VA.bonecos = {
+    joelhos: (id) => (BONECOS[id] ? montar(id, null, true) : null), // quatro quadros, um embaixo do outro: frente, esquerda, direita, costas
+    sentado: (id) => (BONECOS[id] ? montar(id, null, 'senta') : null), // dois quadros, um embaixo do outro
     tem: novo, PECAS, TINTAS, PORTES, BONECOS, montar,
     // monta a folha com o visual pedido e troca em todo lugar (mundo, retrato, menus)
     vestir(id, muda) {

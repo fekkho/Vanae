@@ -4,6 +4,8 @@
 (function () {
   const VA = window.VA, H = VA.historia;
   const POSTOS = (VA.POSTOS = {
+    // lugares das histórias de personagem: ninguém espera lá
+    hp_mosteiro: {}, hp_cripta: {}, hp_verao: {}, hp_solar: {}, hp_capelain: {}, hp_brasa: {}, hp_covil: {}, hp_enseada: {}, hp_rubra: {}, hp_ilhota: {}, hp_morro: {}, hp_veio: {},
     tryburg: {
       templario: [392, 488, 'right', 'Eu achei um mapa do meu velho mosteiro. Vou voltar lá e reconstruir uma parede por vez.'],
       paladina: [300, 420, 'right', 'O rei me chamou pra guarda dele. Eu disse que o Troy vem junto. Ele aceitou.'],

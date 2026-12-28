@@ -83,6 +83,44 @@
   // ---------- as pinturas ----------
   // cada uma pinta o fundo (g) e devolve o que se mexe por cima
   const CENAS = {
+    // ===== histórias de personagem (fim = a versão da despedida) =====
+    // Thomas: o mosteiro no alto do morro, com o sino balançando
+    hpThomas(g, W, H, fim) {
+      const y = Math.round(H * 0.6), cx = W >> 1; let e = estrelas(W, H * 0.35, 50, 14); faixas(g, 0, H, W, fim ? ['#4a78b8', '#8ab4d8', '#e8d8b8', '#fbdc9c', '#c89058', '#7a4a34'] : ['#1c1a44', '#4a2e66', '#94486a', '#dc7a50', '#f8b860', '#5a3040']); const livre = ceuLivre(g, W, H);
+      circulo(g, cx - 110, y - 26, 20, fim ? '#fff4c8' : '#ffd890'); colinas(g, W, H, y - 2, 13, 0.02, fim ? '#8a7a94' : '#5a3462', fim ? '#d8b8a8' : '#b86068', 3); const c1 = fim ? '#6a4a3a' : '#341e38', c2 = fim ? '#d89858' : '#d8784c';
+      const alto = (d) => Math.round(y + 2 - 24 * (Math.abs(d) < 150 ? 1 : Math.exp(-(((Math.abs(d) - 150) / 46) ** 2))) + Math.sin(d / 11)); for (let x = 0; x < W; x++) { const t = alto(x - cx); R(g, c1, x, t, 1, H - t); R(g, c2, x, t); }
+      // cada coisa fica apoiada no chão daquele ponto do morro
+      const cor = '#2a1630', a = fim ? 0.05 : 0.42, poe = (n, d, k) => por(g, n, cx + d, alto(d) + (k || 5), cor, a); poe('hp_igreja' + (fim ? 3 : VA.estado && VA.estado.hist && VA.estado.hist.p >= 5 ? 2 : 0), 8); poe('hp_capelinha' + (fim ? 1 : ''), -118, 7); poe('hp_claustro' + (fim ? 1 : 0), 138, 6); [-196, -168, 206, 178, -224, 236].forEach((d, i) => poe('hp_outono' + (i % 3), d, 9 + (i % 2) * 4)); for (let x = 0; x < W; x++) { const t = alto(x - cx) + 4; R(g, c1, x, t, 1, H - t); }
+      gente(g, 'templario', 0, 0, cx - 34, alto(-34) + 16, cor, a * 0.6); if (fim) ['ines', 'tico', 'duda'].forEach((c, i) => gente(g, c, 0, 0, cx + 34 + i * 16, alto(34) + 15));
+      e = livre(e); const f = folhas(W, H, 34, ['#f0a040', '#d85a34', '#f8d070']), n = nevoa(W, 50, '#d8a090', 0.06, 26, 6); return (q, t) => { if (!fim) brilhar(q, e, t); luz(q, cx - 110, y - 26, 62, '#ffb060', 0.35); if (!fim) luz(q, cx - 96, y - 24, 26 + Math.sin(t * 6), '#ffb050', 0.3); n(q, y - 6, t, 6); f(q, t); };
+    },
+    // Celeste: o campo de girassóis e a capela do sol
+    hpCeleste(g, W, H, fim) {
+      const y = Math.round(H * 0.55), cx = W >> 1; faixas(g, 0, H, W, fim ? ['#3a7ac0', '#6aa8dc', '#a8d4ec', '#f0ecc8', '#8cc060', '#4a8a4a'] : ['#2a2c66', '#6a4a8a', '#c06a80', '#f49a60', '#fcd880', '#6a7a4a']);
+      circulo(g, cx, y - 34, 40, fim ? '#fff0a8' : '#ffd070'); circulo(g, cx, y - 34, 35, fim ? '#fffbe0' : '#ffeeb0'); colinas(g, W, H, y, 8, 0.03, fim ? '#6cae62' : '#7a5a5a', fim ? '#a8dc80' : '#e89868', 2); const cor = '#4a2450', a = fim ? 0 : 0.36;
+      por(g, 'hp_capelasol', cx, y + 12, cor, a); por(g, 'hp_casasul0', cx - 104, y + 14, cor, a); por(g, 'hp_casasul1', cx + 108, y + 14, cor, a); [-168, 170].forEach((d, i) => por(g, 'hp_sulina' + i, cx + d, y + 16, cor, a)); R(g, fim ? '#4c9a4e' : '#4a4048', 0, y + 12, W, H); por(g, 'hp_capelasol', cx, y + 13, cor, a); gente(g, 'paladina', 0, 0, cx - 10, y + 34, cor, a * 0.6); if (fim) gente(g, 'otto', 0, 0, cx + 14, y + 34);
+      const r = VA.rng(5); for (let l = 0; l < 4; l++) for (let x = -10 + l * 7; x < W + 10; x += 21) if (Math.abs(x - cx) > 34 - l * 5) por(g, 'hp_girassol', x + r() * 5, y + 34 + l * 13, cor, a * (1 - l * 0.15));
+      const p = brasas(W, H, 26, ['#ffe890', '#fff8d0', '#ffc860']); return (q, t) => { for (let i = 0; i < 10; i++) { const an = i * 0.628 + t * 0.08; q.globalAlpha = 0.12; for (let k = 46; k < 130; k += 2) R(q, '#fff0b0', cx + Math.cos(an) * k, y - 34 + Math.sin(an) * k * 0.8, 2, 2); q.globalAlpha = 1; } luz(q, cx, y - 34, 90 + Math.sin(t * 2) * 5, '#ffd070', 0.4); p(q, t); };
+    },
+    // Ragnar: a aldeia na neve, debaixo da aurora
+    hpRagnar(g, W, H, fim) {
+      const y = Math.round(H * 0.62), cx = W >> 1; let e = estrelas(W, H * 0.5, 90, 7); faixas(g, 0, y + 4, W, NOITE); const livre = ceuLivre(g, W, H); colinas(g, W, H, H * 0.44, 26, 0.022, '#1c2856', '#6a84c0', 4); colinas(g, W, H, H * 0.53, 10, 0.04, '#24346a', '#8aa4dc', 1);
+      const r = VA.rng(4); for (let x = 0; x < W; x += 14) pinho(g, x + r() * 7, y + 2, 26 + r() * 22, 'longe', x); R(g, '#8ea6d4', 0, y, W, H - y); for (let i = 0; i < 120; i++) R(g, i % 3 ? '#a4badf' : '#7c94c6', (r() * W) | 0, y + 1 + ((r() * (H - y)) | 0), 4 + r() * 8, 1); const cor = '#141c48', a = 0.45;
+      [[-140, 0], [-66, 1], [74, 2], [146, 3]].forEach(([d, k]) => por(g, 'hp_casanorte' + (k % 3), cx + d, y + 4 + (k % 2) * 3, cor, a)); por(g, 'hp_marco', cx + 40, y + 20, cor, 0.25); por(g, 'hp_fogo' + (fim ? 1 : 0), cx, y + 26, cor, fim ? 0 : 0.35); gente(g, 'barbaro', 0, 0, cx - 32, y + 30, cor, 0.2); gente(g, 'sigrid', 0, 0, cx + 28, y + 32, cor, 0.2); if (fim) por(g, 'hp_ursobom', cx - 104, y + 34, cor, 0.25);
+      e = livre(e); const nv = neve(W, H, 70); return (q, t) => { brilhar(q, e, t); for (let k = 0; k < 3; k++) for (let x = 0; x < W; x += 2) { const yy = H * (0.1 + k * 0.05) + Math.sin(x * 0.018 + t * 0.4 + k * 2) * 12 + Math.sin(x * 0.05 - t * 0.3) * 4, a2 = 0.1 + 0.07 * Math.sin(x * 0.03 + t + k); q.globalAlpha = Math.max(0.02, a2); R(q, ['#58e0a8', '#60b8f0', '#b078f0'][k], x, yy | 0, 2, 24 + Math.sin(x * 0.07 + k) * 8); } q.globalAlpha = 1; luz(q, cx + 40, y + 2, 26 + Math.sin(t * 2) * 3, '#ffd060', 0.35); if (fim) { luz(q, cx, y + 8, 80 + Math.sin(t * 7) * 3, '#ff9a3c', 0.5); chama(q, cx, y + 16, t, 1.4); } nv(q, t); };
+    },
+    // Jack: a Caveira Rubra e a lanterna da ilhota
+    hpJack(g, W, H, fim) {
+      const y = Math.round(H * 0.64), cx = W >> 1; let e = estrelas(W, H * 0.5, 90, 33); faixas(g, 0, y, W, fim ? ['#28407c', '#6a6aa4', '#c08098', '#f4a878', '#fcd890'] : ['#050a1e', '#0a1634', '#12264c', '#1e3e62', '#3a6478']); const livre = ceuLivre(g, W, H); if (!fim) lua(g, cx + 92, Math.round(H * 0.2), 18);
+      elipse(g, cx - 168, y + 2, 46, 9, fim ? '#5c4a60' : '#0c1a2c'); por(g, 'hp_palma0', cx - 188, y - 2, '#0a1626', fim ? 0.4 : 0.7); por(g, 'hp_lanterninha' + (fim ? 1 : 0), cx - 158, y - 3, '#0a1626', fim ? 0.3 : 0.6); por(g, 'hp_navio_dir', cx + 6, y + 14, '#0a1430', fim ? 0.12 : 0.38); const base = tela(W, H); base.g.drawImage(g.canvas, 0, 0);
+      e = livre(e); const n = nevoa(W, 54, '#7ab0b8', 0.07, 30, 9); return (q, t) => { if (!fim) brilhar(q, e, t); reflexo(q, base.c, W, H, y + 6, t, fim ? '#5a5a88' : '#081a30', 0.45); cintilar(q, W, H, y + 8, t, fim ? '#fce0a8' : '#6ab0c8', 6); luz(q, cx - 158, y - 74, 34 + Math.sin(t * 3) * 3, fim ? '#ffd880' : '#60c0ff', fim ? 0.5 : 0.25); luz(q, cx + 6, y - 40, 60, '#ff5040', 0.12 + 0.05 * Math.sin(t * 2.4)); if (!fim) { n(q, y - 24, t, 7); n(q, y + 4, t, -5); } };
+    },
+    // Tokinho: a porta da mina que canta
+    hpTokinho(g, W, H, fim) {
+      const y = Math.round(H * 0.66), cx = W >> 1, r = VA.rng(19); faixas(g, 0, H, W, ['#0c0a1c', '#181432', '#241e48', '#2e2850', '#1c1830']); for (let i = 0; i < 260; i++) { const x = r() * W, yy = r() * y, w = 6 + r() * 18; R(g, i % 3 ? '#221c40' : '#352c5c', x | 0, yy | 0, w | 0, 1 + ((r() * 3) | 0)); }
+      R(g, '#3a3048', 0, y, W, H - y); for (let i = 0; i < 90; i++) R(g, '#4a3e58', (r() * W) | 0, y + 2 + ((r() * (H - y)) | 0), 5, 1); por(g, 'hp_mina' + (fim ? 1 : 0), cx, y + 8); [[-96, 2], [92, 1], [-146, 0], [148, 2], [-196, 1], [200, 0]].forEach(([d, k], i) => por(g, 'hp_cristal' + k, cx + d, y + 6 + (i % 2) * 8, '#1a1438', i > 3 ? 0.3 : 0)); [-66, 66].forEach((d) => por(g, 'hp_lampiao1', cx + d, y + 16)); por(g, 'hp_cadeira', cx - 44, y + 22); gente(g, 'anao', 0, 0, cx + (fim ? -44 : 0), y + (fim ? 19 : 30)); if (fim) ['tika', 'brum'].forEach((c, i) => gente(g, c, 0, 0, cx + 18 + i * 22, y + 28));
+      const p = brasas(W, H, 24, ['#8ff4f0', '#c8a8ff', '#ffe890']); return (q, t) => { [[-96, '#60e8f0'], [92, '#b080ff'], [-146, '#60e8f0'], [148, '#ffb0e0']].forEach(([d, c], i) => luz(q, cx + d, y - 14, 38 + Math.sin(t * 2 + i) * 6, c, 0.34)); [-66, 66].forEach((d) => luz(q, cx + d, y - 16, 30 + Math.sin(t * 6 + d) * 2, '#ffb050', 0.4)); for (let i = 0; i < 6; i++) { const k = ((t * 0.22 + i / 6) % 1), x = cx + Math.sin(k * 7 + i * 2) * (20 + k * 70), yy = y - 40 - k * H * 0.44; q.globalAlpha = Math.sin(k * 3.14); R(q, '#ffe8a0', x | 0, yy | 0, 3, 2); R(q, '#ffe8a0', (x + 2) | 0, (yy - 6) | 0, 1, 7); R(q, '#ffe8a0', (x + 3) | 0, (yy - 6) | 0, 2, 1); } q.globalAlpha = 1; p(q, t); };
+    },
     // Prólogo, Capítulo 1: a névoa chegando em Tryburg
     nevoa(g, W, H, fim) {
       const y = Math.round(H * 0.63); let e = estrelas(W, H * 0.45, fim ? 20 : 90, 4);
@@ -273,7 +311,10 @@
   // ---------- qual tela é de qual momento ----------
   // [começo do título, começo do subtítulo, pintura, extra, brasão, parte do jogo, textos (alto, grande, baixo)]
   const DOIS = (t, s) => { const [a, b] = t.split(': '); return [`${a} · ${b}`, s, '']; }, SOB = (t, s) => [t, s, ''], SOBRE = (t, s) => ['', t, s], P = 'prologo', A1 = 'ato1';
+  const HERO = [['Thomas', 'hpThomas', 'templo'], ['Celeste', 'hpCeleste', 'estrela'], ['Ragnar', 'hpRagnar', 'lobo'], ['Jack', 'hpJack', 'lua'], ['Tokinho', 'hpTokinho', 'casa']];
   const TELAS = [
+    // histórias de personagem: abertura, partes 2 e 3, despedida
+    ...HERO.flatMap(([n, c, b]) => [[new RegExp('^(História de ' + n + '|' + n + ' ·)'), 0, c, 0, b, P, SOB], [new RegExp('^Fim da história de ' + n), 0, c, 1, b, P, SOB]]),
     [/^Prólogo: Capítulo 1/, 0, 'nevoa', 0, 'nevoa', P, DOIS],
     [/^Fim do Capítulo 1/, /Lobos de Riverwood/, 'nevoa', 1, 'nevoa', P, SOBRE],
     [/^Prólogo: Capítulo 2/, 0, 'lobos', 0, 'lobo', P, DOIS],
@@ -295,7 +336,7 @@
     [/^Fim do Capítulo 1/, /colheita/, 'colheita', 0, 'lua', A1, SOBRE],
   ];
   // quantos pixels de altura cada pintura precisa, no mínimo (cidades e navios pedem mais espaço)
-  const ALTURA = { nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260 };
+  const ALTURA = { hpThomas: 250, hpCeleste: 240, hpRagnar: 235, hpJack: 300, hpTokinho: 230, nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260 };
   C.TELAS = TELAS; C.CENAS = CENAS;
   C.achar = (t, s) => TELAS.find(([a, b]) => a.test(t) && (!b || b.test(s || ''))) || null;
 

@@ -10,9 +10,10 @@
   const MUSICAS = {
     tryburg: 'tryburg', guilda: 'taverna', quartos: 'taverna', treino: 'treino', estrada: 'estrada', riverwood: 'riverwood', toca: 'noite',
     lago: 'noite', templo: 'lamento', nothing: 'porto-cinza', castelo: 'porto-cinza', observatorio: 'noite', cais: 'lamento', farol: 'lamento', adega: 'lamento', ferraria: 'tryburg', padaria: 'tryburg', emporio: 'tryburg', roupas: 'tryburg', peixaria: 'riverwood',
+    hp_mosteiro: 'lamento', hp_cripta: 'lamento', hp_verao: 'riverwood', hp_solar: 'riverwood', hp_capelain: 'lamento', hp_brasa: 'estrada', hp_covil: 'noite', hp_enseada: 'estrada', hp_rubra: 'porto-cinza', hp_ilhota: 'noite', hp_morro: 'tryburg', hp_veio: 'lamento', // histórias de personagem
   };
   // ao ar livre, das 20h às 5h, estes lugares trocam para a música da noite
-  const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas']; // as lojas seguem a música da rua
+  const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas', 'hp_mosteiro', 'hp_verao', 'hp_solar', 'hp_brasa', 'hp_enseada', 'hp_morro']; // as lojas seguem a música da rua
   // acerto de cada faixa, para todas soarem na mesma altura (medido nos arquivos)
   const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.55, derrota: 0.47 };
 

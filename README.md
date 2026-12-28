@@ -4,7 +4,7 @@
 
 <br><br>
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v2.0.0-e0b96a?style=for-the-badge&labelColor=1a1009)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v2.1.0-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Feito com Phaser 3](https://img.shields.io/badge/feito%20com-Phaser%203-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-e0b96a?style=for-the-badge&labelColor=1a1009)
 
