@@ -13,7 +13,7 @@
   // folha de 21 quadros: 7 de frente, 7 de lado (para a direita) e 7 de costas. 0 parado · 1-4 anda · 5 prepara · 6 golpe
   function folha(w, h, fn, borda) {
     const { c, g } = tela(w * 21, h);
-    for (let i = 0; i < 21; i++) { const q = i % 7, anda = q >= 1 && q <= 4; g.drawImage(obj(w, h, (t) => fn(t, 'flc'[(i / 7) | 0], q, anda ? [0, 1, 0, -1][q - 1] : 0, anda && q % 2 === 0 ? 1 : 0), borda || '#1e1424'), i * w, 0); }
+    for (let i = 0; i < 21; i++) { const q = i % 7, anda = q >= 1 && q <= 4; g.drawImage(obj(w, h, (t) => fn(t, 'flc'[(i / 7) | 0], q, anda ? [0, 1, 0, -1][q - 1] : 0, anda && q % 2 === 0 ? 1 : 0, VA.poseFixa(q)), borda || '#1e1424'), i * w, 0); }
     return c;
   }
   const orelha = (g, x, y, r, p) => { circulo(g, x, y, r, p[1]); circulo(g, x, y, r - 1, p[3]); circulo(g, x, y, Math.max(1, r - 2), ROSA2); };
@@ -53,23 +53,27 @@
     if (lado) { const k = lado > 0 ? 1 : -1; R(g, p[3], x + (k > 0 ? 4 : -7), y, 4, 3); R(g, ROSA, x + (k > 0 ? 7 : -8), y, 2, 2); olhoFechado(g, x + (k > 0 ? 0 : -3), y - 2); } else { olhoFechado(g, x - 5, y - 2); olhoFechado(g, x + 2, y - 2); R(g, p[4], x - 2, y + 1, 4, 3); R(g, ROSA, x - 1, y + 1, 2, 1); R(g, '#fff6e0', x - 1, y + 4, 2, 1); }
   };
   const coroa = (g, x, y) => { R(g, OURO[1], x - 7, y, 15, 4); R(g, OURO[3], x - 7, y, 15, 1); [-7, -2, 3, 7].forEach((d, i) => { R(g, OURO[2], x + d, y - 4 + (i % 2), 2, 4); R(g, OURO[4], x + d, y - 4 + (i % 2)); }); R(g, '#c83a4a', x, y + 1, 2, 2); };
-  const rei = () => folha(KW, KH, (g, v, q, s, p) => {
-    const prep = q === 5, bate = q === 6, y = (prep ? -5 : bate ? 6 : 0) - p, ab = bate ? 5 : prep ? -3 : 0, k = v === 'l' ? 1 : 0;
+  const desRei = (g, v, q, s, p, I) => {
+    const y = I(0, -8, 6, { m: -4, r: 2, t: 5 }) - p, ab = I(0, -3, 5, { m: 3, r: 7, t: 4 }), k = v === 'l' ? 1 : 0;
+    // rolando, as cabeças giram em volta do meio da ninhada; nas outras poses, cada uma se mexe um pouco
+    const giro = (x, b, i) => { if (!I.rot) return [x, b + (I.fase ? Math.round(Math.sin(I.fase * 1.4 + i * 2) * 1.3) : 0)]; const c = Math.cos(I.rot), n = Math.sin(I.rot), u = x - 44, w = (b - 42) * 1.2; return [Math.round(44 + u * c - w * n), Math.round(42 + (u * n + w * c) / 1.2)]; }, cab = (x, b, i, pe, l) => { const [a, c] = giro(x, b, i); cabeca(g, a, c + y, pe, l); };
     [[20 - ab, 62, 12, 7], [68 + ab, 62, 12, 7], [44, 64, 26, 7], [14 - ab, 50, 8, 7], [75 + ab, 48, 8, 8]].forEach(([x, b, rx, ry], i) => { elipse(g, x + s * (i % 2 ? 1 : -1), b, rx, ry, '#4a2c7e'); elipse(g, x - 2 + s, b - 2, rx - 4, ry - 3, '#7a54bc'); });
     [[6, 58, -1], [82, 56, 1]].forEach(([x, b, d]) => { linha(g, 44 + d * 22, 58, x, b - s * 2, ROSA2); linha(g, x, b - s * 2, x + d * 3, b - 12 + s, ROSA); }); // rabos
-    bola(g, 44, 48 + y, 29 + ab, 20 - (bate ? 3 : 0), PELO2, 4); bola(g, 44 + k * 3, 34 + y, 20, 17, PELO, 4);
+    bola(g, 44, 48 + y, 29 + ab, I(20, 21, 17), PELO2, 4); bola(g, 44 + k * 3, 34 + y, 20, 17, PELO, 4);
     for (let i = 0; i < 9; i++) { const a = i * 2.4; linha(g, Math.round(44 + Math.cos(a) * 14), Math.round(46 + y + Math.sin(a) * 9), Math.round(44 + Math.cos(a + 0.7) * 25), Math.round(48 + y + Math.sin(a + 0.7) * 14), i % 2 ? ROSA2 : '#7a54bc'); }
     if (v === 'c') { // de costas: só lombos, orelhas e rabos
       [[24, 44], [62, 42], [43, 52]].forEach(([x, b], i) => { bola(g, x, b + y, 10, 8, i % 2 ? PELO : PELO2, 3); linha(g, x, b + y + 4, x + (i % 2 ? 9 : -9), b + y + 14, ROSA); }); bola(g, 44, 22 + y, 9, 8, PELO, 3); orelha(g, 36, 15 + y, 4, PELO); orelha(g, 52, 15 + y, 4, PELO); coroa(g, 44, 13 + y);
     } else {
-      cabeca(g, 20 - ab + k * 4, 42 + y, PELO2, k ? 0 : -1); cabeca(g, 68 + ab, 41 + y, PELO, 1); cabeca(g, 33 + k * 4, 53 + y, PELO, k); cabeca(g, 56 + k * 5, 54 + y, PELO2, k); cabeca(g, 45 + k * 7, 40 + y, PELO, k);
-      const x = 44 + k * 8; orelha(g, x - 9, 14 + y, 5, PELO); orelha(g, x + 9 - k * 6, 13 + y, 5, PELO); bola(g, x, 23 + y, 11, 9, PELO, 3); // o maior, com um aro de barril na cabeça
+      cab(20 - ab + k * 4, 42, 1, PELO2, k ? 0 : -1); cab(68 + ab, 41, 2, PELO, 1); cab(33 + k * 4, 53, 3, PELO, k); cab(56 + k * 5, 54, 4, PELO2, k); cab(45 + k * 7, 40, 5, PELO, k);
+      const [x, hy] = giro(44 + k * 8, 23, 0), y1 = y; { const y = y1 + hy - 23; orelha(g, x - 9, 14 + y, 5, PELO); orelha(g, x + 9 - k * 6, 13 + y, 5, PELO); bola(g, x, 23 + y, 11, 9, PELO, 3); // o maior, com um aro de barril na cabeça
       if (k) { R(g, PELO[3], x + 8, 23 + y, 7, 5); R(g, ROSA, x + 13, 23 + y, 3, 3); olhoFechado(g, x + 3, 21 + y); R(g, SONO, x + 2, 22 + y, 5, 1); if (q >= 5) { R(g, '#5a1c2c', x + 6, 28 + y, 7, 5); R(g, '#fff6e0', x + 10, 28 + y, 2, 4); } else R(g, '#fff6e0', x + 10, 28 + y, 2, 2); }
       else { [x - 7, x + 3].forEach((e) => { R(g, '#1a1020', e, 21 + y, 5, 1); R(g, SONO, e, 22 + y, 5, 1); }); R(g, PELO[4], x - 3, 25 + y, 7, 4); R(g, ROSA, x - 1, 25 + y, 3, 2); if (q >= 5) { R(g, '#5a1c2c', x - 4, 29 + y, 9, 5); R(g, '#fff6e0', x - 1, 29 + y, 3, 3); } else R(g, '#fff6e0', x - 1, 29 + y, 3, 2); }
-      coroa(g, x, 13 + y);
+      coroa(g, x, 13 + y); }
     }
     [[26, 66], [60, 67], [44, 69]].forEach(([x, b], i) => { elipse(g, x + s * (i % 2 ? 2 : -2), b, 9, 3, '#8c68d0'); elipse(g, x - 2, b - 1, 5, 1, '#c0a4f4'); });
-  });
+  };
+  const rei = () => folha(KW, KH, desRei);
+  A.chefes = Object.assign(A.chefes || {}, { a1_rei: { pes: 0.93, w: KW, h: KH, borda: '#1e1424', des: (g, v, q, b, s, I) => desRei(g, v, q, s, -b, I), corre: true, rola: true }, c3_guardiao: { pes: 0.94, w: 84, h: 88, borda: false, des: (g, v, q, b, s, I) => VA.bichos.desGuardiao(g, v, q, s, -b, I), ponta: (v, b, s, I) => (v === 'l' ? [[I(35, 29, 66, { m: 56, r: 62 }) + Math.round(I.arc * 16), I(70, 8, 70, { m: 29, r: 59 }), 7]] : [[13, -1], [71, 1]].map(([x, d]) => [x + d * Math.round(I.arc * 10), I(70, 8, 74, { m: 35, r: 63 }), 6])), risco: ['#ffffff', '#8ff4f0'], jeito: 0.7 } });
   Object.assign(A.tiras, { a1_rato: [rato(), RW, RH, 21], a1_rei: [rei(), KW, KH, 21] });
   const pose = (img, v, q, esq) => { if (!img.active) return; const f = 'flc'.indexOf(v || 'f') * 7 + q; if (img.frame.name !== f) img.setFrame(f); img.setFlipX(v === 'l' && !!esq); };
   const poseAntes = VA.bichos.pose; // o cenário de teste e os outros inimigos usam a mesma porta
@@ -181,45 +185,45 @@
 
   const { novo, anda, por, cabe, ir, poeira, agoraDe, sorte } = L.kit, acertar = L.acertar, aviso = L.aviso;
   const NEVOA = [0x7a54bc, 0x4a2c7e, 0xc0a4f4];
-  const vira = (a, dx, dy) => { [a.vis, a.esq] = A.vistaDe(dx, dy); }, faz = (a, q) => pose(a.img, a.vis, q, a.esq);
+  const vira = (a, dx, dy) => { [a.vis, a.esq] = A.vistaDe(dx, dy); }, faz = (a, q) => (a.chefe ? VA.chefes.faz(a, q) : pose(a.img, a.vis, q, a.esq));
 
   // Rato da Névoa: chega em zigue-zague e salta numa mordida curta
-  L.rato = (cena, x, y, opc = {}) => novo(cena, 'a1_rato', x, y, Object.assign({ nome: 'Rato da Névoa', pv: 24, ca: 13, meio: 9, raio: 9, xp: 12, vel: 62, dano: '1d6+1', bonus: 4, morte: 'Fugiu!', pes: 0.9, poeira: NEVOA,
+  L.rato = (cena, x, y, opc = {}) => novo(cena, 'a1_rato', x, y, Object.assign({ nome: 'Rato da Névoa', pv: 24, meio: 9, raio: 9, xp: 12, vel: 62, dano: 4.5, morte: 'Fugiu!', pes: 0.9, poeira: NEVOA,
     mover(c, a, dt, livre) {
       a.fase += dt; por(a); if (!livre) return; const p = c.player, dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy); a.t -= dt; a.jeito = a.jeito || sorte(-1, 1);
       if (a.est === 'anda') {
         const z = Math.sin(a.fase / 340 + a.jeito * 5) * Math.min(0.9, d / 90); vira(a, dx, dy); faz(a, d > 26 ? 1 + (Math.floor(a.fase / 85) % 4) : 0);
         if (d > 26) anda(c, a, dx - dy * z, dy + dx * z, dt); else if (agoraDe(c) > a.prox) {
           const ang = Math.atan2(dy, dx); ir(a, 'prep', 9999); faz(a, 5);
-          aviso(c, { dono: a, x: a.x, y: a.y - 2, ang, comp: 40, larg: 14, ms: 520, fim: (pegou) => { faz(a, 6); VA.sfx('mordida', { vol: 0.5 }); const nx = a.x + Math.cos(ang) * 16, ny = a.y + Math.sin(ang) * 16; if (cabe(c, nx, ny)) { a.x = nx; a.y = ny; } if (pegou) acertar(c, a, null, 1); ir(a, 'pausa', 460); } });
+          aviso(c, { dono: a, x: a.x, y: a.y - 2, ang, comp: 40, larg: 14, ms: 520, fim: (pegou) => { faz(a, 6); VA.sfx('mordida', { vol: 0.5 }); const nx = a.x + Math.cos(ang) * 16, ny = a.y + Math.sin(ang) * 16; if (cabe(c, nx, ny)) { a.x = nx; a.y = ny; } if (pegou) acertar(c, a); ir(a, 'pausa', 460); } });
         }
       } else if (a.est === 'pausa' && a.t <= 0) { ir(a, 'anda', 0); a.prox = agoraDe(c) + sorte(600, 1300); }
     } }, opc));
 
   // Rei dos Ratos: rola em linha reta (e fica tonto), cai de barriga e chama a ninhada.
   // Aos dois terços e a um terço da vida, a ninhada se espalha: enquanto houver rato solto, ele se protege.
-  L.reiDosRatos = (cena, x, y, opc = {}) => novo(cena, 'a1_rei', x, y, Object.assign({ nome: 'Rei dos Ratos', chefe: true, pv: 330, ca: 14, meio: 30, raio: 22, xp: 140, vel: 40, dano: '1d10+2', bonus: 5, morte: 'A ninhada se soltou!', pes: 0.93, poeira: NEVOA,
+  L.reiDosRatos = (cena, x, y, opc = {}) => novo(cena, 'a1_rei', x, y, Object.assign({ nome: 'Rei dos Ratos', chefe: true, pv: 330, meio: 30, raio: 22, xp: 140, vel: 40, dano: 7.5, morte: 'A ninhada se soltou!', pes: 0.93, poeira: NEVOA,
     mover(c, a, dt, livre) {
       a.fase += dt; por(a, a.est === 'rola' ? -Math.abs(Math.sin(a.fase / 70)) * 5 : 0); if (!livre) return;
       const p = c.player, dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy); a.t -= dt; a.parte = a.parte || 0;
       const soltos = c.alvos.some((b) => b.cria && !b.quebrado); if (a.guarda !== soltos) { a.guarda = soltos; a.img.setTint(soltos ? 0xc8a8ff : 0xffffff); if (!soltos) a.img.clearTint(); }
-      const conta = a.est === 'tonto' ? 10 : soltos ? 19 : 14; a.ca = conta;
+      a.casca = a.est === 'tonto' ? 1.3 : soltos ? 0.35 : 1; // tonto dói mais; com a guarda, quase nada passa
       if (a.est === 'anda' && a.parte < 2 && a.pv <= a.pvMax * (a.parte ? 0.33 : 0.66)) {
-        a.parte++; a.vel += 7; ir(a, 'grito', 1300); faz(a, 5); VA.sfx('furia'); C.flutuar(c, a.x, a.cy - 40, 'A ninhada se espalha!', '#d8b0ff', true); c.cameras.main.shake(400, 0.004);
+        a.parte++; a.vel += 7; ir(a, 'grito', 1300); a.golpeTipo = 'magia'; faz(a, 5); VA.sfx('furia'); C.flutuar(c, a.x, a.cy - 40, 'A ninhada se espalha!', '#d8b0ff', true); c.cameras.main.shake(400, 0.004);
         const n = a.parte + (c.npcs.some((q) => q.grupo) ? 3 : 2); for (let i = 0; i < n; i++) { const g = (i / n) * Math.PI * 2 + 0.6; let rx = a.x + Math.cos(g) * 54, ry = a.y + Math.sin(g) * 36; if (!cabe(c, rx, ry)) { rx = a.x; ry = a.y + 6; } L.rato(c, rx, ry, { pv: 15 }).cria = true; } return;
       }
       if (a.est === 'anda') {
         vira(a, dx, dy); faz(a, 1 + (Math.floor(a.fase / 140) % 4)); if (d > 38) anda(c, a, dx, dy, dt); if (agoraDe(c) < a.prox) return;
         if (d > 78 || a.ultimo === 'cai') { // rola
-          a.ultimo = 'rola'; a.ang = Math.atan2(dy, dx); a.resta = 190; const ms = a.parte ? 760 : 950; ir(a, 'prep', 9999); faz(a, 5); VA.sfx('rosnado', { vol: 0.5 });
+          a.ultimo = 'rola'; a.golpeTipo = 'corre'; a.ang = Math.atan2(dy, dx); a.resta = 190; const ms = a.parte ? 760 : 950; ir(a, 'prep', 9999); faz(a, 5); VA.sfx('rosnado', { vol: 0.5 });
           aviso(c, { dono: a, x: a.x, y: a.y - 4, ang: a.ang, comp: 200, larg: 40, ms, fim: () => { ir(a, 'rola', 1000); a.bateu = false; VA.sfx('tremor', { vol: 0.3 }); } });
         } else { // cai de barriga
-          a.ultimo = 'cai'; ir(a, 'prep', 9999); faz(a, 5); VA.sfx('pesado', { vol: 0.5 });
-          aviso(c, { dono: a, x: a.x, y: a.y, r: 58, ms: a.parte ? 760 : 920, fim: (pegou, o) => { faz(a, 6); VA.sfx('tremor', { vol: 0.5 }); c.cameras.main.shake(240, 0.005); poeira(c, o.x, o.y, o.r); if (pegou) acertar(c, a, '1d10+3', 3); ir(a, 'pausa', 900); } });
+          a.ultimo = 'cai'; a.golpeTipo = 'forte'; ir(a, 'prep', 9999); faz(a, 5); VA.sfx('pesado', { vol: 0.5 });
+          aviso(c, { dono: a, x: a.x, y: a.y, r: 58, ms: a.parte ? 760 : 920, fim: (pegou, o) => { faz(a, 6); VA.sfx('tremor', { vol: 0.5 }); c.cameras.main.shake(240, 0.005); poeira(c, o.x, o.y, o.r); if (pegou) acertar(c, a, 8.5); ir(a, 'pausa', 900); } });
         }
       } else if (a.est === 'rola') {
-        const s = 0.25 * dt, nx = a.x + Math.cos(a.ang) * s, ny = a.y + Math.sin(a.ang) * s; faz(a, 1 + (Math.floor(a.fase / 45) % 4)); a.resta -= s;
-        if (!a.bateu && Math.hypot(p.x - a.x, (p.y - a.y) * 1.3) < 30 && !(p.altura > 4)) { a.bateu = true; acertar(c, a, '1d10+3', 3); }
+        const s = 0.25 * dt, nx = a.x + Math.cos(a.ang) * s, ny = a.y + Math.sin(a.ang) * s; a.resta -= s;
+        if (!a.bateu && Math.hypot(p.x - a.x, (p.y - a.y) * 1.3) < 30 && !(p.altura > 4)) { a.bateu = true; acertar(c, a, 8.5); }
         const parede = !cabe(c, nx, ny); if (!parede) { a.x = nx; a.y = ny; }
         if (parede || a.resta <= 0) { ir(a, 'tonto', parede ? 2300 : 1600); faz(a, 6); C.flutuar(c, a.x, a.cy - 40, 'Tonto!', '#8ff4f0', true); if (parede) { VA.sfx('pesado'); c.cameras.main.shake(260, 0.006); poeira(c, a.x, a.y, 24); } }
       } else if (a.t <= 0 && a.est !== 'prep') { ir(a, 'anda', 0); a.prox = agoraDe(c) + (a.parte ? 750 : 1200); }

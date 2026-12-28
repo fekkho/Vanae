@@ -92,7 +92,7 @@
       mostrarDetalhe();
     }
     const it = inv.selecionado();
-    $('hotbar-nome').textContent = it ? it.nome : '';
+    $('hotbar-nome').textContent = !it ? '' : it.tipo === 'arma' ? `${VA.hab.nomeArma(it.id)} · dano ${VA.hab.textoDano(it)}` : it.nome;
   };
 
   inv.selecionar = function (i) {
@@ -127,7 +127,7 @@
       if (!s || VA.ITENS[s.id].tipo !== 'arma') return;
       const it = VA.ITENS[s.id], b = document.createElement('button');
       b.className = 'arma' + (i === est.sel ? ' sel' : '');
-      b.innerHTML = `<canvas width="16" height="16"></canvas><span>${it.nome}<small>${i === est.sel ? 'Na mão' : 'Dano ' + it.dano}</small></span>`;
+      b.innerHTML = `<canvas width="16" height="16"></canvas><span>${VA.hab.nomeArma(s.id)}<small>${i === est.sel ? 'Na mão · dano ' : 'Dano '}${VA.hab.textoDano({ ...it, id: s.id })}</small></span>`;
       desenharIcone(b.querySelector('canvas'), s.id);
       b.onmouseenter = () => { inv.foco = est.inv.indexOf(s); mostrarDetalhe(); };
       b.onclick = () => empunhar(i);
@@ -166,7 +166,7 @@
     $('inv-xp-barra').style.width = (max || travado ? 100 : Math.min(100, (est.xp / precisa) * 100)) + '%';
     $('inv-xp-txt').textContent = max ? 'máx.' : travado ? 'limite' : `${est.xp}/${precisa}`;
     $('inv-xp-txt').title = travado ? 'Nível máximo do ' + VA.xp.nomeLimite() : '';
-    $('inv-attrs').innerHTML = c ? Object.entries(c.at).map(([k, v]) => `<span><small>${k}</small>+${v}</span>`).join('') : '';
+    $('inv-attrs').innerHTML = VA.hab.LISTA.map((h) => `<span title="${h.nome}"><small>${h.sigla}</small>${VA.hab.valor(h.id)}</span>`).join('');
     $('inv-ouro').textContent = est.ouro;
   }
 
@@ -178,13 +178,12 @@
     if (!it) { el.innerHTML = '<p class="dica">Passe o mouse sobre um item.<br>Clique em um item e depois em outro espaço para trocar de lugar.<br>Os 8 primeiros espaços são a sua barra de itens.</p>'; return; }
     let tipo = 'Item', linhas = '';
     if (it.tipo === 'arma') {
-      const atr = it.estilo === 'distancia' ? 'DES' : 'FOR';
-      const crit = it.crit[0] === 20 ? `20 ×${it.crit[1]}` : `${it.crit[0]}–20 ×${it.crit[1]}`;
+
       tipo = 'Arma de ' + { corte: 'corte', impacto: 'impacto', perfurar: 'perfuração', distancia: 'longo alcance' }[it.estilo];
-      linhas = `<span><b>Ataque</b>d20 +${VA.combate.bonusAtaque(it)} (${atr})</span><span><b>Dano</b>${it.dano}</span><span><b>Crítico</b>${crit}</span>`;
-    } else if (it.tipo === 'consumivel') { tipo = 'Para usar'; linhas = `<span><b>Recupera</b>${it.cura} de vida</span>`; }
+      linhas = `<span><b>Dano</b>${VA.hab.textoDano(it)}</span><span><b>Crítico</b>${VA.hab.critico(it).toLocaleString("pt-BR")}% de chance, ×${it.crit[1]}</span>${VA.hab.forja(it.id) ? `<span><b>Forja</b>+${VA.hab.forja(it.id)}</span>` : ""}`;
+    } else if (it.tipo === 'consumivel') { tipo = 'Para usar'; linhas = `<span><b>Recupera</b>${VA.hab.cura(it.cura)} de vida</span>`; }
     if (it.q > 1) linhas += `<span><b>Você tem</b>${it.q}</span>`;
-    el.innerHTML = `<div class="det"><canvas width="16" height="16"></canvas><div><h5>${it.nome}<small>${tipo}</small></h5><div class="det-linhas">${linhas}</div></div>` +
+    el.innerHTML = `<div class="det"><canvas width="16" height="16"></canvas><div><h5>${it.tipo === "arma" ? VA.hab.nomeArma(it.id) : it.nome}<small>${tipo}</small></h5><div class="det-linhas">${linhas}</div></div>` +
       (it.tipo === 'consumivel' ? '<button id="inv-usar">Usar</button>' : '<i></i>') + `<p>${it.desc || ''}</p></div>`;
     desenharIcone(el.querySelector('canvas'), it.id);
     const b = $('inv-usar');
@@ -196,15 +195,13 @@
     if (!s) return;
     const it = VA.ITENS[s.id];
     if (it.tipo !== 'consumivel') return;
-    if (est.pv >= est.pvMax) { VA.sfx('negado'); VA.combate.flutuarNoJogador('PV cheio', '#9a8fae'); return; }
-    const r = VA.dados.rolar(it.cura);
+    if (est.pv >= est.pvMax) { VA.sfx('negado'); VA.combate.flutuarNoJogador('Vida cheia', '#9a8fae'); return; }
     const antes = est.pv;
     VA.sfx(/pocao|hidromel/.test(s.id) ? 'pocao' : 'comer');
-    est.pv = Math.min(est.pvMax, est.pv + r.total);
+    est.pv = Math.min(est.pvMax, est.pv + VA.hab.cura(it.cura));
     s.q -= 1;
     if (s.q <= 0) est.inv[i] = null;
-    VA.combate.flutuarNoJogador('+' + (est.pv - antes) + ' PV', '#7dff8a');
-    VA.combate.log(`${it.nome}: ${r.texto} = ${r.total} → PV ${est.pv}/${est.pvMax}`);
+    VA.combate.flutuarNoJogador('+' + (est.pv - antes) + ' de vida', '#7dff8a');
     if (VA.cena) VA.ui.atualizarHud(est, VA.cena.def.nome);
     inv.render();
     VA.salvar();

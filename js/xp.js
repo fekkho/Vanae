@@ -15,13 +15,15 @@
     return Math.round(20 + 8 * Math.pow(n, 1.35));
   };
 
-  // Trava por capítulo: no Prólogo: Capítulo 1 o nível para no 3.
-  // Quando o Capítulo 2 existir, ele deve ligar VA.estado.flags.capitulo2 = true para destravar.
+  // Trava por capítulo: o nível para no 3 no Capítulo 1 e ganha mais 3 a cada capítulo novo.
+  // Capítulo novo: some mais uma linha aqui, em X.nomeLimite e em X.minimo.
   X.limite = function () {
     const f = (VA.estado && VA.estado.flags) || {};
-    return f.a1 ? 15 : f.capitulo4 ? 12 : f.capitulo3 ? 9 : f.capitulo2 ? 6 : 3;
+    return f.a2 || f.a1fim ? 18 : f.a1 ? 15 : f.capitulo4 ? 12 : f.capitulo3 ? 9 : f.capitulo2 ? 6 : 3;
   };
-  X.nomeLimite = () => { const f = (VA.estado && VA.estado.flags) || {}; if (f.a1) return 'Ato I: Capítulo 1'; return 'Prólogo: Capítulo ' + (f.capitulo4 ? 4 : f.capitulo3 ? 3 : f.capitulo2 ? 2 : 1); };
+  // ninguém chega fraco demais: cada capítulo começa pelo menos neste nível
+  X.minimo = (est) => { const f = est.flags || {}; return f.a2 || f.a1fim ? 14 : f.a1 ? 11 : f.capitulo4 ? 8 : f.capitulo3 ? 5 : f.capitulo2 ? 2 : 1; };
+  X.nomeLimite = () => { const f = (VA.estado && VA.estado.flags) || {}; if (f.a2 || f.a1fim) return 'Ato I: Capítulo 2'; if (f.a1) return 'Ato I: Capítulo 1'; return 'Prólogo: Capítulo ' + (f.capitulo4 ? 4 : f.capitulo3 ? 3 : f.capitulo2 ? 2 : 1); };
   X.travado = function () {
     const est = VA.estado;
     return !!est && est.nivel >= X.limite() && est.nivel < X.MAX;
@@ -31,13 +33,14 @@
     if (!est) return;
     if (!est.nivel || est.nivel < 1) est.nivel = 1;
     if (est.nivel > X.MAX) est.nivel = X.MAX;
+    if (est.nivel < X.minimo(est)) { est.nivel = X.minimo(est); est.xp = 0; }
     if (typeof est.xp !== 'number' || est.xp < 0) est.xp = 0;
     X.vida(est);
   };
   // a vida cresce com o nível (saves antigos ganham a diferença ao carregar)
   X.vida = function (est) {
     const c = VA.CLASSES[est.classe]; if (!c) return 0;
-    const max = c.pv + (est.nivel - 1) * VA.PV_NIVEL, mais = max - (est.pvMax || c.pv);
+    const max = VA.hab.vidaMax(est), mais = max - (est.pvMax || c.pv);
     if (mais > 0) { est.pvMax = max; est.pv = Math.min(max, (est.pv || 0) + mais); }
     return mais;
   };
@@ -105,7 +108,6 @@
         cena.time.delayedCall(subiu ? 900 : 0, () => {
           if (cena.player && cena.player.active) VA.combate.flutuar(cena, cena.player.x, cena.player.y - 34, 'Limite do capítulo', '#e8c860', true);
         });
-        if (VA.combate.log) VA.combate.log(`Nível ${est.nivel} é o limite do ${X.nomeLimite()}.`);
       }
     }
     const el = document.getElementById('xp');
@@ -117,7 +119,7 @@
   function subirNivel(cena, nivel) {
     VA.sfx('nivel');
     const mais = X.vida(VA.estado); if (mais > 0 && VA.combate && VA.combate.flutuarNoJogador) { VA.ui.atualizarHud(VA.estado, VA.cena && VA.cena.def.nome); setTimeout(() => VA.combate.flutuarNoJogador('+' + mais + ' de vida', '#7dff8a'), 500); }
-    if (VA.combate && VA.combate.log) VA.combate.log(`Subiu para o nível ${nivel}!`);
+    setTimeout(() => VA.hab.subiu(), 1200);
     const el = document.getElementById('xp');
     if (el) { el.classList.remove('subiu'); void el.offsetWidth; el.classList.add('subiu'); }
     if (!cena || !cena.player || !cena.add) return;
@@ -154,7 +156,7 @@
     cena.orbesXp = [];
     texturas(cena);
     X.garantir(VA.estado);
-    X.hud();
+    X.hud(); VA.hab.selo();
   };
 
   // solta `total` de XP em algumas bolinhas que espirram do ponto (x, y)

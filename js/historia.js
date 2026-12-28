@@ -103,7 +103,7 @@
         const v = await VA.ui.falar([{ t: youssef ? 'O baú do Youssef. Três cadeados, um em cima do outro.' : `O baú de ${nome(dono)}. Está trancado com um cadeado.`,
           op: [{ t: 'Tentar forçar o cadeado', v: 1 }, { t: 'Deixar quieto', v: 0 }] }]);
         if (v !== 1) return;
-        const ok = await VA.bau.forcar(dono);
+        const ok = await VA.bau.forcar(dono); if (ok) VA.conquistas.marcar('cadeado');
         if (!ok) return VA.ui.falar(VA.bau.espera(dono) > 0
           ? ['O grampo escorrega e entorta de vez. Vai levar uns minutos até dar pra tentar de novo.']
           : ['Você guarda o grampo antes que alguém apareça.']);
@@ -128,34 +128,16 @@
   }
 
   // ---------- Campo de Treinamento ----------
-  // Criaturas que o livro de invocação pode chamar: só as que você já enfrentou na história.
-  const INVOCAVEIS = [
-    { id: 'sombra', nome: 'Sombra da Névoa', libera: (f) => f.sombras, criar: (cena, x, y) => VA.combate.criarSombra(cena, x, y, { pv: 14, alerta: 520, vel: 26, xp: 4 }) },
-    // lobos: liberados depois do ataque da matilha na estrada (Capítulo 2); o Alfa, depois de vencê-lo na Toca
-    { id: 'lobo', nome: 'Lobo da Névoa', art: 'o ', libera: (f) => f.cap2 || f.c2 >= 5, onde: 'Prólogo: Capítulo 2',
-      criar: (cena, x, y) => VA.combate.criarLobo(cena, x, y, { pv: 16, alerta: 520, xp: 6 }) },
-    { id: 'alfa', nome: 'Lobo-Alfa', art: 'o ', unico: true, libera: (f) => f.cap2 || f.c2 >= 9, onde: 'Prólogo: Capítulo 2',
-      criar: (cena, x, y) => VA.combate.criarLobo(cena, x, y, {
-        alfa: true, chefe: true, escala: 1.25, pv: 120, ca: 13, dano: '1d8+1', bonus: 4, xp: 30, vel: 60, alerta: 520,
-        tPrep: 720, tBote: 420, velBote: 290, nome: 'Lobo-Alfa (invocação)',
-        // uiva e chama um lobo de fumaça, no máximo dois de cada vez
-        aoUivar: (c) => {
-          if (c.alvos.filter((b) => b.inimigo && !b.quebrado && !b.chefe).length >= 2) return;
-          const l = VA.combate.criarLobo(c, CIRCULO.x + (Math.random() < 0.5 ? -50 : 50), CIRCULO.y + 20, { pv: 12, alerta: 520, xp: 3 });
-          l.invocado = true;
-        },
-      }) },
-    { id: 'guardiao', nome: 'Guardião de Pedra', art: 'o ', unico: true, libera: (f) => f.c3 >= 7 || f.cap3, onde: 'Prólogo: Capítulo 3', criar: (cena, x, y) => VA.lutas34.guardiao(cena, x, y + 12, { nome: 'Guardião (invocação)', pv: 150, xp: 30, semAjuda: true }) },
-    { id: 'carrasco', nome: 'Carrasco', art: 'o ', unico: true, libera: (f) => f.c4 >= 5 || f.cap4, onde: 'Prólogo: Capítulo 4', criar: (cena, x, y) => VA.lutas34.carrasco(cena, x, y, { nome: 'Carrasco (invocação)', pv: 160, xp: 35 }) },
-  ];
+  // As criaturas do livro e a janela dele estão em js/livro.js. A primeira da lista é a Sombra, usada na aula do Hálvar.
+  const sombraDoLivro = () => VA.livro.LISTA[0];
   const CIRCULO = { x: 344, y: 150 };
   const INSTRUTOR = 'Mestre Hálvar';
   const TUTORIAL = [
     'Bem-vindo ao Campo de Treinamento, {nome}. Aqui ninguém morre. No máximo, sai com dor nas costas.',
     'Escolha uma arma na barra {itens}. {ataque}.',
-    'Cada golpe joga um dado de 20 lados. Número alto acerta, número baixo erra. Tirou 20? Golpe crítico, dói em dobro. Tirou 1? ...Acontece.',
+    'Encostou, acertou. Aqui não tem sorte: quem chega perto na hora certa, bate. Às vezes sai um golpe crítico, que dói em dobro.',
     'Bater, correr e pular cansam. Olha a barra amarela, em cima dos seus itens. Acabou? Respira um pouco que ela volta.',
-    'Agora a defesa: aperte {agachar} para se abaixar. Assim, os inimigos erram bem mais. Quando errarem, vai aparecer "Esquivou".',
+    'Agora a defesa: aperte {agachar} para se abaixar. Assim, os golpes doem menos. Melhor ainda é sair da frente, ou pular na hora certa.',
     'Só que ninguém ataca abaixado. Abaixe, espere o golpe passar, levante com {agachar} e bata. É assim que se vence uma luta.',
     'Poções e comida também ficam na barra. Quando a vida estiver baixa, escolha uma e {usar}.',
     'À esquerda ficam os espantalhos, pra treinar à vontade. À direita, o livro mágico: ele chama cópias das criaturas que vocês já enfrentaram.',
@@ -166,8 +148,9 @@
     cena.invocacaoPendente = null;
     if (cena.brilhoInvocacao) { cena.brilhoInvocacao.destroy(); cena.brilhoInvocacao = null; }
     if (vivos(cena).length) VA.sfx('dissipar');
+    VA.lutas34.limpar(cena);
     vivos(cena).forEach((a) => {
-      a.quebrado = true;
+      a.quebrado = true; if (a.tintTween) { a.tintTween.stop(); a.tintTween = null; }
       a.palha.explode(20, a.x, a.cy);
       a.barra.setVisible(false);
       if (a.mira) a.mira.destroy(); // linha de aviso do bote do Alfa
@@ -199,7 +182,6 @@
       s.proximoGolpe = cena.time.now + 1200;
       s.invocado = true;
     }
-    VA.combate.log(`Invocação: ${qtd}× ${inim.nome}.`);
   }
   function prepararInvocacao(cena, inim, qtd) {
     if (cena.brilhoInvocacao) cena.brilhoInvocacao.destroy();
@@ -211,6 +193,7 @@
       emitZone: { type: 'random', source: new Phaser.Geom.Ellipse(0, 0, 60, 30) },
     }).setDepth(2);
   }
+  Object.assign(H, { circuloTreino: CIRCULO, vivosNoTreino: vivos, dissiparTreino: dissipar, prepararInvocacao });
   H.campoInvocacao = function (cena) {
     const pend = cena.invocacaoPendente;
     if (!pend || cena.invocando) return;
@@ -253,7 +236,7 @@
     cena.desmaiando = false;
     // no meio do treino obrigatório: o Hálvar prepara outra Sombra
     const f = fl();
-    if (f.cap1 && !f.tutorialFeito && f.tutPasso === 2) prepararInvocacao(cena, INVOCAVEIS[0], 1);
+    if (f.cap1 && !f.tutorialFeito && f.tutPasso === 2) prepararInvocacao(cena, sombraDoLivro(), 1);
   };
 
   H.falas = {
@@ -368,32 +351,10 @@
       'Antes de você cair, uma mão forte te puxa pela gola para fora do círculo.',
       F('guarda', INSTRUTOR, 'Chega por hoje! Eu mandei as criaturas embora. Vai pro cristal e descansa.'),
     ]),
-    livro_invocar: async (cena) => {
-      const f = fl();
-      const ativos = vivos(cena).length;
-      const op = [];
-      INVOCAVEIS.forEach((inim) => {
-        if (inim.libera(f)) { op.push({ t: `Invocar ${inim.nome}`, v: inim.id + ':1' }); if (!inim.unico) op.push({ t: `Invocar 3× ${inim.nome}`, v: inim.id + ':3' }); }
-        else op.push({ t: `??? — página em branco (${inim.onde || 'continue a história'})`, v: 'bloq' });
-      });
-      if (ativos) op.push({ t: `Mandar as criaturas embora (${ativos})`, v: 'dissipar' });
-      else if (cena.invocacaoPendente) op.push({ t: 'Desistir de chamar a criatura', v: 'dissipar' });
-      op.push({ t: 'Fechar o livro', v: 0 });
-      const v = await VA.ui.falar([{ t: 'O Livro das Criaturas. As páginas brilham com um roxo fraco.', op }]);
-      if (!v) return;
-      if (v === 'bloq') return VA.ui.falar(['A página está em branco. Ela só aparece depois que você enfrentar essa criatura na história.']);
-      if (v === 'dissipar') { dissipar(cena); return VA.ui.falar(['Você fecha o livro com força. As criaturas se desfazem em fumaça.']); }
-      const [id, q] = v.split(':');
-      const inim = INVOCAVEIS.find((i) => i.id === id);
-      if (ativos + +q > 6) return VA.ui.falar(['O círculo já está cheio demais. Derrote as criaturas ou mande elas embora antes.']);
-      if (inim.unico && vivos(cena).some((a) => a.chefe)) return VA.ui.falar(['Já tem um chefe no círculo. Um de cada vez!']);
-      // o livro só prepara a magia: as criaturas aparecem quando você pisar dentro da baia
-      prepararInvocacao(cena, inim, +q);
-      await VA.ui.falar([`O círculo de runas começa a brilhar. Entre no cercado para chamar ${+q > 1 ? q + '× ' : inim.art || 'a '}${inim.nome}.`]);
-    },
+    livro_invocar: (cena) => VA.livro.abrir(cena),
     cristal_cura: () => VA.ui.falar(['Um cristal verde, morno ao toque. Fique dentro do círculo em volta dele para se curar.']),
     placa_espantalho: () => VA.ui.falar(['ESPANTALHOS', 'Bata à vontade. Eles se remendam sozinhos.', '"Quebrou? Remenda." — Youssef']),
-    placa_invocar: () => VA.ui.falar(['O LIVRO MÁGICO', 'Use o livro para chamar criaturas que você já enfrentou.', 'Só entre no cercado com uma arma na mão e poções na barra.']),
+    placa_invocar: () => VA.ui.falar(['O LIVRO MÁGICO', 'Use o livro para chamar criaturas que você já enfrentou.', 'Só entre no cercado com uma arma na mão e poções na barra.', 'Aqui é só treino: ninguém ajuda, e as cópias não dão experiência nem ouro.']),
     suporte_armas: () => VA.ui.falar(['Um suporte com armas de treino. As lâminas não cortam, de propósito.']),
 
     // ---------- Tryburg ----------
@@ -517,7 +478,7 @@
       const s = VA.combate.criarSombra(cena, Math.min(PONTE.x + 30, p.x + dx), p.y + dy, { pv: 12 + i * 2, vel: 22 + i * 3 });
       s.proximoGolpe = cena.time.now + 1200;
     });
-    VA.combate.log(VA.controles.texto('Ataque com {atacar}. Itens de cura: na barra.'));
+    VA.ui.aviso(VA.controles.texto('Ataque com {atacar}. Itens de cura: na barra.'));
     cena.travado = false;
   };
 
@@ -542,7 +503,7 @@
         ? 'De volta ao treino! Três golpes no espantalho da esquerda.'
         : 'De volta! A Sombra te espera no cercado da direita.')]);
     }
-    if (f.tutPasso === 2) prepararInvocacao(cena, INVOCAVEIS[0], 1);
+    if (f.tutPasso === 2) prepararInvocacao(cena, sombraDoLivro(), 1);
     cena.travado = false;
     VA.ui.objetivo(objetivoAtual());
     VA.salvar();
@@ -561,7 +522,7 @@
       F('guarda', INSTRUTOR, 'Isso! Espantalho não revida, mas a névoa sim.'),
       F('guarda', INSTRUTOR, 'Preparei uma cópia da Sombra da Névoa no cercado da direita. Entra quando quiser. Se apanhar demais, o cristal verde cura.'),
     ]);
-    prepararInvocacao(cena, INVOCAVEIS[0], 1);
+    prepararInvocacao(cena, sombraDoLivro(), 1);
     VA.ui.objetivo(objetivoAtual());
   };
   async function fimTutorial(cena) {
@@ -574,6 +535,7 @@
     await VA.ui.falar([
       F('guarda', INSTRUTOR, 'Muito bem, {nome}! Golpe firme, pé no chão. Agora sim, pode ir pra estrada.'),
       F('guarda', INSTRUTOR, 'O campo fica aberto. Volta quando quiser treinar: o livro chama as criaturas que vocês já enfrentaram.'),
+      F('guarda', INSTRUTOR, 'Mas é só treino. Cópia não dá experiência, e aqui o seu grupo só assiste.'),
     ]);
     VA.ui.objetivo(objetivoAtual());
     VA.salvar();

@@ -175,7 +175,7 @@
       moveis: [['lf_forja', 66, 126, { solido: [84, 34], luzes: [[44, 66, 150]], acao: 'lf_forja', ay: 130, raio: 26, rotulo: 'Olhar' }], ['lf_fole', 128, 118, { solido: [28, 10] }], ['lf_painel', 196, 64, { plano: true, acao: 'lf_armas', ay: 92, raio: 24, rotulo: 'Olhar' }],
         ['lf_balcao', 266, 152, { solido: [102, 26], luzes: [[97, 6, 74]] }], ['g_armadura', 318, 106, { solido: [14, 5], acao: 'lf_armadura', raio: 18, rotulo: 'Olhar' }], ['g_armadura', 218, 106, { solido: [14, 5] }],
         ['lf_bigorna', 112, 176, { solido: [28, 10], acao: 'lf_bigorna', raio: 16, rotulo: 'Olhar' }], ['lf_tina', 152, 162, { solido: [24, 8], acao: 'lf_tina', raio: 16, rotulo: 'Olhar' }], ['lf_carvao', 38, 162, { solido: [34, 10] }], ['lf_rebolo', 42, 212, { solido: [30, 8], acao: 'lf_rebolo', raio: 18, rotulo: 'Olhar' }],
-        ['lf_bancada', 288, 214, { solido: [56, 16], acao: 'lf_bancada', ay: 206, raio: 32, rotulo: 'Melhorar baú', luzes: [[30, 14, 60]] }], ['lf_lingotes', 232, 212, { solido: [34, 8], acao: 'lf_lingotes', raio: 18, rotulo: 'Olhar' }]],
+        ['lf_bancada', 288, 214, { solido: [56, 16], acao: 'lf_bancada', ay: 206, raio: 32, rotulo: 'Melhorar', luzes: [[30, 14, 60]] }], ['lf_lingotes', 232, 212, { solido: [34, 8], acao: 'lf_lingotes', raio: 18, rotulo: 'Olhar' }]],
       gente: [['lj_ferraria', 'armeira', 262, 124, 'down', 'loja_ferraria', { raio: 42 }], ['lf_aprendiz', 'aprendiz', 90, 178, 'right', 'lf_aprendiz', { tarefa: 'martelar', raio: 18 }]] },
 
     padaria: { nome: 'Padaria da Dona Rute', pal: { TAB: ['#6e4228', '#a86e42', '#c48a54', '#d8a66a', '#eac490'], PAPEL: ['#d8b088', '#f4dcb4', '#fae8c8', '#eec094', '#d88a5c'] }, janelas: [276, 318],
@@ -252,7 +252,11 @@
   Object.assign(H.falas, {
     lf_forja: diz('A forja da Brida. O calor chega antes de você.'), lf_armas: diz('Espadas, um escudo, um machado e um martelo. Tudo limpo e afiado.', 'Um bilhete embaixo: "Balançou, comprou."'), lf_armadura: diz('Uma armadura quase pronta. Falta a manga de um braço só.'),
     lf_bigorna: diz('A bigorna está cheia de marcas. Cada uma foi um golpe.'), lf_tina: diz('Água para esfriar o ferro. Ainda sai um fiapo de vapor.'), lf_rebolo: diz('Uma pedra de afiar. Ela gira quando você empurra a manivela.'), lf_lingotes: diz('Barras de ferro, de cobre e uma de ouro. A de ouro é para os cantos dos baús.'),
-    lf_bancada: () => VA.bauMelhoria.abrir(),
+    lf_bancada: async () => {
+      if (!VA.estado.flags.prologo) return VA.bauMelhoria.abrir();
+      const v = await VA.ui.falar([{ t: 'A bancada da Brida. O que você quer melhorar?', op: [{ t: 'Uma arma', v: 1 }, { t: 'O meu baú', v: 2 }, { t: 'Nada', v: 0 }] }]);
+      return v === 1 ? VA.bauMelhoria.abrirArma() : v === 2 ? VA.bauMelhoria.abrir() : null;
+    },
     lf_aprendiz: conversa('aprendiz', 'Aprendiz', ['A Brida diz que eu bato forte demais. E depois diz que eu bato fraco demais.', 'Hoje eu fiz sete pregos. Um deles ficou reto!', 'Esses baús que ela reforça não quebram nunca. Eu já tentei.']),
     lp_forno: diz('O forno de barro. Tem pão lá dentro, e o cheiro toma a rua inteira.'), lp_estante: diz('Pão redondo, pão comprido, rosca e um pote de mel.'), lp_mesa: diz('Massa descansando na farinha. Alguém deixou a marca de um dedo nela.'), lp_sacos: diz('Sacos de farinha. O chão em volta está branco.'), lp_mesinha: diz('Uma mesinha com bolo de chocolate e chá. A cadeira já tem dona.'),
     lp_fregues: conversa('dama', 'Freguesa', ['Eu só vim comprar um pão. Isso foi há três fatias de bolo.', 'A torta de maçã acaba cedo. Se ainda tiver, leva.']), lp_crianca: conversa('crianca2', 'Criança', ['Quem varre ganha a ponta do pão. Eu já varri quatro vezes!', 'A Dona Rute disse que eu posso abrir uma padaria quando eu crescer.']),

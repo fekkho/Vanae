@@ -161,12 +161,11 @@
   let cad = null;
   bau.forcar = function (dono) {
     return new Promise((res) => {
-      const c = VA.CLASSES[VA.estado.classe];
-      const des = c ? c.at.DES : 0;
+      const des = VA.hab.valor('destreza'); // Destreza ajuda a acertar a zona
       const youssef = dono === 'youssef';
       cad = {
         res, dono, pinos: youssef ? 7 : 5, pino: 0, vidas: 3, pos: 0, sentido: 1, ultimo: performance.now(),
-        largura: Math.max(4, 5 + Math.floor(Math.max(0, des) / 2) - (youssef ? 1 : 0)), base: youssef ? 120 : 100, zona: 0, fim: false,
+        largura: Math.max(4, 5 + Math.min(4, 1 + Math.floor(des / 3)) - (youssef ? 1 : 0)), base: youssef ? 120 : 100, zona: 0, fim: false,
       };
       VA.ui.ocupado = true;
       $('cad-sub').textContent = youssef ? 'Os três cadeados do Youssef. Sete pinos, e ele caprichou.' : `O cadeado do baú de ${NOMES()[dono]}. Cinco pinos, nada fácil.`;

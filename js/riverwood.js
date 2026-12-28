@@ -239,7 +239,7 @@
     ])]),
     poco_rw: (cena) => {
       const est = VA.estado;
-      if (est.pv < est.pvMax) { est.pv = Math.min(est.pvMax, est.pv + 5); VA.ui.atualizarHud(est, cena.def.nome); return VA.ui.falar(['Água gelada e limpa. Você se sente um pouco melhor. (+5 PV)']); }
+      if (est.pv < est.pvMax) { est.pv = Math.min(est.pvMax, est.pv + 5); VA.ui.atualizarHud(est, cena.def.nome); return VA.ui.falar(['Água gelada e limpa. Você se sente um pouco melhor. (+5 de vida)']); }
       return VA.ui.falar(['Água gelada e limpa. No fundo do poço, o reflexo do céu.']);
     },
     barco_rw: () => VA.ui.falar([sou('pirata') ? 'Um barquinho a remo. Não é um navio, mas o seu coração bate mais forte mesmo assim.' : 'Um barquinho a remo, amarrado na doca.']),

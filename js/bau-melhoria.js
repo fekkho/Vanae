@@ -1,5 +1,6 @@
 // VANAE — melhoria do baú do herói: 32, 64, 128 e 256 espaços. Quem faz é a Brida, na ferraria de Tryburg (js/comercio.js).
-// O nível fica em VA.estado.bauNivel. Preços e nomes: NIVEIS. O desenho de cada baú está em js/moveis-casa.js (bau, bau_n1, bau_n2, bau_n3).
+// A mesma janela melhora armas (BM.abrirArma): +12% de dano por melhoria, guardado em VA.estado.forja[id]. Preços: PRECOS.
+// O nível do baú fica em VA.estado.bauNivel. Preços e nomes: NIVEIS. O desenho de cada baú está em js/moveis-casa.js (bau, bau_n1, bau_n2, bau_n3).
 (function () {
   const VA = window.VA, $ = (id) => document.getElementById(id);
   const { R, elipse } = VA.desenho;
@@ -19,6 +20,14 @@
     'Desse aí ninguém arromba. O último é o meu melhor trabalho: ferro e ouro.',
     'Maior que esse, só se for uma casa.',
   ];
+
+  // ---------- armas ----------
+  const PRECOS = (BM.PRECOS = [120, 220, 350, 500, 700]); // de +1 a +5
+  BM.limite = () => { const f = VA.estado.flags; return Math.min(PRECOS.length, f.a2 || f.a1fim ? 3 : 2); }; // CAPÍTULO NOVO: mais um aqui
+  let modo = 'bau', arma = null; // 'bau' ou 'arma'
+  const armas = () => { const l = []; VA.estado.inv.forEach((s) => { const it = s && VA.ITENS[s.id]; if (it && it.tipo === 'arma' && !it.soco && !l.includes(s.id)) l.push(s.id); }); return l; };
+  const icone = (id) => VA.construirItens().icones[VA.ITENS[id].icone];
+  const falaArma = () => { if (!arma) return 'Você não trouxe arma nenhuma. Quer que eu bata em quê?'; const n = VA.hab.forja(arma); return n >= PRECOS.length ? 'Mais que isso, ela corta a minha bigorna.' : n >= BM.limite() ? 'Por enquanto, é o máximo que o meu ferro aguenta. Volte mais para a frente.' : n ? 'Essa eu já conheço. Dá para melhorar mais.' : 'Boa arma. Com ferro novo, ela fica melhor.'; };
 
   // ---------- a oficina: cena de 200 × 130 ----------
   const W = 200, H = 130, CHAO = 104;
@@ -48,7 +57,7 @@
     for (let i = 0; i < 11; i++) { const a = 7 + ((i * 5 + f * 3) % 7) + (i > 2 && i < 8 ? 6 : 0), x = 21 + i * 2; R(g, '#c8402c', x, 85 - a, 2, a); R(g, '#f08a34', x, 85 - ((a * 0.65) | 0), 2, (a * 0.65) | 0); R(g, '#ffe08a', x, 85 - ((a * 0.3) | 0), 2, (a * 0.3) | 0); }
     const luz = g.createRadialGradient(32, 76, 6, 32, 76, 92); luz.addColorStop(0, `rgba(255,140,60,${0.24 + (f % 3) * 0.03})`); luz.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = luz; g.fillRect(0, 0, W, H);
     // baú: na animação começa no antigo e vira o novo no clarão
-    const novo = !anim || ag >= 2050, tex = NIVEIS[novo ? nivel : nivel - 1].tex, bau = VA.arte.objetos[tex];
+    const novo = !anim || ag >= 2050, bau = modo === 'arma' ? arma && icone(arma) : VA.arte.objetos[NIVEIS[novo ? nivel : nivel - 1].tex];
     let esmaga = 0, clarao = 0, pulo = 0, golpe = -1;
     if (anim) {
       [560, 1120, 1680].forEach((h, i) => {
@@ -58,7 +67,7 @@
         if (d >= 0 && anim.bateu === i) { anim.bateu++; VA.sfx('martelo'); soltar(106, 62, 16 + i * 6, ['#ffe08a', '#ff9a3c', '#fff6dc']); }
       });
       if (ag > 1680 && ag < 2050) clarao = (ag - 1680) / 370; else if (ag >= 2050 && ag < 2500) clarao = 1 - (ag - 2050) / 450;
-      if (ag >= 2050 && !anim.virou) { anim.virou = true; VA.sfx('passo_feito'); soltar(106, 74, 46, ['#ffe08a', '#dcb466', '#ffffff', '#b49ad8']); contar(NIVEIS[nivel - 1].espacos, NIVEIS[nivel].espacos); }
+      if (ag >= 2050 && !anim.virou) { anim.virou = true; VA.sfx('passo_feito'); soltar(106, 74, 46, ['#ffe08a', '#dcb466', '#ffffff', '#b49ad8']); if (modo === 'arma') mostrarDano(); else contar(NIVEIS[nivel - 1].espacos, NIVEIS[nivel].espacos); }
       if (ag >= 2050 && ag < 2450) pulo = Math.round(Math.sin(((ag - 2050) / 400) * Math.PI) * 9);
     }
     if (anim && ag >= 2050 && ag < 3500) { // raios atrás do baú novo
@@ -67,9 +76,9 @@
       g.restore();
     }
     if (bau) {
-      const bw = bau.width * 2, bh = bau.height * 2, dw = Math.round(bw * (1 + esmaga * 0.07)), dh = Math.round(bh * (1 - esmaga * 0.12));
+      const z = modo === 'arma' ? 3 : 2, bw = bau.width * z, bh = bau.height * z, dw = Math.round(bw * (1 + esmaga * 0.07)), dh = Math.round(bh * (1 - esmaga * 0.12));
       g.drawImage(bau, 106 - (dw >> 1), 98 - dh - pulo, dw, dh);
-      if (clarao) { const c = document.createElement('canvas'); c.width = bau.width; c.height = bau.height; const q = c.getContext('2d'); q.drawImage(bau, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff6dc'; q.fillRect(0, 0, 26, 24); g.globalAlpha = clarao; g.drawImage(c, 106 - (dw >> 1), 98 - dh - pulo, dw, dh); g.globalAlpha = 1; }
+      if (clarao) { const c = document.createElement('canvas'); c.width = bau.width; c.height = bau.height; const q = c.getContext('2d'); q.drawImage(bau, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff6dc'; q.fillRect(0, 0, c.width, c.height); g.globalAlpha = clarao; g.drawImage(c, 106 - (dw >> 1), 98 - dh - pulo, dw, dh); g.globalAlpha = 1; }
     }
     // Brida e o martelo: sobe devagar e desce de uma vez
     const s = VA.arte.chars.armeira, m = VA.dims('armeira');
@@ -96,6 +105,7 @@
     quadro++;
     try { desenhar(t); } catch (e) { const fim = anim && anim.fim; anim = null; BM.aberto = 'erro'; VA.mostrarErro(e, 'melhoria do baú'); if (fim) fim(); }
   }
+  function mostrarDano() { const el = $('mel-conta'); el.classList.remove('oculto'); el.innerHTML = `<b>${VA.hab.textoDano(VA.ITENS[arma])}</b> de dano`; }
   // o número de espaços sobe na frente do jogador
   function contar(de, ate) {
     const el = $('mel-conta'), t0 = performance.now(); el.classList.remove('oculto');
@@ -104,7 +114,29 @@
 
   // ---------- janela ----------
   let aoFechar = null;
+  function pintarArmas(fala) {
+    const est = VA.estado, L = $('mel-niveis'), lista = armas(); L.innerHTML = ''; if (!lista.includes(arma)) arma = lista[0] || null;
+    $('mel-ouro').textContent = est.ouro; $('mel-fala').textContent = fala || falaArma();
+    lista.forEach((id) => {
+      const it = VA.ITENS[id], n = VA.hab.forja(id), li = document.createElement('li'), b = document.createElement('button'), cv = document.createElement('canvas'), tx = document.createElement('div'), nome = document.createElement('b'), d = document.createElement('small'), lado = document.createElement('span');
+      cv.width = cv.height = 16; cv.getContext('2d').drawImage(icone(id), 0, 0); li.className = 'arma' + (id === arma ? ' agora' : ' prox');
+      nome.textContent = VA.hab.nomeArma(id); d.textContent = n < BM.limite() ? `Dano ${VA.hab.textoDano(it)}, vai para ${VA.hab.textoDano(it, true)}` : `Dano ${VA.hab.textoDano(it)}`; tx.append(nome, d);
+      lado.textContent = n >= PRECOS.length ? 'No máximo' : n >= BM.limite() ? 'Mais tarde' : PRECOS[n] + ' de ouro';
+      b.disabled = !!anim; b.onclick = () => { arma = id; $('mel-conta').classList.add('oculto'); VA.sfx('slot'); pintar(); VA.controles.refocar(L.querySelector('.agora button')); };
+      b.append(cv, tx, lado); li.append(b); L.append(li);
+    });
+    const n = arma ? VA.hab.forja(arma) : 0, pode = arma && n < BM.limite(), falta = pode ? PRECOS[n] - est.ouro : 0, b = $('mel-pagar');
+    b.classList.toggle('oculto', !pode); b.disabled = !pode || falta > 0 || !!anim; if (pode) b.textContent = `Melhorar por ${PRECOS[n]} de ouro`;
+    $('mel-aviso').textContent = !pode ? '' : falta > 0 ? `Faltam ${falta} de ouro.` : 'A melhoria fica na arma para sempre.';
+    $('mel-sair').textContent = 'Voltar'; $('mel-sair').disabled = !!anim; $('melhoria').classList.toggle('animando', !!anim);
+  }
+  function pagarArma() {
+    const est = VA.estado; if (anim || !arma) return; const n = VA.hab.forja(arma); if (n >= BM.limite() || est.ouro < PRECOS[n]) return;
+    est.ouro -= PRECOS[n]; est.forja = est.forja || {}; est.forja[arma] = n + 1; VA.salvar(); VA.sfx('moeda'); if (VA.cena) VA.ui.atualizarHud(est, VA.cena.def.nome); VA.inv.render();
+    $('mel-conta').classList.add('oculto'); anim = { t0: performance.now(), bateu: 0, virou: false, fim: () => pintar('Pronto. Sente o peso dela agora.') }; pintar('Segura aí. Isso faz barulho.');
+  }
   function pintar(fala) {
+    $('mel-titulo').textContent = modo === 'arma' ? 'Melhorar uma arma' : 'Melhorar o baú'; if (modo === 'arma') return pintarArmas(fala);
     const est = VA.estado, n = BM.nivel(), prox = NIVEIS[n + 1], L = $('mel-niveis'); L.innerHTML = '';
     $('mel-ouro').textContent = est.ouro;
     $('mel-fala').textContent = fala || FALAS[n];
@@ -124,6 +156,7 @@
     $('melhoria').classList.toggle('animando', !!anim);
   }
   function pagar() {
+    if (modo === 'arma') return pagarArma();
     const est = VA.estado, prox = NIVEIS[BM.nivel() + 1];
     if (anim || !prox || est.ouro < prox.preco) return;
     // paga e guarda primeiro: se a página fechar no meio da animação, nada se perde
@@ -134,8 +167,9 @@
     pintar('Segura aí. Isso faz barulho.');
   }
   BM.pagar = pagar;
-  BM.abrir = () => new Promise((res) => {
-    aoFechar = res; BM.aberto = true; anim = null; faiscas = []; VA.ui.ocupado = true;
+  BM.abrirArma = () => { arma = null; return BM.abrir('arma'); };
+  BM.abrir = (m) => new Promise((res) => {
+    modo = m === 'arma' ? 'arma' : 'bau'; aoFechar = res; BM.aberto = true; anim = null; faiscas = []; VA.ui.ocupado = true;
     VA.construirArte(); g = $('mel-cena').getContext('2d'); g.imageSmoothingEnabled = false;
     $('mel-conta').classList.add('oculto'); $('melhoria').classList.remove('oculto'); VA.sfx('abrir'); pintar(); requestAnimationFrame(laco);
   });

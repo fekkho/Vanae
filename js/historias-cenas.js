@@ -38,8 +38,8 @@
   async function aparece(cena, tex, x, y, cores, pes, jeito) {
     const p = po(cena, x, y, cores, 80), b = cena.add.image(x, y, tex, 0).setOrigin(0.5, pes || 0.95).setDepth(y); if (!jeito) b.setScale(1.2, 0.1).setAlpha(0.2);
     if (!jeito) { VA.sfx('surgir'); cena.cameras.main.shake(700, 0.004); VA.bichos.pose(b, 'f', 5, false); cena.tweens.add({ targets: b, scaleX: 1, scaleY: 1, alpha: 1, duration: 900, ease: 'Back.easeOut' }); await VA.esperar(1100); }
-    VA.bichos.pose(b, 'f', 0, false); let q = 0; const ev = cena.time.addEvent({ delay: 420, loop: true, callback: () => { if (b.active) VA.bichos.pose(b, 'f', (q ^= 1) ? 1 : 0, false); } });
-    return { img: b, ruge: async () => { VA.bichos.pose(b, 'f', 5, false); VA.sfx('furia'); cena.cameras.main.shake(420, 0.006); await VA.esperar(520); }, some: (ms) => { ev.remove(); p.stop(); cena.time.delayedCall(1300, () => p.destroy()); cena.time.delayedCall(ms === undefined ? 420 : ms, () => b.destroy()); } };
+    VA.bichos.pose(b, 'f', 0, false); const vivo = VA.chefes.cena(cena, b); let q = 0; const ev = vivo ? { remove: vivo.fim } : cena.time.addEvent({ delay: 420, loop: true, callback: () => { if (b.active) VA.bichos.pose(b, 'f', (q ^= 1) ? 1 : 0, false); } });
+    return { img: b, ruge: async () => { if (vivo) vivo.faz('magia', 1500); else VA.bichos.pose(b, 'f', 5, false); VA.sfx('furia'); cena.cameras.main.shake(420, 0.006); await VA.esperar(520); }, some: (ms) => { ev.remove(); p.stop(); cena.time.delayedCall(1300, () => p.destroy()); cena.time.delayedCall(ms === undefined ? 420 : ms, () => b.destroy()); } };
   }
   // depois da luta: o chefe caído, enquanto ele fala pela última vez. apaga() desmancha
   function caido(cena, tex, x, y, cores, pes) {

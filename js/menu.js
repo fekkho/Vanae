@@ -796,11 +796,11 @@
       $('hc-pv').textContent = c.pv;
       $('hc-ouro').textContent = c.ouro;
       $('hc-arma').textContent = c.arma;
-      $('hc-hab').innerHTML = c.hab.split(' · ').map((x) => `<li>${x}</li>`).join('');
-      $('hc-attrs').innerHTML = Object.entries(c.at).map(([k, v]) =>
-        `<div class="hc-attr"><small>${k}</small><span class="pips">${'<i></i>'.repeat(6)}</span><b>+${v}</b></div>`).join('');
+      { const d = VA.hab.DOM[id]; $('hc-hab').innerHTML = `<li><b>${d[0]}.</b> ${d[1]}</li>`; }
+      $('hc-attrs').innerHTML = VA.hab.LISTA.map((h) => [h.nome, VA.hab.natural(id, h.id)]).map(([k, v]) =>
+        `<div class="hc-attr"><small>${k}</small><span class="pips">${'<i></i>'.repeat(5)}</span><b>${v}</b></div>`).join('');
       $('hc-attrs').querySelectorAll('.hc-attr').forEach((el, i) => {
-        const v = Object.values(c.at)[i];
+        const v = VA.hab.natural(id, VA.hab.LISTA[i].id);
         el.querySelectorAll('.pips i').forEach((p, j) => { p.classList.toggle('cheio', j < v); p.style.transitionDelay = (i * 40 + j * 35) + 'ms'; });
       });
       const ficha = $('hc-ficha');

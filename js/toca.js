@@ -185,7 +185,7 @@
     await H.lutaLobos(cena, [{
       x: 300, y: 92,
       opc: {
-        alfa: true, chefe: true, escala: 1.25, pv: 190, ca: 13, dano: '1d8+2', bonus: 4, xp: 90, vel: 62, alerta: 900,
+        alfa: true, chefe: true, escala: 1.25, pv: 190, dano: 6.5, xp: 90, vel: 62, alerta: 900,
         tPrep: 720, tBote: 420, velBote: 300, nome: 'Lobo-Alfa (a Dama)',
         aoUivar: (c) => {
           const vivos = c.alvos.filter((b) => b.inimigo && !b.quebrado && !b.chefe).length;

@@ -5,23 +5,24 @@
   // v2: a história passou a começar na Taverna do Youssef (saves da guilda não servem mais)
   // v3 (Pré-alpha v0.0.2): todo mundo recomeça do zero, por causa do treino obrigatório,
   // do XP e dos baús. Para zerar os saves de todos de novo no futuro, é só trocar o número.
-  const CHAVE = 'vanae_save_v3';
-  VA.CHAVE_SAVE = CHAVE;
+  // v4 (Alpha v2.3.0): todo mundo recomeça, por causa das habilidades e das lutas refeitas. O save v3 não é mais lido, mas continua guardado no navegador.
+  // VA.CHAVE_SAVE muda para a do desenvolvedor quando ele entra (js/acesso.js)
+  VA.CHAVE_SAVE = 'vanae_save_v4'; VA.CHAVE_SAVE_DEV = 'vanae_dev_save_v4';
   ['vanae_save', 'vanae_save_v1', 'vanae_save_v2'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ok */ } });
 
-  // classes baseadas nas fichas da campanha (O RPG.pptx); heroi = personagem da mesa
+  // heroi = personagem da mesa. Pontos de nascença e dom de cada um: js/habilidades.js
   VA.CLASSES = {
-    anao: { nome: 'Anão', heroi: 'Tokinho', curto: 'Tokinho', sub: 'Guerreiro', pv: 68, ouro: 790, arma: 'Martelo de 2 Mãos · 1d10', hab: 'Visão no Escuro · +4 contra ser derrubado', at: { FOR: 3, DES: 3, CON: 3, INT: 1, SAB: 4, CAR: 3 } },
-    barbaro: { nome: 'Bárbaro', heroi: 'Ragnar de Valhalla', curto: 'Ragnar', sub: 'Fúria', pv: 60, ouro: 818, arma: 'Machado · 1d12+6', hab: 'Fúria Bárbara (2x/dia) · Esquiva Excepcional', at: { FOR: 6, DES: 6, CON: 3, INT: 1, SAB: 0, CAR: 0 } },
-    paladina: { nome: 'Paladina', heroi: 'Celeste', curto: 'Celeste', sub: 'Luz', pv: 48, ouro: 823, arma: 'Tridente · 1d10+6', hab: 'Esmagar o Mal · Cura com as Mãos', at: { FOR: 3, DES: 4, CON: 2, INT: 2, SAB: 3, CAR: 2 } },
-    pirata: { nome: 'Pirata', heroi: 'Jack Pardal', curto: 'Jack', sub: 'Mares', pv: 40, ouro: 793, arma: 'Faca · 1d12+5', hab: 'Ataque Surpresa (+1d6) · Evasão', at: { FOR: 2, DES: 3, CON: 3, INT: 1, SAB: 2, CAR: 3 } },
-    templario: { nome: 'Templário', heroi: 'Thomas Berard', curto: 'Thomas', sub: 'Fé', pv: 55, ouro: 236, arma: 'Espada · 1d8+4', hab: 'Curar Ferimentos · Afugentar Mortos-Vivos', at: { FOR: 3, DES: 3, CON: 3, INT: 2, SAB: 4, CAR: 2 } },
+    anao: { nome: 'Anão', heroi: 'Tokinho', curto: 'Tokinho', sub: 'Guerreiro', pv: 68, ouro: 790, arma: 'Martelo e besta' },
+    barbaro: { nome: 'Bárbaro', heroi: 'Ragnar de Valhalla', curto: 'Ragnar', sub: 'Fúria', pv: 60, ouro: 818, arma: 'Machado e arco' },
+    paladina: { nome: 'Paladina', heroi: 'Celeste', curto: 'Celeste', sub: 'Luz', pv: 48, ouro: 823, arma: 'Tridente e arco' },
+    pirata: { nome: 'Pirata', heroi: 'Jack Pardal', curto: 'Jack', sub: 'Mares', pv: 40, ouro: 793, arma: 'Faca e pistola' },
+    templario: { nome: 'Templário', heroi: 'Thomas Berard', curto: 'Thomas', sub: 'Fé', pv: 55, ouro: 236, arma: 'Maça e besta' },
   };
-  // equilíbrio da luta (as fichas da mesa acima não mudam): quem bate pouco aguenta mais, quem bate muito demora mais
-  // pele: parte do dano que não passa · ca: esquiva extra · dano: a mais por golpe · ritmo: tempo entre golpes · folego: custo de estamina
+  // equilíbrio da luta: quem bate pouco aguenta mais, quem bate muito demora mais
+  // pele: parte do dano que não passa · dano: a mais por golpe · ritmo: tempo entre golpes · folego: custo de estamina
   const LUTA = {
-    anao: { pele: 0.3, ca: 0, dano: 4, ritmo: 0.8, folego: 10 }, barbaro: { pele: 0.05, ca: 0, dano: 0, ritmo: 1.22, folego: 11 }, paladina: { pele: 0.25, ca: 0, dano: 2, ritmo: 0.95, folego: 9 },
-    pirata: { pele: 0.15, ca: 2, dano: 0, ritmo: 1, folego: 8 }, templario: { pele: 0.25, ca: 1, dano: 3, ritmo: 1, folego: 9 },
+    anao: { pele: 0.3, dano: 4, ritmo: 0.8, folego: 10 }, barbaro: { pele: 0.05, dano: 0, ritmo: 1.22, folego: 11 }, paladina: { pele: 0.25, dano: 2, ritmo: 0.95, folego: 9 },
+    pirata: { pele: 0.15, dano: 0, ritmo: 1, folego: 8 }, templario: { pele: 0.25, dano: 3, ritmo: 1, folego: 9 },
   };
   for (const id in LUTA) VA.CLASSES[id].luta = LUTA[id];
   VA.PV_NIVEL = 4; // PV a mais por nível
@@ -36,10 +37,10 @@
       VA.estado.dir = c.player.dir;
       VA.estado.mapa = c.mapaId;
     }
-    try { localStorage.setItem(CHAVE, JSON.stringify(VA.estado)); } catch (e) { /* sem save */ }
+    try { localStorage.setItem(VA.CHAVE_SAVE, JSON.stringify(VA.estado)); } catch (e) { /* sem save */ }
   };
   VA.carregar = function () {
-    try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem(VA.CHAVE_SAVE)); } catch (e) { return null; }
   };
 
   // celular: tenta travar a tela deitada. O navegador só deixa em tela cheia (no iPhone não deixa);
@@ -231,7 +232,7 @@
     VA.construirArte();
     // as folhas dos heróis chegam primeiro: o acampamento do fundo passa a usar a arte final
     await Promise.all([VA.carregarExternos().then(() => { VA.visual.aplicar(VA.carregar()); VA.menu.artePronta(); return tituloPronto(); }), VA.acesso.entrar()]); // só passa daqui quem tem acesso
-    const save = VA.carregar();
+    const save = VA.carregar(); VA.visual.aplicar(save);
     if (!save || !save.classe) $('btn-continuar').classList.add('oculto');
     else {
       $('btn-continuar').querySelector('small').textContent = save.hist && save.principal ? `${save.principal.nome} · na história de ${save.nome}` : `${save.nome} · ${VA.CLASSES[save.classe] ? VA.CLASSES[save.classe].nome : ''}`;
@@ -270,12 +271,12 @@
     $('zerar-nao').onclick = () => $('zerar-confirma').classList.add('oculto');
     $('zerar-sim').onclick = () => {
       VA.zerando = true;
-      localStorage.removeItem(CHAVE);
+      localStorage.removeItem(VA.CHAVE_SAVE);
       sessionStorage.removeItem('vanae_trocar');
       location.reload();
     };
     // opções
-    $('op-log').checked = VA.opcoes.logAberto;
+    $('op-ajuda').checked = VA.opcoes.ajudaGrupo !== false;
     $('op-texto').checked = VA.opcoes.textoRapido;
     $('op-dicas').checked = VA.opcoes.dicas;
     // dificuldade: muda a vida e a força dos inimigos e a força do grupo
@@ -293,7 +294,7 @@
       b.onclick = () => { VA.opcoes.dificuldade = b.dataset.dif; VA.salvarOpcoes(); marcarDif(); };
     });
     marcarDif();
-    $('op-log').onchange = (e) => VA.ui.alternarLog(e.target.checked);
+    $('op-ajuda').onchange = (e) => { VA.opcoes.ajudaGrupo = e.target.checked; VA.salvarOpcoes(); };
     $('op-texto').onchange = (e) => { VA.opcoes.textoRapido = e.target.checked; VA.salvarOpcoes(); };
     $('op-efeitos').checked = VA.opcoes.efeitos !== false;
     $('op-efeitos').onchange = (e) => { VA.opcoes.efeitos = e.target.checked; VA.salvarOpcoes(); };
@@ -329,8 +330,8 @@
   // o visual fica em menu.css. Conteúdo: Personagem (inventario.js), Jornada (missoes.js), História (menu-historia.js),
   // Volume (som.js), Controles (controles.js) e Dev (dev.js). Os Ajustes são ligados aqui em cima.
   let pausaAberta = false, opcoesTitulo = false, abaAtual = 'jornada';
-  const ABAS = ['personagem', 'jornada', 'historia', 'ajustes', 'volume', 'controles'];
-  const abasVisiveis = () => (opcoesTitulo ? ['ajustes', 'volume', 'controles'] : VA.testes.dono() ? [...ABAS, 'dev'] : ABAS); // Dev: só para o dono
+  const ABAS = ['personagem', 'habilidades', 'jornada', 'conquistas', 'historia', 'ajustes', 'volume', 'controles'];
+  const abasVisiveis = () => (opcoesTitulo ? ['ajustes', 'volume', 'controles'] : [...ABAS, ...(VA.testes.dono() ? ['dev'] : [])].filter((a) => a !== 'habilidades' || VA.hab.aberto())); // Habilidades: só depois de aprender // Dev: só para o dono
 
   function mostrarAba(id) {
     abaAtual = id;
@@ -339,6 +340,8 @@
     document.querySelectorAll('#pausa .aba').forEach((s) => s.classList.toggle('oculto', s.dataset.aba !== id));
     if (id === 'personagem') VA.inv.entrar(); else VA.inv.sair();
     if (id === 'jornada') preencherJornada();
+    if (id === 'habilidades') VA.hab.entrar();
+    if (id === 'conquistas') VA.conquistas.desenhar();
     if (id === 'historia') VA.menuHistoria.desenhar();
     if (id === 'controles') VA.controles.mostrarTabela();
   }
@@ -364,7 +367,7 @@
     if (!abrir && !pausaAberta) return;
     $('zerar-confirma').classList.add('oculto');
     pausaAberta = abrir;
-    if (abrir) { VA.salvar(); mostrarAba(aba || 'jornada'); } else VA.inv.sair();
+    if (abrir) { VA.salvar(); $('aba-hab').classList.toggle('oculto', !VA.hab.aberto()); mostrarAba(aba || 'jornada'); } else VA.inv.sair();
     VA.sfx(aba === 'personagem' ? 'mochila' : abrir ? 'abrir' : 'voltar');
     $('pausa').classList.toggle('oculto', !abrir);
     if (opcoesTitulo) { opcoesTitulo = false; $('pausa').classList.remove('modo-titulo'); $('pausa-continuar').textContent = 'Voltar ao jogo'; return; }
@@ -408,6 +411,6 @@
       else if (pausaAberta) alternarPausa(false);
       else if (VA.jogo) alternarPausa(true);
     } else if (k === 'm' && VA.jogo) VA.ui.alternarMapa();
-    else if (k === 'r' && VA.jogo && !VA.ui.ocupado && !e.repeat) VA.ui.alternarLog();
+    else if (k === 'r' && VA.jogo && !VA.ui.ocupado && !e.repeat) VA.hab.abrir();
   });
 })();

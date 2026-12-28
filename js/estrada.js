@@ -238,9 +238,9 @@
     VA.ui.objetivo('Proteja a caçadora: derrote os Lobos da Névoa');
     travar(cena, false);
     await luta(cena, [
-      { x: 400, y: y - 6, opc: { pv: 16, bonus: 2 } },
-      { x: 420, y: y + 44, opc: { pv: 16, bonus: 2 } },
-      { x: 410, y: y - 56, opc: { pv: 16, bonus: 2 } },
+      { x: 400, y: y - 6, opc: { pv: 16 } },
+      { x: 420, y: y + 44, opc: { pv: 16 } },
+      { x: 410, y: y - 56, opc: { pv: 16 } },
     ]);
     travar(cena, true);
     if (bruna) { bruna.dir = cena.player.x < bruna.x ? 'left' : 'right'; cena.parar(bruna); }
@@ -430,7 +430,7 @@
     travar(cena, false);
     // 3ª onda: o Lobo Grande e dois lobos
     await luta(cena, [
-      L(0, -140, { pv: 46, dano: '1d8+1', bonus: 4, ca: 13, xp: 35, escala: 1.35, vel: 52, nome: 'Lobo Grande da Névoa', lider: true }),
+      L(0, -140, { pv: 46, dano: 5.5, xp: 35, escala: 1.35, vel: 52, nome: 'Lobo Grande da Névoa', lider: true }),
       L(-110, -60), L(110, -60),
     ]);
     // amanhecer

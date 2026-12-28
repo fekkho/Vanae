@@ -10,7 +10,7 @@
 
   // opções do menu (salvas no navegador, separadas do save do jogo)
   const CHAVE_OP = 'vanae_opcoes';
-  VA.opcoes = Object.assign({ logAberto: false, textoRapido: false, dicas: true }, JSON.parse(localStorage.getItem(CHAVE_OP) || '{}'));
+  VA.opcoes = Object.assign({ ajudaGrupo: true, textoRapido: false, dicas: true }, JSON.parse(localStorage.getItem(CHAVE_OP) || '{}'));
   VA.salvarOpcoes = () => localStorage.setItem(CHAVE_OP, JSON.stringify(VA.opcoes));
 
   // ---------- erros: aparecem num aviso no canto, para o jogador poder mandar print ----------
@@ -37,30 +37,6 @@
 
   // {nome} vira o nome do herói; {agachar}, {atacar}... viram o botão do aparelho em uso (js/controles.js)
   function subst(t) { return VA.controles.texto(t).replace(/\{nome\}/g, (VA.estado && VA.estado.nome) || 'Aventureiro'); }
-
-  // ---------- aba de rolagens ----------
-  let novas = 0;
-  ui.alternarLog = function (abrir) {
-    const el = $('log');
-    const aberto = abrir !== undefined ? abrir : el.classList.contains('recolhido');
-    el.classList.toggle('recolhido', !aberto);
-    VA.opcoes.logAberto = aberto;
-    VA.salvarOpcoes();
-    if (aberto) { novas = 0; $('log-novas').classList.add('oculto'); const l = $('log-lista'); l.scrollTop = l.scrollHeight; }
-    const op = $('op-log'); if (op) op.checked = aberto;
-  };
-  ui.novaRolagem = function () {
-    if (!$('log').classList.contains('recolhido')) return;
-    novas++;
-    const b = $('log-novas');
-    b.textContent = novas > 99 ? '99+' : novas;
-    b.classList.remove('oculto', 'pula'); void b.offsetWidth; b.classList.add('pula');
-  };
-  window.addEventListener('DOMContentLoaded', () => {
-    $('log-lista').innerHTML = '<div class="vazio">Nenhuma rolagem ainda. Ataque algo!</div>';
-    $('log').classList.toggle('recolhido', !VA.opcoes.logAberto);
-    $('log-aba').onclick = (e) => { e.stopPropagation(); ui.alternarLog(); };
-  });
 
   ui.desenharRetrato = desenharRetrato;
   function desenharRetrato(charKey, cv = $('retrato')) {
@@ -178,7 +154,7 @@
   };
 
   ui.hudVisivel = function (v) {
-    ['hud', 'dicas', 'hotbar-area', 'log', 'assinatura'].forEach((id) => $(id).classList.toggle('oculto', !v));
+    ['hud', 'dicas', 'hotbar-area', 'assinatura'].forEach((id) => $(id).classList.toggle('oculto', !v)); if (VA.hab) VA.hab.selo(v);
     if (v && !VA.opcoes.dicas) $('dicas').classList.add('oculto');
   };
   // balãozinho "F Interagir" em cima do NPC/objeto (posição em pixels da tela)

@@ -16,6 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <!-- ícone da aba e do atalho na tela de início (iPhone e Android): abre em tela cheia, como app -->
   <!-- ?v= muda junto com o desenho: sem isso, o navegador continua mostrando o antigo -->
+  <script src="js/atualiza.js"></script>
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icones/favicon-16.png?v=100">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icones/favicon-32.png?v=100">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/icones/favicon-64.png?v=100">
@@ -70,12 +71,15 @@
   <div id="sem-acesso" class="sem-acesso oculto" role="dialog" aria-modal="true" aria-labelledby="sem-acesso-titulo">
     <div class="sem-acesso-folha" tabindex="-1">
       <p class="sem-acesso-conta">Você entrou como <b id="sem-acesso-conta"></b></p>
-      <h2 id="sem-acesso-titulo">Infelizmente, você não tem acesso ao alpha de VANAE</h2>
-      <p>O jogo ainda está em desenvolvimento, e por enquanto só um grupo pequeno de convidados pode jogar.</p>
+      <h2 id="sem-acesso-titulo" data-aviso="fora">Infelizmente, você não tem acesso ao alpha de VANAE</h2>
+      <p data-aviso="fora">O jogo ainda está em desenvolvimento, e por enquanto só um grupo pequeno de convidados pode jogar.</p>
+      <h2 id="sem-acesso-fim" class="oculto" data-aviso="encerrado">Seu tempo para testar o VANAE acabou</h2>
+      <p class="oculto" data-aviso="encerrado">Obrigado por jogar o alpha e ajudar o projeto! Agora você tem dois caminhos para voltar:</p>
       <div class="sem-acesso-opcoes">
         <section>
           <h3>Espere o beta público</h3>
-          <p>Continue acompanhando o projeto. Quando o beta público for lançado, você vai poder jogar.</p>
+          <p data-aviso="fora">Continue acompanhando o projeto. Quando o beta público for lançado, você vai poder jogar.</p>
+          <p class="oculto" data-aviso="encerrado">Quando o beta público for lançado, você volta e joga junto com todo mundo.</p>
         </section>
         <section class="destaque">
           <h3>Jogue antes de todo mundo</h3>
@@ -118,6 +122,8 @@
       <nav id="menu-login" class="rapido">
         <p id="login-msg" role="status">Carregando…</p>
         <button id="btn-entrar" disabled><span>Aguarde</span></button>
+        <form id="form-dev" class="oculto" autocomplete="on"><input id="dev-usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Usuário" aria-label="Usuário"><input id="dev-senha" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><button type="submit">Entrar</button></form>
+        <button id="login-dev" class="oculto" type="button">Entrar como desenvolvedor</button>
       </nav>
       <nav id="menu-nav" class="oculto">
         <button id="btn-continuar"><canvas id="continuar-retrato" width="48" height="66"></canvas><span>Continuar <small></small></span></button>
@@ -127,10 +133,10 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.2.0</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.3.0</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
-        <p class="direitos">Prólogo completo e Ato I: Capítulo 1 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
+        <p class="direitos">Prólogo completo e Ato I: Capítulos 1 e 2 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
       </footer>      <!-- notas da versão: sempre comparando com a versão anterior -->
       <aside id="notas" class="notas">
         <header>
@@ -138,7 +144,8 @@
           <button id="notas-fechar" class="fechar-x" title="Fechar">✕</button>
         </header>
         <div class="notas-abas">
-          <button data-v="v220" class="ativa">v2.2.0</button>
+          <button data-v="v230" class="ativa">v2.3.0</button>
+          <button data-v="v220">v2.2.0</button>
             <button data-v="v210">v2.1.0</button>
           <button data-v="v200">v2.0.0</button>
           <button data-v="v100">v1.0.0</button>
@@ -147,7 +154,38 @@
           <button data-v="v002">v0.0.2</button>
           <button data-v="v001">v0.0.1</button>
         </div>
-        <div class="notas-corpo" data-v="v220">
+        <div class="notas-corpo" data-v="v230">
+          <h3>Alpha v2.3.0</h3>
+          <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v2.2.0</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Pontos de habilidade:</b> cada nível dá um ponto. São seis caminhos: Força, Destreza, Vida, Estamina, Defesa e Sorte. Em 5, 10 e 15, cada um dá um poder.</li>
+            <li><b>Selka:</b> uma mística chegou à sala de descanso da guilda, depois do Prólogo. É ela que ensina a usar os pontos. É opcional, mas sem isso as lutas doem mais.</li>
+            <li><b>Melhoria de armas:</b> depois do Prólogo, a Brida deixa as suas armas mais fortes na ferraria. Você vê o dano novo antes de pagar.</li>
+            <li><b>Conquistas:</b> 40 conquistas em uma aba nova do menu. Algumas são secretas.</li>
+            <li><b>Dom:</b> cada herói tem um poder só dele, que vale desde o começo.</li>
+            <li><b>Ajuda do grupo:</b> em Ajustes, dá para desligar e lutar sozinho.</li>
+            <li><b>Livro das Criaturas:</b> o livro do campo de treino ganhou uma tela só dele, com 22 páginas. As criaturas dos atos e das histórias agora também podem ser chamadas.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Todo mundo recomeça:</b> as lutas e os níveis mudaram muito, então os saves antigos não servem mais nesta versão.</li>
+            <li><b>Lutas sem dados:</b> encostou, acertou. O dano de cada arma aparece na mochila e na loja.</li>
+            <li><b>Equilíbrio:</b> a vida e a força de todos os inimigos e chefes foram refeitas.</li>
+            <li><b>Chefes mais resistentes:</b> todos têm quase o dobro da vida, e as lutas duram mais.</li>
+            <li><b>Aba História:</b> os capítulos agora mostram só o que você já viveu. As histórias de personagem continuam com a volta no tempo.</li>
+            <li><b>Grupo:</b> nos inimigos comuns, só o último golpe do herói dá experiência. Nos chefes, os amigos batem forte até a metade da vida e depois cansam.</li>
+            <li><b>Troy:</b> agora ele fica longe das lutas e não atrapalha a visão.</li>
+            <li><b>Campo de treino:</b> agora é só para treinar. O grupo não ajuda, e as cópias não dão experiência nem ouro.</li>
+            <li><b>Começo do jogo:</b> cada herói começa com duas armas, uma de perto e uma de longe.</li>
+            <li><b>Chefes:</b> nove chefes ganharam muito mais quadros de animação. Agora eles respiram, erguem o golpe aos poucos, batem com um risco no ar e voltam à posição.</li>
+            <li><b>Atualização automática:</b> quando sai uma versão nova, o jogo se atualiza sozinho na tela inicial. Não precisa mais de Ctrl + F5.</li>
+            <li><b>Lutas:</b> sumiu a travadinha que acontecia no primeiro golpe.</li>
+            <li><b>Cenário de teste:</b> agora mostra todos os inimigos e chefes do jogo, em fileiras que cabem na tela.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v220">
           <h3>Alpha v2.2.0</h3>
           <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v2.1.0</p>
@@ -516,8 +554,8 @@
           </div>
           <div class="hc-attrs" id="hc-attrs"></div>
           <dl>
-            <dt>Arma</dt><dd id="hc-arma"></dd>
-            <dt>Habilidades</dt><dd><ul id="hc-hab"></ul></dd>
+            <dt>Armas</dt><dd id="hc-arma"></dd>
+            <dt>Dom</dt><dd><ul id="hc-hab"></ul></dd>
           </dl>
           <div class="nome-linha">
             <label for="nome">Nome</label>
@@ -558,12 +596,9 @@
   </div>
   <div id="cam-aviso" role="status"></div>
   <div id="dica-f"><kbd data-frase="dica">F</kbd><span>Interagir</span></div>
-  <!-- rolagens de dados: aba recolhível (tecla R) -->
-  <div id="log" class="oculto recolhido">
-    <button id="log-aba" title="Rolagens de dados (R)"><i class="ic i-dado"></i><b id="log-novas" class="oculto">0</b></button>
-    <div id="log-lista"></div>
-  </div>
-
+  <!-- pontos de habilidade para gastar (js/habilidades.js) e a faixa das conquistas (js/conquistas.js) -->
+  <button id="pontos-hud" class="oculto"><i class="ic i-estrela"></i><b id="pontos-num"></b><kbd>R</kbd></button>
+  <div id="conquista" class="oculto" role="status"><canvas id="conquista-ic" width="16" height="16"></canvas><div><small>Conquista</small><b id="conquista-nome"></b><p id="conquista-desc"></p></div></div>
   <!-- BAÚ (js/bau.js) -->
   <div id="bau" class="oculto">
     <div class="mn bau-janela">
@@ -583,11 +618,35 @@
       <div class="bau-info" id="bau-info"></div>
     </div>
   </div>
+  <!-- LIVRO DAS CRIATURAS (js/livro.js): abre no atril do campo de treino -->
+  <div id="livro" class="oculto">
+    <div class="lv-capa">
+      <button id="lv-fechar" class="fechar-x" title="Fechar">✕</button>
+      <section class="lv-pagina">
+        <header class="lv-topo"><h2>Livro das Criaturas</h2><small id="lv-conta"></small></header>
+        <div id="lv-abas" role="tablist"><button data-a="comum" role="tab">Criaturas</button><button data-a="chefe" role="tab">Chefes</button></div>
+        <div id="lv-lista"></div>
+      </section>
+      <section class="lv-pagina lv-direita">
+        <canvas id="lv-cena" width="230" height="132"></canvas>
+        <div class="lv-escrito">
+          <h3 id="lv-nome"></h3><small id="lv-onde"></small>
+          <p id="lv-texto"></p>
+          <p id="lv-dica"></p>
+          <div id="lv-ficha"><span>Vida <b id="lv-vida"></b></span><span>Dano por golpe <b id="lv-golpe"></b></span></div>
+        </div>
+        <div class="lv-pe">
+          <p id="lv-estado" role="status"></p>
+          <div class="lv-botoes"><div id="lv-qtd" aria-label="Quantas chamar"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div><button id="lv-embora"></button><button id="lv-chamar">Chamar</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
   <!-- MELHORIA DO BAÚ (js/bau-melhoria.js) -->
   <div id="melhoria" class="oculto">
     <div class="mn mel-janela">
       <button id="mel-fechar" class="fechar-x" title="Fechar">✕</button>
-      <header class="mn-topo"><h2>Melhorar o baú</h2><div class="mel-ouro">Seu ouro <b id="mel-ouro"></b></div></header>
+      <header class="mn-topo"><h2 id="mel-titulo">Melhorar o baú</h2><div class="mel-ouro">Seu ouro <b id="mel-ouro"></b></div></header>
       <div class="mel-corpo">
         <div class="mel-cena"><canvas id="mel-cena" width="200" height="130"></canvas><div id="mel-conta" class="oculto"></div><p id="mel-fala"></p></div>
         <ol id="mel-niveis"></ol>
@@ -646,7 +705,9 @@
         <div class="mn-marca"><img src="assets/logo-simbolo.png" alt=""><span>VANAE</span></div>
         <nav id="pausa-abas">
           <button data-aba="personagem">Personagem</button>
+          <button data-aba="habilidades" id="aba-hab" class="oculto">Habilidades</button>
           <button data-aba="jornada" class="ativa">Jornada</button>
+          <button data-aba="conquistas">Conquistas</button>
           <button data-aba="historia">História</button>
           <button data-aba="ajustes">Ajustes</button>
           <button data-aba="volume">Volume</button>
@@ -700,6 +761,19 @@
         </div>
       </section>
 
+      <!-- HABILIDADES (js/habilidades.js): aparece depois da conversa com a Selka, na guilda -->
+      <section class="aba oculto" data-aba="habilidades">
+        <header class="mn-topo" id="hab-topo"><h2>Habilidades</h2><div class="hab-tem"><span>Pontos <b id="hab-pontos">0</b></span><button class="acao" id="hab-auto">Distribuir por mim</button></div></header>
+        <div class="mn-rola"><div id="hab-lista"></div><p id="hab-dom"></p></div>
+      </section>
+
+      <!-- CONQUISTAS (js/conquistas.js) -->
+      <section class="aba oculto" data-aba="conquistas">
+        <header class="mn-topo"><h2>Conquistas</h2><div class="conq-conta"><b id="conq-total"></b></div></header>
+        <div class="dif-botoes" id="conq-filtros"></div>
+        <div class="mn-rola" id="conq-lista"></div>
+      </section>
+
       <!-- HISTÓRIA (js/menu-historia.js) -->
       <section class="aba oculto" data-aba="historia">
         <header class="mn-topo"><h2>História</h2><div id="historia-progresso"></div></header>
@@ -717,7 +791,7 @@
           </div>
         </div>
         <label class="opcao"><span>Texto rápido<small>As falas aparecem inteiras, sem esperar letra por letra.</small></span><input type="checkbox" id="op-texto"><i></i></label>
-        <label class="opcao"><span>Mostrar as rolagens de dados<small>Uma lista no canto da tela, com o resultado de cada ataque.</small></span><input type="checkbox" id="op-log"><i></i></label>
+        <label class="opcao"><span>Ajuda do grupo<small>Os amigos lutam junto e curam você. Desligada, eles ficam longe e a luta é só sua. Os inimigos ficam um pouco mais fracos.</small></span><input type="checkbox" id="op-ajuda"><i></i></label>
         <h4>Tela</h4>
         <div class="dificuldade"><span>Câmera<small>Aproxima ou afasta a tela do jogo. O limite muda em cada lugar.</small></span><div class="dif-botoes cam-botoes"><button id="cam-menos" aria-label="Afastar a câmera">−</button><b id="cam-nome">Normal</b><button id="cam-mais" aria-label="Aproximar a câmera">+</button></div></div>
         <label class="opcao"><span>Efeitos visuais<small>Chuva, raios de sol e efeitos de golpe. Desligue se o jogo ficar lento.</small></span><input type="checkbox" id="op-efeitos"><i></i></label>
@@ -773,6 +847,7 @@
         </div></div>
         <h4>Testes</h4>
         <div class="opcao"><span>Cenário de teste<small>Um gramado com todos os personagens e inimigos, para ver as animações. Não mexe no seu save.</small></span><button class="acao" id="btn-teste">Abrir</button></div>
+        <div class="opcao"><span>Completar a história<small>Termina todos os capítulos e as histórias dos heróis que já existem. O que for lançado depois continua por fazer. Muda o seu save.</small></span><button class="acao" id="dev-completar">Completar</button></div>
         <label class="opcao"><span>Mostrar FPS e posição</span><input type="checkbox" id="dev-fps"><i></i></label>
         </div>
       </section>
@@ -846,7 +921,8 @@
   <script src="js/som.js"></script>
   <script src="js/efeitos.js"></script>
   <script src="js/atmosfera.js"></script>
-<script src="js/combate.js"></script>
+  <script src="js/habilidades.js"></script>
+  <script src="js/combate.js"></script>
   <script src="js/combate-cap34.js"></script>
   <script src="js/lore.js"></script>
   <script src="js/lore-cap34.js"></script>
@@ -863,6 +939,7 @@
   <script src="js/capitulo4.js"></script>
 <script src="js/guilda.js"></script>
   <script src="js/missoes.js"></script>
+  <script src="js/conquistas.js"></script>
   <script src="js/cozinha.js"></script>
   <script src="js/moveis-casa.js"></script>
 <script src="js/itens-arte.js"></script>
@@ -872,6 +949,7 @@
   <script src="js/ala-guilda.js"></script>
   <script src="js/ato1.js"></script>
   <script src="js/lojas.js"></script>
+  <script src="js/selka.js"></script>
 <script src="js/ato1-cap2.js"></script>
   <script src="js/testes.js"></script>
   <script src="js/historias-arte.js"></script>
@@ -888,7 +966,9 @@
 <script src="js/cap2-jogos.js"></script>
 <script src="js/cap2-cenas.js"></script>
   <script src="js/menu-historia.js"></script>
-<script src="js/cenario-teste.js"></script>
+<script src="js/chefes-anima.js"></script>
+  <script src="js/cenario-teste.js"></script>
+  <script src="js/livro.js"></script>
 <script src="js/postos.js"></script>
 <script src="js/dev.js"></script>
   <script src="js/cenas.js"></script>

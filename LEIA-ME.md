@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v2.2.0)
+# VANAE — o jogo (Alpha v2.3.0)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.2.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.3.0", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -14,7 +14,7 @@ RPG 2D em pixel art com câmera de cima no estilo Stardew Valley, baseado na cam
 
 **Controle (Xbox ou PlayStation) e toque:** a lista completa está na aba Controles do menu. O jogo mostra as dicas do último aparelho usado, e os botões de toque aparecem quando a tela é tocada.
 
-**Combate:** cada ataque rola d20 + bônus (FOR para corpo a corpo, DES à distância) contra a CA do alvo. Acertando, rola o dano da arma; dá crítico na faixa da arma (ex.: 19–20 ×2). As armas e itens iniciais de cada classe vêm das fichas (`js/itens.js`). Os espantalhos ficam no Campo de Treinamento, ao lado da taverna (`treino` em `js/mapas.js`): tutorial com o Mestre Hálvar, livro de invocação (criaturas já enfrentadas na história) e cristal de cura. Os baús dos quartos têm 32 espaços (`js/bau.js`), e a Brida, na ferraria de Tryburg, aumenta o do herói para 64, 128 e 256 (`js/bau-melhoria.js`); o dos amigos só abre forçando o cadeado (3 erros = 3 minutos de espera).
+**Combate:** sem dados. Encostou, acertou. O dano de cada arma está em `js/itens.js`, e a conta (habilidades, melhoria da Brida, crítico, defesa) em `js/habilidades.js`. Cada herói começa com uma arma de perto e uma de longe (`VA.INICIAIS`). Os espantalhos ficam no Campo de Treinamento, ao lado da taverna (`treino` em `js/mapas.js`): tutorial com o Mestre Hálvar, livro de invocação (criaturas já enfrentadas na história) e cristal de cura. Os baús dos quartos têm 32 espaços (`js/bau.js`), e a Brida, na ferraria de Tryburg, aumenta o do herói para 64, 128 e 256 (`js/bau-melhoria.js`); o dos amigos só abre forçando o cadeado (3 erros = 3 minutos de espera).
 
 Música: `assets/musica/`, 13 faixas do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, edite `MUSICAS` em `js/som.js`. Volume na aba "Volume" do menu (começa em 5%).
 
@@ -56,17 +56,23 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/bonecos.js` | O motor dos bonecos (peças, cores e animações). |
 | `js/bonecos-elenco.js` | Heróis e moradores: roupas, cabelos, chapéus e quem usa o quê. |
 | `js/bichos.js` | Troy, lobos e outros inimigos, com as animações da Sombra. |
-| `js/cenario-teste.js` | Cenário de teste (Esc > Dev): todos os personagens num gramado, com botões de animação. Só aparece para o @fekkho. Inimigo novo entra na lista `INIMIGOS`. |
+| `js/atualiza.js` | Atualização automática no site (no lugar do Ctrl + F5). No programa e no localhost ela se desliga sozinha. |
+| `js/chefes-anima.js` | Animação dos chefes: os quadros do meio de cada golpe (erguer, segurar, bater, voltar, golpe de longe, dor). |
+| `js/cenario-teste.js` | Cenário de teste (Esc > Dev): todos os personagens num gramado, com botões de animação. Só aparece para a conta de desenvolvedor. Inimigo novo entra na lista `INIMIGOS`. |
+| `js/livro.js` | Livro das Criaturas, no campo de treino: a janela e a lista de quem pode ser chamado. Inimigo novo entra em `LISTA` com o mesmo id de `INIMIGOS`. As cópias não dão XP nem ouro. |
 | `js/mapas.js` | Mapas (Tryburg e o interior da Guilda), objetos, NPCs e portas. |
 | `js/historia.js` | Diálogos e cutscenes. É aqui que se escreve a história. |
 | `js/cenas.js` | Câmera, movimento, colisão, noite e interação. |
 | `js/itens-arte.js` | Desenho de todos os itens (16×16). |
 | `js/moveis-casa.js` | Desenho dos móveis da taverna e dos quartos. |
 | `js/atmosfera.js` | Sol, chuva, tempestade e os efeitos de batalha. |
-| `js/dev.js` | Aba Dev do menu: modo deus, tempo, hora, lugares, itens e cenário de teste. Só aparece para o @fekkho. |
+| `js/dev.js` | Aba Dev do menu: modo deus, tempo, hora, lugares, itens e cenário de teste. Só aparece para a conta de desenvolvedor. |
 | `js/itens.js` | Armas, consumíveis, inventário inicial de cada classe e o espantalho. |
 | `js/inventario.js` | Barra de itens e janela do inventário. |
-| `js/combate.js` | Ataques, projéteis, rolagens d20 e números de dano. |
+| `js/combate.js` | Ataques, projéteis, golpes dos inimigos e números de dano. |
+| `js/habilidades.js` | Pontos de habilidade, dons dos heróis, a conta do dano e a força dos inimigos em cada capítulo. |
+| `js/conquistas.js` | A aba Conquistas e a faixa que aparece na tela. |
+| `js/selka.js` | A mística da guilda, que ensina as habilidades. |
 | `js/ui.js` | Caixa de diálogo, HUD, objetivo, grito e cartões de capítulo. |
 | `js/controles.js` | Controle de Xbox e PlayStation, botões de toque, foco dos menus e dicas de cada aparelho. |
 | `js/camera.js` | Câmera: aproximar e afastar, com o limite calculado para cada mapa. |

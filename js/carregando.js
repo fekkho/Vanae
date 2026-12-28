@@ -4,8 +4,8 @@
   const VA = (window.VA = window.VA || {});
   const $ = (id) => document.getElementById(id);
   const el = $('carregando'), barra = $('carrega-barra'), frase = $('carrega-frase'), fogo = $('carrega-fogo'), ajuda = $('carrega-ajuda');
-  const FRASES = ['Acendendo a fogueira…', 'Afiando as espadas…', 'Procurando o Troy…', 'Enchendo as canecas…', 'Contando os dados…', 'Abrindo as janelas da taverna…'];
-  const DICAS = ['Golpes fortes aparecem pintados no chão antes de acertar.', 'Aperte M para abrir o mapa de Vanae.', 'A Pedra da Volta só funciona se estiver na sua mochila.', 'Dormir numa cama recupera a sua vida.', 'Converse com todo mundo: alguns moradores têm missões.', 'Segure Shift para correr, mas cuide do fôlego.', 'Prefere lutas mais tranquilas? A dificuldade muda no menu, em Opções.'];
+  const FRASES = ['Acendendo a fogueira…', 'Afiando as espadas…', 'Procurando o Troy…', 'Enchendo as canecas…', 'Contando as moedas…', 'Abrindo as janelas da taverna…'];
+  const DICAS = ['Golpes fortes aparecem pintados no chão antes de acertar.', 'Aperte M para abrir o mapa de Vanae.', 'A Pedra da Volta só funciona se estiver na sua mochila.', 'Dormir numa cama recupera a sua vida.', 'Converse com todo mundo: alguns moradores têm missões.', 'Segure Shift para correr, mas cuide do fôlego.', 'Prefere lutas mais tranquilas? A dificuldade muda no menu, em Ajustes.', 'Nos inimigos comuns, só ganha experiência quem dá o último golpe.', 'Depois do Prólogo, a Selka espera você na sala de descanso da guilda.', 'A Brida melhora as suas armas depois do Prólogo.'];
   let aberta = true, falhou = false, desde = performance.now(), n = 0, demora = 0, troca = 0;
 
   // ---------- a fogueira: 4 quadros prontos que só trocam de opacidade (continua viva com o jogo carregando) ----------

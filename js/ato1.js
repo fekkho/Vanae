@@ -133,7 +133,7 @@
     ]);
     if (v !== 's') return VA.ui.falar([DAL('Sem pressa. Quando quiser, eu estou aqui.')]);
     f.a1 = 1; travar(cena, true); VA.salvar(); await VA.ui.cartao('Ato I: O Sono', 'Capítulo 1: O quadro de avisos', async () => { const n = cena.npcs.find((q) => q.dados.id === 'g_nov'); if (n) cena.removerNpc(n); await VA.esperar(500); }); travar(cena, false);
-    await fala([DAL('Pode fazer na ordem que quiser. Está tudo anotado na aba Jornada, em "Alertas da guilda".'), DAL('Ah, o Novato desceu para o porão hoje cedo, atrás dos ratos. É a primeira missão dele! Se encontrar ele por lá, traga de volta.')]);
+    await fala([DAL('Pode fazer na ordem que quiser. Está tudo anotado na aba Jornada, em "Alertas da guilda".'), DAL('Ah, o Novato desceu para o porão hoje cedo, atrás dos ratos. É a primeira missão dele! Se encontrar ele por lá, traga de volta.'), DAL(f.hab ? 'Mais uma coisa: a Brida, da ferraria, agora melhora armas. Vale cada moeda.' : 'Mais duas coisas. A Brida, da ferraria, agora melhora armas. E a Selka, ali na sala de descanso, quer falar com você. Ela tem uma bola de cristal e não pisca.')]);
     VA.ui.aviso('Missão principal: O quadro de avisos'); objetivo(); VA.salvar();
   }
   function conferir(cena) { const f = fl(); if (f.a1 === 1 && feitos(f) === 3) f.a1 = 2; VA.salvar(); objetivo(); }

@@ -76,7 +76,8 @@
   }
   function novoEstado(pr, id, p) {
     const c = VA.CLASSES[id], n = Math.max(10, pr.nivel || 1), pv = c.pv + (n - 1) * VA.PV_NIVEL;
-    const est = Object.assign(clone(pr), { nome: c.curto, classe: id, nivel: n, xp: 0, pvMax: pv, pv, ouro: 0, estamina: 100, inv: null, sel: 0, baus: {}, min: 600, dia: 14, flags: { ...FLAGS, troy: id === 'paladina' }, hist: { id, p: 0, xp: 0 }, principal: pr });
+    const est = Object.assign(clone(pr), { nome: c.curto, classe: id, nivel: n, xp: 0, pvMax: pv, pv, ouro: 0, estamina: 100, inv: null, sel: 0, baus: {}, min: 600, dia: 14, forja: {}, flags: { ...FLAGS, troy: id === 'paladina' }, hist: { id, p: 0, xp: 0 }, principal: pr });
+    est.pontos = {}; VA.hab.sugerir(est); est.pv = est.pvMax = VA.hab.vidaMax(est); // o herói da história já vem com os pontos no lugar; dá para mexer na aba Habilidades
     delete est.hp; delete est.principal.hist; semPos(est); return por(est, id, p || 0);
   }
   HP.motivo = function () { // por que não dá para começar agora (null = dá)
@@ -139,8 +140,7 @@
   };
   // luta: solta o herói, espera acabar e segura de novo
   HP.lutar = async function (cena, criar, volta) { S.travar(cena, false); await L.lutar(cena, criar, { volta }); S.travar(cena, true); };
-  // força dos inimigos conforme o nível
-  HP.forca = () => 1 + Math.max(0, (VA.estado.nivel || 10) - 10) * 0.05;
+
 
   // ---------- ganchos ----------
   const objAntes = H.objetivoCap2; H.objetivoCap2 = () => (HP.ativa() ? HP.obj() : objAntes());

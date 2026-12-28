@@ -229,7 +229,7 @@
         p.puloT += dt;
         const t = Math.min(1, p.puloT / DUR);
         p.altura = Math.round(4 * ALT * t * (1 - t));
-        if (t >= 1) { p.pulando = false; p.altura = 0; }
+        if (t >= 1) { p.pulando = false; p.altura = 0; this.puloAte = this.time.now + 1400; }
       }
       const esc = p.scaleY || 1;
       p.setDisplayOrigin(p.displayOriginX, p.baseOY + p.altura / esc);
@@ -407,8 +407,8 @@
         est.estamina = Math.max(0, est.estamina - 22 * dt / 1000);
         this.ultimoGasto = this.time.now;
         if (est.estamina <= 0) { p.exausto = true; VA.combate.flutuarNoJogador('Cansado!', '#e8c860'); }
-      } else if (this.time.now - this.ultimoGasto > 700) {
-        est.estamina = Math.min(100, est.estamina + (this.cama ? 45 : p.agachado ? 30 : 20) * dt / 1000);
+      } else if (this.time.now - this.ultimoGasto > VA.hab.espera()) {
+        est.estamina = Math.min(100, est.estamina + (this.cama ? 45 : p.agachado ? 30 : 20) * VA.hab.volta() * dt / 1000);
       }
       // exausto: só volta a correr com 30% recuperado
       if (p.exausto && est.estamina >= 30) p.exausto = false;
@@ -475,7 +475,9 @@
       if (this.cama || t.sumido) { t.img.setVisible(false); return; } // sumido: viajando pela pedra (js/pedra.js)
       t.img.setVisible(true);
       const atras = { up: [0, 14], down: [0, -10], left: [17, 0], right: [-17, 0] }[p.dir] || [0, 12];
-      const ax = t.fixo34 ? t.fixo34.x : p.x + atras[0], ay = t.fixo34 ? t.fixo34.y : p.y + atras[1]; // fixo34: farejando (Capítulo 4)
+      // na luta ele fica longe, para não atrapalhar a visão. Só entra quando a missão precisa dele (fixo34: farejando)
+      const longe = !t.fixo34 && VA.grupo ? VA.grupo.abrigo(this, t, 2) : null;
+      const alvo = t.fixo34 || longe || { x: p.x + atras[0], y: p.y + atras[1] }, ax = alvo.x, ay = alvo.y;
       const dx = ax - t.x, dy = ay - t.y, d = Math.hypot(dx, dy);
       if (d > 4) {
         const vel = Math.min(260, 40 + d * 4) * dt / 1000;
@@ -493,7 +495,7 @@
         if (!this.quadroTroy(t, 'parado', VA.bichos.novo('troy') ? Math.floor(this.time.now / 260) % 2 : 0) && !this.quadroTroy(t, 'andar', 0)) t.img.setTexture('troy_0');
       }
       // muito longe (ex.: depois de um teleporte): aparece do lado
-      if (d > 140) { t.x = ax; t.y = ay; }
+      if (d > (longe ? 320 : 140)) { t.x = ax; t.y = ay; }
       t.img.setPosition(Math.round(t.x), Math.round(t.y)).setDepth(t.y);
     }
     levantar() {
@@ -630,7 +632,7 @@
       // pulo (Espaço) gasta estamina — continua mesmo se um diálogo abrir no meio dele
       if (livre && pediuPulo && !p.pulando && !p.atacando && performance.now() - VA.ui.fechouEm > 250) {
         if (p.agachado) p.agachado = false;
-        else if (this.gastarEstamina(12)) { p.pulando = true; p.puloT = 0; VA.sfx('pulo'); }
+        else if (this.gastarEstamina(VA.hab.custoPulo())) { p.pulando = true; p.puloT = 0; VA.sfx('pulo'); }
         else VA.combate.flutuarNoJogador('Sem fôlego!', '#e8c860');
       }
       this.atualizarPulo(p, dt);
@@ -642,7 +644,7 @@
         return;
       }
 
-      VA.combate.processar(this);
+      VA.hab.atualizar(this, dt); VA.combate.processar(this);
 
       let dirX = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
       let dirY = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
@@ -650,7 +652,7 @@
       const an = VA.controles.mover(), noAnalogico = !dirX && !dirY && !!(an.x || an.y);
       if (noAnalogico) { dirX = an.x; dirY = an.y; }
       const correndo = (k.SHIFT.isDown || (noAnalogico && an.correr)) &&(dirX || dirY) && !p.exausto && !p.agachado && !p.atacando;
-      const vel = (p.agachado ? 34 : correndo ? 115 : 72) * (VA.testes && VA.testes.ativo('deusRapido') ? 2.2 : 1);
+      const vel = (p.agachado ? 34 : correndo ? 115 : 72) * VA.hab.passo() * (VA.testes && VA.testes.ativo('deusRapido') ? 2.2 : 1);
       this.atualizarEstamina(dt, correndo);
       if (p.atacando) {
         p.setVelocity(0, 0);

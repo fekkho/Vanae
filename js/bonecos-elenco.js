@@ -464,6 +464,7 @@
     nerina: p('mulher', { elmo: 'boina', cabelo: 'rabo', corpo: 'colete' }, { pele: 'escura', cabelo: 'preto', elmo: '#2c6a7a', enfeite: '#e0b048', roupa: '#c8a04c', manga: '#e8dcc0', detalhe: '#e8dcc0', calca: '#34506a', olhos: olho(VERDE) }),
     tika: p('anao', { cabelo: 'tranca', corpo: 'colete' }, { pele: PELE.rosada, cabelo: 'ruivo', enfeite: 'ouro', roupa: '#4a7a8a', manga: '#e0c890', detalhe: '#e0c890', calca: '#5a4638', olhos: olho(VERDE) }),
     brum: p('anao', { cabelo: 'careca', barba: 'longa', corpo: 'avental' }, { pele: PELE.dourada, cabelo: 'branco', roupa: '#6a4a5a', detalhe: ['#a06c40', '#784c2a', '#54321c', '#362012'], calca: '#444054' }),
+    selka: p('mulher', { elmo: 'capuz', cabelo: 'longo', corpo: 'manto', saia: 'manto' }, { pele: 'escura', cabelo: 'branco', elmo: ['#5a6cb4', '#34427e', '#222c5c', '#141a3c'], roupa: ['#4e60a4', '#2e3a72', '#1e2750', '#121834'], enfeite: 'ouro', olhos: olho(MEL) }),
     vovo1: p('mulher', { elmo: 'touca', cabelo: 'coque', corpo: 'avental', saia: 'longaAvental' }, { pele: PELE.rosada, cabelo: 'branco', elmo: LA, roupa: '#8a4a5a', detalhe: LA }),
     vovo2: p('mulher', { cabelo: 'cacheado', corpo: 'vestido', saia: 'longa' }, { pele: 'escura', cabelo: 'branco', enfeite: '#c8445a', roupa: '#5a6a9a' }),
     dori: p('anao', { elmo: 'capacete', cabelo: 'curto', barba: 'cheia', corpo: 'colete' }, { pele: 'morena', cabelo: 'preto', elmo: ['#fff0a0', '#f0c048', '#b8842a', '#7a5018'], roupa: '#4a6a8a', manga: '#e0c890', detalhe: '#e0c890', calca: '#5a4638' }),

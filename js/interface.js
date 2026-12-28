@@ -64,6 +64,7 @@
     lua: '....ooooo...|..ooCwwo....|.oCwwo......|.owwwo......|oCwwo.......|owwwo.......|owwwwo....o.|oCwwwwooowo.|.oCwwwwwwCo.|..oCCwwCoo..|...ooooo....|............',
     chuva: '....oooo....|..ooCSSSoo..|.oCSSSSSSso.|oCSSSSSSSsso|oSSSSSSsssso|.oooooooooo.|............|..c...c...c.|.C...C...C..|............|...c...c....|..C...C.....',
     dev: '........ooo.|.......oSSo.|......oSSo..|.oo...oSSooo|oSSo..oSSSSo|.oSSooSSSSo.|..osSSSSooo.|...osSSo....|..obBosSo...|.obBbo.osSo.|obBbo...osso|.ooo.....oo.',
+    estrela: '.....oo.....|.....oo.....|....oYyo....|....oYyo....|ooooYyyyoooo|oYYYYyyyyyyo|.oYyyyyyybo.|..oyyyyybo..|..oyyyyybo..|.oyyyoobyyo.|.oyyo..obyo.|.ooo....ooo.',
     alvo: '.....oo.....|....oYyo....|....oYyo....|...oYYyyo...|.ooYYYyyyoo.|oYYYYYyyyyyo|oyyyyyybbbbo|.ooyyybbboo.|...oyybbo...|....oybo....|....oybo....|.....oo.....',
     vida: '............|..ooo..ooo..|.oRRroorrro.|oRwRrrrrrrro|oRRrrrrrrrro|orrrrrrrrrro|.orrrrrrrro.|..orrrrrro..|...orrrro...|....orro....|.....oo.....|............',
     estamina: '.....ooooo..|....oYyyo...|...oYyyo....|..oYyyoo....|.oYyyyyyo...|.oooyyyo....|...oyyo.....|..oyyo......|..oyo.......|..oo........|............|............',

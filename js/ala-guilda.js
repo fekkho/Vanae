@@ -132,7 +132,7 @@
   });
   // o Youssef também apresenta a ala nova
   VA.apresentarAla = async (vai, Y) => {
-    await vai(190, 140); await VA.ui.falar([Y('Aqui é a sala de descanso. Tem lareira, sofá e cama. Botas para fora do tapete, por favor.')]);
+    await vai(190, 140); await VA.ui.falar([Y('Aqui é a sala de descanso. Tem lareira, sofá e cama. Botas para fora do tapete, por favor.'), Y('A moça da bola de cristal é a Selka. Ela diz que vê a força das pessoas. Vale uma conversa.')]);
     await vai(190, 350); await VA.ui.falar([Y('E o restaurante. O Bastião cozinha, vocês comem, e ninguém mexe no alçapão do meu porão.')]);
   };
 })();

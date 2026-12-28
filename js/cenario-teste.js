@@ -3,7 +3,7 @@
 // Abre pelo botão em Esc > Dev. Nada do que acontece aqui é gravado no save.
 //
 // GENTE NOVA aparece sozinha: a lista vem de VA.bonecos.BONECOS (bonecos.js e bonecos-elenco.js).
-// INIMIGO NOVO: some uma linha em INIMIGOS, com o que ele sabe fazer.
+// INIMIGO NOVO: some uma linha em INIMIGOS, com o que ele sabe fazer, e ponha o id dele numa das FILEIRAS.
 (function () {
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
@@ -21,7 +21,7 @@
     arqueira: 'Arqueira', mago: 'Mago', cavaleira: 'Cavaleira', ladino: 'Ladino',
   };
   // ordem e nome dos botões; cada personagem só mostra os que sabe fazer
-  const ACOES = { parado: 'Parado', andar: 'Andar', correr: 'Correr', atacar: 'Atacar', pular: 'Pular', agachar: 'Agachar', agandar: 'Andar agachado', deitar: 'Deitar', uivar: 'Uivar', erguer: 'Preparar golpe', girar: 'Girar machado', corrente: 'Corrente', ferido: 'Levar dano', joelhos: 'Ajoelhar', surgir: 'Surgir', cair: 'Cair / sumir' };
+  const ACOES = { parado: 'Parado', andar: 'Andar', correr: 'Correr', atacar: 'Atacar', pular: 'Pular', agachar: 'Agachar', agandar: 'Andar agachado', deitar: 'Deitar', uivar: 'Uivar', erguer: 'Preparar golpe', girar: 'Girar machado', corrente: 'Corrente', corte: 'Golpe de lado', magia: 'Golpe de longe', tonto: 'Ficar tonto', ferido: 'Levar dano', joelhos: 'Ajoelhar', surgir: 'Surgir', cair: 'Cair / sumir' };
 
   // ---------- como cada um se mexe: fn(a, t) recebe o ator e o tempo da animação em ms ----------
   const ciclo = (t, ms, n) => Math.floor(t / ms) % n;
@@ -45,6 +45,13 @@
   const carrasco = (fn) => (a, t) => VA.arte34.quadroCarrasco(a.img, a.dir === 'up' ? 'c' : a.dir === 'down' ? 'f' : 'l', fn(t), a.dir === 'left');
   const RODA = ['down', 'right', 'up', 'left'];
 
+  // inimigos das histórias e dos atos (folha de 7 quadros); os que voam batem as asas mesmo parados
+  const comum = (ms, golpe, voa) => ({ parado: voa ? folha3((t) => 1 + ciclo(t, ms, 4)) : folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, ms, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, golpe, 7)]) });
+
+  // chefes com a animação completa (js/chefes-anima.js): as mesmas sequências da luta
+  const comoNaLuta = (qual) => (a, t) => VA.chefes.toca(a.img, VT[a.dir], a.dir === 'left', qual, t);
+  const doChefe = (tex) => { const f = VA.chefes.FICHA[tex]; return Object.assign({ parado: comoNaLuta('respira'), andar: folha3((t) => 1 + ciclo(t, 170, 4)), erguer: comoNaLuta('ergue'), atacar: comoNaLuta('forte') }, f.corte && { corte: comoNaLuta('corte') }, { magia: comoNaLuta('magia') }, f.corre && { correr: comoNaLuta(f.rola ? 'rola' : 'corre') }, { ferido: comoNaLuta('dor'), tonto: comoNaLuta('tonto') }); };
+
   // tex: textura · quadro: tem folha de quadros · pes: onde ficam os pés · virar: olha para a direita quando virado
   const INIMIGOS = [
     { id: 'troy', nome: 'Troy', tex: 'troy_0', larg: 44, faz: bicho('troy') },
@@ -54,15 +61,34 @@
     { id: 'vigia', nome: 'Vigia de Pedra', tex: 'c3_vigia', quadro: true, pes: 0.92, larg: 54, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 150, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 0][ciclo(t, 200, 6)]) } },
     { id: 'afogado', nome: 'Afogado', tex: 'c4_espectro', quadro: true, pes: 1, larg: 46, faz: { parado: (a, t) => { folha3((u) => 1 + ciclo(u, 170, 4))(a, t); a.img.y = a.y + Math.sin(t / 260) * 3; }, erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 1, 2, 3, 4][ciclo(t, 130, 8)]) } },
     { id: 'rato', nome: 'Rato da Névoa', tex: 'a1_rato', quadro: true, pes: 0.9, larg: 44, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 85, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 0, 0][ciclo(t, 150, 6)]) } },
-    { id: 'rei_ratos', nome: 'Rei dos Ratos', tex: 'a1_rei', quadro: true, pes: 0.93, larg: 96, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 140, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 160, 7)]) } },
-    { id: 'guardiao', nome: 'Guardião de Pedra', tex: 'c3_guardiao', quadro: true, pes: 0.94, larg: 100, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 230, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 220, 7)]) } },
+    { id: 'rei_ratos', nome: 'Rei dos Ratos', tex: 'a1_rei', quadro: true, pes: 0.93, larg: 96, faz: doChefe('a1_rei') },
+    { id: 'guardiao', nome: 'Guardião de Pedra', tex: 'c3_guardiao', quadro: true, pes: 0.94, larg: 100, faz: doChefe('c3_guardiao') },
     { id: 'corvo', nome: 'Corvo de Palha', tex: 'hp_corvo', quadro: true, pes: 0.92, larg: 46, faz: { parado: folha3((t) => 1 + ciclo(t, 150, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 1, 2][ciclo(t, 150, 6)]) } },
     { id: 'saco', nome: 'Saco de Névoa', tex: 'hp_saco', quadro: true, pes: 0.92, larg: 44, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 110, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 0, 0][ciclo(t, 150, 6)]) } },
-    { id: 'espantalho', nome: 'O Espantalho', tex: 'hp_espantalho', quadro: true, pes: 0.95, larg: 100, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 170, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 200, 7)]) } },
-    { id: 'oco', nome: 'Cavaleiro Oco', tex: 'hp_oco', quadro: true, pes: 0.95, larg: 100, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 170, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 5, 6, 6, 6, 0][ciclo(t, 200, 7)]) } },
+    { id: 'espantalho', nome: 'O Espantalho', tex: 'hp_espantalho', quadro: true, pes: 0.95, larg: 100, faz: doChefe('hp_espantalho') },
+    { id: 'oco', nome: 'Cavaleiro Oco', tex: 'hp_oco', quadro: true, pes: 0.95, larg: 100, faz: doChefe('hp_oco') },
+    { id: 'cinza', nome: 'Noviço de Cinza', tex: 'hp_cinza', quadro: true, pes: 0.92, larg: 40, faz: comum(110, 150) },
+    { id: 'boca', nome: 'Boca da Névoa', tex: 'hp_boca', quadro: true, pes: 0.92, larg: 42, faz: comum(110, 150) },
+    { id: 'siri', nome: 'Siri de Casco Duro', tex: 'hp_siri', quadro: true, pes: 0.92, larg: 50, faz: comum(110, 150) },
+    { id: 'aranha', nome: 'Aranha de Cristal', tex: 'hp_aranha', quadro: true, pes: 0.92, larg: 50, faz: comum(110, 150) },
+    { id: 'sineiro', nome: 'Sineiro de Cinza', tex: 'hp_sineiro', quadro: true, pes: 0.95, larg: 100, faz: doChefe('hp_sineiro') },
+    { id: 'fome', nome: 'Fome da Névoa', tex: 'hp_fome', quadro: true, pes: 0.95, larg: 116, faz: doChefe('hp_fome') },
+    { id: 'drengr', nome: 'Drengr, o Guardião', tex: 'hp_drengr', quadro: true, pes: 0.95, larg: 120, faz: doChefe('hp_drengr') },
+    { id: 'lula', nome: 'Velha do Fundo', tex: 'hp_lula', quadro: true, pes: 0.95, larg: 128, faz: doChefe('hp_lula') },
+    { id: 'eco', nome: 'Eco', tex: 'hp_eco', quadro: true, pes: 0.95, larg: 108, faz: doChefe('hp_eco') },
     { id: 'carrasco', nome: 'Carrasco', tex: 'c4_carrasco', quadro: true, pes: () => VA.arte34.CARRASCO.pes, larg: 84, faz: {
       parado: carrasco((t) => ciclo(t, 480, 2)), andar: carrasco((t) => 2 + ciclo(t, 140, 4)), erguer: carrasco((t) => 6 + umaVez(t, 300, 2, 600)), atacar: carrasco((t) => [6, 6, 7, 7, 8, 9, 9, 9, 0, 0][ciclo(t, 130, 10)]),
       girar: (a, t) => { const d = a.dir; a.dir = RODA[ciclo(t, 62, 4)]; carrasco(() => 8)(a, t); a.dir = d; }, corrente: carrasco((t) => 6 + umaVez(t, 300, 2, 700) * 6), ferido: carrasco(() => 10), joelhos: carrasco(() => 11) } },
+  ];
+
+  CT.INIMIGOS = INIMIGOS; // o Livro das Criaturas (js/livro.js) usa os mesmos desenhos e animações
+
+  // [altura dos pés no gramado, quem fica ali]; quem ficar fora daqui aparece na última fileira
+  const FILEIRAS = [
+    [100, ['troy', 'lobo', 'lobo_alfa', 'sombra', 'vigia', 'afogado', 'rato', 'cinza', 'boca']],
+    [215, ['corvo', 'saco', 'siri', 'aranha', 'carrasco', 'guardiao']],
+    [350, ['rei_ratos', 'sineiro', 'fome', 'drengr']],
+    [495, ['lula', 'eco', 'espantalho', 'oco']],
   ];
 
   // gente: usa as mesmas animações do jogo
@@ -113,7 +139,7 @@
   };
 
   // ---------- o gramado ----------
-  const COLS = 10, PASSO_X = 46, PASSO_Y = 54, MARG = 56, Y_GENTE = 236;
+  const COLS = 10, PASSO_X = 46, PASSO_Y = 54, MARG = 56, Y_GENTE = 580;
   const gente = () => { const lista = Object.keys(VA.bonecos.BONECOS), H = ['templario', 'anao', 'barbaro', 'paladina', 'pirata']; return [...H, ...lista.filter((k) => !H.includes(k))].filter((k) => VA.arte.chars[k]); };
   VA.mapas.teste = function () {
     const W = 34, linhas = Math.ceil(gente().length / COLS), H = Math.ceil((Y_GENTE + linhas * PASSO_Y + 60) / 16);
@@ -121,7 +147,7 @@
     return {
       nome: 'Cenário de teste', w: W, h: H, chao: VA.pintor.colisao(m), objetos: [], npcs: [], gatilhos: [], escuro: 'externo', semTroy: true, teste: true,
       pintura: { id: 'teste', tela: () => VA.pintor.pintar('teste', m, 'lago') },
-      spawns: { inicio: { x: W * 8, y: 172, dir: 'down' } },
+      spawns: { inicio: { x: W * 8, y: 140, dir: 'down' } },
     };
   };
 
@@ -134,16 +160,20 @@
       const a = { id, nome, cena, img, x, y, faz, dir: 'down', acao: 'parado', t: Math.random() * 900, rot, esc: o.esc || 1, vira: o.vira, grupo: o.grupo, alto: o.alto || 26, larg: o.larg || 30 };
       img.setDepth(y); atores.push(a);
     };
-    // inimigos na primeira fileira, cada um com o espaço que precisa
-    const larguras = INIMIGOS.reduce((s, i) => s + i.larg, 0); let x = (cena.W - larguras) / 2;
-    INIMIGOS.forEach((i) => {
-      x += i.larg / 2;
-      if (cena.textures.exists(i.tex)) {
-        const pes = typeof i.pes === 'function' ? i.pes() : i.pes || 1;
-        const img = (i.quadro ? cena.add.image(x, 130, i.tex, 0) : cena.add.image(x, 130, i.tex)).setOrigin(0.5, pes).setScale(i.esc || 1);
-        por(i.id, i.nome, img, x, 130, i.faz, { esc: i.esc, vira: i.vira, grupo: 'inimigos', alto: img.displayHeight, larg: i.larg });
-      }
-      x += i.larg / 2;
+    // inimigos em fileiras, cada um com o espaço que precisa e a sobra dividida entre eles
+    const postos = FILEIRAS.map(([y, ids]) => [y, ids.map((id) => INIMIGOS.find((i) => i.id === id)).filter(Boolean)]), postados = postos.flatMap((f) => f[1]);
+    postos[postos.length - 1][1].push(...INIMIGOS.filter((i) => !postados.includes(i)));
+    postos.forEach(([y, lista]) => {
+      const vao = (cena.W - 24 - lista.reduce((s, i) => s + i.larg, 0)) / lista.length; let x = 12;
+      lista.forEach((i) => {
+        x += (i.larg + vao) / 2;
+        if (cena.textures.exists(i.tex)) {
+          const pes = typeof i.pes === 'function' ? i.pes() : i.pes || 1;
+          const img = (i.quadro ? cena.add.image(x, y, i.tex, 0) : cena.add.image(x, y, i.tex)).setOrigin(0.5, pes).setScale(i.esc || 1);
+          por(i.id, i.nome, img, x, y, i.faz, { esc: i.esc, vira: i.vira, grupo: 'inimigos', alto: img.displayHeight, larg: i.larg });
+        } else console.warn('[VANAE] cenário de teste: falta o desenho de', i.nome);
+        x += (i.larg + vao) / 2;
+      });
     });
     gente().forEach((id, n) => {
       const gx = MARG + (n % COLS) * PASSO_X + ((cena.W - MARG * 2) - (COLS - 1) * PASSO_X) / 2, gy = Y_GENTE + Math.floor(n / COLS) * PASSO_Y, img = cena.criarPersonagem(id, gx, gy, 'down');
@@ -163,6 +193,11 @@
 
   const escolhidos = () => atores.filter((a) => alvo === 'todos' || a.grupo === alvo || a.id === alvo);
   function escolher(id) { alvo = id; const a = escolhidos(); if (a.length === 1) acao = a[0].acao; atualizarPainel(); }
+  // o herói vai para a frente de quem foi escolhido no painel, e a câmera vai junto
+  function irAte(id) {
+    const a = atores.find((o) => o.id === id) || (id === 'todos' ? null : atores.find((o) => o.grupo === id)), p = VA.cena && VA.cena.player; if (!a || !p) return;
+    if (p.body && p.body.reset) p.body.reset(a.x, a.y + 34); else p.setPosition(a.x, a.y + 34);
+  }
   function mandar(nova) {
     acao = nova;
     escolhidos().forEach((a) => { a.acao = a.faz[nova] ? nova : 'parado'; a.t = 0; });
@@ -222,7 +257,7 @@
       else if (b.dataset.f === 'nomes') { nomes = !nomes; atores.forEach((a) => a.rot.setVisible(nomes)); atualizarPainel(); }
       else if (b.dataset.f === 'sair') CT.sair();
     };
-    $('pt-quem').onchange = (e) => { escolher(e.target.value); e.target.blur(); };
+    $('pt-quem').onchange = (e) => { escolher(e.target.value); irAte(e.target.value); e.target.blur(); };
     atualizarPainel();
   }
   function atualizarPainel() {

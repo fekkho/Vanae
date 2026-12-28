@@ -91,10 +91,12 @@
     // a Iara atende dentro da mercearia (js/lojas.js)
     emporio: { quem: 'merceeiro', nome: 'Seu Anselmo', oi: ['Tem de tudo. Se não tem, é porque ninguém precisa.', 'Esse salame viajou mais do que você, aventureiro.', 'Preço bom, peso certo e conversa grátis.'],
       itens: [['carne', 11], ['salame', 8], ['cerveja', 5], ['vinho', 9]], fim: 'Volte sempre! E fale bem da gente na estrada.' },
-    ferraria: { quem: 'armeira', nome: 'Brida', oi: ['Lâmina boa não faz barulho. Quem faz barulho é o dono.', 'Pode olhar. Pode encostar. Só não balança aqui dentro.', 'Afio a sua de graça se você contar o que ela já cortou.'],
-      itens: [['arco', 180], ['sabre', 160], ['espada', 260], ['maca_pesada', 240]], servico: ['Melhorar o meu baú', () => VA.bauMelhoria.abrir()], fim: 'Que ela nunca saia da bainha. Mas, se sair, que seja boa.' },
+    ferraria: { quem: 'armeira', nome: 'Brida', oi: ['Lâmina boa não faz barulho. Quem faz barulho é o dono.', 'Pode olhar. Pode encostar. Só não balança aqui dentro.', 'Conta o que a sua lâmina já cortou. Eu finjo que acredito.'],
+      // no Prólogo ela só cuida do baú; as armas e a forja abrem no Ato I
+      vitrine: 'Ver as armas', itens: [['maca_pesada', 160], ['arco', 160], ['besta', 190], ['sabre', 260], ['espada', 380], ['espingarda', 420]], abre: (f) => !!f.prologo, antes: 'As minhas armas foram todas para a guarda. Por enquanto, só mexo em baú.',
+      servicos: [['Melhorar uma arma', () => VA.bauMelhoria.abrirArma(), (f) => !!f.prologo], ['Melhorar o meu baú', () => VA.bauMelhoria.abrir()]], fim: 'Que ela nunca saia da bainha. Mas, se sair, que seja boa.' },
     roupas: { quem: 'costureira', nome: 'Zulmira', oi: ['Entra, entra! Deixa eu ver o ombro. Hum. Tenho uma coisa pra você.', 'Prova sem medo. Só paga quem leva.', 'Roupa não ganha luta. Mas roupa boa dá coragem.'],
-      itens: [], servico: ['Ver as roupas', () => VA.visual.abrir(true)], fim: 'Volte quando quiser! E cuidado com o barro.' },
+      itens: [], servicos: [['Ver as roupas', () => VA.visual.abrir(true)]], fim: 'Volte quando quiser! E cuidado com o barro.' },
     peixaria: { quem: 'peixeiro', nome: 'Remo', oi: ['Fresquinho! Esse aqui ainda tava reclamando agora há pouco.', 'Peixe do rio. Já parou de brilhar roxo, pode confiar.', 'Meu nome é Remo, sim. Meu irmão chama Barco. Meu pai achava graça.'],
       itens: [['peixe_lua', 28], ['caldo_mar', 38]], fim: 'Come hoje. Amanhã ele vira outro assunto.' },
     armazem: { quem: 'armazeneiro', nome: 'Tobias', oi: ['Tudo o que um lenhador precisa. E o que ele acha que precisa.', 'Estrada longa pede mochila cheia.', 'O hidromel é da casa. A dor de cabeça é sua.'],
@@ -107,10 +109,15 @@
     if (VA.lojaFechada(cena.mapaId)) return VA.ui.falar(['Fechado. Alguém trancou tudo com pressa: ainda tem luz lá dentro.']);
     const L = LOJAS[id], est = VA.estado, fala = (t, op) => F(L.quem, L.nome, t, op); let texto = sorteio(L.oi);
     if (['riverwood', 'peixaria'].includes(cena.mapaId) && (est.flags.c2 || 0) < 11) texto = sorteio(['Entra e sai rápido. Com esses lobos por aí, fecho cedo.', 'Você é o primeiro freguês em três dias. Ninguém mais sai de casa.']);
+    const itens = !L.abre || L.abre(est.flags) ? L.itens : [], serv = (L.servicos || []).filter((s) => !s[2] || s[2](est.flags)); if (L.antes && !itens.length) texto = L.antes;
+    if (id === 'ferraria' && est.flags.prologo && !est.flags.forjaFala) { est.flags.forjaFala = true; await VA.ui.falar([fala('Voltou inteiro! Agora sim: chegou ferro bom, e a forja está quente dia e noite.'), fala('Traga a sua arma e umas moedas. Eu bato, ela fica mais forte. Você vê o dano novo antes de pagar.'), fala('E tenho armas à venda. Mas pense bem: às vezes, melhorar a sua sai mais barato.')]); }
+    const rotulo = (i, p) => { const it = VA.ITENS[i]; return it.tipo === 'arma' ? `${it.nome} · dano ${VA.hab.textoDano({ ...it, id: i })} · ${p} ouro` : `${it.nome} · ${p} ouro`; };
+    let dentro = !L.vitrine; // com vitrine, as mercadorias ficam em outra lista
     for (;;) {
-      const v = await VA.ui.falar([fala(`${texto} (Você tem ${est.ouro} de ouro.)`, [...L.itens.map(([i, p]) => ({ t: `${VA.ITENS[i].nome} · ${p} ouro`, v: i })), ...(L.servico ? [{ t: L.servico[0], v: 'servico' }] : []), { t: 'Só isso', v: 'sair' }])]);
+      const v = await VA.ui.falar([fala(`${texto} (Você tem ${est.ouro} de ouro.)`, [...(dentro && L.vitrine ? [] : serv.map((s, i) => ({ t: s[0], v: 'serv' + i }))), ...(dentro ? itens.map(([i, p]) => ({ t: rotulo(i, p), v: i })) : itens.length ? [{ t: L.vitrine, v: 'vitrine' }] : []), dentro && L.vitrine ? { t: 'Voltar', v: 'volta' } : { t: 'Só isso', v: 'sair' }])]);
       if (!v || v === 'sair') break;
-      if (v === 'servico') { await L.servico[1](); texto = 'E mais alguma coisa?'; continue; }
+      if (v === 'vitrine' || v === 'volta') { dentro = v === 'vitrine'; texto = dentro ? 'Pode pegar na mão. Com cuidado.' : 'E mais alguma coisa?'; continue; }
+      if (v.startsWith('serv')) { await serv[+v.slice(4)][1](); texto = 'E mais alguma coisa?'; continue; }
       const preco = L.itens.find(([i]) => i === v)[1];
       if (est.ouro < preco) { VA.sfx('negado'); texto = 'Falta ouro aí. Escolhe outra coisa?'; continue; }
       if (VA.inv.dar(v) === false) { texto = 'Sua mochila está cheia. Abre um espaço primeiro.'; continue; }

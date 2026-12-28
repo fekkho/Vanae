@@ -111,6 +111,7 @@
   // volta o save para o ponto escolhido e recarrega a página já dentro do jogo.
   // Herói, nome, ouro e itens ficam; história, hora, PV e Diário voltam para aquele momento.
   T.irPara = function (id) {
+    if (!T.dono()) return; // só para testar: os jogadores não voltam no tempo na história principal
     const p = T.PONTOS.flatMap((c) => c.itens).find((x) => x.id === id);
     if (!p) return;
     const est = (VA.cenarioTeste.ativo && VA.carregar()) || VA.estado; // no cenário de teste, parte do save de verdade
@@ -122,17 +123,49 @@
     est.x = 0; est.y = 0;
     est.min = p.min; est.dia = p.dia;
     est.nivel = p.nivel; est.xp = 0;
-    est.pv = est.pvMax; est.estamina = 100;
+    // do Ato I em diante o teste já vem com as habilidades aprendidas (para testar a Selka, use "Depois do Prólogo")
+    est.pontos = {}; if (est.flags.a1) { est.flags.hab = true; VA.hab.sugerir(est); }
+    est.pv = est.pvMax = VA.hab.vidaMax(est); est.estamina = 100;
     // o medalhão só existe depois da ponte
     VA.inv.garantir(est);
     const i = est.inv.findIndex((s) => s && s.id === 'medalhao');
     if (p.medalhao && i < 0) { const livre = est.inv.findIndex((s) => !s); if (livre >= 0) est.inv[livre] = { id: 'medalhao', q: 1 }; }
     if (!p.medalhao && i >= 0) est.inv[i] = null;
+    gravarEAbrir(est);
+  };
+
+  // Dev: dá por terminada toda a história que já existe: a principal (até o último ponto de T.PONTOS) e a de cada herói.
+  // Capítulo ou história que entrar depois disto continua por fazer. Não mexe no nível para baixo, no ouro, nos itens nem nas missões secundárias.
+  T.completar = function () {
+    if (!T.dono()) return;
+    const est = (VA.cenarioTeste.ativo && VA.carregar()) || VA.estado, p = T.PONTOS.flatMap((c) => c.itens).pop(), val = (v) => (typeof v === 'function' ? v(est) : v);
+    const f = est.flags = est.flags || {}, novas = val(p.flags);
+    for (const k in novas) { // fica sempre com o que estiver mais adiantado
+      const n = novas[k], a = f[k];
+      if (typeof n === 'number') f[k] = typeof a === 'number' ? Math.max(a, n) : n;
+      else if (Array.isArray(n)) f[k] = Array.isArray(a) && a.length > n.length ? a : n;
+      else f[k] = a || n;
+    }
+    f.rubiRoubado = false; delete est.hp;
+    VA.historias.ORDEM.forEach((id) => { if (!f['hp_' + id]) { f['hp_' + id] = true; f['hp_deve_' + id] = true; } }); // a lembrança chega ao entrar no mapa
+    est.lore = [...new Set([...(est.lore || []), ...(val(p.lore) || [])])];
+    VA.inv.garantir(est);
+    ['medalhao', 'c2_fita', 'c2_relogio', ...(est.classe === 'templario' ? ['joia_rubi'] : [])].forEach((id) => {
+      const tem = [...est.inv, ...((est.baus || {})[est.classe] || [])].some((s) => s && s.id === id), livre = est.inv.findIndex((s) => !s);
+      if (!tem && livre >= 0) est.inv[livre] = { id, q: 1 };
+    });
+    if ((est.nivel || 1) < p.nivel) { est.nivel = p.nivel; est.xp = 0; }
+    Object.assign(est, { mapa: p.mapa, spawnPulo: val(p.spawn), x: 0, y: 0, min: p.min, dia: Math.max(est.dia || 1, p.dia) });
+    est.pv = est.pvMax = VA.hab.vidaMax(est); est.estamina = 100;
+    gravarEAbrir(est);
+  };
+  // grava o save e recarrega a página já dentro do jogo
+  function gravarEAbrir(est) {
     VA.salvar = () => {}; // nada mais grava por cima até recarregar
     try { localStorage.setItem(VA.CHAVE_SAVE, JSON.stringify(est)); } catch (e) { /* sem save */ }
     sessionStorage.setItem('vanae_continuar', '1');
     location.reload();
-  };
+  }
 
   // ---------- aba "História": progresso numa linha do tempo ----------
   // um ponto foi alcançado quando o save tem as flags NOVAS dele em relação ao ponto anterior
@@ -167,14 +200,13 @@
 
   // ---------- modo deus ----------
   const OPCOES = [
-    ['deus', 'Invencível', 'Os inimigos não tiram PV.'],
+    ['deus', 'Invencível', 'Os inimigos não tiram a sua vida.'],
     ['deusEstamina', 'Estamina infinita', 'Correr, pular e bater não cansam.'],
     ['deusGolpe', 'Golpe que mata', 'Todo ataque acerta e derruba o inimigo de uma vez.'],
     ['deusRapido', 'Andar rápido', 'O herói anda e corre bem mais depressa.'],
   ];
-  // só o dono do jogo, com o Discord dele, vê e usa o modo deus e o cenário de teste
-  const DONO = 'fekkho';
-  T.dono = () => !!VA.acesso && String(VA.acesso.usuario || '').toLowerCase() === DONO;
+  // só quem entrou com a conta de desenvolvedor (js/acesso.js) vê e usa a aba Dev, o modo deus e o cenário de teste
+  T.dono = () => !!(VA.acesso && VA.acesso.dev);
   T.ativo = (k) => T.dono() && !!(VA.opcoes && VA.opcoes[k]);
   T.algum = () => OPCOES.some(([k]) => T.ativo(k));
   T.selo = function () {

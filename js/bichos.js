@@ -196,6 +196,9 @@
   // olhos ou runas: cor forte no meio, brilho branco
   const luz = (g, cor, x, y, w, h) => { R(g, cor, x, y, w, h); R(g, '#ffffff', x, y, Math.max(1, w >> 1), 1); };
 
+  // POSES DOS CHEFES: o desenho pede cada medida com I(parado, preparando, batendo, { outras poses }).
+  // Aqui, uma pose fixa (0-6). Os quadros do meio do movimento saem de js/chefes-anima.js.
+  VA.poseFixa = (q) => { const I = (n, a, h) => (q === 5 ? a : q === 6 ? h : n); I.f = I; I.arc = 0; I.fase = 0; I.rot = 0; return I; };
   // ---------- folhas com três vistas (Vigia, Guardião e Afogado) ----------
   // 7 quadros de frente, 7 de lado (olhando para a direita; à esquerda é o mesmo, virado) e 7 de costas:
   // 0 parado · 1-4 anda · 5 prepara o golpe · 6 golpe
@@ -243,23 +246,20 @@
   });
 
   // ---------- Guardião de Pedra ----------
-  const guardiao = () => folha3(84, 88, (g, v, q, s, p) => {
-    const prep = q === 5, bate = q === 6, b = bate ? 12 : p, cor = q >= 5 ? '#ff9440' : '#5cf0ec', fundo = q >= 5 ? '#7a3010' : '#14505c';
+  const desGuardiao = (g, v, q, s, p, I) => {
+    const b = I(p, 0, 12, { m: 0, r: 5, t: 8 }), cor = q >= 5 ? '#ff9440' : '#5cf0ec', fundo = q >= 5 ? '#7a3010' : '#14505c';
     chao(g, 42, 82, 32, 4);
     if (v === 'l') {
-      const pes = (x, sobe, P) => { rocha(g, x + 2, 60 + b * 0.5, 14, 13, { r: 3, p: P }); rocha(g, x, 69 - sobe, 20, 13, { r: 3, rachas: x, p: P }); };
-      if (prep) { rocha(g, 45, 12, 12, 20, { r: 3, p: LONGE }); rocha(g, 43, 2, 17, 14, { r: 4, p: LONGE }); }
-      else if (bate) { rocha(g, 50, 46, 18, 12, { r: 3, p: LONGE }); rocha(g, 60, 55, 17, 15, { r: 4, p: LONGE }); }
-      else { rocha(g, 45 - s * 5, 42 + b, 12, 20, { r: 3, p: LONGE }); rocha(g, 44 - s * 7, 60 - (s < 0 ? 2 : 0), 17, 14, { r: 4, p: LONGE }); }
-      pes(38 - s * 8, s < 0 ? 2 : 0, LONGE); pes((bate ? 24 : 27) + s * 8, s > 0 ? 2 : 0);
+      const pes = (x, sobe, P) => { rocha(g, x + 2, 60 + b * 0.5, 14, 13, { r: 3, p: P }); rocha(g, x, 69 - sobe, 20, 13, { r: 3, rachas: x, p: P }); }, arco = Math.round(I.arc * 16);
+      rocha(g, I(45 - s * 5, 45, 50, { m: 52, r: 54 }) + (arco >> 1), I(42 + b, 12, 46, { m: 28, r: 42 }), I(12, 12, 18), I(20, 20, 12), { r: 3, p: LONGE }); rocha(g, I(44 - s * 7, 43, 60, { m: 58, r: 62 }) + arco, I(60 - (s < 0 ? 2 : 0), 2, 55, { m: 18, r: 46 }), 17, I(14, 14, 15), { r: 4, p: LONGE });
+      pes(38 - s * 8, s < 0 ? 2 : 0, LONGE); pes(I(27, 27, 24) + s * 8, s > 0 ? 2 : 0);
       rocha(g, 28, 56 + b, 26, 12, { r: 4 }); rocha(g, 25, 46 + b, 31, 15, { r: 4, rachas: 5 }); rocha(g, 19, 25 + b, 42, 26, { r: 8, rachas: 9 });
       R(g, TRACO, 57, 36 + b, 5, 10); R(g, fundo, 58, 37 + b, 3, 8); R(g, cor, 59, 38 + b, 2, 6); R(g, '#ffffff', 60, 39 + b, 1, 2); // o coração, visto de lado
       rocha(g, 45, 12 + b, 23, 20, { r: 5 }); R(g, '#10242e', 55, 20 + b, 13, 6); luz(g, cor, 60, 21 + b, 6, 3); rocha(g, 50, 16 + b, 20, 4, { r: 1 }); R(g, TRACO, 60, 28 + b, 7, 1); [62, 65].forEach((x) => R(g, TRACO, x, 28 + b, 1, 2));
       musgo(g, 47, 10 + b, 11); R(g, '#f08aa4', 50, 8 + b, 3, 2); R(g, '#ffffff', 51, 8 + b); musgo(g, 21, 26 + b, 10);
-      if (prep) { rocha(g, 25, 12, 13, 20, { r: 3 }); rocha(g, 20, 1, 19, 15, { r: 4, rachas: 4 }); [4, 9, 14].forEach((k) => R(g, PED[4], 20 + k, 10, 1, 4)); rocha(g, 25, 27, 20, 17, { r: 5 }); }
-      else if (bate) { rocha(g, 40, 49, 22, 13, { r: 3 }); rocha(g, 56, 62, 20, 17, { r: 4, rachas: 4 }); [4, 9, 14].forEach((k) => R(g, PED[4], 57 + k, 72, 1, 5)); rocha(g, 28, 38, 20, 18, { r: 5 }); }
-      else { rocha(g, 29 + s * 5, 42 + b, 13, 21, { r: 3, rachas: 2 }); const fx = 26 + s * 8, fy = 62 - (s > 0 ? 2 : 0); rocha(g, fx, fy, 19, 15, { r: 4, rachas: 4 }); [4, 9, 14].forEach((k) => R(g, PED[4], fx + k, fy + 9, 1, 5)); rocha(g, 26, 27 + b, 20, 18, { r: 5, rachas: 7 }); R(g, cor, 33, 36 + b, 6, 1); R(g, cor, 35, 34 + b, 1, 5); }
-      musgo(g, prep ? 28 : bate ? 31 : 29, (prep ? 26 : bate ? 37 : 26 + b), 11);
+      { const fx = I(26 + s * 8, 20, 56, { m: 46, r: 52 }) + arco, fy = I(62 - (s > 0 ? 2 : 0), 1, 62, { m: 22, r: 52 }), ox = I(26, 25, 28), oy = I(27 + b, 27, 38);
+        rocha(g, I(29 + s * 5, 25, 40, { m: 35, r: 40 }) + (arco >> 1), I(42 + b, 12, 49, { m: 30, r: 44 }), I(13, 13, 22, { m: 16, r: 18 }), I(21, 20, 13, { m: 16, r: 14 }), { r: 3, rachas: 2 }); rocha(g, fx, fy, I(19, 19, 20), I(15, 15, 17), { r: 4, rachas: 4 }); [4, 9, 14].forEach((k) => R(g, PED[4], fx + k, fy + 9, 1, 5));
+        rocha(g, ox, oy, 20, I(18, 17, 18), { r: 5, rachas: 7 }); R(g, cor, ox + 7, oy + 9, 6, 1); R(g, cor, ox + 9, oy + 7, 1, 5); musgo(g, ox + 3, oy - 1, 11); }
       return;
     }
     const c = v === 'c', perna = (x, m) => { rocha(g, x + 2, 60 + b * 0.5, 14, 12, { r: 3 }); rocha(g, x, 69 - (m ? 3 : 0), 19, 13, { r: 3, rachas: x }); };
@@ -281,12 +281,13 @@
     }
     // braços: ombro, antebraço e punho
     [[4, 0], [62, 1]].forEach(([x, d]) => {
-      if (prep) { rocha(g, x + (d ? 1 : 3), 13, 13, 19, { r: 3 }); rocha(g, x + (d ? -2 : 1), 1, 18, 15, { r: 4, rachas: 4 + d }); if (!c) [3, 8, 13].forEach((k) => R(g, PED[4], x + (d ? -2 : 1) + k, 10, 1, 4)); rocha(g, x, 27, 18, 16, { r: 5 }); }
-      else { const pu = bate ? 67 : 62 - ((d ? s > 0 : s < 0) ? 3 : 0); rocha(g, x + (d ? 3 : 2), 42 + b, 13, 20 - (b >> 1), { r: 3, rachas: 2 + d }); rocha(g, x, pu, 18, 15, { r: 4, rachas: 4 + d }); if (!c) [4, 9, 13].forEach((k) => R(g, PED[4], x + k, pu + 9, 1, 5)); rocha(g, x, 27 + b, 18, 17, { r: 5, rachas: 7 + d }); R(g, cor, x + 6, 36 + b, 6, 1); R(g, cor, x + 8, 34 + b, 1, 5); }
-      musgo(g, x + (d ? 3 : 4), (prep ? 26 : 26 + b), 11);
+      const fora = (d ? 1 : -1), arco = Math.round(I.arc * 10), px = x + I(0, d ? -2 : 1, 0) + fora * (I(0, 0, 0, { m: 9, r: 5 }) + arco), pu = I(62 - ((d ? s > 0 : s < 0) ? 3 : 0), 1, 67, { m: 28, r: 56 }), oy = I(27 + b, 27, 27 + b);
+      rocha(g, x + I(d ? 3 : 2, d ? 1 : 3, d ? 3 : 2) + fora * (I(0, 0, 0, { m: 6, r: 3 }) + (arco >> 1)), I(42 + b, 13, 42 + b, { m: 34, r: 42 }), 13, I(20 - (b >> 1), 19, 20 - (b >> 1)), { r: 3, rachas: 2 + d }); rocha(g, px, pu, 18, 15, { r: 4, rachas: 4 + d }); if (!c) [4, 9, 13].forEach((k) => R(g, PED[4], px + k, pu + 9, 1, 5));
+      rocha(g, x, oy, 18, I(17, 16, 17), { r: 5, rachas: 7 + d }); R(g, cor, x + 6, oy + 9, 6, 1); R(g, cor, x + 8, oy + 7, 1, 5); musgo(g, x + (d ? 3 : 4), oy - 1, 11);
     });
     [[31, 60, 5], [50, 57, 4]].forEach(([x, y, n]) => { for (let k = 0; k < n; k++) R(g, MUSGO[k % 2 ? 2 : 1], x + (k % 2), y + b + k * 2, 1, 2); }); // cipós
-  });
+  };
+  const guardiao = () => folha3(84, 88, (g, v, q, s, p) => desGuardiao(g, v, q, s, p, VA.poseFixa(q)));
 
   // ---------- Afogado da Névoa: marinheiro de água e fumaça, com algas ----------
   const AFO = { a: '#eafcff', b: '#b4e0f0', c: '#7cb4d8', d: '#4c80b0', e: '#305680', N: '#122040', E: '#f0ffff', V: '#5cb088', v: '#347864', B: '#1c3c66' };
@@ -381,7 +382,7 @@
     return T;
   }
   // ---------- entra no jogo ----------
-  VA.bichos = { novo, lobos, troy, PELOS, pose,
+  VA.bichos = { novo, lobos, troy, PELOS, pose, desGuardiao,
     tiras(T) { if (novo('vigia')) T.c3_vigia = [vigia(), 46, 42, 21]; if (novo('guardiao')) T.c3_guardiao = [guardiao(), 84, 88, 21]; if (novo('afogado')) T.c4_espectro = [afogado(), AW, AH, 21]; },
     sombra: () => (novo('sombra') ? sombra() : null) };
 })();

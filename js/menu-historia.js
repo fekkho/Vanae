@@ -87,7 +87,11 @@
       void m; VA.historias.pagina(P, id); return;
     }
     const e = lista.find((x) => x.caps.some((c) => c.ci === id)), c = e.caps.find((x) => x.ci === id);
-    P.append(el('small', '', `${e.nome} · ${c.numero}`), el('h3', '', c.nome), el('p', 'fraco', 'Escolha um momento para jogar de novo dali. Herói, nome, ouro e itens continuam. A história, o Diário, a hora e o nível voltam para aquele ponto.'));
+    P.append(el('small', '', `${e.nome} · ${c.numero}`), el('h3', '', c.nome), el('p', 'fraco', T.dono() ? 'Escolha um momento para jogar de novo dali. Herói, nome, ouro e itens continuam. A história, o Diário, a hora e o nível voltam para aquele ponto.' : c.feitos ? 'O que você já viveu neste capítulo.' : 'Este capítulo ainda não começou.'));
+    if (!T.dono()) { // voltar para um momento é só para o dono do jogo; os outros só veem o que já passou
+      c.itens.slice(0, c.feitos).forEach((p, n) => { const agora = c.base + n === atual, d = el('div', 'ponto so-ver ' + (agora ? 'atual' : 'feito')), t = el('span', '', p.nome); t.append(el('small', '', (agora ? 'Você está aqui. ' : '') + p.sub)); d.append(el('i'), t); P.append(d); });
+      return;
+    }
     c.itens.forEach((p, n) => {
       const i = c.base + n, estado = i < atual ? 'feito' : i === atual ? 'atual' : 'futuro';
       const b = el('button', 'ponto ' + estado), t = el('span', '', p.nome), em = el('em', '', 'Jogar daqui');

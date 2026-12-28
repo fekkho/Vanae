@@ -40,6 +40,14 @@
     $('dev-vida').onclick = noJogo((c, est) => { est.pv = est.pvMax; est.estamina = 100; VA.ui.atualizarHud(est, c.def.nome); avisar('Vida e fôlego cheios.'); });
     $('dev-nivel').onclick = noJogo((c, est) => { if (est.nivel >= VA.xp.MAX) return avisar('Já está no nível máximo.'); est.nivel++; est.xp = 0; VA.xp.vida(est); VA.xp.hud(); VA.ui.atualizarHud(est, c.def.nome); avisar('Nível ' + est.nivel + '.'); });
     $('btn-teste').onclick = () => VA.cenarioTeste.abrir();
+    // dois cliques, porque muda o save
+    let certeza = 0; const bc = $('dev-completar');
+    bc.onclick = noJogo((c) => {
+      if (VA.historias.ativa()) return avisar('Termine ou pause a história do personagem primeiro.');
+      if (c.lutando || c.emCena) return avisar('Agora não. Espere a luta ou a conversa acabar.');
+      if (performance.now() > certeza) { certeza = performance.now() + 5000; bc.textContent = 'Clique de novo'; avisar('Isso muda o seu save. Clique de novo para confirmar.'); setTimeout(() => { bc.textContent = 'Completar'; }, 5000); return; }
+      T.completar();
+    });
     const fps = $('dev-fps'); fps.checked = !!VA.opcoes.devFps; fps.onchange = () => { VA.opcoes.devFps = fps.checked; VA.salvarOpcoes(); };
   };
 

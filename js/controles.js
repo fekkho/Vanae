@@ -105,7 +105,7 @@
     else if (nome === 'anterior') VA.inv.selecionar(VA.estado.sel - 1);
     else if (nome === 'inventario') VA.inv.abrir();
     else if (nome === 'mapa') VA.ui.alternarMapa(true);
-    else if (nome === 'rolagens') VA.ui.alternarLog();
+    else if (nome === 'habilidades') VA.hab.abrir();
     else if (nome === 'pausa') VA.pausa.alternar(true);
   }
   C.acao = acao;
@@ -169,23 +169,24 @@
     if (visivel('teclado-nome')) return 'teclado';
     if (visivel('sem-acesso')) return 'semacesso';
     if (VA.ui.mapaAberto) return 'mapa';
-    for (const id of ['narracao', 'enigma', 'cadeado', 'dialogo', 'melhoria', 'provador', 'bau', 'pausa']) if (visivel(id)) return id;
+    for (const id of ['narracao', 'enigma', 'cadeado', 'dialogo', 'melhoria', 'provador', 'livro', 'bau', 'pausa']) if (visivel(id)) return id;
     if (visivel('titulo')) return visivel('tela-classe') ? 'classe' : 'menu';
     return VA.jogo ? 'mundo' : null;
   }
   C.camada = camada;
 
   // ---------- foco dos menus ----------
-  const RAIZ = { mapa: '#mapa-mundo', teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', melhoria: '#melhoria', provador: '#provador', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu, .canto, #notas' };
+  const RAIZ = { mapa: '#mapa-mundo', teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', melhoria: '#melhoria', provador: '#provador', livro: '#livro', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu, .canto, #notas' };
   const FOCAVEIS = 'button:not(:disabled):not(.fechar-x), .slot, label.opcao, input[type=range], summary, #nome';
   // onde o foco começa em cada janela
   const INICIO = {
     menu: ['#btn-continuar', '#btn-novo', '#btn-entrar'],
     classe: ['.classe.sel', '.classe'],
-    pausa: ['.slot.sel', '#m-principal .m-mapa', '.hs-item.ativa', '#ctl-botoes .ativa', '.aba input[type=range]', '.aba button.ativa', '.aba *', '#pausa-abas .ativa'],
+    pausa: ['.slot.sel', '#m-principal .m-mapa', '.hab-b.mais:not(:disabled)', '#conq-filtros .ativa', '.hs-item.ativa', '#ctl-botoes .ativa', '.aba input[type=range]', '.aba button.ativa', '.aba *', '#pausa-abas .ativa'],
     bau: ['#bau-grade .slot'],
     melhoria: ['#mel-pagar', '#mel-sair'],
     provador: ['.vis-peca.sel', '.vis-peca'],
+    livro: ['.lv-carta.sel', '.lv-carta'],
     mapa: ['.mp-pino.aqui', '.mp-pino'],
   };
   let foco = null, chave = '';
@@ -276,6 +277,7 @@
     else if (c === 'bau') VA.bau.fechar();
     else if (c === 'melhoria') VA.bauMelhoria.fechar();
     else if (c === 'provador') VA.visual.fechar();
+    else if (c === 'livro') VA.livro.fechar();
     else if (c === 'pausa') {
       if (VA.inv.aberto && VA.inv.pegado !== null) { VA.inv.pegado = null; VA.inv.render(); VA.sfx('voltar'); } else VA.pausa.alternar(false);
     }
@@ -301,7 +303,7 @@
     classe: '{LB} {RB} trocam de herói · {Y} escolhe · {B} volta · {pausa} começa',
     pausa: '{Y} escolhe · {B} fecha · {LB} {RB} trocam de aba',
     personagem: '{Y} pega e troca · {X} usa · {B} fecha · {LB} {RB} trocam de aba',
-    bau: '{Y} passa para o outro lado · {B} fecha', melhoria: '{Y} escolhe · {B} fecha', provador: '{Y} escolhe · {B} fecha',
+    bau: '{Y} passa para o outro lado · {B} fecha', melhoria: '{Y} escolhe · {B} fecha', provador: '{Y} escolhe · {B} fecha', livro: '{Y} escolhe · {B} fecha',
     teclado: '{Y} escreve · {B} apaga · {pausa} confirma',
     mapa: '{Y} escolhe e, de novo, viaja · {B} fecha',
   };
@@ -360,7 +362,7 @@
     if (n.A) acao('pular');
     if (n.RB) acao('proximo');
     if (n.LB) acao('anterior');
-    if (n.R3) acao('rolagens');
+    if (n.R3) acao('habilidades');
     if (n.VIEW) acao('inventario');
     else if (n.LT) acao('mapa');
     else if (n.MENU) acao('pausa');
@@ -451,7 +453,7 @@
     correr: ['............', 'cc....cc....', '.cc....cc...', '..cc....cc..', '...cc....cc.', '....cc....cc', '....oo....oo', '...oo....oo.', '..oo....oo..', '.oo....oo...', 'oo....oo....', '............'],
     inventario: ['....oooo....', '...o....o...', '...o....o...', '..cccccccc..', '.cccccccccc.', '.mmmmmmmmmm.', '.cccccccccc.', '.ccckkkkccc.', '.ccckwwkccc.', '.ccckkkkccc.', '.cccccccccc.', '..oooooooo..'],
     mapa: ['............', '.cc......cc.', '.cccc..cccc.', '.ccocccoccc.', '.ccocccocmc.', '.ccocccomcc.', '.cmocccoccc.', '.ccommmoccc.', '.ccocccoccc.', '.cccc..cccc.', '.cc......cc.', '............'],
-    rolagens: ['............', '.cccccccccc.', '.cccccccccc.', '.cckccccckc.', '.cccccccccc.', '.cccccccccc.', '.ccccckcccc.', '.cccccccccc.', '.cckccccckc.', '.cccccccccc.', '.oooooooooo.', '............'],
+    habilidades: ['.....ww.....', '.....ww.....', '....cccc....', '....cccc....', 'wwcccccccccw', '.cccccccccc.', '..cccccccc..', '...cccccc...', '..cccccccc..', '..cccoocccc.', '.ccoo..oocc.', '.oo......oo.'],
     pausa: ['............', '..ccc..ccc..', '..ccc..ccc..', '..ccc..ccc..', '..ccc..ccc..', '..ccc..ccc..', '..ccc..ccc..', '..ccc..ccc..', '..ccc..ccc..', '..ooo..ooo..', '..ooo..ooo..', '............'],
   };
   const urls = {};
@@ -471,7 +473,7 @@
   const botao = (id, nome) => `<div class="tq" data-acao="${id}" role="button" aria-label="${nome}"><i class="ic-toque" data-ic="${id}"></i></div>`;
   toque.innerHTML = `<div id="tq-zona"><div id="tq-base"><div id="tq-pino"></div></div></div>
     <div id="tq-acoes">${botao('atacar', 'Atacar')}${botao('interagir', 'Interagir')}${botao('pular', 'Pular')}${botao('agachar', 'Agachar')}${botao('correr', 'Correr')}</div>
-    <div id="tq-topo">${botao('inventario', 'Inventário')}${botao('mapa', 'Mapa')}${botao('rolagens', 'Rolagens')}${botao('pausa', 'Pausa')}</div>`;
+    <div id="tq-topo">${botao('inventario', 'Inventário')}${botao('mapa', 'Mapa')}${botao('habilidades', 'Habilidades')}${botao('pausa', 'Pausa')}</div>`;
   document.body.appendChild(toque);
   toque.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -561,7 +563,7 @@
       ['Este menu', '[Esc]', '(pausa)', '[Menu]', '[Options]'],
       ['Inventário', '[E]', '(inventario)', '[View]', '[Create]'],
       ['Mapa', '[M]', '(mapa)', '[LT]', '[L2]'],
-      ['Rolagens', '[R]', '(rolagens)', '[R3]', '[R3]'],
+      ['Habilidades', '[R]', '(habilidades)', '[R3]', '[R3]'],
       ['Trocar de aba', '[↑][↓]', 'Toque na aba', '[LB][RB]', '[L1][R1]'],
       ['Rolar textos', 'Rodinha do mouse', 'Arraste', 'Analógico direito', 'Analógico direito'],
     ]],

@@ -1,4 +1,4 @@
-// VANAE — combate: ataques com as armas, rolagens d20 vs CA, números de dano e o espantalho.
+// VANAE — combate: ataques com as armas, golpes dos inimigos, números de dano e o espantalho. A conta do dano fica em js/habilidades.js.
 (function () {
   const VA = window.VA;
   const C = (VA.combate = {});
@@ -7,15 +7,23 @@
   const RECARGA = { corte: 360, impacto: 520, perfurar: 420, distancia: 750 };
   const ALCANCE = { corte: 20, impacto: 20, perfurar: 28, distancia: 170 };
 
-  // dificuldade (Opções do menu). lobo: vida dos lobos · solo: vida das sombras (Capítulo 1, sem grupo)
-  // dano/bonus: força dos golpes dos inimigos · grupo: força dos companheiros
+  // dificuldade (Ajustes). vida e dano: dos inimigos · grupo: força dos companheiros · recarga: tempo entre golpes
   const DIFICULDADES = {
-    facil: { chefe: 0.7, lobo: 0.85, solo: 0.8, dano: 0.7, bonus: -2, bonusSolo: -2, grupo: 0.85, recarga: 1.25 },
-    medio: { chefe: 0.8, lobo: 1.3, solo: 1, dano: 1, bonus: 1, bonusSolo: 0, grupo: 0.6, recarga: 1 },
-    dificil: { chefe: 1, lobo: 1.7, solo: 1.3, dano: 1.35, bonus: 2, bonusSolo: 2, grupo: 0.45, recarga: 0.8 },
+    facil: { vida: 1.1, dano: 0.7, grupo: 0.6, recarga: 1.25 },
+    medio: { vida: 1.55, dano: 1, grupo: 0.45, recarga: 1 },
+    dificil: { vida: 2.05, dano: 1.35, grupo: 0.38, recarga: 0.8 },
   };
   C.dificuldade = () => DIFICULDADES[(VA.opcoes && VA.opcoes.dificuldade) || 'medio'] || DIFICULDADES.medio;
-
+  // "Ajuda do grupo" (Ajustes): desligada, os companheiros e o Troy ficam longe da luta e ninguém cura o herói
+  // No campo de treino o grupo nunca ajuda, seja qual for o ajuste
+  C.noTreino = () => !!VA.cena && VA.cena.mapaId === 'treino';
+  C.ajuda = () => !C.noTreino() && (!VA.opcoes || VA.opcoes.ajudaGrupo !== false);
+  // sozinho, os inimigos têm menos vida e batem um pouco menos
+  const sozinho = (cena) => !C.ajuda() || !(cena.npcs || []).some((n) => n.grupo && n.lutar && n.active);
+  // vida extra dos chefes: [no Prólogo, do Ato I em diante]. Para as lutas durarem mais ou menos, é só mudar aqui
+  const VIDA_CHEFE = [1.7, 2];
+  const doChefe = () => VIDA_CHEFE[VA.estado && VA.estado.flags && VA.estado.flags.prologo ? 1 : 0];
+  C.vidaInimigo = (cena, pv, chefe) => Math.max(1, Math.round(pv * (chefe ? doChefe() : 1) * C.dificuldade().vida * VA.hab.fase()[0] * (sozinho(cena) ? (chefe ? 0.8 : 0.85) : 1)));
   // o inimigo foge correndo (ex.: quando o chefe cai), para longe de (ox, oy)
   C.fugir = function (cena, b, ox, oy) {
     if (b.quebrado) return;
@@ -45,28 +53,6 @@
       });
       cena.tweens.add({ targets: b.img, alpha: 0, delay: 900, duration: 400, onComplete: () => b.img.destroy() });
     });
-  };
-
-  C.bonusAtaque = function (it) {
-    const c = VA.CLASSES[VA.estado.classe];
-    const atr = it.estilo === 'distancia' ? 'DES' : 'FOR';
-    return (c ? c.at[atr] : 0) + 4;
-  };
-
-  // ---------- registro de combate (canto inferior esquerdo) ----------
-  // fica guardado na aba "Rolagens" (canto inferior esquerdo), que pode ser recolhida
-  C.log = function (txt) {
-    const lista = document.getElementById('log-lista');
-    const vazio = lista.querySelector('.vazio');
-    if (vazio) vazio.remove();
-    const p = document.createElement('div');
-    p.textContent = txt;
-    if (/CRÍTICO|destruído|Dissipada|se desfez/.test(txt)) p.classList.add('crit');
-    else if (/falha crítica|de dano/.test(txt)) p.classList.add('ruim');
-    lista.appendChild(p);
-    while (lista.children.length > 40) lista.firstChild.remove();
-    lista.scrollTop = lista.scrollHeight;
-    VA.ui.novaRolagem();
   };
 
   // ---------- números flutuantes ----------
@@ -105,7 +91,7 @@
       lifespan: { min: 400, max: 800 }, rotate: { min: 0, max: 360 }, alpha: { start: 1, end: 0 }, emitting: false,
     }).setDepth(y + 1);
     const barra = cena.add.graphics().setDepth(950000).setVisible(false);
-    cena.alvos.push({ img, x, y, cy: y - 18, raio: 11, pv: 60, pvMax: 60, ca: 10, nome: 'Espantalho', palha, barra, barraAte: 0 });
+    cena.alvos.push({ img, x, y, cy: y - 18, raio: 11, pv: 60, pvMax: 60, nome: 'Espantalho', palha, barra, barraAte: 0 });
   }
 
   // quadros da sombra (js/bichos.js): flutua sempre; golpe e surgir passam por cima e voltam sozinhos
@@ -127,11 +113,11 @@
       scale: { start: 1.2, end: 0 }, alpha: { start: 0.9, end: 0 }, tint: [0x1a0a26, 0x4a2470, 0x8a50c0], emitting: false,
     }).setDepth(900);
     const barra = cena.add.graphics().setDepth(950000).setVisible(false);
-    const pvS = Math.max(1, Math.round((opc.pv || 14) * C.dificuldade().solo));
+    const pvS = C.vidaInimigo(cena, opc.pv || 14);
     const a = {
-      img, x, y, cy: y - 11, raio: 9, pv: pvS, pvMax: pvS, ca: opc.ca || 11,
+      img, x, y, cy: y - 11, raio: 9, pv: pvS, pvMax: pvS,
       nome: 'Sombra da Névoa', palha, barra, barraAte: 0, inimigo: true, xp: opc.xp || 8,
-      vel: opc.vel || 26, dano: opc.dano || '1d4', bonus: 3, fase: Math.random() * 6, proximoGolpe: 0, alerta: opc.alerta || 150, sombra: true, fase0: Math.random() * 1000,
+      vel: opc.vel || 26, dano: opc.dano || 2.5, fase: Math.random() * 6, proximoGolpe: 0, alerta: opc.alerta || 150, sombra: true, fase0: Math.random() * 1000,
     };
     cena.alvos.push(a);
     return a;
@@ -139,7 +125,7 @@
 
   // ---------- Lobos da Névoa (Capítulo 2) ----------
   // Correm até o herói, param, se abaixam (aviso: "!" e tremida) e dão um BOTE em linha reta.
-  // Dá para sair da frente ou se abaixar (Ctrl/C: +2 na CA). Depois do bote, recuam um pouco.
+  // Dá para sair da frente, pular ou se abaixar (menos dano). Depois do bote, recuam um pouco.
   C.criarLobo = function (cena, x, y, opc = {}) {
     const alfa = !!opc.alfa;
     const tex = alfa ? 'lobo_alfa' : 'lobo';
@@ -151,12 +137,11 @@
       scale: { start: 1.2, end: 0 }, alpha: { start: 0.9, end: 0 }, tint: [0x4a2470, 0x8a50c0, 0x6a6a78], emitting: false,
     }).setDepth(900);
     const barra = cena.add.graphics().setDepth(950000).setVisible(false);
-    const dif = C.dificuldade();
-    const pvL = Math.max(1, Math.round((opc.pv || 18) * dif.lobo));
+    const pvL = C.vidaInimigo(cena, opc.pv || 18, opc.chefe);
     const a = {
-      img, x, y, cy: y - (alfa ? 12 : 8) * esc, raio: (alfa ? 13 : 10) * esc, pv: pvL, pvMax: pvL, ca: opc.ca || 12,
+      img, x, y, cy: y - (alfa ? 12 : 8) * esc, raio: (alfa ? 13 : 10) * esc, pv: pvL, pvMax: pvL,
       nome: opc.nome || 'Lobo da Névoa', palha, barra, barraAte: 0, inimigo: true, lobo: true, tex, xp: opc.xp || 12,
-      vel: opc.vel || 58, dano: opc.dano || '1d6', bonus: (opc.bonus || 3) + dif.bonus, lider: !!opc.lider, proximoGolpe: cena.time.now + 600 + Math.random() * 900,
+      vel: opc.vel || 58, dano: opc.dano || 3.5, lider: !!opc.lider, proximoGolpe: cena.time.now + 600 + Math.random() * 900,
       alerta: opc.alerta || 420, escala: esc, estado: 'perseguir', t: 0, passo: 0, alvoBote: null, textoMorte: 'Libertado!',
       tPrep: opc.tPrep || 480, tBote: opc.tBote || 300, velBote: opc.velBote || 230,
     };
@@ -324,14 +309,20 @@
     } else a.img.setTexture(a.tex + '_0');
   }
 
-  // dano vindo de fora do ataque do herói (ex.: os companheiros na fogueira)
-  C.ferir = function (cena, a, dano, cor) {
+  // dano que não vem da arma do herói. "quem": 'grupo' (companheiros) ou 'heroi' (Espinhos)
+  // Nos chefes, o grupo bate forte até a metade da vida. Depois cansa, e nunca dá o último golpe.
+  C.ferir = function (cena, a, dano, cor, quem = 'grupo') {
     if (a.quebrado) return;
-    a.pv = Math.max(0, a.pv - dano);
+    dano = Math.max(1, Math.round(dano * (a.casca || 1)));
+    if (a.chefe && quem === 'grupo') {
+      dano = Math.max(1, Math.round(dano * (a.pv > a.pvMax / 2 ? 1.6 : 0.3)));
+      if (a.pv <= a.pvMax / 2 && !a.grupoCansou) { a.grupoCansou = true; VA.ui.aviso('O grupo cansou. Agora é com você!'); }
+      dano = Math.min(dano, a.pv - 1); if (dano <= 0) return;
+    }
+    a.pv = Math.max(0, a.pv - dano); a.ultimo = quem;
     C.flutuar(cena, a.x, a.cy - 10, dano, cor || '#ffd080');
     reagir(cena, a, false);
   };
-
   function moverInimigos(cena, dt) {
     const livre = !VA.ui.ocupado && !cena.travado && !cena.saindo;
     const p = cena.player;
@@ -366,43 +357,24 @@
     }
   }
 
-  // o inimigo ataca: d20 + bônus vs CA do herói (10 + DES)
+  // o inimigo acerta o herói. O dano passa pela dificuldade, pelo capítulo e pela Defesa (js/habilidades.js)
   function golpeInimigo(cena, a) {
-    const est = VA.estado;
-    const c = VA.CLASSES[est.classe];
-    // agachado fica mais difícil de acertar (+2 na CA)
-    const luta = (c && c.luta) || { pele: 0, ca: 0 };
-    const ca = 10 + (c ? c.at.DES : 0) + luta.ca + (cena.player.agachado ? 2 : 0);
-    const dif = C.dificuldade();
-    const d20 = VA.dados.d(20);
-    // os lobos já têm o bônus da dificuldade; as sombras ganham aqui
-    const total = d20 + a.bonus + (a.lobo ? 0 : dif.bonusSolo);
+    const est = VA.estado, dif = C.dificuldade();
     if (!a.chefe) { const e = a.escala || 1; cena.tweens.add({ targets: a.img, scaleX: e * 1.25, scaleY: e * 0.85, duration: 90, yoyo: true, onStop: () => a.img.active && a.img.setScale(e), onComplete: () => a.img.active && a.img.setScale(e) }); }
-    if (d20 !== 20 && total < ca) {
-      C.flutuarNoJogador('Esquivou', '#9a8fae');
-      VA.sfx('esquiva'); VA.fx.esquiva(cena);
-      C.log(`${a.nome}: d20(${d20}) +${a.bonus} = ${total} vs CA ${ca} → errou`);
-      return;
-    }
-    if (VA.testes && VA.testes.ativo('deus')) {
-      C.flutuarNoJogador('Deus', '#f2d48a');
-      C.log(`${a.nome}: d20(${d20}) +${a.bonus} = ${total} vs CA ${ca} → acertou, mas o modo deus está ligado`);
-      return;
-    }
-    const r = VA.dados.rolar(a.dano);
-    const dano = Math.max(1, Math.round(r.total * dif.dano * (a.chefe ? dif.chefe : 1) * (1 - luta.pele)));
+    if (VA.testes && VA.testes.ativo('deus')) { C.flutuarNoJogador('Deus', '#f2d48a'); return; }
+    if (cena.player.altura > 6) { C.flutuarNoJogador('Pulou!', '#9a8fae'); if (a.pulado !== a.t) { a.pulado = a.t; VA.conquistas.marcar('pulos'); } VA.sfx('esquiva'); VA.fx.esquiva(cena); return; }
+    const dano = VA.hab.defender(cena, a, a.dano * dif.dano * VA.hab.fase()[1] * (a.chefe ? 0.95 : 1.1) * (sozinho(cena) ? 0.88 : 1));
+    if (!dano) return;
     est.pv = Math.max(0, est.pv - dano);
     C.flutuarNoJogador('-' + dano, '#ff6a7a'); VA.fx.ferido(cena, a);
     VA.sfx(est.pv <= 0 ? 'desmaio' : a.lobo ? 'mordida' : 'ferido');
-    C.log(`${a.nome}: d20(${d20}) = ${total} vs CA ${ca} → ${r.texto}${dif.dano !== 1 ? ' (dificuldade)' : ''} = ${dano} de dano`);
     const p = cena.player;
     p.setTintFill(0xff4a5a);
     cena.time.delayedCall(90, () => p.active && p.clearTint());
     if (!a.lobo) cena.cameras.main.shake(120, 0.003); // nas lutas contra lobos a tela não treme (atrapalha)
     VA.ui.atualizarHud(est, cena.def.nome);
-    if (est.pv <= 0 && VA.historia.desmaio) VA.historia.desmaio(cena);
+    if (est.pv <= 0) { VA.conquistas.caiu(); VA.hab.caiu(); if (VA.historia.desmaio) VA.historia.desmaio(cena); } else VA.hab.apanhou(cena, a, dano);
   }
-
   C.golpeInimigo = golpeInimigo;
 
   function desenharBarra(a) {
@@ -438,7 +410,7 @@
     // golpes corpo a corpo gastam estamina (armas de fogo/arco não)
     if (it.estilo !== 'distancia') {
       const custo = it.soco ? 5 : ((VA.CLASSES[VA.estado.classe] || {}).luta || {}).folego || 10;
-      if (!cena.gastarEstamina(custo)) { C.flutuar(cena, p.x, p.y - 26, 'Sem fôlego!', '#e8c860'); return; }
+      if (!cena.gastarEstamina(VA.hab.custo(custo))) { C.flutuar(cena, p.x, p.y - 26, 'Sem fôlego!', '#e8c860'); return; }
     }
     // controle e toque: vira para o alvo mais perto; sem ninguém ao alcance, bate para onde já olha
     if (ped.auto) {
@@ -458,7 +430,7 @@
     p.atacando = true;
     if (it.estilo !== 'distancia') VA.sfx(it.soco ? 'soco' : it.estilo === 'impacto' ? 'pesado' : it.estilo === 'perfurar' ? 'estocada' : 'balanco');
     const luta = (VA.CLASSES[VA.estado.classe] || {}).luta;
-    cena.recargaAte = cena.time.now + RECARGA[it.estilo] * (luta && it.estilo !== 'distancia' ? luta.ritmo : 1);
+    cena.recargaAte = cena.time.now + RECARGA[it.estilo] * (luta && it.estilo !== 'distancia' ? luta.ritmo : 1) * VA.hab.ritmo();
     p.setVelocity(0, 0);
     p.anims.stop();
     p.setFrame(VA.DIRS[p.dir] * VA.QUADROS + 3);
@@ -551,7 +523,7 @@
   // distância até o corpo do alvo. Chefe é grande: vale a caixa do desenho, dos pés à cabeça, e não só o meio dele
   function distCorpo(a, x, y) {
     if (!a.chefe || !a.img || !a.img.active || !(a.meio > 18)) return Math.hypot(a.x - x, a.cy - y) - (a.raio || 0);
-    const l = Math.max(a.raio, a.img.displayWidth * 0.32), pe = a.cy + a.meio, topo = a.cy - a.meio * 0.8;
+    const l = Math.max(a.raio, (a.img.larguraBase || a.img.displayWidth) * 0.32), pe = a.cy + a.meio, topo = a.cy - a.meio * 0.8;
     return Math.hypot(Math.max(0, Math.abs(a.x - x) - l), Math.max(0, topo - y, y - pe));
   }
   VA.combate.distCorpo = distCorpo;
@@ -659,39 +631,18 @@
     for (const a of cena.alvos) if (a.barra.visible && cena.time.now > a.barraAte) a.barra.setVisible(false);
   };
 
-  // ---------- rolagem: d20 + bônus vs CA ----------
+  // ---------- o golpe do herói: todo golpe que encosta acerta; quem decide é o jogador ----------
   function acertar(cena, a, it) {
-    const golpeDeus = VA.testes && VA.testes.ativo('deusGolpe');
-    const d20 = golpeDeus ? 20 : VA.dados.d(20);
-    const bonus = C.bonusAtaque(it);
-    const total = d20 + bonus;
-    const [critMin, mult] = it.crit || [20, 2];
-    const rolagem = `d20(${d20}) +${bonus} = ${total} vs CA ${a.ca}`;
-    if (d20 === 1) {
-      C.flutuar(cena, a.x, a.cy - 10, 'Falha crítica!', '#ff6a7a');
-      VA.sfx('errou');
-      C.log(`${it.nome}: ${rolagem} → falha crítica`);
-      return;
-    }
-    if (d20 !== 20 && total < a.ca) {
-      C.flutuar(cena, a.x, a.cy - 10, 'Errou', '#9a8fae');
-      VA.sfx('errou');
-      C.log(`${it.nome}: ${rolagem} → errou`);
-      return;
-    }
-    const critico = d20 >= critMin;
-    let dano = 0;
-    const partes = [];
-    for (let i = 0; i < (critico ? mult : 1); i++) { const r = VA.dados.rolar(it.dano); dano += r.total; partes.push(r.texto); }
-    const extra = !it.soco && ((VA.CLASSES[VA.estado.classe] || {}).luta || {}).dano; if (extra) { dano += extra; partes.push(extra); }
-    if (golpeDeus) { dano = Math.max(dano, a.pv); partes.push('modo deus'); }
-    a.pv = Math.max(0, a.pv - dano);
-    C.flutuar(cena, a.x, a.cy - 10, critico ? dano + '!' : dano, critico ? '#ffd54a' : '#ffffff', critico);
-    C.log(`${it.nome}: ${rolagem} → ${partes.join(' + ')} = ${dano}${critico ? ` (CRÍTICO ×${mult})` : ''}`);
-    reagir(cena, a, critico);
+    const r = VA.hab.golpe(cena, a, it);
+    if (VA.testes && VA.testes.ativo('deusGolpe')) r.dano = Math.max(r.dano, a.pv);
+    a.pv = Math.max(0, a.pv - r.dano); a.ultimo = 'heroi';
+    const cor = r.critico ? '#ffd54a' : a.casca < 0.5 ? '#9a8fae' : '#ffffff';
+    C.flutuar(cena, a.x, a.cy - 10, r.critico ? r.dano + '!' : r.dano, cor, r.critico);
+    if (r.critico && a.inimigo) VA.conquistas.marcar('criticos');
+    if (r.texto) C.flutuar(cena, a.x, a.cy - 22, r.texto, '#ffb45c');
+    reagir(cena, a, r.critico);
     if (VA.historia.acertou) VA.historia.acertou(cena, a);
   }
-
   function reagir(cena, a, critico) {
     VA.sfx(critico ? 'critico' : 'acerto');
     const img = a.img;
@@ -728,7 +679,6 @@
       C.flutuar(cena, a.x, a.cy - 16, a.textoMorte || 'Dissipada!', '#c77dff', true);
       if (a.lobo) {
         // a névoa sai do corpo e o lobo cai, livre (some devagar)
-        C.log(`${a.nome}: a névoa saiu do corpo dele.`);
         if (a.mira) a.mira.destroy();
         cena.tweens.getTweensOf(a.img).forEach((tw) => tw.stop());
         if (a.tintTween) { a.tintTween.stop(); a.tintTween = null; }
@@ -749,21 +699,22 @@
         cena.time.delayedCall(700, () => fumaca.stop());
         cena.time.delayedCall(2200, () => fumaca.destroy());
       } else {
-        C.log(`${a.nome} se desfez em fumaça.`);
         if (a.sombra && quadroSombra(a, 'some', 0)) { // se desmancha em fumaça
           cena.tweens.getTweensOf(a.img).forEach((tw) => tw.stop()); a.img.setAngle(0).setAlpha(0.92);
           for (let i = 1; i < 6; i++) cena.time.delayedCall(i * 80, () => quadroSombra(a, 'some', i));
           cena.time.delayedCall(500, () => a.img.destroy());
         } else cena.tweens.add({ targets: a.img, alpha: 0, scaleY: 0.2, duration: 400, onComplete: () => a.img.destroy() });
       }
-      if (VA.xp && a.xp) VA.xp.soltar(cena, a.x, a.cy, a.xp);
+      // XP: chefe sempre dá; inimigo comum só quando o último golpe é do herói. No campo de treino ninguém dá XP nem ouro
+      if (a.ultimo === 'heroi') VA.hab.venceu(cena, a);
+      if (VA.xp && a.xp && cena.mapaId !== 'treino' && (a.chefe || a.ultimo !== 'grupo')) VA.xp.soltar(cena, a.x, a.cy, a.chefe ? a.xp : a.xp * 1.25);
+      VA.conquistas.venceu(a);
       if (VA.historia.inimigoDerrotado) VA.historia.inimigoDerrotado(cena, a);
       return;
     }
     a.palha.explode(40, a.x, a.cy);
     a.img.setTexture('espantalho_quebrado');
     a.barra.setVisible(false);    C.flutuar(cena, a.x, a.cy - 16, 'Destruído!', '#c77dff', true);
-    C.log(`${a.nome} destruído!`);
     cena.time.delayedCall(4000, () => {
       if (!a.img.active) return;
       a.quebrado = false;

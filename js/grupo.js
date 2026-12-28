@@ -13,11 +13,11 @@
 
   // golpe de cada um (o Jack atira de longe)
   const ARMAS = {
-    templario: { dano: '1d8+3', alcance: 16, cor: '#ffe8a0', icone: 'espada' },
-    paladina: { dano: '1d10+3', alcance: 20, cor: '#a0e0ff', icone: 'tridente' },
-    barbaro: { dano: '1d12+4', alcance: 16, cor: '#ff9a6a', icone: 'machado' },
-    pirata: { dano: '1d10+2', alcance: 72, cor: '#ffd080', tiro: true, icone: 'pistola' },
-    anao: { dano: '1d10+3', alcance: 16, cor: '#e8c890', icone: 'martelo', pesado: true },
+    templario: { dano: 7.5, alcance: 16, cor: '#ffe8a0', icone: 'espada' },
+    paladina: { dano: 8.5, alcance: 20, cor: '#a0e0ff', icone: 'tridente' },
+    barbaro: { dano: 10.5, alcance: 16, cor: '#ff9a6a', icone: 'machado' },
+    pirata: { dano: 7.5, alcance: 72, cor: '#ffd080', tiro: true, icone: 'pistola' },
+    anao: { dano: 8.5, alcance: 16, cor: '#e8c890', icone: 'martelo', pesado: true },
   };
 
   G.herois = (cena) => cena.npcs.filter((n) => n.grupo && n.active);
@@ -341,20 +341,29 @@
     });
   }
 
-  // rola o acerto e o dano
+  // o golpe de um companheiro (nos chefes, a força muda na metade da vida: js/combate.js, C.ferir)
   function resolver(cena, a, arma) {
     if (a.quebrado) return;
-    const d20 = VA.dados.d(20);
-    if (d20 !== 20 && d20 + 5 < a.ca) {
-      VA.combate.flutuar(cena, a.x, a.cy - 10, 'Errou', '#9a8fae');
-      return;
-    }
-    const dif = VA.combate.dificuldade();
-    let dano = Math.max(1, Math.round(VA.dados.rolar(arma.dano).total * dif.grupo));
-    if (d20 === 20) dano *= 2;
-    VA.combate.ferir(cena, a, dano, arma.cor);
+    const f = VA.hab.fase()[0]; // eles também ficam mais fortes ao longo da história
+    VA.combate.ferir(cena, a, arma.dano * VA.combate.dificuldade().grupo * f * (0.85 + Math.random() * 0.3), arma.cor);
   }
 
+  // ---------- longe da luta: o Troy sempre; o grupo, quando a ajuda está desligada nos Ajustes ----------
+  // procura em volta do herói um ponto livre, longe dos inimigos. "g" guarda o ponto escolhido (g.abrigo)
+  G.abrigo = function (cena, g, ordem) {
+    const p = cena.player, agora = cena.time.now, perto = (cena.alvos || []).filter((a) => a.inimigo && !a.quebrado && Math.hypot(a.x - p.x, a.y - p.y) < 300);
+    if (!perto.length) { g.abrigo = null; return null; }
+    const o = g.abrigo;
+    if (o && agora < o.ate && Math.hypot(o.x - p.x, o.y - p.y) > 58 && !perto.some((a) => Math.hypot(a.x - o.x, a.y - o.y) < 46)) return o;
+    let melhor = null, nota = -1e9;
+    for (let i = 0; i < 16; i++) for (const r of [92, 122, 150]) {
+      const ang = (i / 16) * Math.PI * 2, x = p.x + Math.cos(ang) * r, y = p.y + Math.sin(ang) * r * 0.8;
+      if (bloqueado(cena, x, y) || bloqueado(cena, x - 7, y - 6) || bloqueado(cena, x + 7, y - 6) || (cena.solidos || []).some((z) => z.body && x > z.body.x - 6 && x < z.body.right + 6 && y > z.body.y - 4 && y < z.body.bottom + 6)) continue;
+      const longe = Math.min(150, ...perto.map((a) => Math.hypot(a.x - x, a.y - y))), n = longe - Math.hypot(x - g.x, y - g.y) * 0.45 + Math.cos(ang - (ordem || 0) * 1.3) * 14;
+      if (n > nota) { nota = n; melhor = { x, y, ate: agora + 2200 }; }
+    }
+    return (g.abrigo = melhor || o || null);
+  };
   // ---------- a cada quadro ----------
   G.atualizar = function (cena, dt, livre) {
     const p = cena.player;
@@ -375,7 +384,12 @@
         if (!n.reuniao && agora > (n.golpeAte || 0)) cena.quieto(n);
         continue;
       }
-      if (n.lutar && inimigos.length && lutar(cena, n, inimigos)) { n.assentado = false; continue; }
+      if (inimigos.length && !VA.combate.ajuda()) { // ajuda desligada: saem do caminho e só olham
+        const s = G.abrigo(cena, n, herois.indexOf(n));
+        if (s && (n.modo === 'seguir' || n.fugindo || Math.hypot(n.x - p.x, n.y - p.y) < 80 || inimigos.some((a) => Math.hypot(a.x - n.x, a.y - n.y) < 80))) { n.fugindo = true; n.assentado = false; n.alvoLuta = null; if (mover(cena, n, s.x, s.y, 120, 6)) { virar(n, p.x - n.x, p.y - n.y); cena.quieto(n); } continue; }
+        if (s) { n.setVelocity(0, 0); cena.quieto(n); continue; }
+      } else if (n.lutar && inimigos.length && lutar(cena, n, inimigos)) { n.assentado = false; continue; }
+      n.fugindo = false;
       n.alvoLuta = null;
       if (n.modo === 'seguir') { seguir(cena, n, fila++, agora); continue; }
       // fixo: se saiu do posto (para lutar), volta andando

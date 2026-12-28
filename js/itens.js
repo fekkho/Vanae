@@ -8,41 +8,41 @@
   // ---------- catálogo ----------
   // estilo: corte (balança), impacto (balança pesado), perfurar (estocada), distancia (projétil)
   VA.ITENS = {
-    desarmado: { nome: 'Soco', tipo: 'arma', estilo: 'impacto', soco: true, dano: '1d1', crit: [20, 2], icone: 'punhos', desc: 'Seus próprios punhos: 1 de dano.' },
-    martelo: { nome: 'Martelo de Duas Mãos', tipo: 'arma', estilo: 'impacto', dano: '1d10+5', crit: [20, 3], icone: 'martelo', desc: 'O martelo dourado do clã. Lento, mas devastador.' },
-    picareta: { nome: 'Picareta', tipo: 'arma', estilo: 'impacto', dano: '1d4+2', crit: [20, 4], icone: 'picareta', desc: 'Ferramenta de mineração. Crítico ×4.' },
-    besta: { nome: 'Besta Pesada', tipo: 'arma', estilo: 'distancia', dano: '1d10', crit: [19, 2], icone: 'besta', proj: 'virote', desc: 'Dispara virotes. Lenta para recarregar.' },
-    machado: { nome: 'Machado de Mão', tipo: 'arma', estilo: 'corte', dano: '1d12+6', crit: [20, 2], icone: 'machado', desc: 'O machado de Ragnar não deixa ninguém em pé.' },
-    gungnir: { nome: 'Lança Gungnir', tipo: 'arma', estilo: 'perfurar', dano: '1d8+4', crit: [20, 2], icone: 'lanca', desc: 'Uma lança com runas nórdicas gravadas.' },
-    adaga_visco: { nome: 'Adaga de Visco', tipo: 'arma', estilo: 'corte', dano: '1d6+4', crit: [19, 2], icone: 'adaga_visco', desc: 'Feita do único material que machuca certos deuses.' },
-    arco: { nome: 'Arco', tipo: 'arma', estilo: 'distancia', dano: '1d8+2', crit: [20, 3], icone: 'arco', proj: 'flecha', desc: 'Arco simples de caça.' },
-    tridente: { nome: 'Tridente', tipo: 'arma', estilo: 'perfurar', dano: '1d10+6', crit: [20, 2], icone: 'tridente', desc: 'Três pontas, nenhuma piedade.' },
-    espada_bastarda: { nome: 'Espada Bastarda', tipo: 'arma', estilo: 'corte', dano: '1d10+2', crit: [19, 2], icone: 'espada_bastarda', desc: 'Longa e equilibrada.' },
-    punhal_prata: { nome: 'Punhal de Prata', tipo: 'arma', estilo: 'corte', dano: '1d12', crit: [20, 2], icone: 'punhal_prata', desc: 'Crítico contra aranhas e lobisomens.' },
-    sabre: { nome: 'Sabre', tipo: 'arma', estilo: 'corte', dano: '1d6+2', crit: [20, 3], icone: 'sabre', desc: 'A lâmina curva dos piratas. Crítico ×3.' },
-    faca: { nome: 'Faca', tipo: 'arma', estilo: 'corte', dano: '1d12+5', crit: [20, 2], icone: 'faca', desc: 'Rápida e traiçoeira.' },
-    pistola: { nome: 'Pistola', tipo: 'arma', estilo: 'distancia', dano: '1d4+2', crit: [20, 2], icone: 'pistola', proj: 'bala', desc: 'Barulhenta. Assusta mais do que machuca.' },
-    espingarda: { nome: 'Espingarda', tipo: 'arma', estilo: 'distancia', dano: '1d12+3', crit: [20, 2], icone: 'espingarda', proj: 'bala', desc: 'Um estrondo que se ouve do porto.' },
-    maca_pesada: { nome: 'Maça Pesada', tipo: 'arma', estilo: 'impacto', dano: '1d10', crit: [19, 2], icone: 'maca', desc: 'A arma da divindade. +1 para templários.' },
-    espada: { nome: 'Espada', tipo: 'arma', estilo: 'corte', dano: '1d8+4', crit: [20, 2], icone: 'espada', desc: 'Uma espada de cavaleiro, bem cuidada.' },
+    desarmado: { nome: 'Soco', tipo: 'arma', estilo: 'impacto', soco: true, dano: 3, crit: [20, 2], icone: 'punhos', desc: 'Seus próprios punhos. Melhor do que nada.' },
+    martelo: { nome: 'Martelo de Duas Mãos', tipo: 'arma', estilo: 'impacto', dano: 11, crit: [20, 3], icone: 'martelo', desc: 'O martelo dourado do clã. Lento, mas devastador.' },
+    picareta: { nome: 'Picareta', tipo: 'arma', estilo: 'impacto', dano: 7, crit: [20, 4], icone: 'picareta', desc: 'Ferramenta de mineração. Pega de jeito e vira arma.' },
+    besta: { nome: 'Besta Pesada', tipo: 'arma', estilo: 'distancia', dano: 10, crit: [19, 2], icone: 'besta', proj: 'virote', desc: 'Dispara virotes. Lenta para recarregar.' },
+    machado: { nome: 'Machado de Mão', tipo: 'arma', estilo: 'corte', dano: 13, crit: [20, 2], icone: 'machado', desc: 'O machado de Ragnar não deixa ninguém em pé.' },
+    gungnir: { nome: 'Lança Gungnir', tipo: 'arma', estilo: 'perfurar', dano: 16, crit: [20, 2], icone: 'lanca', desc: 'Uma lança com runas nórdicas gravadas.' },
+    adaga_visco: { nome: 'Adaga de Visco', tipo: 'arma', estilo: 'corte', dano: 11, crit: [19, 2], icone: 'adaga_visco', desc: 'Feita do único material que machuca certos deuses.' },
+    arco: { nome: 'Arco', tipo: 'arma', estilo: 'distancia', dano: 9, crit: [20, 3], icone: 'arco', proj: 'flecha', desc: 'Arco simples de caça.' },
+    tridente: { nome: 'Tridente', tipo: 'arma', estilo: 'perfurar', dano: 12, crit: [20, 2], icone: 'tridente', desc: 'Três pontas, nenhuma piedade.' },
+    espada_bastarda: { nome: 'Espada Bastarda', tipo: 'arma', estilo: 'corte', dano: 15, crit: [19, 2], icone: 'espada_bastarda', desc: 'Longa e equilibrada.' },
+    punhal_prata: { nome: 'Punhal de Prata', tipo: 'arma', estilo: 'corte', dano: 11, crit: [20, 2], icone: 'punhal_prata', desc: 'Fino e muito bem afiado.' },
+    sabre: { nome: 'Sabre', tipo: 'arma', estilo: 'corte', dano: 13, crit: [20, 3], icone: 'sabre', desc: 'A lâmina curva dos piratas.' },
+    faca: { nome: 'Faca', tipo: 'arma', estilo: 'corte', dano: 12, crit: [20, 2], icone: 'faca', desc: 'Rápida e traiçoeira.' },
+    pistola: { nome: 'Pistola', tipo: 'arma', estilo: 'distancia', dano: 8, crit: [20, 2], icone: 'pistola', proj: 'bala', desc: 'Barulhenta. Assusta mais do que machuca.' },
+    espingarda: { nome: 'Espingarda', tipo: 'arma', estilo: 'distancia', dano: 15, crit: [20, 2], icone: 'espingarda', proj: 'bala', desc: 'Um estrondo que se ouve do porto.' },
+    maca_pesada: { nome: 'Maça Pesada', tipo: 'arma', estilo: 'impacto', dano: 10, crit: [19, 2], icone: 'maca', desc: 'Pesada e abençoada. Quem leva uma pancada não esquece.' },
+    espada: { nome: 'Espada', tipo: 'arma', estilo: 'corte', dano: 15, crit: [20, 2], icone: 'espada', desc: 'Uma espada de cavaleiro, bem cuidada.' },
 
-    pocao_cura: { nome: 'Poção de Cura', tipo: 'consumivel', cura: '2d4+2', icone: 'pocao', desc: 'Um líquido vermelho e amargo.' },
-    cerveja: { nome: 'Cerveja', tipo: 'consumivel', cura: '1d2', icone: 'caneca', desc: 'Uma dose do galão.' },
-    hidromel: { nome: 'Hidromel', tipo: 'consumivel', cura: '1d3', icone: 'hidromel', desc: 'Bebida dos guerreiros do norte.' },
-    rum: { nome: 'Garrafa de Rum', tipo: 'consumivel', cura: '1d3', icone: 'rum', desc: 'Sempre tem uma no bolso de um pirata.' },
-    vinho: { nome: 'Vinho Caseiro', tipo: 'consumivel', cura: '1d3', icone: 'vinho', desc: 'Feito na adega de alguém.' },
-    carne: { nome: 'Carne Defumada', tipo: 'consumivel', cura: '1d4', icone: 'carne', desc: 'Para três dias de viagem.' },
-    salame: { nome: 'Salame', tipo: 'consumivel', cura: '1d3', icone: 'salame', desc: 'Salgado demais.' },
-    pao: { nome: 'Pão Artesanal', tipo: 'consumivel', cura: '1d3', icone: 'pao', desc: 'Ainda está macio.' },
+    pocao_cura: { nome: 'Poção de Cura', tipo: 'consumivel', cura: 20, icone: 'pocao', desc: 'Um líquido vermelho e amargo.' },
+    cerveja: { nome: 'Cerveja', tipo: 'consumivel', cura: 3, icone: 'caneca', desc: 'Uma dose do galão.' },
+    hidromel: { nome: 'Hidromel', tipo: 'consumivel', cura: 5, icone: 'hidromel', desc: 'Bebida dos guerreiros do norte.' },
+    rum: { nome: 'Garrafa de Rum', tipo: 'consumivel', cura: 4, icone: 'rum', desc: 'Sempre tem uma no bolso de um pirata.' },
+    vinho: { nome: 'Vinho Caseiro', tipo: 'consumivel', cura: 4, icone: 'vinho', desc: 'Feito na adega de alguém.' },
+    carne: { nome: 'Carne Defumada', tipo: 'consumivel', cura: 7, icone: 'carne', desc: 'Para três dias de viagem.' },
+    salame: { nome: 'Salame', tipo: 'consumivel', cura: 5, icone: 'salame', desc: 'Salgado demais.' },
+    pao: { nome: 'Pão Artesanal', tipo: 'consumivel', cura: 5, icone: 'pao', desc: 'Ainda está macio.' },
 
-    bolo_mel: { nome: 'Bolo de Mel', tipo: 'consumivel', cura: '1d4+2', icone: 'bolo', desc: 'Fofo, dourado e grudento. Vale cada moeda.' },
-    torta_maca: { nome: 'Torta de Maçã', tipo: 'consumivel', cura: '2d4', icone: 'torta', desc: 'Receita da Dona Rute. Ela não conta o segredo.' },
-    cha_ervas: { nome: 'Chá de Ervas', tipo: 'consumivel', cura: '1d6+3', icone: 'cha', desc: 'Quente e calmante. Cheira a chuva e hortelã.' },
+    bolo_mel: { nome: 'Bolo de Mel', tipo: 'consumivel', cura: 9, icone: 'bolo', desc: 'Fofo, dourado e grudento. Vale cada moeda.' },
+    torta_maca: { nome: 'Torta de Maçã', tipo: 'consumivel', cura: 12, icone: 'torta', desc: 'Receita da Dona Rute. Ela não conta o segredo.' },
+    cha_ervas: { nome: 'Chá de Ervas', tipo: 'consumivel', cura: 13, icone: 'cha', desc: 'Quente e calmante. Cheira a chuva e hortelã.' },
     berrante: { nome: 'Berrante', tipo: 'item', icone: 'berrante', desc: 'Para chamar os aliados de longe.' },
     aneis: { nome: 'Anéis de Família', tipo: 'item', icone: 'aneis', desc: 'Herança do clã. Não estão à venda.' },
-    pocao_forte: { nome: 'Poção Forte', tipo: 'consumivel', cura: '4d4+6', icone: 'pocao_forte', desc: 'Vermelha, grossa e quente. Funciona até em gigante.' },
-    peixe_lua: { nome: 'Peixe-lua Assado', tipo: 'consumivel', cura: '2d4+3', icone: 'peixe_lua', desc: 'Brilha um pouco mesmo depois de assado. Receita do Bento.' },
-    caldo_mar: { nome: 'Caldo do Mar', tipo: 'consumivel', cura: '3d4+4', icone: 'caldo', desc: 'Sopa da Dona Olga. Cura frio, fome e tristeza.' },
+    pocao_forte: { nome: 'Poção Forte', tipo: 'consumivel', cura: 45, icone: 'pocao_forte', desc: 'Vermelha, grossa e quente. Funciona até em gigante.' },
+    peixe_lua: { nome: 'Peixe-lua Assado', tipo: 'consumivel', cura: 18, icone: 'peixe_lua', desc: 'Brilha um pouco mesmo depois de assado. Receita do Bento.' },
+    caldo_mar: { nome: 'Caldo do Mar', tipo: 'consumivel', cura: 26, icone: 'caldo', desc: 'Sopa da Dona Olga. Cura frio, fome e tristeza.' },
     sino_prata: { nome: 'Sininho de Prata', tipo: 'item', icone: 'sininho', desc: 'Era do pai da Lia. Quando ninguém está olhando, ele toca sozinho.' },
     joia_rubi: { nome: 'Joia de Rubi', tipo: 'item', icone: 'rubi', desc: 'Vale umas 600 peças de ouro.' },
     escudo: { nome: 'Escudo', tipo: 'item', icone: 'escudo', desc: 'Escudo com a cruz vermelha. Com ele no inventário, dá para usar no corpo: vá ao armário do quarto ou ao provador.' },
@@ -53,12 +53,14 @@
   };
 
   // inventário inicial de cada classe (tirado das fichas)
+  // cada herói começa com duas armas: uma de perto e uma de longe. O resto se compra, se ganha ou se acha
+  for (const k in VA.ITENS) VA.ITENS[k].id = k;
   VA.INICIAIS = {
-    anao: [['martelo'], ['picareta'], ['besta'], ['cerveja', 10], ['carne', 3], ['pocao_cura', 1], ['berrante'], ['aneis']],
-    barbaro: [['machado'], ['gungnir'], ['arco'], ['adaga_visco'], ['pocao_cura', 2], ['hidromel', 2], ['salame'], ['pao']],
-    paladina: [['tridente'], ['espada_bastarda'], ['punhal_prata'], ['pocao_cura', 1], ['vinho'], ['salame'], ['escudo'], ['bestiario']],
-    pirata: [['faca'], ['sabre'], ['pistola'], ['espingarda'], ['rum', 2], ['pocao_cura', 1]],
-    templario: [['maca_pesada'], ['espada'], ['besta'], ['pocao_cura', 2], ['vinho'], ['escudo'], ['joia_rubi'], ['livro_nevoas']],
+    anao: [['martelo'], ['besta'], ['cerveja', 10], ['carne', 3], ['pocao_cura', 1], ['berrante'], ['aneis']],
+    barbaro: [['machado'], ['arco'], ['pocao_cura', 2], ['hidromel', 2], ['salame'], ['pao']],
+    paladina: [['tridente'], ['arco'], ['pocao_cura', 1], ['vinho'], ['salame'], ['escudo'], ['bestiario']],
+    pirata: [['faca'], ['pistola'], ['rum', 2], ['pocao_cura', 1]],
+    templario: [['maca_pesada'], ['besta'], ['pocao_cura', 2], ['vinho'], ['escudo'], ['joia_rubi'], ['livro_nevoas']],
   };
 
   // ---------- espantalho ----------
@@ -137,20 +139,5 @@
     const a = VA.construirItens();
     for (const k in a.icones) scene.textures.addCanvas('icone_' + k, a.icones[k]);
     for (const k in a.outros) scene.textures.addCanvas(k, a.outros[k]);
-  };
-
-  // ---------- dados ----------
-  VA.dados = {
-    d: (n) => 1 + Math.floor(Math.random() * n),
-    // "2d4+2" -> { total, texto: "2d4(3,1)+2" }
-    rolar(expr) {
-      const m = String(expr).match(/^(\d+)d(\d+)([+-]\d+)?$/);
-      if (!m) return { total: 0, texto: expr };
-      const n = +m[1], f = +m[2], b = m[3] ? +m[3] : 0;
-      const r = [];
-      for (let i = 0; i < n; i++) r.push(VA.dados.d(f));
-      const total = r.reduce((a, x) => a + x, 0) + b;
-      return { total: Math.max(1, total), texto: `${n}d${f}(${r.join(',')})${b ? (b > 0 ? '+' : '') + b : ''}` };
-    },
   };
 })();

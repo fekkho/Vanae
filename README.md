@@ -4,11 +4,11 @@
 
 <br><br>
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v2.2.0-e0b96a?style=for-the-badge&labelColor=1a1009)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v2.3.0-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Feito com Phaser 3](https://img.shields.io/badge/feito%20com-Phaser%203-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-e0b96a?style=for-the-badge&labelColor=1a1009)
 
-**Um RPG 2D em pixel art, visto de cima, com rolagens de d20 e uma névoa roxa que não devia estar ali.**
+**Um RPG 2D em pixel art, visto de cima, com lutas em tempo real e uma névoa roxa que não devia estar ali.**
 
 [📜 Página do jogo](https://pepino-dev.github.io/SitePepino/vanae.html) · [⌨️ Controles](#%EF%B8%8F-controles) · [🛠️ Para desenvolver](#%EF%B8%8F-para-desenvolver)
 
@@ -58,7 +58,7 @@ Os outros quatro vão com você na estrada e lutam ao seu lado. O Troy, o cachor
 
 ## ✨ O que já tem
 
-- 🎲 **Combate com dados:** cada ataque rola um d20 contra a CA do alvo, com críticos e dano por arma.
+- ⚔️ **Combate em tempo real:** cada arma tem o seu dano. O herói ganha pontos de habilidade a cada nível, e as armas ficam mais fortes na ferraria.
 - 🐺 **Cinco chefes,** do Lobo-Alfa ao Rei dos Ratos. Os golpes fortes avisam no chão antes de acertar.
 - 🧩 **Enigmas e minigames:** espelhos de luz, comportas, coro de sinos, constelações, pescaria, cozinha e uma travessia na tempestade.
 - 🌗 **Dia e noite:** o relógio anda, os postes acendem e a luz das janelas muda.
@@ -74,7 +74,7 @@ Os outros quatro vão com você na estrada e lutam ao seu lado. O Troy, o cachor
 | `W` `A` `S` `D` | Andar | `1` a `8` | Escolher item |
 | `Shift` | Correr | `E` | Inventário |
 | `Espaço` | Pular | `M` | Mapa |
-| `Ctrl` ou `C` | Agachar | `R` | Rolagens |
+| `Ctrl` ou `C` | Agachar | `R` | Habilidades |
 | `F` | Interagir | `Esc` | Menu |
 | `Clique` | Atacar | | |
 
@@ -85,7 +85,7 @@ Os outros quatro vão com você na estrada e lutam ao seu lado. O Troy, o cachor
 | Analógico esquerdo | Analógico esquerdo | Andar | `LB` `RB` | `L1` `R1` | Trocar de item |
 | `RT` | `R2` | Correr | `View` | `Create` | Inventário |
 | `Y` | `△` | Interagir, confirmar | `LT` | `L2` | Mapa |
-| `X` | `□` | Atacar | `R3` | `R3` | Rolagens |
+| `X` | `□` | Atacar | `R3` | `R3` | Habilidades |
 | `A` | `✕` | Pular | `Menu` | `Options` | Menu |
 | `B` | `○` | Agachar, voltar | | | |
 
