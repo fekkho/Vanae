@@ -129,6 +129,15 @@ window.VA = window.VA || {};
         costas: ['...EEFFFI...', '..EEFFFFFI..', '..EFF55FFI..', '..EFF56FFI..', '.EF555556FI.', '.EF555556FI.', '.EFFF56FFFI.', '.EFIF56FIFI.', 'EEFIFFFFIFFI', 'EFFIFFFFIFFI', 'EFIFFFIFFIFI', 'FFIFFIIFFIII', '.II.III.III.'],
       },
     },
+    // o que vai no pescoço, por cima da roupa. Usa as cores de festa (#+*=%)
+    pescoco: {
+      nenhum: {},
+      cachecol: {
+        frente: ['.######++.', '+%##%##%++', '.......#+.', '.......%+.', '.......#+.', '.......%%.'],
+        lado: ['.#####++..', '+#%##%++#.', '.......##+', '........%+', '........#+'],
+        costas: ['.######++.', '+%##%##%++', '..#+......', '..%+......', '..#+......', '..%%......'],
+      },
+    },
     saia: { nenhuma: {} }, // o que cobre as pernas: vestido, manto, barra do casaco, avental
     escudo: {
       nenhum: {},
@@ -194,7 +203,7 @@ window.VA = window.VA || {};
   };
 
   // ---------- desenho ----------
-  const BASE = { elmo: 'nenhum', cabelo: 'curto', rosto: 'normal', barba: 'nenhuma', corpo: 'placa', capa: 'nenhuma', saia: 'nenhuma', escudo: 'nenhum' };
+  const BASE = { elmo: 'nenhum', cabelo: 'curto', rosto: 'normal', barba: 'nenhuma', corpo: 'placa', capa: 'nenhuma', saia: 'nenhuma', escudo: 'nenhum', pescoco: 'nenhum' };
   const GRUPO = { pele: 'pele', barba: 'pelo', cabelo: 'pelo' };
   const clarear = (h, f) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * f))).toString(16).padStart(2, '0')).join('');
   const num = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -246,6 +255,7 @@ window.VA = window.VA || {};
         if (!chapeu.esconde) carimbo(peca('cabelo', vista + 'Mais').slice(0, p.deitado ? 5 : 20), x + recuo('cabelo'), y);
         carimbo(topo, x + dx, y - topo.length);
         carimbo((chapeu[vista + 'Mais'] || []).slice(0, p.deitado ? 5 : 20), x + (chapeu.dx || 0), y);
+        if (!p.deitado) carimbo(peca('pescoco', vista), x, y + 4); // cachecol: cobre o queixo e a barba
       };
       // pano comprido em corpo abaixado: dobra no meio (tira linhas dali) para a barra de baixo aparecer inteira e nunca passar do chão
       const dobrar = (m, y, fim) => { const n = Math.min(Math.max(0, y + m.length - fim), Math.max(0, m.length - 2)); return n ? [...m.slice(0, m.length - 2 - n), ...m.slice(-2)] : m; };

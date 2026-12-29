@@ -169,14 +169,14 @@
     if (visivel('teclado-nome')) return 'teclado';
     if (visivel('sem-acesso')) return 'semacesso';
     if (VA.ui.mapaAberto) return 'mapa';
-    for (const id of ['narracao', 'enigma', 'cadeado', 'dialogo', 'melhoria', 'provador', 'livro', 'bau', 'pausa']) if (visivel(id)) return id;
+    for (const id of ['premio', 'narracao', 'enigma', 'cadeado', 'dialogo', 'melhoria', 'provador', 'livro', 'comparar', 'bau', 'pausa']) if (visivel(id)) return id;
     if (visivel('titulo')) return visivel('tela-classe') ? 'classe' : 'menu';
     return VA.jogo ? 'mundo' : null;
   }
   C.camada = camada;
 
   // ---------- foco dos menus ----------
-  const RAIZ = { mapa: '#mapa-mundo', teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', melhoria: '#melhoria', provador: '#provador', livro: '#livro', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu, .canto, #notas' };
+  const RAIZ = { mapa: '#mapa-mundo', teclado: '#teclado-nome', semacesso: '#sem-acesso', bau: '#bau', melhoria: '#melhoria', provador: '#provador', livro: '#livro', comparar: '#comparar', premio: '#premio', pausa: '#pausa', classe: '#tela-classe', menu: '#tela-menu, .canto, #notas' };
   const FOCAVEIS = 'button:not(:disabled):not(.fechar-x), .slot, label.opcao, input[type=range], summary, #nome';
   // onde o foco começa em cada janela
   const INICIO = {
@@ -184,7 +184,7 @@
     classe: ['.classe.sel', '.classe'],
     pausa: ['.slot.sel', '#m-principal .m-mapa', '.hab-b.mais:not(:disabled)', '#conq-filtros .ativa', '.hs-item.ativa', '#ctl-botoes .ativa', '.aba input[type=range]', '.aba button.ativa', '.aba *', '#pausa-abas .ativa'],
     bau: ['#bau-grade .slot'],
-    melhoria: ['#mel-pagar', '#mel-sair'],
+    melhoria: ['#mel-pagar', '#mel-sair'], premio: ['#pr-usar:not(.oculto)', '#pr-ok'],
     provador: ['.vis-peca.sel', '.vis-peca'],
     livro: ['.lv-carta.sel', '.lv-carta'],
     mapa: ['.mp-pino.aqui', '.mp-pino'],
@@ -278,6 +278,8 @@
     else if (c === 'melhoria') VA.bauMelhoria.fechar();
     else if (c === 'provador') VA.visual.fechar();
     else if (c === 'livro') VA.livro.fechar();
+    else if (c === 'comparar') VA.campo.fechar();
+    else if (c === 'premio') VA.premios.fechar();
     else if (c === 'pausa') {
       if (VA.inv.aberto && VA.inv.pegado !== null) { VA.inv.pegado = null; VA.inv.render(); VA.sfx('voltar'); } else VA.pausa.alternar(false);
     }
@@ -303,7 +305,7 @@
     classe: '{LB} {RB} trocam de herói · {Y} escolhe · {B} volta · {pausa} começa',
     pausa: '{Y} escolhe · {B} fecha · {LB} {RB} trocam de aba',
     personagem: '{Y} pega e troca · {X} usa · {B} fecha · {LB} {RB} trocam de aba',
-    bau: '{Y} passa para o outro lado · {B} fecha', melhoria: '{Y} escolhe · {B} fecha', provador: '{Y} escolhe · {B} fecha', livro: '{Y} escolhe · {B} fecha',
+    bau: '{Y} passa para o outro lado · {B} fecha', melhoria: '{Y} escolhe · {B} fecha', provador: '{Y} escolhe · {B} fecha', livro: '{Y} escolhe · {B} fecha', premio: '{Y} escolhe · {B} fecha',
     teclado: '{Y} escreve · {B} apaga · {pausa} confirma',
     mapa: '{Y} escolhe e, de novo, viaja · {B} fecha',
   };

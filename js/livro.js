@@ -11,7 +11,7 @@
   const L = () => VA.lutas34, H = () => VA.historia, C = () => VA.combate;
   const hist = (id) => () => VA.historias.feita(id);
   const peq = (tipo) => (c, x, y, o) => L().pequeno(c, tipo, x, y, o);
-  const postos = () => [{ x: 304, y: 136 }, { x: 384, y: 136 }, { x: 344, y: 184 }]; // onde a Velha do Fundo e o Espantalho voltam
+  const postos = () => { const q = H().areaTreino, k = H().circuloTreino, l = (q.x1 - q.x0) / 2; return [{ x: k.x - l * 0.74, y: k.y - 14 }, { x: k.x + l * 0.74, y: k.y - 14 }, { x: k.x, y: q.y1 - 12 }]; }; // onde a Velha do Fundo e o Espantalho voltam
 
   const LISTA = (LV.LISTA = [
     // ---------- criaturas ----------
@@ -42,7 +42,7 @@
     { id: 'carrasco', nome: 'Carrasco', art: 'o ', chefe: true, pv: 400, dano: 7.5, libera: (f) => f.cap4 || f.c4 >= 5, onde: 'Prólogo, Capítulo 4', texto: 'Machado, corrente e uma promessa que ele não consegue largar.', dica: 'A corrente puxa quem fica longe. Lute de perto, sempre do lado do braço livre.', criar: (c, x, y, o) => L().carrasco(c, x, y, o) },
     { id: 'rei_ratos', nome: 'Rei dos Ratos', art: 'o ', chefe: true, pv: 330, dano: 7.5, libera: (f) => f.a1rei || f.a1fim, onde: 'Ato I, Capítulo 1', texto: 'Vinte ratos presos pelo rabo, que lutam como um bicho só. A coroa é um aro de barril.', dica: 'Quando ele rola e para, fica tonto. É a sua hora. Com ratinhos soltos, derrote eles primeiro.', criar: (c, x, y, o) => L().reiDosRatos(c, x, y, o) },
     { id: 'espantalho', nome: 'O Espantalho', art: '', chefe: true, pv: 310, dano: 7.5, libera: (f) => f.a2fim || f.a2 >= 4, onde: 'Ato I, Capítulo 2', texto: 'Cuidou do trigal de Serpiah por tanto tempo que passou a achar que era o dono.', dica: 'A foice pega de lado a lado. Fique atrás dele ou bem longe.', criar: (c, x, y) => L().espantalho(c, x, y, postos()) },
-    { id: 'oco', nome: 'Cavaleiro Oco', art: 'o ', chefe: true, pv: 350, dano: 7.5, libera: (f) => f.a2fim || f.a2 >= 14, onde: 'Ato I, Capítulo 2', texto: 'Uma armadura do torneio de Evergard. Não tem ninguém dentro.', dica: 'Quando ele correr, saia da frente. Se bater na cerca, fica tonto.', criar: (c, x, y) => L().oco(c, x, y) },
+    { id: 'oco', nome: 'Cavaleiro Oco', art: 'o ', chefe: true, pv: 525, dano: 7.5, forte: 1.15, libera: (f) => f.a2fim || f.a2 >= 14, onde: 'Ato I, Capítulo 2', texto: 'Uma armadura do torneio de Evergard. Não tem ninguém dentro.', dica: 'Quando ele correr, saia da frente. Se bater na cerca, fica tonto.', criar: (c, x, y) => L().oco(c, x, y) },
     { id: 'sineiro', nome: 'Sineiro de Cinza', art: 'o ', chefe: true, pv: 300, dano: 7.5, libera: hist('templario'), onde: 'História do Thomas', texto: 'Tocava o sino do mosteiro. Continuou tocando depois do fogo.', dica: 'As pedras caem onde você está. Ande sempre, sem parar.', criar: (c, x, y) => L().sineiro(c, x, y) },
     { id: 'fome', nome: 'Fome da Névoa', art: 'a ', chefe: true, pv: 290, dano: 7.5, libera: hist('paladina'), onde: 'História da Celeste', texto: 'A névoa que engoliu a luz de uma vila inteira e continuou com fome.', dica: 'Quando ela puxar você, corra para o outro lado ou pule.', criar: (c, x, y) => L().fome(c, x, y) },
     { id: 'drengr', nome: 'Drengr, o Guardião', art: '', chefe: true, pv: 330, dano: 7.5, libera: hist('barbaro'), onde: 'História do Ragnar', texto: 'Um urso antigo, coberto de gelo. Um dia ele protegeu o povo do norte.', dica: 'Corre em linha reta. Deixe ele bater na cerca e aproveite.', criar: (c, x, y) => L().drengr(c, x, y) },
@@ -132,19 +132,21 @@
     $('lv-texto').textContent = ok ? d.texto : 'A tinta só aparece depois que você enfrentar esta criatura na história.';
     $('lv-dica').textContent = ok ? d.dica : ''; $('lv-dica').classList.toggle('oculto', !ok); $('lv-ficha').classList.toggle('oculto', !ok);
     if (ok) {
-      const c = C(), vida = c.vidaInimigo(cena, d.pv, d.chefe), golpe = Math.max(1, Math.round(d.dano * c.dificuldade().dano * VA.hab.fase()[1] * (d.chefe ? 0.95 : 1.1) * 0.88));
+      const c = C(), vida = c.vidaInimigo(cena, d.pv, d.chefe), golpe = Math.max(1, Math.round(d.dano * (d.forte || 1) * c.dificuldade().dano * VA.hab.fase()[1] * (d.chefe ? 0.95 : 1.1) * 0.88));
       $('lv-vida').textContent = vida; $('lv-golpe').textContent = golpe;
     }
+    const tem = ok && d.chefe && VA.premios.CHEFES[d.id], rec = tem && VA.premios.recebido(d.id), pr = $('lv-premio');
+    pr.classList.toggle('oculto', !tem); if (tem) { pr.querySelector('span').textContent = rec ? 'Deixou para você: ' + VA.premios.nome(d.id) : 'Deixou um prêmio. Procure no quadro da guilda.'; const g = pr.querySelector('canvas').getContext('2d'); g.clearRect(0, 0, 16, 16); if (rec) g.drawImage(VA.premios.figura(tem.rel || tem.arma), 0, 0); pr.querySelector('canvas').classList.toggle('oculto', !rec); }
     rodape();
   }
   function rodape(aviso) {
     const ok = sel && livre(sel), n = H().vivosNoTreino(cena).length, pend = cena.invocacaoPendente;
-    const cheio = n + (sel && !sel.chefe ? qtd : 1) > MAX, doisChefes = sel && sel.chefe && H().vivosNoTreino(cena).some((a) => a.chefe);
+    const cheio = n + (sel && !sel.chefe ? qtd : 1) > MAX, pequeno = ok && sel.chefe && VA.campo.motivo(), doisChefes = sel && sel.chefe && H().vivosNoTreino(cena).some((a) => a.chefe);
     $('lv-qtd').classList.toggle('oculto', !ok || !!sel.chefe);
     $('lv-qtd').querySelectorAll('button').forEach((b) => b.classList.toggle('ativa', +b.dataset.n === qtd));
-    $('lv-chamar').classList.toggle('oculto', !ok); $('lv-chamar').disabled = cheio || doisChefes;
+    $('lv-chamar').classList.toggle('oculto', !ok); $('lv-chamar').disabled = !!pequeno || cheio || doisChefes;
     $('lv-embora').classList.toggle('oculto', !n && !pend); $('lv-embora').textContent = n ? 'Mandar todas embora' : 'Desistir de chamar';
-    $('lv-estado').textContent = aviso || (doisChefes ? 'Já tem um chefe no cercado. Um de cada vez!' : ok && cheio ? 'O cercado está cheio. Mande as criaturas embora antes.' : n ? `${n} ${n > 1 ? 'criaturas' : 'criatura'} no cercado agora.` : pend ? 'O círculo já está brilhando. Entre no cercado.' : 'É só treino: não dá experiência nem ouro, e o grupo não ajuda.');
+    $('lv-estado').textContent = aviso || (pequeno ? pequeno : doisChefes ? 'Já tem um chefe no cercado. Um de cada vez!' : ok && cheio ? 'O cercado está cheio. Mande as criaturas embora antes.' : n ? `${n} ${n > 1 ? 'criaturas' : 'criatura'} no cercado agora.` : pend ? 'O círculo já está brilhando. Entre no cercado.' : 'É só treino: não dá experiência nem ouro, e o grupo não ajuda.');
   }
   function lista() {
     const el = $('lv-lista'); el.textContent = '';

@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v2.3.0)
+# VANAE — o jogo (Alpha v2.3.1)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.3.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.3.1", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -70,6 +70,9 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/itens.js` | Armas, consumíveis, inventário inicial de cada classe e o espantalho. |
 | `js/inventario.js` | Barra de itens e janela do inventário. |
 | `js/combate.js` | Ataques, projéteis, golpes dos inimigos e números de dano. |
+| `js/campo.js` | Missão do Mestre Hálvar e o campo de treino reformado: mapa, tiro ao alvo, boneco de medir e mesa de comparar armas. |
+| `js/campo-jogos.js` | Os quatro minigames dessa missão: serra, forja, cristais e runas. |
+| `js/premios.js` | Prêmios: relíquias, armas especiais, o que cada chefe e cada missão dá, o cartão e os achados. Chefe novo entra em `CHEFES`; missão secundária nova entra em `MISSOES`. |
 | `js/habilidades.js` | Pontos de habilidade, dons dos heróis, a conta do dano e a força dos inimigos em cada capítulo. |
 | `js/conquistas.js` | A aba Conquistas e a faixa que aparece na tela. |
 | `js/selka.js` | A mística da guilda, que ensina as habilidades. |

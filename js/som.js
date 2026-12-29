@@ -94,7 +94,7 @@
     if (document.body.classList.contains('em-dialogo') || visivel('narracao')) return 0.4;
     if (visivel('pausa') && !(VA.cena && VA.cena.player)) return 1; // Opções da tela inicial: dá para ouvir o volume que está ajustando
     if (visivel('pausa')) return document.getElementById('pausa').dataset.aba === 'volume' ? 1 : 0.5;
-    if (visivel('bau') || visivel('melhoria') || visivel('provador') || visivel('livro') || visivel('mapa-mundo')) return 0.6;
+    if (visivel('bau') || visivel('melhoria') || visivel('provador') || visivel('livro') || visivel('comparar') || visivel('mapa-mundo')) return 0.6;
     return 1;
   }
 

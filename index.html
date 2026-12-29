@@ -133,7 +133,7 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.3.0</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.3.1</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
         <p class="direitos">Prólogo completo e Ato I: Capítulos 1 e 2 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
@@ -143,18 +143,58 @@
           <b>Notas da versão</b>
           <button id="notas-fechar" class="fechar-x" title="Fechar">✕</button>
         </header>
+        <!-- versão nova: um botão no grupo Alpha. Cada grupo abre e fecha (main.js) -->
         <div class="notas-abas">
-          <button data-v="v230" class="ativa">v2.3.0</button>
-          <button data-v="v220">v2.2.0</button>
-            <button data-v="v210">v2.1.0</button>
-          <button data-v="v200">v2.0.0</button>
-          <button data-v="v100">v1.0.0</button>
-          <button data-v="v004">v0.0.4</button>
-          <button data-v="v003">v0.0.3</button>
-          <button data-v="v002">v0.0.2</button>
-          <button data-v="v001">v0.0.1</button>
+          <section class="notas-grupo aberto">
+            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v2.3.1</small></button>
+            <div>
+              <button data-v="v231" class="ativa">v2.3.1</button>
+              <button data-v="v230">v2.3.0</button>
+              <button data-v="v220">v2.2.0</button>
+              <button data-v="v210">v2.1.0</button>
+              <button data-v="v200">v2.0.0</button>
+              <button data-v="v100">v1.0.0</button>
+            </div>
+          </section>
+          <section class="notas-grupo">
+            <button class="notas-dobra" aria-expanded="false">Pré-alpha <small>v0.0.1 a v0.0.4</small></button>
+            <div>
+              <button data-v="v004">v0.0.4</button>
+              <button data-v="v003">v0.0.3</button>
+              <button data-v="v002">v0.0.2</button>
+              <button data-v="v001">v0.0.1</button>
+            </div>
+          </section>
         </div>
-        <div class="notas-corpo" data-v="v230">
+        <div class="notas-corpo" data-v="v231">
+          <h3>Alpha v2.3.1</h3>
+          <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v2.3.0</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Prêmio de chefe:</b> cada chefe deixa um prêmio só dele na primeira vitória. Ele cai no chão, você pega e um cartão mostra o que ele faz.</li>
+            <li><b>Um campo de verdade:</b> depois do Capítulo 1 do Ato I, o Mestre Hálvar pede ajuda para reformar o campo de treino. São quatro materiais, cada um com um minigame, em qualquer ordem.</li>
+            <li><b>Campo de treino novo:</b> a missão deixa o lugar maior, com cinco espantalhos, tiro ao alvo com recorde, um boneco que conta o seu dano, uma mesa para comparar duas armas e um círculo grande de invocação.</li>
+            <li><b>Conquista Mão na massa:</b> para quem ajudar o Mestre Hálvar até o fim.</li>
+            <li><b>Relíquias:</b> são 10, cada uma com um poder pequeno. Você usa até 2 de cada vez e troca quando quiser, na aba Personagem.</li>
+            <li><b>Armas especiais:</b> a Foice do Trigal acerta todos em volta, a Espada Oca solta um corte que vai longe e o Arpão do Fundo puxa o inimigo. A Brida também melhora essas armas.</li>
+            <li><b>Roupas novas:</b> cada história de personagem dá uma roupa para o herói dela. Há também um cachecol e um gorro que servem em todos.</li>
+            <li><b>Receitas:</b> o Bento e a Dona Olga ensinam pratos que você faz na cozinha da guilda e leva na mochila.</li>
+            <li><b>Achados:</b> inimigos comuns às vezes deixam um pouco de ouro ou comida.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Missões secundárias:</b> todas ganharam mais um prêmio, e ele aparece na Jornada antes de você terminar.</li>
+            <li><b>Quem já venceu não perde nada:</b> os prêmios dos chefes que você já derrotou esperam no quadro da guilda. O mesmo vale se a mochila estiver cheia.</li>
+            <li><b>Livro das Criaturas:</b> a página de cada chefe mostra o que ele deixou para você. Chefes só podem ser chamados depois da reforma do campo.</li>
+            <li><b>Sem spoilers:</b> na aba História, o que você ainda não alcançou aparece como ???. Nas conquistas, os nomes que contam a história também.</li>
+            <li><b>Notas de versão:</b> agora separadas em Alpha e Pré-alpha. Clique no título para abrir ou fechar.</li>
+            <li><b>Cavaleiro Oco mais forte:</b> tem mais vida e bate mais. Vale a pena melhorar a arma antes de enfrentar ele.</li>
+            <li><b>Campo de treino:</b> os tiros de alguns chefes não aparecem mais como quadrados pretos.</li>
+            <li><b>Loja de roupa:</b> as peças que são prêmio aparecem com o que falta fazer para ganhar.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v230">
           <h3>Alpha v2.3.0</h3>
           <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v2.2.0</p>
@@ -633,6 +673,7 @@
           <h3 id="lv-nome"></h3><small id="lv-onde"></small>
           <p id="lv-texto"></p>
           <p id="lv-dica"></p>
+          <p id="lv-premio"><canvas width="16" height="16"></canvas><span></span></p>
           <div id="lv-ficha"><span>Vida <b id="lv-vida"></b></span><span>Dano por golpe <b id="lv-golpe"></b></span></div>
         </div>
         <div class="lv-pe">
@@ -742,6 +783,8 @@
           <div class="pers-itens">
             <h4>Armas</h4>
             <div class="armas" id="inv-armas"></div>
+            <h4>Relíquias <small id="inv-rel-dica"></small></h4>
+            <div class="reliquias" id="inv-reliquias"></div>
             <h4>Inventário <small>os 8 primeiros espaços são a barra de itens</small></h4>
             <div class="inv-grade" id="inv-grade"></div>
             <div class="inv-detalhe" id="inv-detalhe"></div>
@@ -965,11 +1008,14 @@
 <script src="js/cap2-mapas.js"></script>
 <script src="js/cap2-jogos.js"></script>
 <script src="js/cap2-cenas.js"></script>
+<script src="js/premios.js"></script>
   <script src="js/menu-historia.js"></script>
 <script src="js/chefes-anima.js"></script>
   <script src="js/cenario-teste.js"></script>
   <script src="js/livro.js"></script>
 <script src="js/postos.js"></script>
+<script src="js/campo-jogos.js"></script>
+<script src="js/campo.js"></script>
 <script src="js/dev.js"></script>
   <script src="js/cenas.js"></script>
   <script src="js/config.js"></script>

@@ -46,7 +46,7 @@
     if (!est) return 0; const n = HB.natural(est.classe, id); return HB.aberto(est) ? Math.min(HB.MAX, n + ((est.pontos || {})[id] || 0)) : n;
   };
   HB.marco = (id, n, est) => HB.valor(id, est) >= n;
-  HB.ganhos = (est = VA.estado) => est.nivel - 1 + Math.floor(est.nivel / 5);
+  HB.ganhos = (est = VA.estado) => est.nivel - 1 + Math.floor(est.nivel / 5) + ((est.flags || {}).q_paginas ? 1 : 0); // as Páginas da Isadora valem 1 ponto
   HB.gastos = (est = VA.estado) => Object.values(est.pontos || {}).reduce((a, x) => a + x, 0);
   HB.livres = (est = VA.estado) => (est && HB.aberto(est) ? Math.max(0, HB.ganhos(est) - HB.gastos(est)) : 0);
   HB.vidaMax = function (est) {
@@ -80,7 +80,7 @@
   HB.textoDano = (it, maisForja) => { const [a, b] = HB.dano(it, maisForja); return a === b ? String(a) : `${a} a ${b}`; };
   HB.nomeArma = (id) => VA.ITENS[id].nome + (HB.forja(id) ? ' +' + HB.forja(id) : '');
   HB.critico = (it) => Math.round(((21 - (it.crit || [20])[0]) * 5 + HB.valor('sorte') * 1.5) * 10) / 10; // chance em %
-  const forcaCritico = (it) => (it.crit || [20, 2])[1] + HB.valor('sorte') * 0.03 + (HB.marco('sorte', 15) ? 0.5 : 0);
+  const forcaCritico = HB.forcaCritico = (it) => (it.crit || [20, 2])[1] + HB.valor('sorte') * 0.03 + (HB.marco('sorte', 15) ? 0.5 : 0);
 
   HB.golpe = function (c, a, it) {
     const est = VA.estado, agora = c.time.now; let m = 0.87 + Math.random() * 0.26, texto = '';
@@ -92,19 +92,22 @@
       if (c.seguidos >= 4) { c.seguidos = 0; m *= HB.marco('forca', 15) ? 2 : 1.5; texto = 'Golpe cheio!'; }
     }
     if (HB.marco('forca', 10) && a.pv < a.pvMax * 0.3) m *= 1.2;
-    const noAr = HB.marco('destreza', 10) && agora < (c.puloAte || 0); if (noAr) c.puloAte = 0;
+    m *= VA.premios.noGolpe(a);
+    const pulou = agora < (c.puloAte || 0), noAr = HB.marco('destreza', 10) && pulou;
+    if (pulou && VA.premios.tem('garra_gelo')) { m *= 1.4; c.puloAte = 0; texto = texto || 'Garra!'; } if (noAr) c.puloAte = 0;
     const critico = noAr || Math.random() * 100 < HB.critico(it);
     if (critico) { m *= forcaCritico(it); if (HB.marco('sorte', 5) && est.pv > 0) curar(2); }
     return { dano: Math.max(1, Math.round(base(it) * m * (a.casca || 1))), critico, texto };
   };
   function curar(n, cor) { const est = VA.estado, antes = est.pv; est.pv = Math.min(est.pvMax, est.pv + n); if (est.pv > antes) { VA.combate.flutuarNoJogador('+' + (est.pv - antes), cor || '#7dff8a'); if (cena()) VA.ui.atualizarHud(est, cena().def.nome); } }
+  HB.curar = curar;
 
   // ---------- o golpe do inimigo ----------
   // devolve quanto o herói perde (0 = segurou)
   HB.defender = function (c, a, dano) {
     if (HB.marco('defesa', 15) && c.time.now > (HB.escudoEm || 0)) { HB.escudoEm = c.time.now + 20000; VA.sfx('escudo'); VA.combate.flutuarNoJogador('Segurou!', '#a8d0ff'); return 0; }
     const ag = c.player.agachado ? (HB.marco('defesa', 5) ? 0.5 : 0.7) : 1;
-    return Math.max(1, Math.round(dano * (1 - luta().pele) * ag * (0.9 + Math.random() * 0.2) / (1 + 0.05 * HB.valor('defesa'))));
+    return Math.max(1, Math.round(dano * VA.premios.defesa(a) * (1 - luta().pele) * ag * (0.9 + Math.random() * 0.2) / (1 + 0.05 * HB.valor('defesa'))));
   };
   HB.apanhou = function (c, a, dano) { // depois de perder vida
     const est = VA.estado;
@@ -120,13 +123,14 @@
   };
   HB.custo = (n) => n * (1 - 0.03 * HB.valor('estamina'));
   HB.custoPulo = () => (HB.marco('estamina', 5) ? 6 : 12);
-  HB.volta = () => 1 + 0.04 * HB.valor('estamina'); // velocidade em que o fôlego volta
+  HB.volta = () => 1 + 0.04 * HB.valor('estamina') + (VA.premios.tem('apito_mestre') ? 0.25 : 0); // velocidade em que o fôlego volta
   HB.espera = () => (HB.marco('estamina', 15) ? 250 : 700);
   HB.ritmo = () => 1 - 0.015 * HB.valor('destreza');
   HB.passo = () => (HB.marco('destreza', 15) ? 1.12 : HB.marco('destreza', 5) ? 1.06 : 1);
-  HB.cura = (n) => Math.round(n * (HB.marco('vida', 5) ? 1.25 : 1));
+  HB.cura = (n) => Math.round(n * (HB.marco('vida', 5) ? 1.25 : 1) * VA.premios.comida());
   // todo quadro: a luta acabou (a Fé do Thomas volta) e a vida que volta sozinha
   HB.atualizar = function (c, dt) {
+    VA.premios.quadro(c, dt);
     const perto = c.alvos.some((a) => a.inimigo && !a.quebrado); const est = VA.estado;
     if (!perto && c.feUsada) c.feUsada = false;
     if (perto || est.pv >= est.pvMax || est.pv <= 0 || !HB.marco('vida', 15)) { c.regenera = 0; return; }

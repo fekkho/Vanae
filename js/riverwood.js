@@ -168,14 +168,14 @@
         return;
       }
       const v = await VA.ui.falar([NANA(sorteio(['Machucou? Senta aí.', 'As ervas que você trouxe ainda estão rendendo.']), [
-        { t: 'Comprar uma poção (50 de ouro)', v: 'comprar' },
+        { t: `Comprar uma poção (${VA.premios.preco('pocao_cura', 50)} de ouro)`, v: 'comprar' },
         { t: 'Só passando, Nana', v: 'tchau' },
       ])]);
       if (v !== 'comprar') return;
       const est = VA.estado;
-      if (est.ouro < 50) return VA.ui.falar([NANA('Tá curto de ouro, né? Volta depois.')]);
+      const preco = VA.premios.preco('pocao_cura', 50); if (est.ouro < preco) return VA.ui.falar([NANA('Tá curto de ouro, né? Volta depois.')]);
       if (VA.inv.dar('pocao_cura') === false) return VA.ui.falar([NANA('Sua mochila tá cheia.')]);
-      est.ouro -= 50;
+      est.ouro -= preco;
       VA.ui.atualizarHud(est, cena.def.nome);
       VA.ui.aviso('Comprou: Poção de Cura');
     },

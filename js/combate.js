@@ -328,6 +328,7 @@
     const p = cena.player;
     for (const a of cena.alvos) {
       if (!a.inimigo || a.quebrado) continue;
+      if (a.presoAte > cena.time.now) { a.img.x = a.x + Math.sin(cena.time.now / 45); if (a.barra.visible) desenharBarra(a); continue; } // tonto (js/premios.js)
       if (a.mover) { a.mover(cena, a, dt, livre); if (a.barra.visible) desenharBarra(a); continue; } // combate-cap34.js
       if (a.lobo) { moverLobo(cena, a, dt, livre); continue; }
       a.fase += dt / 300; if (a.sombra) animarSombra(a, dt);
@@ -363,8 +364,9 @@
     if (!a.chefe) { const e = a.escala || 1; cena.tweens.add({ targets: a.img, scaleX: e * 1.25, scaleY: e * 0.85, duration: 90, yoyo: true, onStop: () => a.img.active && a.img.setScale(e), onComplete: () => a.img.active && a.img.setScale(e) }); }
     if (VA.testes && VA.testes.ativo('deus')) { C.flutuarNoJogador('Deus', '#f2d48a'); return; }
     if (cena.player.altura > 6) { C.flutuarNoJogador('Pulou!', '#9a8fae'); if (a.pulado !== a.t) { a.pulado = a.t; VA.conquistas.marcar('pulos'); } VA.sfx('esquiva'); VA.fx.esquiva(cena); return; }
-    const dano = VA.hab.defender(cena, a, a.dano * dif.dano * VA.hab.fase()[1] * (a.chefe ? 0.95 : 1.1) * (sozinho(cena) ? 0.88 : 1));
+    let dano = VA.hab.defender(cena, a, a.dano * dif.dano * VA.hab.fase()[1] * (a.chefe ? 0.95 : 1.1) * (sozinho(cena) ? 0.88 : 1));
     if (!dano) return;
+    dano = VA.premios.segurar(cena, dano);
     est.pv = Math.max(0, est.pv - dano);
     C.flutuarNoJogador('-' + dano, '#ff6a7a'); VA.fx.ferido(cena, a);
     VA.sfx(est.pv <= 0 ? 'desmaio' : a.lobo ? 'mordida' : 'ferido');
@@ -425,6 +427,8 @@
     atacar(cena, it);
   };
 
+  // para a mesa de comparar armas (js/campo.js): tempo entre golpes, alcance e fôlego gasto
+  C.ficha = (it) => { const l = (VA.CLASSES[VA.estado.classe] || {}).luta; return { ritmo: RECARGA[it.estilo] * (l && it.estilo !== 'distancia' ? l.ritmo : 1) * VA.hab.ritmo(), alcance: ALCANCE[it.estilo], folego: (l || {}).folego || 10 }; };
   function atacar(cena, it) {
     const p = cena.player;
     p.atacando = true;
@@ -529,14 +533,17 @@
   VA.combate.distCorpo = distCorpo;
 
   function golpe(cena, it, x, y) {
-    const alcance = ALCANCE[it.estilo] * 0.6;
+    const alcance = ALCANCE[it.estilo] * 0.6, p = cena.player; let pegou = false;
+    if (it.giro) VA.premios.giro(cena);
     for (const a of cena.alvos) {
       if (a.quebrado) continue;
-      if (distCorpo(a, x, y) < alcance) acertar(cena, a, it);
+      if (distCorpo(a, x, y) < alcance || (it.giro && distCorpo(a, p.x, p.y - 10) < it.giro)) { acertar(cena, a, it); pegou = true; }
     }
+    if (pegou && it.onda) VA.premios.onda(cena, it, x, y);
   }
 
-  function disparar(cena, it, x, y, vx, vy) {
+  function disparar(cena, it, x, y, vx, vy, eco) {
+    if (!eco && VA.premios.ecoa()) cena.time.delayedCall(150, () => { C.flutuarNoJogador('Eco!', '#5ce8e0'); disparar(cena, it, x, y, vx, vy, true); });
     VA.sfx(it.proj === 'bala' ? 'tiro' : 'flecha');
     VA.fx.tiro(cena, it, x, y, vx, vy);
     const spr = cena.add.image(x, y, it.proj).setRotation(Math.atan2(vy, vx)).setDepth(y + 20);
@@ -615,8 +622,8 @@
       pj.spr.y += pj.vy * s;
       pj.spr.setDepth(pj.spr.y + 20);
       pj.resta -= Math.hypot(pj.vx, pj.vy) * s;
-      const alvo = cena.alvos.find((a) => !a.quebrado && distCorpo(a, pj.spr.x, pj.spr.y) < 3);
-      if (alvo) { acertar(cena, alvo, pj.it); pj.morto = true; }
+      const alvo = cena.alvos.find((a) => !a.quebrado && !(pj.fura && pj.fura.has(a)) && distCorpo(a, pj.spr.x, pj.spr.y) < (pj.fura ? 12 : 3));
+      if (alvo) { acertar(cena, alvo, pj.it); if (pj.fura) pj.fura.add(alvo); else pj.morto = true; }
       else {
         const t = cena.layer.getTileAtWorldXY(pj.spr.x, pj.spr.y);
         const bateu = (t && t.collides) || cena.solidos.some((z) => z.getBounds().contains(pj.spr.x, pj.spr.y + 8));
@@ -640,8 +647,8 @@
     C.flutuar(cena, a.x, a.cy - 10, r.critico ? r.dano + '!' : r.dano, cor, r.critico);
     if (r.critico && a.inimigo) VA.conquistas.marcar('criticos');
     if (r.texto) C.flutuar(cena, a.x, a.cy - 22, r.texto, '#ffb45c');
-    reagir(cena, a, r.critico);
-    if (VA.historia.acertou) VA.historia.acertou(cena, a);
+    reagir(cena, a, r.critico); VA.premios.acertou(cena, a, it);
+    if (VA.historia.acertou) VA.historia.acertou(cena, a, it, r);
   }
   function reagir(cena, a, critico) {
     VA.sfx(critico ? 'critico' : 'acerto');
@@ -708,7 +715,7 @@
       // XP: chefe sempre dá; inimigo comum só quando o último golpe é do herói. No campo de treino ninguém dá XP nem ouro
       if (a.ultimo === 'heroi') VA.hab.venceu(cena, a);
       if (VA.xp && a.xp && cena.mapaId !== 'treino' && (a.chefe || a.ultimo !== 'grupo')) VA.xp.soltar(cena, a.x, a.cy, a.chefe ? a.xp : a.xp * 1.25);
-      VA.conquistas.venceu(a);
+      VA.conquistas.venceu(a); VA.premios.caiu(cena, a);
       if (VA.historia.inimigoDerrotado) VA.historia.inimigoDerrotado(cena, a);
       return;
     }

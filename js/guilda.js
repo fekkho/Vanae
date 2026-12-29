@@ -64,27 +64,29 @@ const balcaoN = (w, tipo) => comFolga(w, 46, (g) => {
   const alvo = (g, x, y) => { linha(g, x - 5, y - 11, x - 9, y, MAD[3]); linha(g, x + 5, y - 11, x + 9, y, MAD[3]); [[10, '#f4ecd8'], [7, '#c8445a'], [4, '#f4ecd8'], [1, '#c8445a']].forEach(([r, c]) => circulo(g, x, y - 19, r, c)); linha(g, x + 2, y - 21, x + 9, y - 27, MAD[4]); };
   const cabide = (g, x, y) => { [y - 26, y - 10].forEach((b) => { R(g, MAD[3], x - 12, b, 25, 2); R(g, MAD[1], x - 12, b + 2, 25, 1); }); [-8, 0, 8].forEach((d, i) => { R(g, PEN[4], x + d, y - 31, 1, 17); R(g, PEN[2], x + d + 1, y - 31, 1, 17); R(g, OURO[3], x + d - 2, y - 14, 6, 1); R(g, ['#c8445a', '#46306e', '#345a8e'][i], x + d, y - 13, 2, 5); }); };
   const feno = (g, x, y) => { [[-7, 0], [5, 0], [-1, -11]].forEach(([d, h]) => { bloco(g, x + d - 6, y + h - 11, 13, 11, PALHA); R(g, '#c8445a', x + d, y + h - 11, 1, 11); }); };
-  const galeria = () => obj(464, 98, (g) => { // a mesma pedra, os mesmos arcos e o mesmo telhado da ala que se vê da rua
-    const cx = 232, topo = 46, b = 93, X = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((k) => cx + k * 40), p = TELHA[5]; sombra(g, cx, b, 230, 2);
-    for (let y = topo; y < 74; y++) for (let x = 0; x < 464; x++) R(g, tom(MAD, 0.34 - (x % 8 === 7 ? 0.16 : 0) + (ruido(x, y * 0.3, 5, 4) - 0.5) * 0.2, x, y), x, y);
-    for (let y = 74; y < b; y++) for (let x = 0; x < 464; x++) R(g, tom(BARRO, 0.42 + (ruido(x, y, 5, 3) - 0.5) * 0.4, x, y), x, y);
-    [cabide, alvo, boneco, feno, cabide, null, cabide, feno, boneco, alvo, cabide].forEach((f, i) => { if (f) f(g, X[i], 88); }); R(g, ROXO[1], cx - 14, topo, 29, 44); for (let x = -14; x < 15; x += 5) R(g, ROXO[0], cx + x, topo, 1, 44); R(g, OURO[2], cx - 14, 88, 29, 2); emblema(g, cx, 72, 8, CREME); emblema(g, cx, 73, 8, CREME);
-    { const { c, g: q } = tela(464, 98); alicerce(q, 0, topo, 464, b - topo); q.globalCompositeOperation = 'destination-out'; X.forEach((x) => { for (let y = 54; y < b; y++) { const l = y < 68 ? Math.round(15 * Math.sqrt(1 - ((68 - y) / 14.5) ** 2)) : 15; R(q, '#000', x - l, y, l * 2 + 1, 1); } }); q.globalCompositeOperation = 'source-over'; g.drawImage(c, 0, 0); }
+  const galeria = (n = 5) => { const L = n * 80 + 64; return obj(L, 98, (g) => { // n = arcos de cada lado do meio // a mesma pedra, os mesmos arcos e o mesmo telhado da ala que se vê da rua
+    const cx = L / 2, topo = 46, b = 93, X = Array.from({ length: n * 2 + 1 }, (_, k) => cx + (k - n) * 40), p = TELHA[5]; sombra(g, cx, b, cx - 2, 2);
+    for (let y = topo; y < 74; y++) for (let x = 0; x < L; x++) R(g, tom(MAD, 0.34 - (x % 8 === 7 ? 0.16 : 0) + (ruido(x, y * 0.3, 5, 4) - 0.5) * 0.2, x, y), x, y);
+    for (let y = 74; y < b; y++) for (let x = 0; x < L; x++) R(g, tom(BARRO, 0.42 + (ruido(x, y, 5, 3) - 0.5) * 0.4, x, y), x, y);
+    X.forEach((x, i) => { const k = Math.abs(i - n); if (k) [cabide, feno, boneco, alvo][(k - 1) % 4](g, x, 88); }); R(g, ROXO[1], cx - 14, topo, 29, 44); for (let x = -14; x < 15; x += 5) R(g, ROXO[0], cx + x, topo, 1, 44); R(g, OURO[2], cx - 14, 88, 29, 2); emblema(g, cx, 72, 8, CREME); emblema(g, cx, 73, 8, CREME);
+    { const { c, g: q } = tela(L, 98); alicerce(q, 0, topo, L, b - topo); q.globalCompositeOperation = 'destination-out'; X.forEach((x) => { for (let y = 54; y < b; y++) { const l = y < 68 ? Math.round(15 * Math.sqrt(1 - ((68 - y) / 14.5) ** 2)) : 15; R(q, '#000', x - l, y, l * 2 + 1, 1); } }); q.globalCompositeOperation = 'source-over'; g.drawImage(c, 0, 0); }
     X.forEach((x) => { for (let k = 0; k <= 10; k++) { const a = Math.PI * (k / 10); bloco(g, Math.round(x - Math.cos(a) * 17) - 2, Math.round(68 - Math.sin(a) * 15) - 2, 5, 5, PEN); } });
-    [...X.map((x) => x - 20), 452].forEach((x, i) => { bloco(g, x - 3, 68, 7, 4, PEN); bloco(g, x - 4, 88, 9, 6, PEN); if (i % 2) lampiao(g, x - 2, 58); });
-    telhado(g, cx, 6, 40, () => 232, p, 5); R(g, p[4], 0, 5, 464, 1); beiral(g, 0, 45, 464);
+    [...X.map((x) => x - 20), L - 12].forEach((x, i) => { bloco(g, x - 3, 68, 7, 4, PEN); bloco(g, x - 4, 88, 9, 6, PEN); if (i % 2) lampiao(g, x - 2, 58); });
+    telhado(g, cx, 6, 40, () => cx, p, 5); R(g, p[4], 0, 5, L, 1); beiral(g, 0, 45, L);
     for (let i = 0; i < 30; i++) { const l = Math.round(i * 0.9) + 2; for (let a = -l; a <= l; a++) { const e = l - Math.abs(a); R(g, e < 5 ? p[e === 0 ? 4 : a < 0 ? 3 : 2] : tom(['#b89a78', '#d4b890', '#ead4aa', '#f6e6c2', '#fdf6dc'], 0.58 + (ruido(a + 60, i, 6, 5) - 0.5) * 0.25, a + 60, i), cx + a, 17 + i); } } bloco(g, cx - 27, 45, 55, 5, MAD); circulo(g, cx, 37, 8, OURO[3]); circulo(g, cx, 37, 7, ROXO[1]); emblema(g, cx, 37, 4, CREME); // frontão
-  }, false);
+  }, false); };
   // muro visto de cima, com as pedras do topo
   const muroL = obj(12, 16, (g) => { [0, 8].forEach((y) => { bloco(g, 0, y, 12, 8, PEN); R(g, PEN[4], 1, y + 1, 8, 1); }); g.fillStyle = 'rgba(20,16,44,0.3)'; g.fillRect(10, 0, 2, 16); }, false);
   // degraus que descem para a porta do salão, com a luz de dentro
   const soleira = obj(38, 34, (g) => { for (let k = 0; k < 4; k++) { bloco(g, 2 + k, k * 6, 34 - k * 2, 6, PEN); if (k) { g.fillStyle = `rgba(20,10,30,${k * 0.13})`; g.fillRect(2 + k, k * 6, 34 - k * 2, 6); } } R(g, '#5a2c1c', 5, 24, 28, 9); for (let k = 0; k < 4; k++) R(g, ['#8a4a24', '#c87c34', '#f0b050', '#ffe0a0'][k], 7 + k * 2, 26 + k, 24 - k * 4, 7 - k); }, false);
   // os fundos da guilda: beirada de pedra e o telhado visto do pátio
-  const costas = () => obj(660, 118, (g) => { const p = TELHA[5];
-    for (let x = 0; x < 660; x += 12) if (x < 300 || x > 348) { bloco(g, x, 0, 12, 8, PEN); R(g, PEN[4], x + 1, 1, 9, 1); }
-    telhado(g, 330, 10, 106, () => 329, p, 3); R(g, p[4], 0, 9, 660, 1); g.fillStyle = 'rgba(24,12,34,0.3)'; g.fillRect(0, 8, 660, 1); g.clearRect(311, 0, 38, 34);
-    [304, 348].forEach((x) => { bloco(g, x, 0, 8, 36, PEN); bloco(g, x - 1, -1, 10, 6, PEN); }); bloco(g, 304, 32, 52, 7, MAD); R(g, OURO[3], 306, 34, 48, 1);
-    [90, 210, 450, 570].forEach((x) => chamine(g, x, 62, 26)); [150, 510].forEach((x) => { bloco(g, x - 12, 50, 26, 26, MAD); janelaV(g, x - 6, 56, 14, 14, null, null); }); }, false);
+  const costas = (L = 660) => obj(L, 118, (g) => { const p = TELHA[5], M = L / 2;
+    for (let x = 0; x < L; x += 12) if (x < M - 30 || x > M + 18) { bloco(g, x, 0, 12, 8, PEN); R(g, PEN[4], x + 1, 1, 9, 1); }
+    telhado(g, M, 10, 106, () => M - 1, p, 3); R(g, p[4], 0, 9, L, 1); g.fillStyle = 'rgba(24,12,34,0.3)'; g.fillRect(0, 8, L, 1); g.clearRect(M - 19, 0, 38, 34);
+    [M - 26, M + 18].forEach((x) => { bloco(g, x, 0, 8, 36, PEN); bloco(g, x - 1, -1, 10, 6, PEN); }); bloco(g, M - 26, 32, 52, 7, MAD); R(g, OURO[3], M - 24, 34, 48, 1);
+    [M - 240, M - 120, M + 120, M + 240].forEach((x) => chamine(g, x, 62, 26)); [M - 180, M + 180].forEach((x) => { bloco(g, x - 12, 50, 26, 26, MAD); janelaV(g, x - 6, 56, 14, 14, null, null); }); }, false);
+
+  A.patio = { galeria, costas }; // o campo reformado (js/campo.js) usa os mesmos, mais largos
 
   // fachada: casa grande de enxaimel com uma empena central (onde fica o emblema) e, encostada nela,
   // a ala de treino: mais baixa, com o mesmo telhado e arcos abertos por onde se vê o pátio
@@ -192,6 +194,7 @@ const balcaoN = (w, tipo) => comFolga(w, 46, (g) => {
   });
   // O pátio: mesmos lugares de treino de antes (espantalhos, círculo de invocação, cristal), agora dentro da guilda.
   troca('treino', (velho, est) => {
+    if (VA.campo.pronto(est)) return VA.campo.patio(velho(est));
     const d = velho(est), W = d.w * 16, m = VA.pintor.grade(d.w, d.h, 'g'), caixa = (...a) => VA.pintor.caixa(m, ...a); d.nome = 'Pátio de Treino da Guilda';
     caixa(1, 2, 26, 5, 'k'); caixa(1, 18, 26, 18, 'k'); caixa(11, 5, 16, 19, 'k'); caixa(2, 14, 25, 15, 'k'); caixa(3, 6, 9, 12, 'd'); caixa(18, 6, 24, 12, 'd'); // calçada em cruz e as duas arenas de terra
     const letra = (x, y) => (m[y >> 4] || [])[x >> 4];

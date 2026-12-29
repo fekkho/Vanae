@@ -247,6 +247,7 @@
     cena.tocaRodando = false;
     travar(cena, false);
     objetivo();
+    VA.premios.soltar(cena, { id: 'lobo_alfa', x, y }); // o Colar do Alfa
   }
 
   Object.assign(H.falas, {

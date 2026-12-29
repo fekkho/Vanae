@@ -86,7 +86,7 @@
     VA.visual.conferir();
     [...$('hotbar').children].forEach((el, i) => pintarSlot(el, i));
     if (inv.aberto) {
-      mostrarArmas();
+      mostrarArmas(); VA.premios.desenharAba();
       [...$('inv-grade').children].forEach((el, i) => pintarSlot(el, i));
       mostrarFicha();
       mostrarDetalhe();
@@ -180,7 +180,7 @@
     if (it.tipo === 'arma') {
 
       tipo = 'Arma de ' + { corte: 'corte', impacto: 'impacto', perfurar: 'perfuração', distancia: 'longo alcance' }[it.estilo];
-      linhas = `<span><b>Dano</b>${VA.hab.textoDano(it)}</span><span><b>Crítico</b>${VA.hab.critico(it).toLocaleString("pt-BR")}% de chance, ×${it.crit[1]}</span>${VA.hab.forja(it.id) ? `<span><b>Forja</b>+${VA.hab.forja(it.id)}</span>` : ""}`;
+      linhas = `<span><b>Dano</b>${VA.hab.textoDano(it)}</span><span><b>Crítico</b>${VA.hab.critico(it).toLocaleString("pt-BR")}% de chance, ×${it.crit[1]}</span>${VA.hab.forja(it.id) ? `<span><b>Forja</b>+${VA.hab.forja(it.id)}</span>` : ""}${it.especial ? `<span>${it.especial}</span>` : ''}`;
     } else if (it.tipo === 'consumivel') { tipo = 'Para usar'; linhas = `<span><b>Recupera</b>${VA.hab.cura(it.cura)} de vida</span>`; }
     if (it.q > 1) linhas += `<span><b>Você tem</b>${it.q}</span>`;
     el.innerHTML = `<div class="det"><canvas width="16" height="16"></canvas><div><h5>${it.tipo === "arma" ? VA.hab.nomeArma(it.id) : it.nome}<small>${tipo}</small></h5><div class="det-linhas">${linhas}</div></div>` +

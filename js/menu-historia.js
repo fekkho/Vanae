@@ -9,6 +9,10 @@
   const HM = (VA.menuHistoria = {});
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
+  // o que ainda não aconteceu fica escondido, para não estragar a surpresa. O dono do jogo vê tudo (volta no tempo por aqui)
+  const SEGREDO = '???';
+  const heroisAbertos = () => T.dono() || !!VA.estado.flags.prologo;
+
   const abertos = new Map(); // o que a pessoa abriu ou fechou: 'Prólogo', 'Prólogo/diario'...
   let escolhido = null, capAnterior = -1; // escolhido: ['cap', 3], ['pagina', 'panteao'] ou ['heroi', 'anao']
 
@@ -20,9 +24,10 @@
       let e = lista.find((x) => x.chave === chave);
       if (!e) { const c = M.CAPITULOS.find((q) => q[0].startsWith(chave)); lista.push((e = { chave, nome: c ? c[0] : chave, caps: [], paginas: [] })); }
       const total = cap.itens.length, feitos = Math.max(0, Math.min(total, atual - base + 1));
-      e.caps.push({ ci, numero, nome, itens: cap.itens, base, total, feitos, atual: atual >= base && atual < base + total });
+      e.caps.push({ ci, numero, nome: feitos || T.dono() ? nome : SEGREDO, itens: cap.itens, base, total, feitos, atual: atual >= base && atual < base + total });
       base += total;
     });
+    lista.forEach((e) => { if (!T.dono() && !e.caps.some((c) => c.feitos)) e.nome = `${e.chave} · ${SEGREDO}`; });
     Object.keys(L.PAGINAS).forEach((id) => { const q = L.PAGINAS[id].etapa, e = lista.find((x) => x.chave === q) || lista[0]; e.paginas.push(id); });
     return { lista, atual, total: base };
   }
@@ -67,7 +72,7 @@
         const ms = M.personagens(), prontas = ms.filter((m) => m.feito).length;
         lado.append(dobra('etapa', 'herois', 'Histórias de personagem', ms.length ? `${prontas} de ${M.PERSONAGEM.length}` : 'em breve', abre('herois', false), M.PERSONAGEM.map(([c, nome]) => {
           const m = ms.find((p) => p.heroi === c) || {};
-          return item('heroi', c, `${VA.CLASSES[c].curto}: ${nome}`, m.feito ? '✓' : m.passo ? 'ativa' : '', m.feito || m.passo ? '' : 'futuro', m.feito ? 'ok' : 'aqui');
+          return item('heroi', c, `${VA.CLASSES[c].curto}: ${heroisAbertos() ? nome : SEGREDO}`, m.feito ? '✓' : m.passo ? 'ativa' : '', m.feito || m.passo ? '' : 'futuro', m.feito ? 'ok' : 'aqui');
         })));
       }
     });
@@ -82,12 +87,13 @@
     if (tipo === 'pagina') return L.pagina(P, id);
     if (tipo === 'heroi') {
       const c = VA.CLASSES[id], nome = M.PERSONAGEM.find((p) => p[0] === id)[1], m = M.personagens().find((p) => p.heroi === id) || {};
+      if (!heroisAbertos()) { P.append(el('small', '', `História de personagem · ${c.nome}`), el('h3', '', SEGREDO), el('p', 'fraco', 'Cada herói tem a sua própria história. Elas começam depois do Prólogo.')); return; }
       const cv = el('canvas', 'hs-rosto'); cv.width = 48; cv.height = 66; VA.ui.desenharRetrato(id, cv);
       P.append(cv, el('small', '', `História de personagem · ${c.nome}`), el('h3', '', nome));
       void m; VA.historias.pagina(P, id); return;
     }
     const e = lista.find((x) => x.caps.some((c) => c.ci === id)), c = e.caps.find((x) => x.ci === id);
-    P.append(el('small', '', `${e.nome} · ${c.numero}`), el('h3', '', c.nome), el('p', 'fraco', T.dono() ? 'Escolha um momento para jogar de novo dali. Herói, nome, ouro e itens continuam. A história, o Diário, a hora e o nível voltam para aquele ponto.' : c.feitos ? 'O que você já viveu neste capítulo.' : 'Este capítulo ainda não começou.'));
+    P.append(el('small', '', `${e.nome} · ${c.numero}`), el('h3', '', c.nome === SEGREDO ? 'Capítulo escondido' : c.nome), el('p', 'fraco', T.dono() ? 'Escolha um momento para jogar de novo dali. Herói, nome, ouro e itens continuam. A história, o Diário, a hora e o nível voltam para aquele ponto.' : c.feitos ? 'O que você já viveu neste capítulo.' : 'Você ainda não chegou aqui. Continue a missão principal para descobrir.'));
     if (!T.dono()) { // voltar para um momento é só para o dono do jogo; os outros só veem o que já passou
       c.itens.slice(0, c.feitos).forEach((p, n) => { const agora = c.base + n === atual, d = el('div', 'ponto so-ver ' + (agora ? 'atual' : 'feito')), t = el('span', '', p.nome); t.append(el('small', '', (agora ? 'Você está aqui. ' : '') + p.sub)); d.append(el('i'), t); P.append(d); });
       return;

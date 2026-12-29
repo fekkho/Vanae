@@ -219,9 +219,11 @@
     notas.classList.add('fechada');
     $('btn-notas').onclick = () => notas.classList.toggle('fechada');
     $('notas-fechar').onclick = () => notas.classList.add('fechada');
-    notas.querySelectorAll('.notas-abas button').forEach((b) => {
+    // Alpha e Pré-alpha: cada divisória abre e fecha a sua lista
+    notas.querySelectorAll('.notas-dobra').forEach((b) => { b.onclick = () => b.setAttribute('aria-expanded', b.parentElement.classList.toggle('aberto')); });
+    notas.querySelectorAll('.notas-abas button[data-v]').forEach((b) => {
       b.onclick = () => {
-        notas.querySelectorAll('.notas-abas button').forEach((x) => x.classList.toggle('ativa', x === b));
+        notas.querySelectorAll('.notas-abas button[data-v]').forEach((x) => x.classList.toggle('ativa', x === b));
         notas.querySelectorAll('.notas-corpo').forEach((c) => c.classList.toggle('oculto', c.dataset.v !== b.dataset.v));
       };
     });

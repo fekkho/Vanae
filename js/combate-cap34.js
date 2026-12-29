@@ -9,14 +9,14 @@
 
   // ---------- peças ----------
   function novo(cena, tex, x, y, o) {
-    if (cena.mapaId === 'treino') { x = Math.max(290, Math.min(398, x)); y = Math.max(108, Math.min(196, y)); } // sempre dentro do cercado
+    if (cena.mapaId === 'treino') { const q = VA.historia.areaTreino; x = Math.max(q.x0, Math.min(q.x1, x)); y = Math.max(q.y0, Math.min(q.y1, y)); } // sempre dentro do cercado
     const img = cena.add.image(x, y, tex, 0).setOrigin(0.5, o.pes || 0.93).setDepth(y).setAlpha(0);
     // aparece aos poucos (num objeto à parte: levar um golpe interrompe as animações da imagem)
     const surge = { k: 0 }; cena.tweens.add({ targets: surge, k: 1, duration: 500, onUpdate: () => { if (img.active && !a.quebrado) img.setAlpha(surge.k); } });
     const palha = cena.add.particles(0, 0, 'particula', { speed: { min: 20, max: 80 }, angle: { min: 0, max: 360 }, lifespan: { min: 300, max: 700 }, scale: { start: 1.3, end: 0 }, alpha: { start: 0.95, end: 0 }, tint: o.poeira || [0x7fa9a6, 0x48707a, 0xacd0c4], emitting: false }).setDepth(940000);
     const barra = cena.add.graphics().setDepth(950000).setVisible(false);
     const pv = o.clone ? 1 : C.vidaInimigo(cena, o.pv, o.chefe);
-    const a = { img, x, y, cy: y - o.meio, meio: o.meio, raio: o.raio, pv, pvMax: pv, nome: o.nome, palha, barra, barraAte: 0, inimigo: true, xp: o.xp, vel: o.vel, dano: o.dano, fase: 0, proximoGolpe: 0, alerta: 900, textoMorte: o.morte, chefe: o.chefe, clone: o.clone, voa: o.voa, semAjuda: o.semAjuda, mover: o.mover, est: 'anda', t: 0, prox: agoraDe(cena) + sorte(900, 1800) };
+    const a = { img, x, y, cy: y - o.meio, meio: o.meio, raio: o.raio, pv, pvMax: pv, nome: o.nome, palha, barra, barraAte: 0, inimigo: true, xp: o.xp, vel: o.vel, dano: o.dano, fase: 0, proximoGolpe: 0, alerta: 900, textoMorte: o.morte, chefe: o.chefe, clone: o.clone, forte: o.forte, voa: o.voa, semAjuda: o.semAjuda, mover: o.mover, est: 'anda', t: 0, prox: agoraDe(cena) + sorte(900, 1800) };
     cena.alvos.push(a);
     return a;
   }
@@ -25,7 +25,7 @@
     if (cena.luta34 && cena.luta34.fim) return;
     if (cena.time.now < (cena.protegido34 || 0)) return;
     const antes = VA.estado.pv, d = a.dano;
-    if (dano) a.dano = dano;
+    a.dano = (dano || d) * (a.forte || 1); // forte: chefe que bate mais que os anteriores
     C.golpeInimigo(cena, a);
     a.dano = d;
     if (VA.estado.pv < antes) cena.protegido34 = cena.time.now + 550; // depois de apanhar, um respiro
@@ -68,6 +68,8 @@
     VA.desenho.circulo(g, 6, 6, 6, '#3a2f7e'); VA.desenho.circulo(g, 6, 6, 5, '#7a5ce0'); VA.desenho.circulo(g, 6, 6, 3, '#b8a4ff'); VA.desenho.circulo(g, 5, 5, 1, '#ffffff');
     cena.textures.addCanvas('orbe34', c);
   }
+  // a esfera existe desde o começo do jogo: chefe nenhum depende do mapa em que está (sem isto ela vira um quadrado preto)
+  const registrarAntes = VA.registrarItens; VA.registrarItens = function (cena) { registrarAntes(cena); texturas(cena); };
 
   // roda todo quadro nos mapas novos (chamado por H.atualizar)
   // com pouca vida, o Thomas ou a Celeste curam o herói (uma vez por luta de chefe)
@@ -307,7 +309,7 @@
     L.limpar(cena); VA.ui.chefe(null); cena.lutando = false;
     if (cena.troy) cena.troy.fixo34 = null;
     (cena.orbesXp || []).forEach((o) => { o.puxada = true; o.nasce = cena.time.now; }); // o XP da luta vem todo até o herói
-    cena.time.delayedCall(1300, () => { cena.luta34 = null; l.res(); });
+    cena.time.delayedCall(1300, async () => { try { await VA.premios.soltar(cena); } catch (e) { VA.mostrarErro(e, 'premios'); } cena.luta34 = null; l.res(); }); // o prêmio do chefe cai antes de a história seguir
   };
   L.desmaio = function (cena) {
     if (cena.levantando34) return;

@@ -130,7 +130,7 @@
   // ---------- Campo de Treinamento ----------
   // As criaturas do livro e a janela dele estão em js/livro.js. A primeira da lista é a Sombra, usada na aula do Hálvar.
   const sombraDoLivro = () => VA.livro.LISTA[0];
-  const CIRCULO = { x: 344, y: 150 };
+  const CIRCULO = { x: 344, y: 150 }, LIVRO = { x: 300, y: 228 }, AREA = { x0: 290, x1: 398, y0: 108, y1: 196 }; // js/campo.js troca os números quando o campo é reformado
   const INSTRUTOR = 'Mestre Hálvar';
   const TUTORIAL = [
     'Bem-vindo ao Campo de Treinamento, {nome}. Aqui ninguém morre. No máximo, sai com dor nas costas.',
@@ -160,7 +160,7 @@
   async function invocar(cena, inim, qtd) {
     VA.sfx('invocar');
     // magia: faíscas saem do livro e vão até o círculo, que brilha e solta as criaturas
-    const raio = cena.add.particles(300, 228, 'particula', {
+    const raio = cena.add.particles(LIVRO.x, LIVRO.y, 'particula', {
       speed: { min: 30, max: 80 }, lifespan: 600, scale: { start: 1.2, end: 0 }, alpha: { start: 1, end: 0 },
       tint: [0x8a50c0, 0xc8a0ff, 0xffffff], frequency: 15, blendMode: 'ADD',
     }).setDepth(950000);
@@ -193,7 +193,7 @@
       emitZone: { type: 'random', source: new Phaser.Geom.Ellipse(0, 0, 60, 30) },
     }).setDepth(2);
   }
-  Object.assign(H, { circuloTreino: CIRCULO, vivosNoTreino: vivos, dissiparTreino: dissipar, prepararInvocacao });
+  Object.assign(H, { circuloTreino: CIRCULO, livroTreino: LIVRO, areaTreino: AREA, vivosNoTreino: vivos, dissiparTreino: dissipar, prepararInvocacao });
   H.campoInvocacao = function (cena) {
     const pend = cena.invocacaoPendente;
     if (!pend || cena.invocando) return;
@@ -343,7 +343,8 @@
       if (v === 'livro') return VA.ui.falar([
         F('guarda', INSTRUTOR, 'Aquele livro foi presente de uma maga que passou por aqui. Ele lembra de toda criatura que vocês enfrentaram.'),
         F('guarda', INSTRUTOR, 'Escolha uma página e o círculo acende. Quando você pisar dentro do cercado, a criatura aparece. É uma cópia de fumaça: bate igual, mas não é de verdade.'),
-        F('guarda', INSTRUTOR, 'Ainda tem páginas em branco. Cada criatura nova que vocês enfrentarem aparece numa delas.'),
+        F('guarda', INSTRUTOR, VA.campo.pronto(VA.estado) ? 'O círculo novo é grande e forte. Ele aguenta até os chefes que você já venceu.' : 'O círculo é pequeno. Ele só aguenta criaturas comuns, chefe não.'),
+      F('guarda', INSTRUTOR, 'Ainda tem páginas em branco. Cada criatura nova que vocês enfrentarem aparece numa delas.'),
       ]);
       return VA.ui.falar([F('guarda', INSTRUTOR, 'Então vai lá. E segura a arma direito.')]);
     },

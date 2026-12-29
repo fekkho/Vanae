@@ -275,7 +275,8 @@
     volta: (c, a, p) => { a.vezes = (a.vezes || 0) + 1; if (a.vezes % 3) return; ir(a, 'funda', 1600); VA.sfx('vento', { vol: 0.6 }); poeira(c, a.x, a.y, 34); c.tweens.add({ targets: a.img, alpha: 0, scaleY: 0.2, duration: 380 }); C.flutuar(c, a.x, a.cy - 30, 'Sumiu no trigo!', '#fce69c', true); c.time.delayedCall(900, () => { if (a.quebrado) return; const l = postos.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) > 60), q = l[(Math.random() * l.length) | 0] || postos[0]; a.x = q.x; a.y = q.y; VA.sfx('surgir'); poeira(c, a.x, a.y, 34); c.tweens.add({ targets: a.img, alpha: 1, scaleY: 1, duration: 320, ease: 'Back.easeOut' }); }); },
     metade: (c, a) => { L.pequeno(c, 'corvo', a.x - 60, a.y + 16); L.pequeno(c, 'corvo', a.x + 60, a.y + 16); } });
   // o Cavaleiro Oco corre reto: se bater na cerca, abre a armadura e fica tonto
-  L.oco = (cena, x, y) => chefe(cena, 'hp_oco', x, y, { nome: 'Cavaleiro Oco', pv: 350, meio: 46, raio: 22, xp: 180, vel: 38, morte: 'Só sobrou aço.', poeira: [0xbcc8dc, 0x9478d4, 0x6a5aa4], grito: 'A armadura se abriu!', perto: 54,
+  // Regra do Felipe: chefe novo nasce mais forte que a melhor arma que já existe; os antigos não mudam.
+  L.oco = (cena, x, y) => chefe(cena, 'hp_oco', x, y, { nome: 'Cavaleiro Oco', forte: 1.15, pv: 525, meio: 46, raio: 22, xp: 180, vel: 38, morte: 'Só sobrou aço.', poeira: [0xbcc8dc, 0x9478d4, 0x6a5aa4], grito: 'A armadura se abriu!', perto: 54,
     golpes: [correr(300, 44), risco(104, 28, 800, 9.5), baque(62, 940), leque(5, 0.32)], metade: (c, a) => { L.pequeno(c, 'boca', a.x - 58, a.y + 20); L.pequeno(c, 'boca', a.x + 58, a.y + 20); } });
 
   // paletas de chão

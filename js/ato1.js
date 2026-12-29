@@ -215,8 +215,14 @@
   async function cozinhaLivre(cena) {
     let texto = 'A cozinha está aberta! Me ajuda e eu pago por estrela. O que você quer fazer?';
     for (;;) {
-      const v = await VA.ui.falar([BAS(texto, [...TAREFAS.map(([nome, q], i) => ({ t: `${nome} · até ${q * 3} de ouro`, v: i })), { t: 'Agora não', v: -1 }])]);
+      const receitas = VA.premios.receitas(); // ensinadas pelo Bento e pela Dona Olga: em vez de ouro, rendem comida
+      const v = await VA.ui.falar([BAS(texto, [...TAREFAS.map(([nome, q], i) => ({ t: `${nome} · até ${q * 3} de ouro`, v: i })), ...receitas.map(([nome], i) => ({ t: `${nome} · você leva a comida`, v: 10 + i })), { t: 'Agora não', v: -1 }])]);
       if (typeof v !== 'number' || v < 0) return null;
+      if (v >= 10) {
+        const [nome, id] = receitas[v - 10], estrelas = await VA.enigmas.cozinha({ nome }), n = estrelas === 3 ? 2 : 1; if (!estrelas) { texto = 'Parou no meio? Tudo bem. Sem prato, sem comida. Quer tentar outra coisa?'; continue; }
+        if (VA.inv.dar(id, n) === false) { texto = 'Ficou bom! Mas a sua mochila está cheia, então o pessoal comeu tudo. Quer fazer mais alguma coisa?'; continue; }
+        VA.ui.aviso(`Recebeu: ${n > 1 ? n + '× ' : ''}${VA.ITENS[id].nome}`); VA.salvar(); texto = 'Ficou bom! Embrulhei para você levar. Quer fazer mais alguma coisa?'; continue;
+      }
       const est = await VA.enigmas.cozinha(v === 4 ? { nome: 'Ensopado do Bastião' } : { nome: TAREFAS[v][0], so: v });
       if (!est) { texto = 'Parou no meio? Tudo bem. Sem prato, sem pagamento. Quer tentar outra coisa?'; continue; }
       const ouro = TAREFAS[v][1] * est; VA.estado.ouro += ouro; VA.sfx('moeda'); VA.ui.atualizarHud(VA.estado, cena.def.nome); VA.ui.aviso(`Você ganhou ${ouro} de ouro`); VA.salvar();

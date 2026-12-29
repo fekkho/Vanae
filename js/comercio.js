@@ -109,7 +109,7 @@
     if (VA.lojaFechada(cena.mapaId)) return VA.ui.falar(['Fechado. Alguém trancou tudo com pressa: ainda tem luz lá dentro.']);
     const L = LOJAS[id], est = VA.estado, fala = (t, op) => F(L.quem, L.nome, t, op); let texto = sorteio(L.oi);
     if (['riverwood', 'peixaria'].includes(cena.mapaId) && (est.flags.c2 || 0) < 11) texto = sorteio(['Entra e sai rápido. Com esses lobos por aí, fecho cedo.', 'Você é o primeiro freguês em três dias. Ninguém mais sai de casa.']);
-    const itens = !L.abre || L.abre(est.flags) ? L.itens : [], serv = (L.servicos || []).filter((s) => !s[2] || s[2](est.flags)); if (L.antes && !itens.length) texto = L.antes;
+    const itens = (!L.abre || L.abre(est.flags) ? L.itens : []).map(([i, p]) => [i, VA.premios.preco(i, p)]), serv = (L.servicos || []).filter((s) => !s[2] || s[2](est.flags)); if (L.antes && !itens.length) texto = L.antes;
     if (id === 'ferraria' && est.flags.prologo && !est.flags.forjaFala) { est.flags.forjaFala = true; await VA.ui.falar([fala('Voltou inteiro! Agora sim: chegou ferro bom, e a forja está quente dia e noite.'), fala('Traga a sua arma e umas moedas. Eu bato, ela fica mais forte. Você vê o dano novo antes de pagar.'), fala('E tenho armas à venda. Mas pense bem: às vezes, melhorar a sua sai mais barato.')]); }
     const rotulo = (i, p) => { const it = VA.ITENS[i]; return it.tipo === 'arma' ? `${it.nome} · dano ${VA.hab.textoDano({ ...it, id: i })} · ${p} ouro` : `${it.nome} · ${p} ouro`; };
     let dentro = !L.vitrine; // com vitrine, as mercadorias ficam em outra lista
@@ -118,7 +118,7 @@
       if (!v || v === 'sair') break;
       if (v === 'vitrine' || v === 'volta') { dentro = v === 'vitrine'; texto = dentro ? 'Pode pegar na mão. Com cuidado.' : 'E mais alguma coisa?'; continue; }
       if (v.startsWith('serv')) { await serv[+v.slice(4)][1](); texto = 'E mais alguma coisa?'; continue; }
-      const preco = L.itens.find(([i]) => i === v)[1];
+      const preco = itens.find(([i]) => i === v)[1];
       if (est.ouro < preco) { VA.sfx('negado'); texto = 'Falta ouro aí. Escolhe outra coisa?'; continue; }
       if (VA.inv.dar(v) === false) { texto = 'Sua mochila está cheia. Abre um espaço primeiro.'; continue; }
       est.ouro -= preco; VA.sfx('moeda'); VA.ui.atualizarHud(est, cena.def.nome); VA.ui.aviso('Comprou: ' + VA.ITENS[v].nome); VA.salvar(); texto = 'Feito! Mais alguma coisa?';

@@ -145,6 +145,9 @@
         lado: ['.....AABCC....', '....AABBBCC...', '..BAABBBBCCDD.', '.BAABBBBBCCCCD', 'yBBBBBBBBCCCCo', '.yyyyyyyyyyoo.'],
         costas: ['....AABBCC....', '...AABBBBCC...', '.B.ABBBBBCC.D.', 'BAABBBBBBBCCCD', 'yBBBBBBBBCCCCo', '.yyyyyyyyyyyo.'],
       },
+      gorro: { // gorro de lã com pompom
+        ...iguais(['....YY....', '...YYyy...', '...ABBC...', '..ABABBC..', '.AABABBCC.', 'ABAABABBCC', 'YYyYYyYYyy']),
+      },
       palha: {
         dx: -2,
         ...iguais(['.....AABB.....', '....AABABC....', '....AABBBC....', '....yyyyyo....', '.AABBABBABCCD.', 'AABABBABBABCCD']),

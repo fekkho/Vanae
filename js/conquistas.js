@@ -44,6 +44,7 @@
       { id: 'isadora', nome: 'Letra bonita', desc: 'Junte as páginas perdidas da Isadora.', ic: 'livro_nevoas', v: () => sim(f().q_paginas) },
       { id: 'pedidos3', nome: 'Boa vizinhança', desc: 'Faça 3 missões secundárias.', ic: 'pao', de: 3, v: pedidos },
       { id: 'pedidos', nome: 'Todo mundo te conhece', desc: 'Faça todas as missões secundárias.', ic: 'bolo_mel', de: () => Object.keys(VA.missoes.PEDIDOS).length, v: pedidos },
+      { id: 'campo', nome: 'Mão na massa', desc: 'Ajude o Mestre Hálvar a reformar o campo de treino.', ic: 'martelo', v: () => sim(f().q_campo >= 2) },
       { id: 'selka', nome: 'O que a bola viu', desc: 'Converse com quem lê a força das pessoas.', ic: 'joia_rubi', secreta: true, v: () => sim(f().hab) },
       { id: 'moeda', nome: 'Ninguém viu', desc: 'Pegue uma moeda da fonte de Tryburg.', ic: 'aneis', secreta: true, v: () => sim(f().moedaFonte) },
       { id: 'cadeado', nome: 'Dedos leves', desc: 'Abra um cadeado que não é seu.', ic: 'faca', secreta: true, v: () => sim(n('cadeado')) },
@@ -75,6 +76,7 @@
       { id: 'bau', nome: 'Cabe tudo', desc: 'Leve o seu baú até o tamanho máximo.', ic: 'bestiario', de: 3, v: () => pr().bauNivel || 0 },
     ]],
   ]);
+  LISTA[0][1].concat(LISTA[1][1].filter((c) => c.id !== 'hp_todas')).forEach((c) => { c.historia = true; }); // o nome conta parte da história: fica escondido até ganhar
   const TODAS = LISTA.flatMap(([, l]) => l);
   const alvo = (c) => (typeof c.de === 'function' ? c.de() : c.de || 1);
   const quanto = (c) => { try { return Math.min(alvo(c), c.v() || 0); } catch (e) { return 0; } };
@@ -127,7 +129,7 @@
       const s = el('section', 'conq-grupo'), h = el('h4', '', g); h.append(el('small', '', `${l.filter((c) => dados.feitas[c.id]).length} de ${l.length}`)); const gr = el('div', 'conq-grade');
       l.forEach((c) => {
         const feita = !!dados.feitas[c.id], oculta = c.secreta && !feita, de = alvo(c), q = feita ? de : quanto(c), d = el('div', 'conq' + (feita ? ' feita' : '')), cv = el('canvas'), t = el('div'); cv.width = cv.height = 16;
-        VA.inv.desenharIcone(cv, c.ic); t.append(el('b', '', oculta ? 'Secreta' : c.nome), el('p', '', oculta ? 'Continue explorando.' : c.desc));
+        VA.inv.desenharIcone(cv, c.ic); t.append(el('b', '', oculta ? 'Secreta' : c.historia && !feita && !VA.testes.dono() ? '???' : c.nome), el('p', '', oculta ? 'Continue explorando.' : c.desc));
         if (!oculta && de > 1 && !feita) { const b = el('div', 'conq-barra'), i = el('i'); i.style.width = (q / de) * 100 + '%'; b.append(i); t.append(b); d.append(cv, t, el('span', '', `${q.toLocaleString('pt-BR')}/${de.toLocaleString('pt-BR')}`)); } else d.append(cv, t, el('span', '', feita ? 'Feita' : ''));
         gr.append(d);
       });

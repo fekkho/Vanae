@@ -87,7 +87,7 @@
   }
   function missao(p, lugar) {
     const d = el('div', 'missao'), t = el('div'), lado = el('div', 'm-lado');
-    t.append(el('b', '', p.nome), el('p', '', p.passo)); const v = lugar && verNoMapa(lugar); if (v) t.append(v);
+    t.append(el('b', '', p.nome), el('p', '', p.passo)); const pr = VA.premios.textoMissao(p.nome); if (pr) t.append(el('p', 'm-premio', pr)); const v = lugar && verNoMapa(lugar); if (v) t.append(v);
     if (p.prog) lado.append(el('i', '', p.prog)); lado.append(botaoSeguir(p.nome)); d.append(t, lado); return d;
   }
   function area(titulo, nota, itens) { const d = el('section', 'm-area'), t = el('div', 'm-topo', titulo); t.append(el('em', '', nota)); d.append(t, ...itens); return d; }
@@ -108,7 +108,7 @@
     const prontas = Object.entries(PEDIDOS).filter(([, q]) => q[1](f));
     if (prontas.length) {
       const d = el('section', 'm-area'), t = el('button', 'm-topo', 'Concluídas'), u = el('ul', 'm-prontas'); t.append(el('em', '', String(prontas.length)));
-      prontas.forEach(([n, q]) => u.append(el('li', '', `${n} (${nomeLugar(q[0])})`)));
+      prontas.forEach(([n, q]) => u.append(el('li', '', `${n} (${nomeLugar(q[0])})${VA.premios.MISSOES[n] ? '. ' + VA.premios.textoMissao(n) : ''}`)));
       const pinta = () => { t.setAttribute('aria-expanded', verFeitas); u.classList.toggle('oculto', !verFeitas); };
       t.onclick = () => { verFeitas = !verFeitas; pinta(); }; pinta(); d.append(t, u); O.append(d);
     }

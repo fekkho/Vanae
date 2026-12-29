@@ -4,15 +4,16 @@
 //   lugar: um de LUGARES · de: quais heróis podem usar (sem isso, todos) · padrao: de quais heróis já faz parte
 //   preco: vende na loja de roupa (sem preço, todo mundo já tem)
 //   item: só aparece com este item (VA.ITENS) no inventário; foi para o baú, sai do corpo; voltou, aparece de novo
+//   premio: não se compra, ganha-se. É a função que diz se já ganhou · como: o que falta fazer (aparece na loja)
 //   muda: o que troca no boneco quando a peça está em uso · mudaDe: o mesmo, só para um herói
 // No save: est.visual = { templario: { capa: 'nada', cabeca: 'alpha_teste' } } e est.roupas = ['capa_viagem', ...] (as compradas).
 (function () {
   const VA = window.VA, { R, linha, obj } = VA.desenho, $ = (id) => document.getElementById(id);
   const HEROIS = ['anao', 'templario', 'barbaro', 'paladina', 'pirata'];
-  const LUGARES = { cabeca: 'Cabeça', rosto: 'Rosto', capa: 'Capa', roupa: 'Roupa', escudo: 'Escudo' };
+  const LUGARES = { cabeca: 'Cabeça', rosto: 'Rosto', pescoco: 'Pescoço', capa: 'Capa', roupa: 'Roupa', escudo: 'Escudo' };
   // tirar: o que muda no boneco e o nome do cartão. A roupa não sai
-  const TIRA = { cabeca: { elmo: 'nenhum' }, rosto: {}, capa: { capa: 'nenhuma' }, escudo: { escudo: 'nenhum' } };
-  const SEM = { cabeca: { anao: 'Sem elmo', barbaro: 'Sem elmo', paladina: 'Sem tiara', pirata: 'Sem chapéu' }, rosto: 'Sem tapa-olho', capa: { barbaro: 'Sem pele' }, escudo: 'Sem escudo' };
+  const TIRA = { cabeca: { elmo: 'nenhum' }, rosto: {}, pescoco: {}, capa: { capa: 'nenhuma' }, escudo: { escudo: 'nenhum' } };
+  const SEM = { cabeca: { anao: 'Sem elmo', barbaro: 'Sem elmo', paladina: 'Sem tiara', pirata: 'Sem chapéu' }, rosto: 'Sem tapa-olho', pescoco: { anao: 'Sem cachecol', templario: 'Sem cachecol', barbaro: 'Sem cachecol', paladina: 'Sem cachecol', pirata: 'Sem cachecol' }, capa: { barbaro: 'Sem pele' }, escudo: 'Sem escudo' };
   const semNome = (l, c) => (typeof SEM[l] === 'string' ? SEM[l] : SEM[l][c]) || 'Sem capa';
 
   // ---------- ícones (16 x 16) ----------
@@ -25,12 +26,19 @@
 
   const PALHA = ['#f8dc88', '#dcb050', '#a87c30', '#74521c'], VERDE = ['#6aa468', '#487c4c', '#305638', '#1e3826'], BRANCA = ['#ffffff', '#f0e8dc', '#ccc0b4', '#988c88'], CLA = ['#5a8ad8', '#3c64b0', '#2a4680', '#1a2c54'];
   const ESCURA = ['#5c5480', '#352f50', '#221d36', '#141022'], MAR = ['#4a6ab0', '#34508c', '#243a68', '#162444'];
+  const BRASA = ['#a8a0ac', '#746c7c', '#4c4656', '#2c2834'], AURORA = ['#ffe4d8', '#f0b4a8', '#c07c80', '#804c5c'], NEVE = ['#f4fcff', '#b8dcec', '#7cacc8', '#4c7894'], FUNDO = ['#4cb0a8', '#2c7c80', '#1e545c', '#123840'], CRISTAL = ['#c8fff8', '#6cdcd8', '#3c9cac', '#24607c'];
+  const daHistoria = (id) => (f) => !!f['hp_' + id];
   const ITENS = {
     // cabeça
     alpha_teste: { nome: 'Alpha Teste', lugar: 'cabeca', icone: ICONES.sombreiro, muda: { elmo: 'sombreiro', cores: { elmo: PALHA } }, desc: 'Um chapéu mexicano. Presente para quem jogou VANAE durante os testes.' },
     chapeu_palha: { nome: 'Chapéu de Palha', lugar: 'cabeca', preco: 40, muda: { elmo: 'palha', cores: { elmo: PALHA, enfeite: '#c8445a' } }, desc: 'Leve e fresco. Bom para um dia de sol.' },
     capuz_lobo: { nome: 'Capuz de Lobo', lugar: 'cabeca', de: ['barbaro'], preco: 140, muda: { elmo: 'lobo', cores: { elmo: ['#b8bcc8', '#888ea0', '#5e6478', '#3c4052'], enfeite: ['#ffd24c', '#c08890', '#1c1626', '#fff8e8'] } }, desc: 'Um capuz com orelhas e dentes. O Ragnar diz que o lobo se rendeu.' },
     bandana: { nome: 'Bandana Vermelha', lugar: 'cabeca', de: ['pirata'], preco: 60, muda: { elmo: 'bandana', cores: { elmo: ['#ec5a50', '#c03038', '#8a1e30', '#581224'], enfeite: ['#fff6e0', '#fff6e0', '#e4dccc', '#bcb09c'] } }, desc: 'Um lenço vermelho com um nó atrás. Não voa com o vento.' },
+    gorro_boneco: { nome: 'Gorro do Boneco', lugar: 'cabeca', premio: (f) => !!f.bonecoFeito, como: 'Ajude a Mila, em Porto Cinza', muda: { elmo: 'gorro', cores: { elmo: ['#6ca0ec', '#4474c8', '#2e5096', '#1c3468'], enfeite: ['#ffffff', '#ffffff', '#dce8f4', '#a8bcd0'] } }, desc: 'Azul, com pompom branco. O General Nariz tem um igual.' },
+    chapeu_fundo: { nome: 'Chapéu do Fundo', lugar: 'cabeca', de: ['pirata'], premio: daHistoria('pirata'), como: 'Termine a história do Jack', muda: { cores: { elmo: FUNDO, enfeite: ['#ffffff', '#f4ead0', '#d0c09c', '#948466'] } }, desc: 'Passou cem anos debaixo da água e ficou verde. O Jack diz que melhorou.' },
+    elmo_cristal: { nome: 'Elmo de Cristal', lugar: 'cabeca', de: ['anao'], premio: daHistoria('anao'), como: 'Termine a história do Tokinho', muda: { cores: { elmo: CRISTAL, enfeite: ['#e4d4ff', '#b494ec', '#8460c8', '#5a3c98'] } }, desc: 'Feito com pedras da mina que canta. Se bater nele, ele responde.' },
+    // pescoço
+    cachecol_pipo: { nome: 'Cachecol do Pipo', lugar: 'pescoco', premio: (f) => f.q_pipo >= 3, como: 'Ajude a Rosa, em Riverwood', muda: { pescoco: 'cachecol' }, desc: 'Vermelho e branco, feito pela Rosa. Ainda tem pelo do Totó.' },
     // rosto
     tapa_olho: { nome: 'Tapa-olho', lugar: 'rosto', de: ['pirata'], preco: 40, muda: { rosto: 'tapaolho' }, desc: 'O Jack enxerga bem dos dois olhos. É só pelo estilo.' },
     // capa
@@ -40,7 +48,10 @@
     capa_sol: { nome: 'Capa do Sol', lugar: 'capa', de: ['paladina'], preco: 150, icone: capa(BRANCA, '#f0c048'), muda: { capa: 'sol', cores: { capa: BRANCA } }, desc: 'Branca, com a barra dourada e um sol nas costas.' },
     capa_cla: { nome: 'Capa do Clã', lugar: 'capa', de: ['anao'], preco: 150, icone: capa(CLA, '#f0c048'), muda: { capa: 'cla', cores: { capa: CLA } }, desc: 'Azul, com a marca do clã do Tokinho em dourado.' },
     capa_viagem: { nome: 'Capa de Viagem', lugar: 'capa', preco: 90, icone: capa(VERDE), muda: { capa: 'viagem', cores: { capa: VERDE } }, mudaDe: { anao: { capa: 'viagemAnao' } }, desc: 'Uma capa verde e simples. Aguenta chuva, poeira e estrada.' },
+    capa_brasa: { nome: 'Capa de Cinza', lugar: 'capa', de: ['templario'], premio: daHistoria('templario'), como: 'Termine a história do Thomas', icone: capa(BRASA, '#ff9a3c'), muda: { cores: { capa: BRASA, escudo: ['#ffc070', '#ff9a3c', '#c0303a', '#a8b0c8', '#6a7090', '#6a4224'] } }, desc: 'Cinza como o mosteiro, com a cruz da cor da brasa. Ela não queima mais.' },
+    pele_gelo: { nome: 'Pele de Gelo', lugar: 'capa', de: ['barbaro'], premio: daHistoria('barbaro'), como: 'Termine a história do Ragnar', icone: capa(NEVE), muda: { cores: { capa: NEVE, ombro: NEVE, enfeite: NEVE } }, desc: 'Pelo claro que o Drengr trocou no inverno. É a pele mais quente do norte.' },
     // roupa
+    armadura_aurora: { nome: 'Armadura da Aurora', lugar: 'roupa', de: ['paladina'], premio: daHistoria('paladina'), como: 'Termine a história da Celeste', muda: { cores: { roupa: AURORA, ombro: AURORA, bota: AURORA, detalhe: '#f0c048' } }, desc: 'Da cor do céu quando a luz voltou para a vila.' },
     armadura_escura: { nome: 'Armadura Escura', lugar: 'roupa', de: ['templario'], preco: 180, muda: { cores: { roupa: ESCURA, ombro: ESCURA, bota: ESCURA, manga: ['#4a4268', '#2c2742', '#1e1a30', '#120f1e'], detalhe: 'ouro' } }, desc: 'A mesma armadura, pintada de escuro. A Zulmira jura que não sai na chuva.' },
     armadura_dourada: { nome: 'Armadura Dourada', lugar: 'roupa', de: ['paladina'], preco: 180, muda: { cores: { roupa: 'ouro', ombro: 'ouro', bota: ['#fff0a0', '#f0c048', '#b8842a', '#7a5018'] } }, desc: 'Brilha de longe. O Troy se olha nela.' },
     tunica_verde: { nome: 'Túnica Verde', lugar: 'roupa', de: ['anao'], preco: 120, muda: { cores: { roupa: ['#6cac5c', '#4a8446', '#326034', '#1e3e24'], manga: ['#f0dcb0', '#d0b484', '#a48658', '#6e5636'] } }, desc: 'Pano grosso, bom para a mina e para a taverna.' },
@@ -57,7 +68,7 @@
   const deSempre = (c, lugar) => noLugar(c, lugar).find((id) => (ITENS[id].padrao || []).includes(c)) || (lugar !== 'cabeca' && lugar !== 'roupa' && noLugar(c, lugar).length ? 'nada' : null);
   // tem o item que a peça pede? (save sem inventário ainda: vale o que o herói ganha no começo)
   const temItem = (est, id) => { const i = (ITENS[id] || {}).item; return !i || (Array.isArray(est.inv) ? est.inv.some((s) => s && s.id === i) : (VA.INICIAIS[est.classe] || []).some((x) => x[0] === i)); };
-  V.comprou = (est, id) => !(ITENS[id] || {}).preco || (est.roupas || []).includes(id);
+  V.comprou = (est, id) => { const i = ITENS[id] || {}; return i.premio ? !!i.premio(((est.principal || est).flags) || {}) : !i.preco || (est.roupas || []).includes(id); };
   // o que o herói está usando neste lugar: o nome de uma peça, 'nada' ou null (o visual de sempre, como o elmo do Tokinho)
   V.usando = function (est, lugar) {
     const c = est.classe, s = ((est.visual || {})[c] || {})[lugar], v = (s === 'nada' && TIRA[lugar]) || (ITENS[s] && ITENS[s].lugar === lugar && pode(ITENS[s], c) && V.comprou(est, s)) ? s : deSempre(c, lugar);
@@ -99,6 +110,7 @@
     const m = it ? { ...it.muda, ...((it.mudaDe || {})[c] || {}) } : id === 'nada' ? TIRA[lugar] : {}, f = VA.bonecos.montar(c, m), elmo = (VA.bonecos.PECAS.elmo[m.elmo || VA.bonecos.BONECOS[c].elmo] || {}).frente || [], cv = document.createElement('canvas');
     const y = lugar === 'roupa' ? 13 : (c === 'anao' ? 5 : 4) - Math.max(0, elmo.length - 6); cv.width = cv.height = 16; cv.getContext('2d').drawImage(f, (f.width / (f.width / 30) - 16) / 2, Math.max(0, y), 16, 16, 0, 0, 16, 16); return (figuras[k] = cv);
   }
+  V.figura = figura;
   const ORIGINAL = { cabeca: { anao: 'Elmo do Tokinho', barbaro: 'Elmo do Ragnar', paladina: 'Tiara', pirata: 'Chapéu de Capitão', templario: 'Sem chapéu' }, roupa: { anao: 'Túnica de Couro', barbaro: 'Peito de Fora', paladina: 'Armadura de Prata', pirata: 'Casaco Vermelho', templario: 'Armadura de Ferro' } };
 
   function pintar() {
@@ -117,9 +129,9 @@
   function cartao(lugar, id, nome, nota) {
     const est = VA.estado, it = ITENS[id], minha = V.comprou(est, id), falta = !temItem(est, id), usa = V.usando(est, lugar) === id, testa = !!prova && prova.id === id && prova.lugar === lugar, b = document.createElement('button');
     b.className = 'vis-peca' + (usa ? ' sel' : '') + (testa ? ' prova' : '') + (falta ? ' falta' : ''); b.dataset.peca = lugar + ':' + id; b.setAttribute('aria-pressed', usa); if (falta) b.setAttribute('aria-disabled', 'true');
-    const t = document.createElement('span'), s = document.createElement('small'), cv = document.createElement('canvas'); t.textContent = nome; s.textContent = usa ? 'Usando' : falta ? 'Não está com você' : minha ? nota : (testa ? 'Provando · ' : '') + it.preco + ' de ouro'; t.append(s);
+    const t = document.createElement('span'), s = document.createElement('small'), cv = document.createElement('canvas'); t.textContent = nome; s.textContent = usa ? 'Usando' : falta ? 'Não está com você' : minha ? nota : it.premio ? (testa ? 'Provando · ' : '') + 'Ainda não ganhou' : (testa ? 'Provando · ' : '') + it.preco + ' de ouro'; t.append(s);
     cv.width = cv.height = 16; cv.getContext('2d').drawImage(figura(est.classe, lugar, id), 0, 0); b.append(cv, t);
-    const texto = falta ? `Você precisa do item ${VA.ITENS[it.item].nome} no inventário para usar. Veja se ele está no baú.` : it ? it.desc : id === 'nada' ? 'Tira esta peça do seu herói.' : 'O jeito que o seu herói sempre usou.';
+    const texto = falta ? `Você precisa do item ${VA.ITENS[it.item].nome} no inventário para usar. Veja se ele está no baú.` : it && !minha && it.premio ? it.como + ' para ganhar esta peça.' : it ? it.desc : id === 'nada' ? 'Tira esta peça do seu herói.' : 'O jeito que o seu herói sempre usou.';
     b.onmouseenter = b.onfocus = () => dizer(texto);
     b.onclick = () => {
       if (falta) { VA.sfx('negado'); dizer(texto); return; }
@@ -138,19 +150,19 @@
       if (!ids.length) continue;
       h.textContent = LUGARES[lugar]; g.className = 'vis-grade';
       if (nasce === null) g.append(cartao(lugar, null, ORIGINAL[lugar][c], 'De sempre'));
-      ids.forEach((id) => { const it = ITENS[id]; g.append(cartao(lugar, id, it.nome, id === nasce ? 'De sempre' : it.item ? 'Do inventário' : it.preco ? 'Sua' : 'Presente')); });
+      ids.forEach((id) => { const it = ITENS[id]; g.append(cartao(lugar, id, it.nome, id === nasce ? 'De sempre' : it.item ? 'Do inventário' : it.premio ? 'Prêmio seu' : it.preco ? 'Sua' : 'Presente')); });
       if (TIRA[lugar] && !(lugar === 'cabeca' && c === 'templario')) g.append(cartao(lugar, 'nada', semNome(lugar, c), 'Tirar'));
       cx.append(h, g);
     }
     cx.scrollTop = rolou;
-    const it = prova && ITENS[prova.id], b = $('vis-comprar'), falta = it ? it.preco - est.ouro : 0;
-    b.classList.toggle('oculto', !loja); b.disabled = !it || falta > 0; b.textContent = !it ? 'Escolha uma peça para provar' : falta > 0 ? `Faltam ${falta} de ouro` : `Comprar por ${it.preco} de ouro`;
+    const it = prova && ITENS[prova.id], b = $('vis-comprar'), ganha = !!(it && it.premio), falta = it ? it.preco - est.ouro : 0;
+    b.classList.toggle('oculto', !loja); b.disabled = !it || ganha || falta > 0; b.textContent = ganha ? 'Esta peça é um prêmio' : !it ? 'Escolha uma peça para provar' : falta > 0 ? `Faltam ${falta} de ouro` : `Comprar por ${it.preco} de ouro`;
     $('vis-dica').classList.toggle('oculto', loja);
     $('vis-andar').textContent = andando ? 'Parar' : 'Andar'; $('vis-padrao').disabled = !Object.keys((est.visual || {})[c] || {}).length;
     pintar(); if (andando) ligar();
   };
   V.comprar = function () {
-    const est = VA.estado, p = prova, it = p && ITENS[p.id]; if (!V.aberto || !loja || !it || V.comprou(est, p.id)) return;
+    const est = VA.estado, p = prova, it = p && ITENS[p.id]; if (!V.aberto || !loja || !it || it.premio || V.comprou(est, p.id)) return;
     if (est.ouro < it.preco) { VA.sfx('negado'); return; }
     est.ouro -= it.preco; est.roupas = [...(est.roupas || []), p.id]; provar(null); V.por(p.lugar, p.id); VA.sfx('moeda'); if (VA.cena) VA.ui.atualizarHud(est, VA.cena.def.nome);
     const novo = document.querySelector(`.vis-peca[data-peca="${p.lugar}:${p.id}"]`); if (novo) { novo.focus({ preventScroll: true }); VA.controles.refocar(novo, true); }

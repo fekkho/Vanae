@@ -559,7 +559,8 @@
   // ================= CAMPO DE TREINAMENTO (ao lado da taverna, a céu aberto) =================
   // Um pátio cercado por paliçada: baia dos espantalhos (esquerda), baia de invocação com o
   // livro (direita) e o cristal de cura no meio, lá no fundo.
-  VA.mapas.treino = function () {
+  VA.mapas.treino = function (est) {
+    if (VA.campo && VA.campo.pronto(est)) return VA.campo.base(); // campo reformado (js/campo.js)
     const W = 28, H = 20;
     const r = VA.rng(77);
     const m = grade(W, H, T.GRAMA);
