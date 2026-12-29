@@ -319,6 +319,7 @@
       if (a.pv <= a.pvMax / 2 && !a.grupoCansou) { a.grupoCansou = true; VA.ui.aviso('O grupo cansou. Agora é com você!'); }
       dano = Math.min(dano, a.pv - 1); if (dano <= 0) return;
     }
+    if (a.filtra) { dano = a.filtra(cena, a, dano, quem); if (dano <= 0) return; } // chefe com regra própria (ex.: o Relojoeiro)
     a.pv = Math.max(0, a.pv - dano); a.ultimo = quem;
     C.flutuar(cena, a.x, a.cy - 10, dano, cor || '#ffd080');
     reagir(cena, a, false);
@@ -366,6 +367,7 @@
     if (cena.player.altura > 6) { C.flutuarNoJogador('Pulou!', '#9a8fae'); if (a.pulado !== a.t) { a.pulado = a.t; VA.conquistas.marcar('pulos'); } VA.sfx('esquiva'); VA.fx.esquiva(cena); return; }
     let dano = VA.hab.defender(cena, a, a.dano * dif.dano * VA.hab.fase()[1] * (a.chefe ? 0.95 : 1.1) * (sozinho(cena) ? 0.88 : 1));
     if (!dano) return;
+    if (VA.premios.volta(cena, dano)) return;
     dano = VA.premios.segurar(cena, dano);
     est.pv = Math.max(0, est.pv - dano);
     C.flutuarNoJogador('-' + dano, '#ff6a7a'); VA.fx.ferido(cena, a);
@@ -539,7 +541,7 @@
       if (a.quebrado) continue;
       if (distCorpo(a, x, y) < alcance || (it.giro && distCorpo(a, p.x, p.y - 10) < it.giro)) { acertar(cena, a, it); pegou = true; }
     }
-    if (pegou && it.onda) VA.premios.onda(cena, it, x, y);
+    if (pegou && it.onda) VA.premios.onda(cena, it, x, y); if (pegou && it.raiz) VA.premios.raiz(cena, it);
   }
 
   function disparar(cena, it, x, y, vx, vy, eco) {
@@ -642,6 +644,7 @@
   function acertar(cena, a, it) {
     const r = VA.hab.golpe(cena, a, it);
     if (VA.testes && VA.testes.ativo('deusGolpe')) r.dano = Math.max(r.dano, a.pv);
+    else if (a.filtra) { r.dano = a.filtra(cena, a, r.dano, 'eu'); if (r.dano <= 0) { a.ultimo = 'heroi'; reagir(cena, a, false); return; } }
     a.pv = Math.max(0, a.pv - r.dano); a.ultimo = 'heroi';
     const cor = r.critico ? '#ffd54a' : a.casca < 0.5 ? '#9a8fae' : '#ffffff';
     C.flutuar(cena, a.x, a.cy - 10, r.critico ? r.dano + '!' : r.dano, cor, r.critico);

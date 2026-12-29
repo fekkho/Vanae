@@ -28,7 +28,7 @@
   // ==================== coisas vivas de cada mapa ====================
   C2.vivo = function (cena) {
     const id = cena.mapaId, up = (fn) => { cena.events.on('update', fn); cena.events.once('shutdown', () => cena.events.off('update', fn)); };
-    if (id === 'serpiah') {
+    if (id === 'serpiah' && !(fl().a3fim || fl().a3 >= 8)) {
       const dorme = cena.npcs.filter((n) => /^z_/.test(n.dados.id)); dorme.forEach((n, i) => { n.dormindo = true; cena.tweens.add({ targets: n, angle: { from: -1.6, to: 1.6 }, duration: 1500, delay: i * 40, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); });
       const camas = !dorme.length ? C2.DORMEM.map(([, char, , , , x, y], i) => { const d = VA.dims(char), im = cena.add.image(x, y - 16 - (d.sobeDeitado || 0), 'char_' + char, 'deitado').setScale(d.esc || 1).setFlipY(true).setDepth(y + 4), mt = cena.add.image(x, y + 2, 'a1_manta' + (i % 3)).setOrigin(0.5, 1).setDepth(y + 5); cena.tweens.add({ targets: im, scaleY: (d.esc || 1) * 1.05, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return { x, y: y - 14, mt }; }) : [];
       const l = dorme.length ? dorme : camas; let i = 0; cena.time.addEvent({ delay: 620, loop: true, callback: () => { const a = l[i++ % l.length]; if (a && !VA.ui.ocupado) VA.combate.flutuar(cena, a.x + 9, a.y - (dorme.length ? 30 : 8), 'z', '#d8c8ff'); } });

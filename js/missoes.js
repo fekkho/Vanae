@@ -21,6 +21,7 @@
     ['Prólogo', 4, 'O Coração do Mar', (f) => !!f.prologo],
     ['Ato I · O Sono', 1, 'O quadro de avisos', (f) => !!f.a1fim],
     ['Ato I · O Sono', 2, 'Os campos que não acordam', (f) => !!f.a2fim],
+    ['Ato I · O Sono', 3, 'A cidade da hora parada', (f) => !!f.a3fim],
   ]);
   const TOTAL = { 'Prólogo': 4 }, totalDe = (ato) => TOTAL[ato] || 13; // a história principal tem 13 capítulos
 
@@ -45,6 +46,7 @@
     'Lanternas dos afogados': ['lago', (f) => f.q_lant >= 2],
     'O pão da Dona Olga': ['porto', (f) => f.q_pao >= 2],
     'Um boneco sem nariz': ['porto', (f) => !!f.bonecoFeito],
+    'Cartas atrasadas': ['chronos', (f) => f.q_cartas >= 2],
   });
   M.pedidos = (f = fl()) => (VA.missoesSecundarias || []).flatMap((fn) => fn(f) || []);
 

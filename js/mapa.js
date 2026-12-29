@@ -49,9 +49,9 @@
     { id: 'tryburg', nome: 'Tryburg', x: 965, y: 210, p: 6, cor: '#7fb25c', tipo: 'mata', ve: () => true, rx: 1040, ry: 150 },
     { id: 'riverwood', nome: 'Riverwood', x: 1145, y: 230, p: 6, cor: '#c49cbe', tipo: 'mata', ve: (f) => (f.c2 || 0) >= 5, rx: 1150, ry: 352 },
     { id: 'serpiah', nome: 'Serpiah', x: 1050, y: 408, p: -2, cor: '#d8b75c', tipo: 'campo', ve: (f) => (f.a2 || 0) >= 1 },
-    { id: 'evergard', nome: 'Evergard', x: 1150, y: 440, p: -2, cor: '#8fa6c8', tipo: 'campo', ve: (f) => (f.a2 || 0) >= 9 },
-    { id: 'chronos', nome: 'Chronos', x: 925, y: 400, p: 2, cor: '#d6bf62', tipo: 'campo' },
-    { id: 'yorland', nome: 'Yorland', x: 990, y: 505, p: 5, cor: '#6fae88', tipo: 'mata' },
+    { id: 'evergard', nome: 'Evergard', x: 1146, y: 472, p: -2, cor: '#8fa6c8', tipo: 'campo', ve: (f) => (f.a2 || 0) >= 9 },
+    { id: 'chronos', nome: 'Chronos', x: 925, y: 364, p: 2, cor: '#d6bf62', tipo: 'campo', ve: (f) => (f.a3 || 0) >= 1 },
+    { id: 'yorland', nome: 'Yorland', x: 990, y: 474, p: 5, cor: '#6fae88', tipo: 'mata', ve: (f) => (f.a3 || 0) >= 9 },
     { id: 'hermin', nome: 'Hermin', x: 765, y: 425, p: 8, cor: '#c78c9c', tipo: 'morro' },
     { id: 'nothingland', nome: 'Império de Nothingland', x: 690, y: 215, p: 17, cor: '#9ea6ba', tipo: 'serra', ve: (f) => !!f.capitulo4, rotulo: 'Império de\nNothingland', rx: 692, ry: 168 },    { id: 'choronas', nome: 'Planícies Choronas', x: 495, y: 392, p: 16, cor: '#c9a67c', tipo: 'campo' },
     { id: 'carion', nome: 'Carion', x: 315, y: 335, p: 0, cor: '#d5c470', tipo: 'campo' },
@@ -83,11 +83,16 @@
       desc: 'A vila do trigo, ao sul da floresta. Uma serpente enrolada numa espiga é a marca dela. O pão daqui é famoso.' },
     { id: 'evergard', nome: 'Evergard', x: 1150, y: 436, icone: 'castelo', mapa: 'evergard', spawn: 'oeste', mapas: ['evergard'], reg: 'evergard', aberto: (f) => (f.a2 || 0) >= 9,
       desc: 'A cidade do rei Otto, com muralhas claras e telhados azuis. Todo ano tem torneio na arena.' },
+    { id: 'chronos', nome: 'Chronos', x: 925, y: 398, lado: 'esq', icone: 'torre', mapa: 'chronos', spawn: 'oeste', mapas: ['chronos', 'torre1', 'torre2', 'topo', 'rio3'], reg: 'chronos', aberto: (f) => (f.a3 || 0) >= 1,
+      get desc() { return 'A cidade dos relógios, na beira do rio. ' + (flags().a3fim || flags().a3 >= 8 ? 'Depois de trinta anos, o sol voltou a nascer aqui.' : 'Aqui são sempre três horas da madrugada.'); } },
+    { id: 'yorland', nome: 'Yorland', x: 990, y: 512, icone: 'estrada', mapa: 'yorland', spawn: 'oeste', mapas: ['yorland', 'ancia'], reg: 'yorland', aberto: (f) => (f.a3 || 0) >= 9,
+      desc: 'A floresta das árvores gigantes, na beira do mar. O melhor estaleiro do mundo fica aqui.' },
   ];
   // caminhos de terra, com as curvas; o de Riverwood se divide entre a Toca e o lago, como no jogo
   const ESTRADAS = [
     [[966, 214], [940, 200], [912, 194]], [[991, 230], [1016, 256], [1036, 278]], [[1036, 278], [1086, 288], [1132, 304]],
     [[1036, 278], [1028, 316], [1042, 360], [1050, 400]], [[1050, 400], [1084, 424], [1118, 428], [1150, 436]],
+    [[1050, 400], [1010, 412], [966, 396], [925, 398]], [[925, 398], [908, 436], [938, 474], [990, 512]],
     [[1132, 304], [1128, 276], [1120, 252]], [[1120, 252], [1094, 236], [1072, 202]], [[1120, 252], [1134, 240], [1146, 228]],
     [[1146, 228], [1186, 216], [1196, 170], [1200, 124]], [[806, 286], [784, 262], [778, 214]],
   ];
@@ -112,6 +117,7 @@
   };
   Object.assign(ICONES, {
     castelo: ['r....t....r', 't.t.ttt.t.t', 'ttt.tet.ttt', 'tet.ttt.tet', 'ttttttttttt', 'tttttdttttt', 'ttttdddtttt', 'kkkkkkkkkkk'],
+    torre: ['.....t.....', '....ttt....', '...ttttt...', '...twwwt...', '...twewt...', '...twwwt...', '...ttttt...', 'kkkkkkkkkkk'],
     farol: ['....y......', '...yyy.....', '....r......', '...www.....', '...rrr.....', '...www..tt.', '..wwwww.tt.', 'kkkkkkkkkkk'],
     lago: ['..g.....g..', '.ggg...ggg.', '..tbbbbbt..', '.bbbbBBbbb.', 'bbBBbbbbbbb', 'bbbbbbbBBbb', '.bbbbbbbbb.', '..bbbbbbb..'],
     templo: ['.....t.....', '...ttttt...', '.ttttttttt.', '..s.s.s.s..', '..t.tnt.t..', '..t.tnt.t..', '.ttttttttt.', 'bbBBbbbBBbb'],

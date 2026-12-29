@@ -28,6 +28,7 @@
     lanterna_azul: { nome: 'Lanterna Azul', faz: 'Seus golpes doem mais nas criaturas de névoa.', desc: 'Era do pai da Lia. A chama não apaga, nem com vento.' },
   });
   RELIQUIAS.apito_mestre = { nome: 'Apito do Mestre', faz: 'O fôlego volta mais rápido.', desc: 'O Hálvar apitou nele por trinta anos. Os recrutas ainda sonham com o som.' };
+  RELIQUIAS.minuto_extra = { nome: 'Um Minuto a Mais', faz: 'Uma vez por luta, quando você ia cair, o tempo volta alguns segundos e devolve parte da vida.', desc: 'Um ponteiro da torre de Chronos. Ele só anda para trás quando você precisa.' };
   for (const k in RELIQUIAS) RELIQUIAS[k].id = k;
 
   Object.assign(VA.ITENS, {
@@ -35,7 +36,8 @@
     espada_oca: { nome: 'Espada Oca', tipo: 'arma', estilo: 'corte', dano: 12, crit: [20, 2], icone: 'espada_oca', onda: 5, especial: 'A cada 5 golpes certeiros, solta um corte que vai longe.', desc: 'Não tem nada por dentro, como o dono dela. Mesmo assim, corta.' },
     arpao_fundo: { nome: 'Arpão do Fundo', tipo: 'arma', estilo: 'distancia', dano: 12, crit: [20, 2], icone: 'arpao_fundo', proj: 'arpao', puxa: true, especial: 'Puxa o inimigo comum para perto de você.', desc: 'Estava preso na Velha do Fundo há mais de cem anos. A corda ainda é boa.' },
   });
-  ['foice_trigal', 'espada_oca', 'arpao_fundo'].forEach((id) => { VA.ITENS[id].id = id; });
+  VA.ITENS.machado_ancia = { nome: 'Machado da Anciã', tipo: 'arma', estilo: 'corte', dano: 14, crit: [20, 2], icone: 'machado_ancia', raiz: 4, especial: 'A cada 4 golpes certeiros, raízes prendem os inimigos comuns em volta e devolvem um pouco de vida.', desc: 'Um nó da árvore de mil anos, com folha verde na ponta. Ele só corta o que faz mal.' };
+  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia'].forEach((id) => { VA.ITENS[id].id = id; });
 
   // chefe: [como aparece na luta, já caiu na história?, o prêmio]
   const CHEFES = (P.CHEFES = {
@@ -45,6 +47,8 @@
     rei_ratos: { re: /^Rei dos Ratos/, caiu: (f) => f.a1rei || f.a1fim, de: 'Rei dos Ratos', rel: 'coroa_roida' },
     espantalho: { re: /Espantalho/, caiu: (f) => f.a2fim || f.a2 >= 4, de: 'Espantalho', arma: 'foice_trigal' },
     oco: { re: /^Cavaleiro Oco/, caiu: (f) => f.a2fim || f.a2 >= 14, de: 'Cavaleiro Oco', arma: 'espada_oca' },
+    relojoeiro: { re: /^O Relojoeiro/, caiu: (f) => f.a3fim || f.a3 >= 7, de: 'O Relojoeiro', rel: 'minuto_extra' },
+    dama: { re: /^A Dama/, caiu: (f) => f.a3fim || f.a3 >= 12, de: 'A Dama na Árvore', arma: 'machado_ancia' },
     sineiro: { re: /^Sineiro/, hist: 'templario', caiu: feitaH('templario'), de: 'Sineiro de Cinza', rel: 'sino_cinza' },
     fome: { re: /^Fome/, hist: 'paladina', caiu: feitaH('paladina'), de: 'Fome da Névoa', rel: 'luz_guardada' },
     drengr: { re: /^Drengr/, hist: 'barbaro', caiu: feitaH('barbaro'), de: 'Drengr', rel: 'garra_gelo', presente: true },
@@ -64,6 +68,7 @@
     'O pão da Dona Olga': { curto: 'receita de Caldo do Mar', nome: 'Receita da Dona Olga', tipo: 'Receita', icone: 'caldo', texto: 'Agora dá para fazer Caldo do Mar com o Bastião, quando a cozinha da guilda estiver aberta.' },
     'Um boneco sem nariz': { curto: 'Gorro do Boneco (roupa)', nome: 'Gorro do Boneco', tipo: 'Roupa para todos os heróis', roupa: 'gorro_boneco', texto: 'A Mila fez dois iguais: um para o boneco e um para você. Vista no armário do quarto ou na loja de roupa.' },
   });
+  MISSOES['Cartas atrasadas'] = { curto: 'Boina de Carteiro (roupa)', nome: 'Boina de Carteiro', tipo: 'Roupa para todos os heróis', roupa: 'boina_carteiro', texto: 'O Baltazar tinha uma de reserva. Vista no armário do quarto ou na loja de roupa.' };
   MISSOES['Um campo de verdade'] = { curto: 'relíquia Apito do Mestre', rel: 'apito_mestre' }; // js/campo.js
   const f0 = () => P.dono().flags || {};
   P.preco = (id, p) => (/^pocao/.test(id) && f0().q_ervas >= 2 ? Math.round(p * 0.8) : p);
@@ -87,7 +92,11 @@
     espada_oca: (g) => { for (let k = 0; k < 8; k++) { const x = 6 + k, y = 9 - k; R(g, ACO[4], x - 1, y); R(g, '#3a2c5c', x, y); R(g, ACO[1], x + 1, y); if (k % 3 === 1) R(g, '#c8a0ff', x, y); } R(g, ACO[4], 14, 1); for (let k = 0; k < 5; k++) { R(g, '#5a4c84', 3 + k, 8 + k); R(g, '#9478d4', 3 + k, 7 + k); } [[4, 11], [3, 12], [2, 13]].forEach(([x, y]) => { R(g, '#3a2c5c', x, y); R(g, '#6a5a9c', x, y - 1); }); R(g, '#c8a0ff', 1, 13, 2, 2); },
     arpao_fundo: (g) => { R(g, COURO[2], 1, 8, 9, 2); R(g, COURO[3], 1, 8, 9, 1); R(g, '#e4d8c0', 3, 8, 1, 2); R(g, '#e4d8c0', 6, 8, 1, 2); R(g, '#1c6a74', 1, 10, 3, 3); R(g, '#3ca8a8', 1, 10, 2, 1); R(g, ACO[2], 10, 8, 3, 2); R(g, ACO[4], 10, 8, 3, 1); R(g, ACO[3], 13, 7, 1, 4); R(g, ACO[4], 14, 8, 1, 2); R(g, ACO[1], 11, 6, 2, 1); R(g, ACO[1], 11, 11, 2, 1); [[4, 11], [5, 12], [7, 12], [8, 11], [9, 10]].forEach(([x, y]) => R(g, '#d8c090', x, y)); },
   };
-  ['foice_trigal', 'espada_oca', 'arpao_fundo'].forEach((id) => { VA.iconesArte[id] = DESENHOS[id]; });
+  Object.assign(DESENHOS, {
+    minuto_extra: (g) => { circulo(g, 8, 9, 6, OURO[1]); circulo(g, 8, 9, 5, OURO[3]); circulo(g, 8, 9, 4, '#f8f0dc'); R(g, OURO[2], 7, 1, 2, 2); R(g, OURO[4], 7, 1); [[8, 6], [8, 12], [5, 9], [11, 9]].forEach(([x, y]) => R(g, '#5a4a3a', x, y)); linha(g, 8, 9, 5, 7, '#2a1c2c'); linha(g, 8, 9, 8, 6, '#2a1c2c'); [[2, 5], [1, 6], [1, 7], [2, 4], [3, 3], [4, 2]].forEach(([x, y]) => R(g, '#8ef0ff', x, y)); [[0, 5], [3, 6], [1, 8]].forEach(([x, y]) => R(g, '#d4ffff', x, y)); },
+    machado_ancia: (g) => { for (let k = 0; k < 11; k++) { R(g, '#b0906c', 2 + k, 13 - k); R(g, '#6a4c3e', 3 + k, 13 - k); } [[7, 1, 4], [5, 2, 6], [4, 3, 7], [3, 4, 7], [3, 5, 6], [3, 6, 4], [4, 7, 2]].forEach(([x, y, w]) => { R(g, '#a0704a', x, y, w, 1); R(g, '#e0bc8c', x, y); R(g, '#c09264', x + 1, y); }); R(g, '#7e5236', 7, 4, 2, 2); R(g, '#70ac58', 12, 1, 3, 2); R(g, '#a8d070', 12, 1); R(g, '#448a4c', 13, 3, 2, 1); [[5, 9], [4, 11]].forEach(([x, y]) => R(g, '#84a44c', x, y, 2, 1)); },
+  });
+  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia'].forEach((id) => { VA.iconesArte[id] = DESENHOS[id]; });
   const figuras = {};
   P.figura = (id) => (figuras[id] = figuras[id] || obj(16, 16, DESENHOS[id])); // relíquias e armas de chefe
   const registrar = VA.registrarItens;
@@ -99,7 +108,7 @@
     for (let y = 0; y < 34; y++) { const k = 1 - Math.pow(Math.abs(y - 16.5) / 17, 2), x = Math.round(3 + k * 11), w = Math.max(1, Math.round(k * 5)); R(g, 'rgba(148,120,212,.55)', x - w - 2, y, w + 2, 1); R(g, '#c8a0ff', x - w, y, w, 1); R(g, '#ffffff', x, y, 2, 1); }
     cena.textures.addCanvas('corte_longe', o);
   };
-  const corAntes = VA.fx.corDe, RASTRO = { foice_trigal: 0xffe08a, espada_oca: 0xc8a0ff };
+  const corAntes = VA.fx.corDe, RASTRO = { foice_trigal: 0xffe08a, espada_oca: 0xc8a0ff, machado_ancia: 0xa8d070 };
   VA.fx.corDe = (it) => RASTRO[it.icone] || corAntes(it);
 
   // ==================== guardar e equipar ====================
@@ -267,6 +276,19 @@
     const e = VA.estado; if (dano < e.pv || e.pv <= 1 || c.eloUsado || !P.tem('elo_corrente')) return dano;
     c.eloUsado = true; c.protegido34 = c.time.now + 1300; VA.sfx('escudo'); setTimeout(() => C.flutuarNoJogador('O elo segurou!', '#ffd968'), 160); return e.pv - 1;
   };
+  // Um Minuto a Mais: volta para onde você estava, com parte da vida
+  P.volta = function (c, dano) {
+    const e = VA.estado; if (dano < e.pv || e.pv <= 0 || c.voltouUsado || !P.tem('minuto_extra')) return false;
+    c.voltouUsado = true; c.protegido34 = c.time.now + 1800; const p = c.player, l = c.passado || [], q = l.find((o) => VA.lutas34.kit.cabe(c, o.x, o.y)), x0 = p.x, y0 = p.y; e.pv = Math.max(e.pv, Math.round(e.pvMax * 0.4)); VA.sfx('sino', { f: 523 }); VA.sfx('surgir', { vol: 0.5 }); c.cameras.main.flash(300, 170, 220, 255);
+    if (q) { p.setPosition(q.x, q.y); p.body.reset(q.x, q.y); for (let i = 0; i < 6; i++) { const o = c.add.image(x0 + ((q.x - x0) * i) / 5, y0 - 12 + ((q.y - y0) * i) / 5, 'luz').setTint(0x8ef0ff).setBlendMode('ADD').setScale(0.28).setDepth(900001); c.tweens.add({ targets: o, alpha: 0, duration: 260 + i * 110, onComplete: () => o.destroy() }); } }
+    C.flutuarNoJogador('O tempo voltou!', '#8ef0ff'); VA.ui.atualizarHud(e, c.def.nome); return true;
+  };
+  // Machado da Anciã: raízes que prendem e curam
+  P.raiz = function (c, it) {
+    c.raizN = (c.raizN || 0) + 1; if (c.raizN < it.raiz) return; c.raizN = 0; const p = c.player, e = VA.estado; VA.sfx('ranger', { vol: 0.5 }); if (e.pv < e.pvMax) HB.curar(Math.max(1, Math.round(e.pvMax * 0.03)), '#a8e08a');
+    const g = c.add.graphics().setDepth(2), s = { k: 0 }; c.tweens.add({ targets: s, k: 1, duration: 260, onUpdate: () => { g.clear(); for (let i = 0; i < 9; i++) { const a = i * 0.698, w = i % 2 ? 0x8c6a50 : 0x6a4c3e; let x = p.x, y = p.y; for (let r = 0; r < 62 * s.k; r += 7) { const q = a + Math.sin(r / 9 + i) * 0.22, X = p.x + Math.cos(q) * r, Y = p.y + Math.sin(q) * r * 0.7; g.lineStyle(3 - r / 31, w, 1).lineBetween(x, y, X, Y); x = X; y = Y; } } }, onComplete: () => c.tweens.add({ targets: g, alpha: 0, duration: 700, onComplete: () => g.destroy() }) });
+    c.alvos.forEach((a) => { if (!a.inimigo || a.chefe || a.quebrado || Math.hypot(a.x - p.x, a.y - p.y) > 66) return; a.presoAte = c.time.now + 1700; C.flutuar(c, a.x, a.cy - 24, 'Preso!', '#a8d070'); });
+  };
   // o herói acertou alguém
   P.acertou = function (c, a, it) {
     if (P.tem('colar_alfa') && !it.longe) {
@@ -297,7 +319,8 @@
   P.quadro = function (c, dt) {
     const e = VA.estado; moverAchados(c, dt); if (e.principal || !e.relUso) return;
     const p = c.player, luta = (c.luta34 && !c.luta34.fim) || c.alvos.some((a) => a.inimigo && !a.quebrado && Math.hypot(a.x - p.x, a.y - p.y) < 230);
-    if (!luta) { c.foraDaLuta = (c.foraDaLuta || 0) + dt; if (c.foraDaLuta > 4000) c.eloUsado = c.sinoUsado = false; c.luzT = 0; return; }
+    if (!luta) { c.foraDaLuta = (c.foraDaLuta || 0) + dt; if (c.foraDaLuta > 4000) c.eloUsado = c.sinoUsado = c.voltouUsado = false; c.luzT = 0; c.passado = []; return; }
+    if (P.tem('minuto_extra')) { c.passT = (c.passT || 0) + dt; if (c.passT > 500) { c.passT = 0; (c.passado = c.passado || []).push({ x: p.x, y: p.y }); if (c.passado.length > 7) c.passado.shift(); } }
     c.foraDaLuta = 0; if (e.pv <= 0 || VA.ui.ocupado || c.travado) return;
     if (P.tem('luz_guardada') && e.pv < e.pvMax) { c.luzT = (c.luzT || 0) + dt; if (c.luzT > 3200) { c.luzT = 0; HB.curar(Math.max(1, Math.round(e.pvMax * 0.012)), '#ffe88a'); } }
     if (P.tem('sino_cinza') && !c.sinoUsado && e.pv <= e.pvMax * 0.3) {

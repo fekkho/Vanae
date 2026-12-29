@@ -16,7 +16,7 @@
     const palha = cena.add.particles(0, 0, 'particula', { speed: { min: 20, max: 80 }, angle: { min: 0, max: 360 }, lifespan: { min: 300, max: 700 }, scale: { start: 1.3, end: 0 }, alpha: { start: 0.95, end: 0 }, tint: o.poeira || [0x7fa9a6, 0x48707a, 0xacd0c4], emitting: false }).setDepth(940000);
     const barra = cena.add.graphics().setDepth(950000).setVisible(false);
     const pv = o.clone ? 1 : C.vidaInimigo(cena, o.pv, o.chefe);
-    const a = { img, x, y, cy: y - o.meio, meio: o.meio, raio: o.raio, pv, pvMax: pv, nome: o.nome, palha, barra, barraAte: 0, inimigo: true, xp: o.xp, vel: o.vel, dano: o.dano, fase: 0, proximoGolpe: 0, alerta: 900, textoMorte: o.morte, chefe: o.chefe, clone: o.clone, forte: o.forte, voa: o.voa, semAjuda: o.semAjuda, mover: o.mover, est: 'anda', t: 0, prox: agoraDe(cena) + sorte(900, 1800) };
+    const a = { img, x, y, cy: y - o.meio, meio: o.meio, raio: o.raio, pv, pvMax: pv, nome: o.nome, palha, barra, barraAte: 0, inimigo: true, xp: o.xp, vel: o.vel, dano: o.dano, fase: 0, proximoGolpe: 0, alerta: 900, textoMorte: o.morte, chefe: o.chefe, clone: o.clone, forte: o.forte, voa: o.voa, semAjuda: o.semAjuda, mover: o.mover, filtra: o.filtra, est: 'anda', t: 0, prox: agoraDe(cena) + sorte(900, 1800) };
     cena.alvos.push(a);
     return a;
   }

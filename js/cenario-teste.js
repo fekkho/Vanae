@@ -17,6 +17,7 @@
     giovanni: 'Giovanni', breno: 'Breno', leo: 'Leo', guarda: 'Guarda', aldeao1: 'Bruna', aldeao2: 'Morador', aldeao3: 'Morador idoso', aldeao4: 'Rosa', laysa: 'Laysa', nana: 'Nana', pipo: 'Pipo',
     encapuzado: 'Encapuzado', pai: 'Pai', bento: 'Bento', lia: 'Lia', vera: 'Capitã Vera', imperial: 'Soldado', ivo: 'Ivo', olga: 'Dona Olga', mila: 'Mila', eloi: 'Elói',
     nortenho1: 'Nortenho 1', nortenho2: 'Nortenho 2', nortenho3: 'Nortenho 3', aldric: 'Rei Aldric', ferreiro: 'Ferreiro', crianca1: 'Criança 1', crianca2: 'Criança 2', crianca3: 'Criança 3',
+    quirino: 'Mestre Quirino', firmina: 'Dona Firmina', teodoro: 'Teodoro', zeca: 'Zeca', padeirok: 'Padeiro de Chronos', baltazar: 'Baltazar', isadora: 'Isadora', youssefj: 'Youssef jovem', menina: 'Menina', dagmar: 'Dagmar', toco: 'Toco',
     mercador: 'Mercador', pescadora: 'Pescadora', menestrel: 'Menestrel', dama: 'Dama', recepcionista: 'Recepção', cozinheiro: 'Cozinheiro', garcom: 'Tessa', juca: 'Juca', cota: 'Dona Cota', abel: 'Seu Abel', ceifeira: 'Marta', lavrador: 'Lavrador', arauto: 'Arauto', isolda: 'Dama Isolda', godo: 'Sir Godofredo', calado: 'Cavaleiro Calado',
     arqueira: 'Arqueira', mago: 'Mago', cavaleira: 'Cavaleira', ladino: 'Ladino',
   };
@@ -67,6 +68,11 @@
     { id: 'saco', nome: 'Saco de Névoa', tex: 'hp_saco', quadro: true, pes: 0.92, larg: 44, faz: { parado: folha3(() => 0), andar: folha3((t) => 1 + ciclo(t, 110, 4)), erguer: folha3(() => 5), atacar: folha3((t) => [5, 5, 6, 6, 0, 0][ciclo(t, 150, 6)]) } },
     { id: 'espantalho', nome: 'O Espantalho', tex: 'hp_espantalho', quadro: true, pes: 0.95, larg: 100, faz: doChefe('hp_espantalho') },
     { id: 'oco', nome: 'Cavaleiro Oco', tex: 'hp_oco', quadro: true, pes: 0.95, larg: 100, faz: doChefe('hp_oco') },
+    { id: 'ponteiro', nome: 'Ponteiro Solto', tex: 'hp_ponteiro', quadro: true, pes: 0.92, larg: 42, faz: comum(110, 150) },
+    { id: 'cuco', nome: 'Cuco de Névoa', tex: 'hp_cuco', quadro: true, pes: 0.92, larg: 46, faz: comum(110, 150) },
+    { id: 'toco', nome: 'Toco Rabugento', tex: 'hp_toco', quadro: true, pes: 0.92, larg: 46, faz: comum(110, 150) },
+    { id: 'relojoeiro', nome: 'O Relojoeiro', tex: 'hp_relojoeiro', quadro: true, pes: 0.95, larg: 124, faz: doChefe('hp_relojoeiro') },
+    { id: 'dama', nome: 'A Dama na Árvore', tex: 'hp_dama', quadro: true, pes: 0.96, larg: 150, faz: doChefe('hp_dama') },
     { id: 'cinza', nome: 'Noviço de Cinza', tex: 'hp_cinza', quadro: true, pes: 0.92, larg: 40, faz: comum(110, 150) },
     { id: 'boca', nome: 'Boca da Névoa', tex: 'hp_boca', quadro: true, pes: 0.92, larg: 42, faz: comum(110, 150) },
     { id: 'siri', nome: 'Siri de Casco Duro', tex: 'hp_siri', quadro: true, pes: 0.92, larg: 50, faz: comum(110, 150) },
@@ -86,9 +92,10 @@
   // [altura dos pés no gramado, quem fica ali]; quem ficar fora daqui aparece na última fileira
   const FILEIRAS = [
     [100, ['troy', 'lobo', 'lobo_alfa', 'sombra', 'vigia', 'afogado', 'rato', 'cinza', 'boca']],
-    [215, ['corvo', 'saco', 'siri', 'aranha', 'carrasco', 'guardiao']],
+    [215, ['corvo', 'saco', 'siri', 'aranha', 'ponteiro', 'cuco', 'toco', 'carrasco', 'guardiao']],
     [350, ['rei_ratos', 'sineiro', 'fome', 'drengr']],
     [495, ['lula', 'eco', 'espantalho', 'oco']],
+    [690, ['relojoeiro', 'dama']],
   ];
 
   // gente: usa as mesmas animações do jogo
@@ -139,7 +146,7 @@
   };
 
   // ---------- o gramado ----------
-  const COLS = 10, PASSO_X = 46, PASSO_Y = 54, MARG = 56, Y_GENTE = 580;
+  const COLS = 10, PASSO_X = 46, PASSO_Y = 54, MARG = 56, Y_GENTE = 760;
   const gente = () => { const lista = Object.keys(VA.bonecos.BONECOS), H = ['templario', 'anao', 'barbaro', 'paladina', 'pirata']; return [...H, ...lista.filter((k) => !H.includes(k))].filter((k) => VA.arte.chars[k]); };
   VA.mapas.teste = function () {
     const W = 34, linhas = Math.ceil(gente().length / COLS), H = Math.ceil((Y_GENTE + linhas * PASSO_Y + 60) / 16);
@@ -177,7 +184,7 @@
     });
     gente().forEach((id, n) => {
       const gx = MARG + (n % COLS) * PASSO_X + ((cena.W - MARG * 2) - (COLS - 1) * PASSO_X) / 2, gy = Y_GENTE + Math.floor(n / COLS) * PASSO_Y, img = cena.criarPersonagem(id, gx, gy, 'down');
-      por(id, NOMES[id] || id, img, gx, gy, acoesDe(cena, id), { grupo: 'pessoas' });
+      por(INIMIGOS.some((i) => i.id === id) ? 'p_' + id : id, NOMES[id] || id, img, gx, gy, acoesDe(cena, id), { grupo: 'pessoas' });
     });
     CT.marca = cena.add.graphics().setDepth(0.5);
     // tocar num personagem escolhe só ele

@@ -16,10 +16,10 @@
   C2.POSTOS_ESP = [[760, 520], [950, 520], [760, 690], [950, 690], [856, 600]];
   C2.DORMEM = [ // [id, char, x, y, lado, x da cama, y da cama]: em pé no começo; depois, deitados na palha
     ['cota', 'cota', 470, 420, 'down', 396, 640], ['ceifeira', 'ceifeira', 690, 612, 'right', 440, 640], ['lavrador', 'lavrador', 596, 548, 'left', 484, 640],
-    ['vovo', 'vovo2', 352, 556, 'right', 396, 702], ['moca', 'aldeao4', 300, 452, 'down', 440, 702], ['homem', 'aldeao2', 640, 420, 'down', 484, 702],
+    ['vovo', 'vovo2', 378, 574, 'right', 396, 702], ['moca', 'aldeao4', 300, 452, 'down', 440, 702], ['homem', 'aldeao2', 640, 420, 'down', 484, 702],
   ];
   VA.mapas.serpiah = function (est) {
-    const p = passo(est), f = est.flags, q = nova(78, 60, 'g'), { m, O, N } = q, cortado = p >= 3, girando = p >= 6, noCama = p >= 4;
+    const p = passo(est), f = est.flags, q = nova(78, 60, 'g'), { m, O, N } = q, cortado = p >= 3, girando = p >= 6, noCama = p >= 4, acordou = !!f.a3fim || f.a3 >= 8; // no Capítulo 3 a quarta nota acorda todo mundo
     P.trilha(m, [[0, 36], [12, 35], [24, 34], [34, 33], [43, 34]], 3, 'd', 'g'); P.bola(m, 27, 34, 7, 4.4, 'd'); P.trilha(m, [[27, 31], [21, 27], [19, 26]], 2, 'd', 'g'); P.trilha(m, [[27, 31], [29, 27]], 2, 'd', 'g'); P.trilha(m, [[34, 33], [38, 29], [40, 26]], 2, 'd', 'g');
     P.trilha(m, [[41, 33], [48, 27], [54, 23], [56, 21]], 2, 'd', 'g'); P.caixa(m, 44, 29, 63, 46, 'd'); P.trilha(m, [[27, 37], [26, 47], [18, 49]], 2, 'd', 'g'); P.bola(m, 27, 42, 6, 4, 'd');
     // casas: as portas dão para os caminhos
@@ -51,7 +51,7 @@
     O('cv_arco', 866, 480, { id: 'arco', solidos: [[4, 92, 16, 8], [72, 92, 16, 8]], larg: 60, alto: 90 }); [[286, 500], [536, 454], [690, 452], [1046, 560], [150, 640]].forEach(([x, y], i) => { const t = 'cv_cata'; O(t, x, y, { solido: [6, 4], larg: 24, anima: [0, 1, 2, 3].map((k) => t + ((k + i) % 4 ? '_' + ((k + i) % 4) : '')), ritmo: 150 }); });
     [[380, 836], [440, 852], [500, 836], [410, 894], [474, 900]].forEach(([x, y], i) => O('cv_macieira' + (i % 2), x, y, { solido: [10, 5], larg: 32, alto: 30 }));
     // gente
-    if (!noCama) C2.DORMEM.forEach(([id, char, x, y, dir]) => N(char, x, y, dir, 'dorme_' + id, { id: 'z_' + id }));
+    if (!noCama || acordou) C2.DORMEM.forEach(([id, char, x, y, dir]) => N(char, x, y, acordou ? 'down' : dir, (acordou ? 'acorda_' : 'dorme_') + id, { id: (acordou ? 'w_' : 'z_') + id }));
     if (p >= 2) N('juca', noCama ? 540 : p === 2 ? 676 : 664, noCama ? 660 : 560, noCama ? 'left' : 'down', 'juca');
     if (p >= 1 && p < 99) N('laysa', noCama ? 440 : 392, noCama ? 668 : 588, noCama ? 'up' : 'up', 'laysa2');
     if (p >= 1 && p < 9) amigos(q, est, noCama ? { templario: [340, 660, 'right'], barbaro: [622, 566, 'down'], pirata: [262, 566, 'down'], anao: [842, 402, 'right'] } : { templario: [330, 470, 'left'], barbaro: [560, 580, 'right'], pirata: [250, 560, 'right'], anao: [470, 580, 'up'] });

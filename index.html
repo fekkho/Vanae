@@ -133,10 +133,10 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.3.1</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.4.0</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
-        <p class="direitos">Prólogo completo e Ato I: Capítulos 1 e 2 · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
+        <p class="direitos">Prólogo e Ato I completos · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
       </footer>      <!-- notas da versão: sempre comparando com a versão anterior -->
       <aside id="notas" class="notas">
         <header>
@@ -146,9 +146,10 @@
         <!-- versão nova: um botão no grupo Alpha. Cada grupo abre e fecha (main.js) -->
         <div class="notas-abas">
           <section class="notas-grupo aberto">
-            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v2.3.1</small></button>
+            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v2.4.0</small></button>
             <div>
-              <button data-v="v231" class="ativa">v2.3.1</button>
+              <button data-v="v240" class="ativa">v2.4.0</button>
+              <button data-v="v231">v2.3.1</button>
               <button data-v="v230">v2.3.0</button>
               <button data-v="v220">v2.2.0</button>
               <button data-v="v210">v2.1.0</button>
@@ -166,7 +167,33 @@
             </div>
           </section>
         </div>
-        <div class="notas-corpo" data-v="v231">
+        <div class="notas-corpo" data-v="v240">
+          <h3>Alpha v2.4.0</h3>
+          <p class="notas-data">Lançada em 29 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v2.3.1</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Ato I, Capítulo 3:</b> A cidade da hora parada. O relógio de Chronos marca três horas da madrugada há trinta anos, e a guilda finalmente achou alguém que conhece o caminho. Com ele, o Ato I está completo.</li>
+            <li><b>Chronos:</b> uma cidade de relógios, com torre, praça e rio. Dá para voltar lá quando quiser, depois do capítulo.</li>
+            <li><b>A Torre do Relógio:</b> uma torre com dois tempos. O que você muda no passado aparece trinta anos depois.</li>
+            <li><b>Yorland:</b> a floresta das árvores gigantes, onde as casas são cascos de navio virados.</li>
+            <li><b>Dois chefes:</b> um dá corda para voltar no tempo, e o outro se esconde atrás de três nós de névoa. Eles são mais fortes do que todos os de antes.</li>
+            <li><b>Três criaturas:</b> o Ponteiro Solto, o Cuco de Névoa e o Toco Rabugento. Todas têm página no Livro das Criaturas.</li>
+            <li><b>Dois minigames:</b> Os dois ponteiros e Montar o navio.</li>
+            <li><b>Missão secundária:</b> Cartas atrasadas, em Chronos.</li>
+            <li><b>Prêmios:</b> uma relíquia, uma arma e uma roupa novas.</li>
+            <li><b>Conquista:</b> Três horas e um minuto.</li>
+            <li><b>Diário:</b> seis páginas novas.</li>
+            <li><b>Telas de capítulo:</b> cinco pinturas novas.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Mapa de Vanae:</b> Chronos e Yorland entraram no mapa, com estradas e viagem rápida.</li>
+            <li><b>Serpiah e a guilda:</b> mudam por causa do que acontece no capítulo. Vale a pena voltar lá.</li>
+            <li><b>Câmera:</b> em luta contra chefe muito alto, ela sobe um pouco para mostrar o rosto e os golpes dele.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v231">
           <h3>Alpha v2.3.1</h3>
           <p class="notas-data">Lançada em 28 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v2.3.0</p>
@@ -994,6 +1021,7 @@
   <script src="js/lojas.js"></script>
   <script src="js/selka.js"></script>
 <script src="js/ato1-cap2.js"></script>
+<script src="js/ato1-cap3.js"></script>
   <script src="js/testes.js"></script>
   <script src="js/historias-arte.js"></script>
 <script src="js/historias-mosteiro.js"></script>
@@ -1008,6 +1036,10 @@
 <script src="js/cap2-mapas.js"></script>
 <script src="js/cap2-jogos.js"></script>
 <script src="js/cap2-cenas.js"></script>
+<script src="js/cap3-arte.js"></script>
+<script src="js/cap3-mapas.js"></script>
+<script src="js/cap3-jogos.js"></script>
+<script src="js/cap3-cenas.js"></script>
 <script src="js/premios.js"></script>
   <script src="js/menu-historia.js"></script>
 <script src="js/chefes-anima.js"></script>

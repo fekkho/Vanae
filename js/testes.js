@@ -32,6 +32,9 @@
   const A1 = (e, a1, extra) => C4(e, 10, { ...CAIS, c4enc: true, paiRevelado: true, cap4: true, prologo: true, guildaVista: true, a1, ...extra }), PEDIDOS_A1 = { a1rato: true, a1ing: [0, 1, 2], a1janta: true, a1carroca: true };
   const LORE_P = (e) => [...LORE_C3(e), 'pacto', 'carrasco', 'pai', 'olho', 'speratum', 'destinos', 'volta', 'cronologia'];
   const A2 = (e, a2, extra) => A1(e, 9, { ...PEDIDOS_A1, a1pipas: true, a1sala: 2, a1rei: true, a1fim: true, a2, ...extra }), LORE_A2 = (e) => { const p = e.flags.a2 || 0; return [...LORE_P(e), 'a1_sono', 'a1_rei', 'a1_carta', ...(p >= 4 ? ['a2_vila'] : []), ...(p >= 8 ? ['a2_grao'] : []), ...(p >= 14 ? ['a2_oco', 'a2_relogio'] : [])]; };
+  // Capítulo 3: cada ponto já traz o que foi feito antes dele
+  const A3 = (e, a3, extra) => A2(e, 16, { a2bebeu: true, a2fim: true, a3, ...(a3 >= 2 ? { a3cheg: true, a3falou: ['firmina', 'teodoro', 'zeca'] } : {}), ...(a3 >= 4 ? { a3viu1: true, a3troca: true, a3ouviu: true, a3bicho: true, a3luta: [1, 2] } : {}), ...(a3 >= 5 ? { a3vaso: 2, a3agua: true, a3eng: 2, a3peca: true, a3grade: true, a3luta: [1, 2, 3, 4] } : {}), ...(a3 >= 7 ? { a3viu: true } : {}), ...(a3 >= 9 ? { a3manha: true } : {}), ...(a3 >= 10 ? { a3cheg2: true, a3raiz: [] } : {}), ...(a3 >= 11 ? { a3raiz: [0, 1] } : {}), ...(a3 >= 12 ? { a3visto: true } : {}), ...(a3 >= 14 ? { a3navio: 'Quarta Nota', a3batizou: true } : {}), ...extra });
+  const LORE_A3 = (e) => { const p = e.flags.a3 || 0; return [...LORE_P(e), 'a1_sono', 'a1_rei', 'a1_carta', 'a2_vila', 'a2_grao', 'a2_oco', 'a2_relogio', ...(p >= 2 ? ['a3_chronos'] : []), ...(p >= 7 ? ['a3_quirino'] : []), ...(p >= 8 ? ['a3_minuto'] : []), ...(p >= 10 ? ['a3_yorland'] : []), ...(p >= 12 ? ['a3_ancia'] : []), ...(p >= 15 ? ['a3_mapa'] : [])]; };
   T.PONTOS = [
     { cap: 'Prólogo: Capítulo 1 · A Névoa sobre Tryburg', itens: [
       { id: 'c1_inicio', nome: 'Começo', sub: 'Acordar no quarto (a abertura)', mapa: 'quartos', spawn: (e) => 'quarto_' + e.classe, min: hora(19), dia: 1, nivel: 1, flags: () => ({}) },
@@ -105,6 +108,23 @@
       { id: 'a2_oco', nome: 'O chefe: Cavaleiro Oco', sub: 'Direto para a luta', mapa: 'evergard', spawn: 'campo', min: hora(18), dia: 23, nivel: 17, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 13, { a2bebeu: true }) },
       { id: 'a2_fim', nome: 'O relógio parado', sub: 'Contar tudo para a Dalila', mapa: 'guilda', spawn: 'inicio', min: hora(15), dia: 25, nivel: 17, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 15, { a2bebeu: true }) },
       { id: 'a2_depois', nome: 'Depois do Capítulo 2', sub: 'Explorar à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 26, nivel: 18, medalhao: true, lore: LORE_A2, flags: (e) => A2(e, 16, { a2bebeu: true, a2fim: true }) },
+    ] },
+    { cap: 'Ato I: Capítulo 3 · A cidade da hora parada', itens: [
+      { id: 'a3_comeco', nome: 'O carteiro', sub: 'Falar com a Dalila', mapa: 'guilda', spawn: 'inicio', min: hora(8), dia: 26, nivel: 18, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 0) },
+      { id: 'a3_chronos', nome: 'Três horas da madrugada', sub: 'Chegada em Chronos', mapa: 'chronos', spawn: 'oeste', min: hora(3), dia: 28, nivel: 18, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 1) },
+      { id: 'a3_porta', nome: 'A porta sem fechadura', sub: 'Usar o relógio na torre', mapa: 'chronos', spawn: 'praca', min: hora(3), dia: 28, nivel: 18, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 2) },
+      { id: 'a3_torre1', nome: 'Os dois tempos', sub: 'Torre do Relógio, embaixo', mapa: 'torre1', spawn: 'porta', min: hora(3), dia: 28, nivel: 18, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 3) },
+      { id: 'a3_torre2', nome: 'A muda e a engrenagem', sub: 'Torre do Relógio, no meio', mapa: 'torre2', spawn: 'baixo', min: hora(3), dia: 28, nivel: 18, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 4) },
+      { id: 'a3_maquina', nome: 'Os dois ponteiros', sub: 'A máquina do relógio', mapa: 'topo', spawn: 'baixo', min: hora(3), dia: 28, nivel: 19, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 5) },
+      { id: 'a3_relojoeiro', nome: 'O chefe: O Relojoeiro', sub: 'Direto para a luta', mapa: 'topo', spawn: 'salao', min: hora(3), dia: 28, nivel: 19, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 6) },
+      { id: 'a3_minuto', nome: 'O minuto que ninguém viu', sub: 'Há trinta anos, na beira do rio', mapa: 'rio3', spawn: 'margem', min: hora(3), dia: 28, nivel: 19, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 7) },
+      { id: 'a3_manha', nome: 'Três horas e um minuto', sub: 'Chronos de manhã', mapa: 'chronos', spawn: 'praca', min: hora(6), dia: 29, nivel: 19, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 8) },
+      { id: 'a3_yorland', nome: 'A floresta dos navios', sub: 'Chegada em Yorland', mapa: 'yorland', spawn: 'oeste', min: hora(10), dia: 30, nivel: 20, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 9) },
+      { id: 'a3_raizes', nome: 'As raízes roxas', sub: 'Abrir a trilha do norte', mapa: 'yorland', spawn: 'estaleiro', min: hora(12), dia: 30, nivel: 20, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 10) },
+      { id: 'a3_dama', nome: 'O chefe: A Dama na Árvore', sub: 'Direto para a luta', mapa: 'ancia', spawn: 'sul', min: hora(14), dia: 30, nivel: 20, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 11) },
+      { id: 'a3_navio', nome: 'Montar o navio', sub: 'Com a Dagmar, no estaleiro', mapa: 'yorland', spawn: 'estaleiro', min: hora(16), dia: 30, nivel: 20, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 12) },
+      { id: 'a3_fim', nome: 'O recado', sub: 'Contar tudo na guilda', mapa: 'guilda', spawn: 'inicio', min: hora(18), dia: 32, nivel: 21, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 14) },
+      { id: 'a3_depois', nome: 'Depois do Capítulo 3', sub: 'Explorar à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(8), dia: 33, nivel: 21, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 15, { a3fim: true }) },
     ] },
   ];
 

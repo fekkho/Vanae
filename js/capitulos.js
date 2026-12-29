@@ -300,6 +300,35 @@
       if (!volta2) { R(g, '#141632', 0, y, W, H - y); R(g, '#4a5488', 0, y, W, 1); for (let i = 0; i < 90; i++) R(g, '#22284e', (i * 53) % W, y + 5 + ((i * 17) % (H - y)), 9, 1); } e = livre(e); const nv = nevoa(W, 54, '#8a80c8', 0.09, 34, 9);
       return (q, t) => { brilhar(q, e, t); const tic = t % 4 < 0.12 ? 1 : 0; for (let i = -1; i < 2; i++) { linha(q, cx, ry + i, cx + Math.round(rr * 0.52), ry + i + tic, '#2a1c2c'); linha(q, cx + i, ry, cx + i + tic, ry - Math.round(rr * 0.74), '#2a1c2c'); } circulo(q, cx, ry, 3, '#c8544c'); if (volta2) { por(q, 'carroca', cx + 4, y + 26 + (((t * 5) | 0) % 2)); } nv(q, y - 8, t, 5); };
     },
+    // Capítulo 3: a rua de Chronos, com a torre no fundo e os pombos parados no ar
+    horaParada(g, W, H) {
+      let e = estrelas(W, H * 0.6, 110, 71); const y = Math.round(H * 0.71), cx = W >> 1; faixas(g, 0, y, W, ['#070a24', '#101840', '#1e2a62', '#3a4684', '#6468a4']); const livre = ceuLivre(g, W, H); lua(g, cx - 150, Math.round(H * 0.17), 17);
+      rua(g, W, y - 16, [['k3_casa2', -330], ['k3_casa0', -236], ['k3_casa3', -142], ['k3_casa1', 142], ['k3_casa2', 236], ['k3_casa0', 330]], '#10163c', 0.62); por(g, 'k3_torre0', cx, y + 2, '#10163c', 0.18); rua(g, W, y + 6, [['k3_casa1', -214], ['k3_casa3', 214], ['k3_casa0', -316], ['k3_casa2', 316]], '#10163c', 0.3); e = livre(e);
+      R(g, '#232a52', 0, y + 4, W, H - y); for (let i = 0; i < 120; i++) { const yy = y + 7 + ((i * 17) % Math.max(1, H - y - 8)); R(g, i % 3 ? '#2e3664' : '#1a2044', (i * 53) % W, yy, 8, 1); } [[-88, 10], [88, 10], [-176, 20], [176, 20]].forEach(([d, k]) => { por(g, 'k3_poste1', cx + d, y + k); luz(g, cx + d, y + k - 38, 32, '#ffc868', 0.4); });
+      const nv = nevoa(W, 50, '#8a90d8', 0.08, 34, 12); return (q, t) => { brilhar(q, e, t); [['', -58, -112], ['_1', -22, -134], ['_2', 34, -122], ['', 74, -96]].forEach(([k, dx, dy], i) => por(q, 'k3_pombo' + k, cx + dx, y + dy + (i > 1 ? 4 : 0), '#1a2050', 0.2, i > 1)); nv(q, y - 18, t, 4); nv(q, y + 4, t, -5); };
+    },
+    // o minuto: o bote no rio, a vila em chamas do outro lado
+    minuto(g, W, H) {
+      let e = estrelas(W, H * 0.4, 80, 77); const y = Math.round(H * 0.5), cx = W >> 1; faixas(g, 0, y, W, ['#080a22', '#161238', '#3a1c4c', '#7a3450', '#c8603c']); const livre = ceuLivre(g, W, H); colinas(g, W, H, y - 8, 12, 0.02, '#1c1030', '#5a2c44', 4); e = livre(e); R(g, '#140e26', 0, y, W, H - y);
+      const base = tela(W, y); return (q, t) => { brilhar(q, e, t); luz(q, cx + 64, y - 26, 110 + Math.sin(t * 5) * 6, '#ff7a30', 0.4); por(q, 'k3_vilafogo' + ['', '_1', '_2', '_3', '_4', '_5'][((t * 9) | 0) % 6], cx + 64, y + 4); base.g.drawImage(q.canvas, 0, 0); reflexo(q, base.c, W, H, y + 2, t, '#0c1238', 0.5); onda(q, W, H, y + 26, 1.4, 0.05, 1, '#121a4a', '#5a4a80', t); const bx = cx - 74 + Math.round(Math.sin(t * 0.3) * 5), by = y + 42 + Math.round(Math.sin(t * 1.3) * 1.5); gente(q, 'youssefj', 0, 1, bx, by - 6, '#141838', 0.35); por(q, 'k3_bote', bx, by, '#141838', 0.35); onda(q, W, H, y + 41, 1.8, 0.045, 1.4, '#0c1238', '#4a4a8a', t + 2); };
+    },
+    // a primeira manhã de Chronos em trinta anos
+    manha(g, W, H) {
+      const y = Math.round(H * 0.71), cx = W >> 1; faixas(g, 0, y, W, ['#4a6cb8', '#8a90c8', '#e0a0a8', '#f8c088', '#fff0b8']); luz(g, cx + 96, y - 60, 170, '#fff0b0', 0.75); circulo(g, cx + 96, y - 60, 22, '#fff8d8'); rua(g, W, y - 16, [['k3_casad2', -330], ['k3_casad0', -236], ['k3_casad3', -142], ['k3_casad1', 142], ['k3_casad2', 236], ['k3_casad0', 330]], '#f0a880', 0.42); por(g, 'k3_torre1', cx, y + 2, '#f8c088', 0.12); rua(g, W, y + 6, [['k3_casad1', -214], ['k3_casad3', 214], ['k3_casad0', -316], ['k3_casad2', 316]], '#f0a880', 0.16);
+      R(g, '#c8a888', 0, y + 4, W, H - y); for (let i = 0; i < 120; i++) R(g, i % 3 ? '#dcc0a0' : '#b08c70', (i * 53) % W, y + 7 + ((i * 17) % Math.max(1, H - y - 8)), 8, 1); return (q, t) => { for (let i = 0; i < 7; i++) { const u = volta(t * 0.07 + i * 0.16, 1.2), x = u * (W + 80) - 40, yy = y - 90 - i * 11 - Math.sin(u * 5 + i) * 16; por(q, 'k3_pombo' + ['', '_1', '_2', '_1'][(((t * 9) | 0) + i) % 4], x, yy, '#8a5a68', 0.18); } [['firmina', -52], ['zeca', -20], ['teodoro', 24], ['quirino', 60]].forEach(([c, d], i) => gente(q, c, 0, 1, cx + d, y + 14 + (i % 2) * 5 - (i === 1 ? Math.max(0, Math.round(Math.sin(t * 7) * 6)) : 0))); };
+    },
+    // Yorland: as árvores gigantes e as casas de casco virado
+    yorland(g, W, H) {
+      const y = Math.round(H * 0.71), cx = W >> 1; faixas(g, 0, y, W, ['#5a9cc8', '#88c0d8', '#b8dcd4', '#e4eec4']); colinas(g, W, H, y - 46, 16, 0.013, '#7cb0a0', '#a4ccb0', 2); [-320, -240, -166, 150, 226, 306].forEach((d, i) => por(g, 'k3_arv' + (i % 3), cx + d, y - 20, '#8cc0b4', 0.5)); colinas(g, W, H, y - 8, 5, 0.02, '#4c8a50', '#84b864', 5);
+      por(g, 'k3_casco1', cx + 96, y + 2); por(g, 'k3_casco0', cx - 86, y + 8); [[-206, 0], [206, 1], [-310, 2], [312, 0]].forEach(([d, k]) => por(g, 'k3_arv' + k, cx + d, y + 22)); R(g, '#a8885c', 0, y + 16, W, H - y); for (let i = 0; i < 100; i++) R(g, i % 3 ? '#bc9c6c' : '#8c7048', (i * 53) % W, y + 18 + ((i * 17) % Math.max(1, H - y - 18)), 7, 1); por(g, 'k3_toras', cx + 166, y + 30); por(g, 'k3_muda', cx - 14, y + 26); por(g, 'k3_muda', cx + 12, y + 30);
+      const f = folhas(W, H, 34, ['#a8d070', '#70ac58', '#f0d878']); return (q, t) => { gente(q, 'dagmar', 0, 1, cx + 44, y + 34); gente(q, 'toco', 0, 1 + (((t * 4) | 0) % 2), cx + 68, y + 36); f(q, t); };
+    },
+    // o navio consertado sai para o mar. fim = no pôr do sol, com a estrela em cima
+    zarpar(g, W, H, fim) {
+      let e = estrelas(W, H * 0.34, 60, 83); const y = Math.round(H * 0.62), cx = W >> 1; faixas(g, 0, y, W, fim ? ['#241c54', '#5a3474', '#b0547c', '#f08c68', '#ffd88c'] : ['#4a90d0', '#7cb8e0', '#b0d8ea', '#e4f0e0']); const livre = ceuLivre(g, W, H); luz(g, cx + 70, y - 14, fim ? 130 : 90, fim ? '#ffd880' : '#fffbe0', fim ? 0.6 : 0.3); circulo(g, cx + 70, y - 12, 24, fim ? '#ffe8a8' : '#fffbe8'); [[0.14, 0.2, 40], [0.84, 0.14, 34], [0.6, 0.3, 26]].forEach(([a, b, k]) => { elipse(g, (a * W) | 0, (b * H) | 0, k, 5, fim ? '#d87c80' : '#f4fafc'); elipse(g, ((a * W) | 0) + 8, ((b * H) | 0) - 4, (k * 0.55) | 0, 5, fim ? '#f0a088' : '#ffffff'); }); e = livre(e);
+      const p = fim ? ['#4a3a78', '#f0a070', '#382c64', '#a86888', '#281f4e', '#6a4a80'] : ['#3a80b0', '#b8e0ee', '#2a689a', '#84bcd8', '#1e5082', '#5a98c0'], im = VA.arte.objetos.k3_navio, b = fim ? peca(im, '#7a3a60', 0.22, 'k3nf') : im; R(g, p[0], 0, y, W, H - y);
+      return (q, t) => { if (fim) brilhar(q, e, t); onda(q, W, H, y + 2, 1.6, 0.05, 1, p[0], p[1], t); const bx = Math.round(cx - 50 + Math.sin(t * 0.2) * 8), by = y + 26 + Math.sin(t * 1.2) * 2; q.save(); q.translate(bx, Math.round(by)); q.rotate(Math.sin(t * 0.9) * 0.025); q.imageSmoothingEnabled = false; q.drawImage(b, -(b.width >> 1), -b.height); q.restore(); onda(q, W, H, y + 14, 2.4, 0.042, 1.5, p[2], p[3], t + 2); onda(q, W, H, y + 30, 3, 0.035, 1.9, p[4], p[5], t + 5); };
+    },
     colheita(g, W, H) {
       let e = estrelas(W, H * 0.4, 80, 27); const y = Math.round(H * 0.47), cx = W >> 1; faixas(g, 0, y + 14, W, ['#1a1040', '#342058', '#643468', '#a85470', '#e08a68', '#f8c880']); const livre = ceuLivre(g, W, H); lua(g, cx + 128, Math.round(H * 0.24), Math.round(H * 0.11), ['#e8a868', '#f8cc88', '#fff0bc', '#ecb878']);
       colinas(g, W, H, y - 6, 12, 0.026, '#58305e', '#c87078', 2); rua(g, W, y + 6, [['v_cabana2', -264], ['v_cabana1', -168], ['v_cabana3', -72], ['v_cabana4', 24], ['v_cabana5', 262]], '#2e1848', 0.66, true); e = livre(e); colinas(g, W, H, y + 9, 4, 0.03, '#6a4048', '#d89060', 5);
@@ -361,6 +390,11 @@
     [/^Fim do Capítulo 2/, /hora parada/, 'chronos', 0, 'lua', A1, SOBRE],
     [/^Fim do Capítulo 2/, /Templo/, 'lobos', 1, 'lobo', P, SOBRE],
     [/^Prólogo: Capítulo 3/, 0, 'templo', 0, 'templo', P, DOIS],
+    [/^Fim do Capítulo 3/, /mar aberto/, 'zarpar', 1, 'estrela', A1, SOBRE],
+    [/^Três horas da madrugada/, 0, 'minuto', 0, 'lua', A1, SOB],
+    [/^Três horas e um minuto/, 0, 'manha', 0, 'estrela', A1, SOB],
+    [/^A floresta dos navios/, 0, 'yorland', 0, 'estrela', A1, SOB],
+    [/./, /^A primeira viagem/, 'zarpar', 0, 'estrela', A1, SOB],
     [/^Fim do Capítulo 3/, /Coração/, 'templo', 1, 'templo', P, SOBRE],
     [/^Prólogo: Capítulo 4/, 0, 'mar', 0, 'coracao', P, DOIS],
     [/^Porto Cinza/, 0, 'porto', 0, 'coracao', P, SOBRE],
@@ -369,6 +403,7 @@
     [/^Fim do Prólogo/, 0, 'alvorada', 0, 'estrela', P, SOB],
     [/^De volta a hoje/, 0, 'taverna', 1, 'casa', A1, SOBRE],
     [/^Ato I:/, /Capítulo 2/, 'serpiah', 0, 'lua', A1, (t, s) => { const [c, n] = s.split(': '); return [`${t} · ${c}`, n, '']; }],
+    [/^Ato I:/, /Capítulo 3/, 'horaParada', 0, 'lua', A1, (t, s) => { const [c, n] = s.split(': '); return [`${t} · ${c}`, n, '']; }],
     [/^A chuva cai/, 0, 'camas', 0, 'casa', A1, SOB],
     [/^Siga as bandeiras/, 0, 'evergard', 0, 'estrela', A1, SOB],
     [/^A estrada de volta/, 0, 'chronos', 1, 'lua', A1, SOB],
@@ -377,7 +412,7 @@
     [/^Fim do Capítulo 1/, /colheita/, 'colheita', 0, 'lua', A1, SOBRE],
   ];
   // quantos pixels de altura cada pintura precisa, no mínimo (cidades e navios pedem mais espaço)
-  const ALTURA = { hpThomas: 250, hpCeleste: 240, hpRagnar: 235, hpJack: 300, hpTokinho: 230, nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260, serpiah: 272, camas: 276, evergard: 300, chronos: 262 };
+  const ALTURA = { hpThomas: 250, hpCeleste: 240, hpRagnar: 235, hpJack: 300, hpTokinho: 230, nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260, serpiah: 272, camas: 276, evergard: 300, chronos: 262, horaParada: 356, minuto: 240, manha: 356, yorland: 300, zarpar: 290 };
   C.TELAS = TELAS; C.CENAS = CENAS;
   C.achar = (t, s) => TELAS.find(([a, b]) => a.test(t) && (!b || b.test(s || ''))) || null;
 

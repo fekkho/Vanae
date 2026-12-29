@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v2.3.1)
+# VANAE — o jogo (Alpha v2.4.0)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.3.1", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.4.0", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -43,6 +43,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 - **Prólogo: Capítulo 3 — O Templo Afundado** e **Capítulo 4 — O Coração do Mar**: Lago Espelho, templo, Porto Cinza, Cais Velho e o fim do prólogo, com enigmas, chefes e missões secundárias.
 - **Ato I: Capítulo 1 — O quadro de avisos**: a guilda passa três pedidos, as pessoas dormem sem acordar e a Adega Funda se abre embaixo da guilda. Chefe: o Rei dos Ratos.
 - **Ato I: Capítulo 2 — Os campos que não acordam**: Serpiah, a vila que dorme em pé, o Moinho Velho e o torneio de Evergard. Chefes: o Espantalho e o Cavaleiro Oco. Arquivos: `js/cap2-arte.js` (desenhos), `js/cultura.js` (o que só existe em cada vila), `js/cap2-mapas.js` (mapas), `js/cap2-jogos.js` (minigames), `js/cap2-cenas.js` (cenas) e `js/ato1-cap2.js` (passos e falas curtas).
+- **Ato I: Capítulo 3 — A cidade da hora parada**: Chronos, a Torre do Relógio (dois tempos), Yorland e a árvore anciã. Chefes: o Relojoeiro e a Dama na Árvore. Arquivos: `js/cap3-arte.js` (desenhos e lutas), `js/cap3-mapas.js` (mapas), `js/cap3-jogos.js` (minigames), `js/cap3-cenas.js` (cenas) e `js/ato1-cap3.js` (passos e falas curtas).
 - **Histórias de personagem**: uma história solo e opcional para cada herói, em três partes, com minigame, chefe e lugares próprios. Abrem na aba História do menu, em qualquer momento. O herói principal fica guardado e volta igual.
 - O roteiro antigo (capítulos II a V e o final) está em `VANAE GAME\notas\historia-plano.md`.
 - As cenas do futuro (morte do Jack, "O Grito", do `Vanae.docx`) estão guardadas em `js/historia.js` para o final da história.
@@ -130,5 +131,4 @@ Os personagens são desenhados por código: corpo, cabelo, chapéu, roupa e core
 - Troy, lobos e inimigos: `js/bichos.js`.
 
 ## Próximos passos
-1. Capítulo I, O Funeral: a carta do "R", a bebida rubi do Kreve e o esgoto.
-2. Ato I, Capítulo 2.
+1. Ato II, Capítulo 4: Mar aberto.

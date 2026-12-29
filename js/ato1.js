@@ -483,7 +483,8 @@
   H.youssefCap2 = function (cena) { const f = fl(), t = !f.prologo || f.a1fim ? null : f.a1 === 8 ? 'O barulho parou! Eu já posso arrumar as garrafas. A Dalila quer falar com você.' : f.a1 === 7 ? 'A Adega Funda é fria e escura. Leia o aviso do lado da grade antes de mexer nas pipas.' : f.a1 >= 2 ? 'Três pessoas dormindo na minha guilda, e nenhuma acorda. Eu não gosto nada disso.' : null; return t ? VA.ui.falar([YOU(t)]) : youAntes(cena); };
 
   // ---------- entrar nos mapas e gatilhos ----------
-  function deitarGuilda(cena) { const f = fl(); cena.dorme = cena.dorme || []; DORMEM.forEach(([c, , x, y, , sim], i) => { if (sim(f) && !cena.dorme[i]) cena.dorme[i] = deitar(cena, c, x, y, 'a1_dorme' + i); }); }
+  function deitarGuilda(cena) { const f = fl(); if (f.a3fim || f.a3 >= 14) return; // acordaram no Capítulo 3
+    cena.dorme = cena.dorme || []; DORMEM.forEach(([c, , x, y, , sim], i) => { if (sim(f) && !cena.dorme[i]) cena.dorme[i] = deitar(cena, c, x, y, 'a1_dorme' + i); }); }
   const entrarAntes = H.aoEntrarCap2;
   H.aoEntrarCap2 = async function (cena) {
     const f = fl(), id = cena.mapaId; if (!f.prologo) return entrarAntes(cena);

@@ -40,13 +40,20 @@
     const cam = cena.cameras.main, a = CAM.area(cena, z);
     cam.setZoom(z); cam.setBounds(a.x, a.y, a.w, a.h);
   }
+  // chefe muito alto: a câmera sobe um pouco na luta, para o rosto e os golpes dele aparecerem
+  const ALTOS = { 'O Relojoeiro': 46, 'A Dama, na árvore anciã': 70 };
+  function subir(cena, dt) {
+    const cam = cena.cameras.main, a = cena.luta34 && cena.alvos && cena.alvos.find((o) => o.chefe && !o.quebrado && ALTOS[o.nome]);
+    if (!a && !cam.subiu) return; const o = cam.followOffset, quer = a ? Math.min(ALTOS[a.nome], (cena.scale.height / cam.zoom) * 0.28) : 12;
+    o.y = Math.abs(quer - o.y) < 0.5 ? quer : o.y + (quer - o.y) * Math.min(1, dt / 350); cam.subiu = !!a || o.y !== quer;
+  }
   // sem seguir o herói é cena da história: cada uma foi montada no zoom normal
   const alvo = (cena) => CAM.normal(cena) + (cena.def.teste || !cena.cameras.main._follow ? 0 : CAM.passo(cena));
   // ao entrar no mapa ou mudar o tamanho da tela: direto, sem animação
   CAM.ajustar = (cena) => por(cena, alvo(cena));
   CAM.quadro = function (cena, dt) {
     if (cena.def.teste) return; // o cenário de teste tem os botões dele
-    const z = cena.cameras.main.zoom, para = alvo(cena);
+    const z = cena.cameras.main.zoom, para = alvo(cena); subir(cena, dt);
     if (z !== para) { const falta = Math.abs(para - z), anda = Math.max(falta * Math.min(1, dt / 90), dt * 0.004); por(cena, anda >= falta ? para : z + Math.sign(para - z) * anda); }
     mostrar();
   };
