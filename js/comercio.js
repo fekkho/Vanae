@@ -112,6 +112,11 @@
       itens: [], servicos: [['Ver as roupas', () => VA.visual.abrir(true)]], fim: 'Se molhar, torce. Se encolher, dá para o irmão menor.' },
     m4_lume: { quem: 'lume', nome: 'Luzia', oi: ['Luz para a noite e remédio para o dia seguinte.', 'O vermelho cura. O roxo é só bonito. Não beba o roxo.'],
       itens: [['pocao_cura', 52], ['pocao_forte', 86], ['cha_ervas', 18]], fim: 'Que a sua luz não apague.' },
+    // Abadir (Ato II)
+    m5_pao: { quem: 'cida', nome: 'Cida', oi: ['Pão de hoje! O padeiro dorme, então fui eu que fiz. Morde com cuidado.', 'Aqui até a comida tem cor. O bolo é amarelo de propósito.', 'Se alguém pedir para pintar você, diz que está com pressa.'],
+      itens: [['pao', 6], ['torta_maca', 25], ['bolo_mel', 15], ['carne', 12]], fim: 'Come andando! Quem senta, dorme.' },
+    m5_tinta: { quem: 'olavo', nome: 'Olavo', oi: ['O vermelho é poção. O azul é tinta. Eu quase nunca confundo.', 'Remédio e tinta. A diferença é o gosto.'],
+      itens: [['pocao_cura', 52], ['pocao_forte', 84], ['cha_ervas', 18]], fim: 'Agite antes de usar. A poção. Não a tinta.' },
   };
   VA.lojaFechada = (mapa) => { const f = VA.estado.flags; return mapa === 'tryburg' && !!((f.nevoa || f.noiteNaTaverna) && !f.sombras || (f.tremor && !f.grito)); };
   async function loja(id, cena) {

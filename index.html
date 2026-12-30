@@ -133,10 +133,10 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v3.0.1</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v3.1.0</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
-        <p class="direitos">Prólogo e Ato I completos · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
+        <p class="direitos">Prólogo e Ato I completos · Ato II em andamento · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
       </footer>      <!-- notas da versão: sempre comparando com a versão anterior -->
       <aside id="notas" class="notas">
         <header>
@@ -146,9 +146,10 @@
         <!-- versão nova: um botão no grupo Alpha. Cada grupo abre e fecha (main.js) -->
         <div class="notas-abas">
           <section class="notas-grupo aberto">
-            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v3.0.1</small></button>
+            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v3.1.0</small></button>
             <div>
-              <button data-v="v301" class="ativa">v3.0.1</button>
+              <button data-v="v310" class="ativa">v3.1.0</button>
+              <button data-v="v301">v3.0.1</button>
               <button data-v="v300">v3.0.0</button>
               <button data-v="v240">v2.4.0</button>
               <button data-v="v231">v2.3.1</button>
@@ -169,7 +170,35 @@
             </div>
           </section>
         </div>
-        <div class="notas-corpo" data-v="v301">
+        <div class="notas-corpo" data-v="v310">
+          <h3>Alpha v3.1.0</h3>
+          <p class="notas-data">Lançada em 31 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v3.0.1</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Ato II, Capítulo 5:</b> O pintor de Abadir. Chegou um cartão pintado, e quem aparece nele é você.</li>
+            <li><b>Acampamento na praia:</b> o grupo manda um corvo para a guilda, monta a barraca e pesca o jantar enquanto espera a resposta.</li>
+            <li><b>Mapa de Vanae:</b> Njark ganhou uma baía, e a praia e o litoral agora ficam na beira do mar.</li>
+            <li><b>Abadir:</b> uma vila onde toda parede tem um desenho, com moradores, duas lojas e uma pousada.</li>
+            <li><b>Mais lugares:</b> uma estrada, um bosque, um estúdio e três lugares que não se parecem com nenhum outro. Cada um tem o seu próprio desafio.</li>
+            <li><b>Um chefe:</b> a cor certa vale mais do que a força.</li>
+            <li><b>Uma escolha:</b> o jogo vai lembrar dela.</li>
+            <li><b>Três criaturas:</b> o Borrão, o Rabisco e a Moldura. Todas têm página no Livro das Criaturas.</li>
+            <li><b>Dois minigames:</b> misturar cores e achar as diferenças.</li>
+            <li><b>Missão secundária:</b> O gato da parede.</li>
+            <li><b>Prêmios:</b> uma arma e uma roupa novas.</li>
+            <li><b>Conquista:</b> Ninguém fica parado.</li>
+            <li><b>Diário:</b> cinco páginas novas.</li>
+            <li><b>Telas de capítulo:</b> seis pinturas novas.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Nível máximo:</b> agora ele sobe a cada capítulo terminado. Antes, ele parava no Capítulo 2.</li>
+            <li><b>Armas:</b> a Brida consegue melhorar as armas mais uma vez.</li>
+            <li><b>Mapa de Vanae:</b> novos lugares e nomes mais fáceis de ler.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v301">
           <h3>Alpha v3.0.1</h3>
           <p class="notas-data">Lançada em 30 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v3.0.0</p>
@@ -1072,6 +1101,7 @@
 <script src="js/ato1-cap2.js"></script>
 <script src="js/ato1-cap3.js"></script>
 <script src="js/ato2-cap4.js"></script>
+<script src="js/ato2-cap5.js"></script>
   <script src="js/testes.js"></script>
   <script src="js/historias-arte.js"></script>
 <script src="js/historias-mosteiro.js"></script>
@@ -1095,6 +1125,11 @@
 <script src="js/cap4-mapas.js"></script>
 <script src="js/cap4-jogos.js"></script>
 <script src="js/cap4-cenas.js"></script>
+<script src="js/cap5-arte.js"></script>
+<script src="js/cap5-luta.js"></script>
+<script src="js/cap5-mapas.js"></script>
+<script src="js/cap5-jogos.js"></script>
+<script src="js/cap5-cenas.js"></script>
 <script src="js/premios.js"></script>
 <script src="js/chao.js"></script>
   <script src="js/menu-historia.js"></script>

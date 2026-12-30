@@ -41,7 +41,8 @@
     herois.forEach((n, i) => {
       n.grupo = true;
       n.ladoLuta = [180, 0, 270, 90][i % 4]; // cada um chega no lobo por um lado
-      n.lutar = !!f.capitulo2;
+      n.preso = /^quadro5[abc]$/.test(cena.mapaId); // dentro dos quadros do Zared eles estão presos: não ajudam na luta
+      n.lutar = !!f.capitulo2 && !n.preso;
       n.modo = 'fixo';
       n.posto = { x: n.x, y: n.y };
       n.postoDir = n.dir;
@@ -384,6 +385,7 @@
         if (!n.reuniao && agora > (n.golpeAte || 0)) cena.quieto(n);
         continue;
       }
+      if (n.preso) { n.setVelocity(0, 0); cena.quieto(n); continue; }
       if (inimigos.length && !VA.combate.ajuda()) { // ajuda desligada: saem do caminho e só olham
         const s = G.abrigo(cena, n, herois.indexOf(n));
         if (s && (n.modo === 'seguir' || n.fugindo || Math.hypot(n.x - p.x, n.y - p.y) < 80 || inimigos.some((a) => Math.hypot(a.x - n.x, a.y - n.y) < 80))) { n.fugindo = true; n.assentado = false; n.alvoLuta = null; if (mover(cena, n, s.x, s.y, 120, 6)) { virar(n, p.x - n.x, p.y - n.y); cena.quieto(n); } continue; }

@@ -38,6 +38,10 @@
   // Ato II, Capítulo 4
   const A4 = (e, a4, extra) => A3(e, 15, { a3fim: true, a4, ...(a4 >= 1 ? { a4zarpou: true } : {}), ...(a4 >= 2 ? { a4sopa: true } : {}), ...(a4 >= 3 ? { a4merc: true, a4troca: 0 } : {}), ...(a4 >= 4 ? { a4troca: 4 } : {}), ...(a4 >= 6 ? { a4mare: 0, a4mani: [], a4corr: [], a4luta: [] } : {}), ...(a4 >= 7 ? { a4cem: true, a4mani: [0, 1], a4corr: [0, 1, 2], a4luta: [1, 2, 3], a4noite: true, a4diario: true } : {}), ...(a4 >= 8 ? { a4visto: true } : {}), ...extra });
   const LORE_A4 = (e) => { const p = e.flags.a4 || 0; return [...LORE_A3(e), ...(p >= 3 ? ['a4_mercado'] : []), ...(p >= 5 ? ['a4_trovoa'] : []), ...(p >= 6 ? ['a4_segundos', 'a4_ilha'] : []), ...(p >= 7 ? ['a4_cemiterio', 'a4_bartolomeu'] : []), ...(p >= 8 ? ['a4_mao'] : []), ...(p >= 9 ? ['a4_praia'] : [])]; };
+  // Ato II, Capítulo 5
+  const A5 = (e, a5, extra) => A4(e, 9, { a4fim: true, a5, ...(a5 >= 2 ? { a5luta: [1], a5nj: true, a5carro: true, a5sinal: true } : {}), ...(a5 >= 3 ? { a5cheg: true, a5viu: true } : {}), ...(a5 >= 5 ? { a5pose: true, a5q: [], a5ab: [] } : {}), ...(a5 >= 6 ? { a5q: [0, 1, 2], a5ab: [0, 1, 2] } : {}), ...(a5 >= 8 ? { a5vila: 1 } : {}), ...(a5 >= 9 ? { rubina: 1, a5mesa: true } : {}), ...extra });
+  const LORE_A5 = (e) => { const p = e.flags.a5 || 0; return [...LORE_A4(e), ...(p >= 3 ? ['a5_abadir'] : []), ...(p >= 5 ? ['a5_estudio'] : []), ...(p >= 7 ? ['a5_zared', 'a5_broche'] : []), ...(p >= 9 ? ['a5_rubina'] : [])]; };
+  const p5 = (id, nome, sub, mapa, spawn, h, dia, nivel, a5, extra) => ({ id: 'a5_' + id, nome, sub, mapa, spawn, min: hora(h), dia, nivel, medalhao: true, lore: LORE_A5, flags: (e) => A5(e, a5, typeof extra === 'function' ? extra(e) : extra) });
   T.PONTOS = [
     { cap: 'Prólogo: Capítulo 1 · A Névoa sobre Tryburg', itens: [
       { id: 'c1_inicio', nome: 'Começo', sub: 'Acordar no quarto (a abertura)', mapa: 'quartos', spawn: (e) => 'quarto_' + e.classe, min: hora(19), dia: 1, nivel: 1, flags: () => ({}) },
@@ -143,6 +147,23 @@
       { id: 'a4_mao', nome: 'O chefe: A Mão do Mar', sub: 'De noite, no convés', mapa: 'conves', spawn: 'meio', min: hora(22), dia: 37, nivel: 23, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 7) },
       { id: 'a4_praia', nome: 'Terra firme', sub: 'Acordar na praia', mapa: 'praia4', spawn: 'areia', min: hora(6), dia: 38, nivel: 23, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 8) },
       { id: 'a4_depois', nome: 'Depois do Capítulo 4', sub: 'Explorar à vontade', mapa: 'praia4', spawn: 'areia', min: hora(9), dia: 39, nivel: 24, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 9, { a4fim: true }) },
+    ] },
+    { cap: 'Ato II: Capítulo 5 · O pintor de Abadir', itens: [
+      p5('comeco', 'O acampamento na praia', 'O corvo, a barraca e a pesca', 'praia4', 'areia', 9, 40, 24, 0, { a4semb: true }),
+      p5('corvo', 'O cartão pintado', 'O corvo volta com a resposta', 'praia4', 'areia', 7, 41, 24, 0, { a5c: 4 }),
+      p5('praia', 'A estrada da praia', 'Seguir para Njark', 'praia4', 'areia', 15, 41, 24, 1),
+      p5('estrada', 'O Litoral de Njark', 'As placas pintadas', 'njark5', 'oeste', 16, 41, 24, 1, { a5nj: true }),
+      p5('vila', 'Abadir', 'A chegada na vila', 'abadir5', 'sul', 9, 42, 24, 2),
+      p5('mural', 'O mural da praça', 'Achar as diferenças', 'abadir5', 'praca', 10, 42, 24, 2, { a5cheg: true, a5viu: true }),
+      p5('estudio', 'O Estúdio', 'A pose', 'galeria5', 'porta', 11, 42, 24, 4),
+      p5('quadros', 'Os três quadros', 'Misturar as cores', 'galeria5', 'telona', 12, 42, 24, 5),
+      p5('campo', 'Quadro: O Campo sem Cor', 'Pintar as pontes', 'quadro5a', 'inicio', 12, 42, 24, 5, { a5ab: [0] }),
+      p5('retratos', 'Quadro: A Sala dos Retratos', 'Eles andam quando você não olha', 'quadro5b', 'inicio', 13, 42, 24, 5, { a5ab: [0, 1], a5q: [0] }),
+      p5('noite', 'Quadro: A Noite que Pinga', 'O caminho que some', 'quadro5c', 'inicio', 14, 42, 25, 5, { a5ab: [0, 1, 2], a5q: [0, 1] }),
+      p5('zared', 'O chefe: Zared', 'O Retrato Final', 'galeria5', 'telona', 15, 42, 25, 6),
+      p5('escolha', 'O broche', 'A escolha', 'galeria5', 'telona', 16, 42, 26, 7),
+      p5('bosque', 'O capuz', 'O acampamento', 'bosque5', 'oeste', 20, 42, 26, 8),
+      p5('depois', 'Depois do Capítulo 5', 'Explorar à vontade', 'bosque5', 'fogo', 9, 43, 26, 9, { a5fim: true }),
     ] },
   ];
 

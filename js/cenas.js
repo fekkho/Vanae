@@ -356,7 +356,7 @@
     // o que está na frente do jogador e pode receber o F (NPC ou objeto)
     alvoInteracao() {
       // no meio de uma luta da história só valem os objetos que fazem parte dela: as rodas da Mão do Mar, a corda do Sineiro e os lampiões da Fome
-      const luta = !!this.luta34, vale = (it) => !luta || /(_corda|_lamp\d|^a4_roda\d)$/.test(it.acao || '');
+      const luta = !!this.luta34, vale = (it) => !luta || /(_corda|_lamp\d|^a4_roda\d|^a5_balde\d)$/.test(it.acao || '');
       const p = this.player;
       const v = VETOR[p.dir];
       const fx = p.x + v[0] * 12, fy = p.y - 4 + v[1] * 12;

@@ -23,6 +23,7 @@
     ['Ato I · O Sono', 2, 'Os campos que não acordam', (f) => !!f.a2fim],
     ['Ato I · O Sono', 3, 'A cidade da hora parada', (f) => !!f.a3fim],
     ['Ato II · Do outro lado', 4, 'Mar aberto', (f) => !!f.a4fim],
+    ['Ato II · Do outro lado', 5, 'O pintor de Abadir', (f) => !!f.a5fim],
   ]);
   const TOTAL = { 'Prólogo': 4 }, totalDe = (ato) => TOTAL[ato] || 13; // a história principal tem 13 capítulos
 
@@ -49,6 +50,7 @@
     'Um boneco sem nariz': ['porto', (f) => !!f.bonecoFeito],
     'Cartas atrasadas': ['chronos', (f) => f.q_cartas >= 2],
     'Três garrafas': ['naufragos', (f) => f.q_garrafas >= 2],
+    'O gato da parede': ['abadir5', (f) => f.q_gato5 >= 3],
   });
   M.pedidos = (f = fl()) => (VA.missoesSecundarias || []).flatMap((fn) => fn(f) || []);
 

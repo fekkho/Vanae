@@ -39,7 +39,8 @@
   });
   VA.ITENS.machado_ancia = { nome: 'Machado da Anciã', tipo: 'arma', estilo: 'corte', dano: 14, crit: [20, 2], icone: 'machado_ancia', raiz: 4, especial: 'A cada 4 golpes certeiros, raízes prendem os inimigos comuns em volta e devolvem um pouco de vida.', desc: 'Um nó da árvore de mil anos, com folha verde na ponta. Ele só corta o que faz mal.' };
   VA.ITENS.ancora_mare = { nome: 'Âncora da Maré', tipo: 'arma', estilo: 'impacto', dano: 16, crit: [20, 2], icone: 'ancora_mare', mare: 5, especial: 'A cada 5 golpes certeiros, uma onda empurra os inimigos comuns para longe e deixa todos tontos.', desc: 'Um pedaço da Teimosa, que o mar devolveu na praia. É pesada, e continua não querendo soltar.' };
-  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia', 'ancora_mare'].forEach((id) => { VA.ITENS[id].id = id; });
+  VA.ITENS.pincel_zared = { nome: 'Pincel do Zared', tipo: 'arma', estilo: 'distancia', dano: 17, crit: [20, 2], icone: 'pincel_zared', proj: 'pingo_tinta', tinta: 4, especial: 'Atira tinta. A cada 4 tiros certeiros, a tinta espirra e acerta quem estiver em volta do alvo.', desc: 'O pincel que pintava o amanhã. Agora ele só pinta o hoje. E pinta com força.' };
+  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia', 'ancora_mare', 'pincel_zared'].forEach((id) => { VA.ITENS[id].id = id; });
 
   // chefe: [como aparece na luta, já caiu na história?, o prêmio]
   const CHEFES = (P.CHEFES = {
@@ -52,6 +53,7 @@
     relojoeiro: { re: /^O Relojoeiro/, caiu: (f) => f.a3fim || f.a3 >= 7, de: 'O Relojoeiro', rel: 'minuto_extra' },
     dama: { re: /^A Dama/, caiu: (f) => f.a3fim || f.a3 >= 12, de: 'A Dama na Árvore', arma: 'machado_ancia' },
     mao: { re: /^A Mão do Mar/, caiu: (f) => f.a4fim || f.a4 >= 8, de: 'A Mão do Mar', arma: 'ancora_mare' },
+    zared: { re: /^Zared, o Pintor/, caiu: (f) => f.a5fim || f.a5 >= 7, de: 'Zared, o Pintor', arma: 'pincel_zared' },
     sineiro: { re: /^Sineiro/, hist: 'templario', caiu: feitaH('templario'), de: 'Sineiro de Cinza', rel: 'sino_cinza' },
     fome: { re: /^Fome/, hist: 'paladina', caiu: feitaH('paladina'), de: 'Fome da Névoa', rel: 'luz_guardada' },
     drengr: { re: /^Drengr/, hist: 'barbaro', caiu: feitaH('barbaro'), de: 'Drengr', rel: 'garra_gelo', presente: true },
@@ -73,6 +75,7 @@
   });
   MISSOES['Cartas atrasadas'] = { curto: 'Boina de Carteiro (roupa)', nome: 'Boina de Carteiro', tipo: 'Roupa para todos os heróis', roupa: 'boina_carteiro', texto: 'O Baltazar tinha uma de reserva. Vista no armário do quarto ou na loja de roupa.' };
   MISSOES['Três garrafas'] = { curto: 'Chapéu da Capitã (roupa)', nome: 'Chapéu da Capitã', tipo: 'Roupa para todos os heróis', roupa: 'chapeu_capita', texto: 'A Dolores usou por vinte anos. Vista no armário do quarto ou numa loja de roupa.' };
+  MISSOES['O gato da parede'] = { curto: 'Boina de Pintor (roupa)', nome: 'Boina de Pintor', tipo: 'Roupa para todos os heróis', roupa: 'boina_pintor', texto: 'A Amália achou no varal. Ninguém sabe de quem era. Vista no armário do quarto ou numa loja de roupa.' };
   MISSOES['Um campo de verdade'] = { curto: 'relíquia Apito do Mestre', rel: 'apito_mestre' }; // js/campo.js
   const f0 = () => P.dono().flags || {};
   P.preco = (id, p) => (/^pocao/.test(id) && f0().q_ervas >= 2 ? Math.round(p * 0.8) : p);
@@ -101,7 +104,8 @@
     machado_ancia: (g) => { for (let k = 0; k < 11; k++) { R(g, '#b0906c', 2 + k, 13 - k); R(g, '#6a4c3e', 3 + k, 13 - k); } [[7, 1, 4], [5, 2, 6], [4, 3, 7], [3, 4, 7], [3, 5, 6], [3, 6, 4], [4, 7, 2]].forEach(([x, y, w]) => { R(g, '#a0704a', x, y, w, 1); R(g, '#e0bc8c', x, y); R(g, '#c09264', x + 1, y); }); R(g, '#7e5236', 7, 4, 2, 2); R(g, '#70ac58', 12, 1, 3, 2); R(g, '#a8d070', 12, 1); R(g, '#448a4c', 13, 3, 2, 1); [[5, 9], [4, 11]].forEach(([x, y]) => R(g, '#84a44c', x, y, 2, 1)); },
     ancora_mare: (g) => { circulo(g, 8, 3, 2, ACO[1]); g.clearRect(8, 3, 1, 1); R(g, ACO[1], 7, 5, 3, 8); R(g, ACO[3], 7, 5, 1, 8); R(g, ACO[1], 4, 6, 9, 2); R(g, ACO[3], 4, 6, 9, 1); [[2, 10], [2, 11], [3, 12], [4, 13], [5, 14], [6, 14], [7, 14], [8, 14], [9, 14], [10, 14], [11, 14], [12, 13], [13, 12], [14, 11], [14, 10]].forEach(([x, y]) => { R(g, ACO[1], x, y - 1, 1, 2); R(g, ACO[2], x, y - 1); }); [[1, 9], [15, 9]].forEach(([x, y]) => R(g, ACO[4], x === 15 ? 14 : 1, y, 2, 1)); R(g, '#6cf0e0', 7, 9, 2, 2); R(g, '#e8fffc', 7, 9); },
   });
-  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia', 'ancora_mare'].forEach((id) => { VA.iconesArte[id] = DESENHOS[id]; });
+  DESENHOS.pincel_zared = (g) => { for (let k = 0; k < 8; k++) { R(g, COURO[3], 1 + k, 14 - k); R(g, COURO[1], 2 + k, 14 - k); } R(g, COURO[2], 1, 15); [[8, 6], [9, 7], [9, 5], [10, 6]].forEach(([x, y]) => R(g, OURO[3], x, y)); R(g, OURO[1], 10, 7); R(g, OURO[4], 8, 6); [[10, 4, 2], [10, 5, 3], [11, 3, 3], [11, 6, 1], [12, 2, 3], [13, 1, 2]].forEach(([x, y, w]) => R(g, '#e8dcc4', x, y, w, 1)); [[12, 2, 3], [13, 1, 3], [14, 0, 2], [12, 3, 3]].forEach(([x, y, w]) => R(g, '#c43c78', x, y, w, 1)); R(g, '#f48cb8', 13, 1); R(g, '#5ca0e4', 14, 4, 1, 2); R(g, '#face3e', 15, 2); };
+  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia', 'ancora_mare', 'pincel_zared'].forEach((id) => { VA.iconesArte[id] = DESENHOS[id]; });
   // fora de uso, a relíquia é um item da mochila ou do baú
   for (const id in RELIQUIAS) { const r = RELIQUIAS[id]; VA.ITENS[id] = { id, nome: r.nome, tipo: 'reliquia', icone: id, desc: r.faz + ' ' + r.desc }; VA.iconesArte[id] = DESENHOS[id]; }
   const figuras = {};
@@ -110,11 +114,12 @@
   VA.registrarItens = function (cena) {
     registrar(cena);
     cena.textures.addCanvas('arpao', obj(14, 7, (g) => { R(g, COURO[2], 1, 3, 8, 1); R(g, ACO[2], 9, 3, 2, 1); R(g, ACO[4], 10, 2, 2, 3); R(g, ACO[2], 9, 1, 2, 1); R(g, ACO[2], 9, 5, 2, 1); R(g, '#e4d8c0', 1, 3); }));
+    cena.textures.addCanvas('pingo_tinta', obj(14, 9, (g) => { R(g, '#8e2438', 0, 4, 4, 1); R(g, '#c43c48', 2, 3, 6, 3); circulo(g, 9, 4, 3, '#c43c48'); circulo(g, 9, 4, 2, '#ec6a6a'); R(g, '#ffffff', 10, 3); R(g, '#face3e', 1, 2); R(g, '#5ca0e4', 3, 7); }));
     const o = document.createElement('canvas'); o.width = 18; o.height = 34; const g = o.getContext('2d');
     for (let y = 0; y < 34; y++) { const k = 1 - Math.pow(Math.abs(y - 16.5) / 17, 2), x = Math.round(3 + k * 11), w = Math.max(1, Math.round(k * 5)); R(g, 'rgba(148,120,212,.55)', x - w - 2, y, w + 2, 1); R(g, '#c8a0ff', x - w, y, w, 1); R(g, '#ffffff', x, y, 2, 1); }
     cena.textures.addCanvas('corte_longe', o);
   };
-  const corAntes = VA.fx.corDe, RASTRO = { foice_trigal: 0xffe08a, espada_oca: 0xc8a0ff, machado_ancia: 0xa8d070, ancora_mare: 0x6cd8f0 };
+  const corAntes = VA.fx.corDe, RASTRO = { foice_trigal: 0xffe08a, espada_oca: 0xc8a0ff, machado_ancia: 0xa8d070, ancora_mare: 0x6cd8f0, pincel_zared: 0xf48cb8 };
   VA.fx.corDe = (it) => RASTRO[it.icone] || corAntes(it);
 
   // ==================== guardar e equipar ====================
@@ -322,6 +327,13 @@
     const g = c.add.graphics().setDepth(2), s = { k: 0 }; c.tweens.add({ targets: s, k: 1, duration: 260, onUpdate: () => { g.clear(); for (let i = 0; i < 9; i++) { const a = i * 0.698, w = i % 2 ? 0x8c6a50 : 0x6a4c3e; let x = p.x, y = p.y; for (let r = 0; r < 62 * s.k; r += 7) { const q = a + Math.sin(r / 9 + i) * 0.22, X = p.x + Math.cos(q) * r, Y = p.y + Math.sin(q) * r * 0.7; g.lineStyle(3 - r / 31, w, 1).lineBetween(x, y, X, Y); x = X; y = Y; } } }, onComplete: () => c.tweens.add({ targets: g, alpha: 0, duration: 700, onComplete: () => g.destroy() }) });
     c.alvos.forEach((a) => { if (!a.inimigo || a.chefe || a.quebrado || Math.hypot(a.x - p.x, a.y - p.y) > 66) return; a.presoAte = c.time.now + 1700; C.flutuar(c, a.x, a.cy - 24, 'Preso!', '#a8d070'); });
   };
+  // Pincel do Zared: a tinta espirra e acerta quem está em volta do alvo
+  P.tinta = function (c, a, it) {
+    c.tintaN = (c.tintaN || 0) + 1; if (c.tintaN < it.tinta) return; c.tintaN = 0; const cores = [0xd63a42, 0xface3e, 0x3064c4, 0x7c40b4]; VA.sfx('pingo', { vol: 0.7 }); VA.sfx('borbulha', { vol: 0.5 });
+    const g = c.add.graphics().setDepth(1.5); for (let i = 0; i < 12; i++) { const w = i * 0.524, r = 20 + ((i * 17) % 34); g.fillStyle(cores[i % 4], 0.85).fillEllipse(a.x + Math.cos(w) * r, a.y + Math.sin(w) * r * 0.6, 12 + (i % 3) * 5, 8 + (i % 3) * 3); } c.tweens.add({ targets: g, alpha: 0, delay: 400, duration: 700, onComplete: () => g.destroy() });
+    const p = c.add.particles(a.x, a.cy, 'particula', { speed: { min: 50, max: 160 }, gravityY: 260, lifespan: 600, scale: { start: 2.2, end: 0.4 }, tint: cores, emitting: false }).setDepth(900002); p.explode(20); c.time.delayedCall(800, () => p.destroy());
+    const sub = { ...it, dano: it.dano * 0.45, tinta: 0, longe: true }; c.alvos.slice().forEach((o) => { if (o === a || !o.inimigo || o.quebrado || Math.hypot(o.x - a.x, o.y - a.y) > 78) return; C.acertar(c, o, sub); });
+  };
   // Âncora da Maré: a onda que empurra
   P.mare = function (c, it) {
     c.mareN = (c.mareN || 0) + 1; if (c.mareN < it.mare) return; c.mareN = 0; const p = c.player; VA.sfx('onda', { vol: 0.7 }); c.cameras.main.shake(140, 0.003); [0, 110, 220].forEach((d, i) => { const o = c.add.ellipse(p.x, p.y, 24, 16).setStrokeStyle(4 - i, [0xeefaff, 0x8cd8f0, 0x3c94d0][i], 0.95).setDepth(2.2); c.tweens.add({ targets: o, scaleX: 6.4, scaleY: 6.4, alpha: 0, delay: d, duration: 520, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); });
@@ -333,7 +345,7 @@
       const t = c.time.now; c.ritmoN = t - (c.ritmoEm || -9999) < 2400 ? (c.ritmoN || 1) + 1 : 1; c.ritmoEm = t;
       if (c.ritmoN > 1) { const e = VA.estado; e.estamina = Math.min(100, e.estamina + 3); if (c.ritmoN === 2) C.flutuarNoJogador('Ritmo!', '#a8e08a'); }
     }
-    if (it.puxa && a.inimigo && !a.chefe && !a.quebrado) puxar(c, a);
+    if (it.puxa && a.inimigo && !a.chefe && !a.quebrado) puxar(c, a); if (it.tinta && a.inimigo) P.tinta(c, a, it);
   };
   function puxar(c, a) { // Arpão do Fundo
     const p = c.player, dx = a.x - p.x, dy = a.y - p.y, d = Math.hypot(dx, dy); if (d < 34) return;

@@ -195,6 +195,13 @@
   };
   E.FIG = FIG;
   // ==================== Pescaria: segurar puxa, soltar descansa ====================
+  // de dia, na praia: céu claro, mar aberto e areia no lugar do cais
+  const praia = (g, t, W, H) => {
+    for (let y = 0; y < 46; y += 2) R(g, ['#6cb8e4', '#84c8ea', '#a0d6ee', '#c0e4ee', '#e4f0e0'][Math.min(4, (y / 10) | 0)], 0, y, W, 2); circulo(g, 150, 17, 9, '#fff4c0'); circulo(g, 150, 17, 7, '#ffe27a');
+    [[40, 14], [98, 24], [178, 9]].forEach(([x, y], i) => { const X = Math.round((x + t / (120 + i * 40)) % (W + 40)) - 20; elipse(g, X, y, 13, 3, '#ffffff'); elipse(g, X + 5, y - 3, 7, 3, '#ffffff'); });
+    R(g, '#2f8cb8', 0, 46, W, H - 46); R(g, '#bfeaf0', 0, 46, W, 1); for (let y = 62; y < H; y += 2) R(g, y > 100 ? '#58b8c8' : '#3c9cc0', 0, y, W, 1); for (let k = 0; k < 46; k++) { const y = 50 + ((k * 17) % 78), x = (k * 61 + t / (30 + (k % 5) * 8)) % W; R(g, k % 3 ? '#74cce0' : '#e4fbff', x | 0, y, 5 + (k % 4) * 2, 1); }
+    for (let y = 80; y < H; y++) { const w = 48 + Math.round((y - 80) * 0.5 + Math.sin(y / 6 + t / 700) * 2); R(g, '#ffffff', 0, y, w + 2, 1); R(g, '#c8a878', 0, y, w, 1); R(g, y < 83 ? '#fbe8bc' : '#ecd09c', 0, y, w - 5, 1); } [[8, 104], [26, 112], [40, 96], [15, 122]].forEach(([x, y]) => R(g, '#fff4d4', x, y, 2, 1));
+  };
   E.pesca = function (o = {}) {
     const W = 220, H = 130, dif = o.dif || 1; let dist = 70, ten = 25, puxa = 0, tp = 1400, t = 0, fx = 150, fy = 92, res = 0;
     const j = { w: W, h: H, titulo: 'Pescaria', sub: 'Segure Espaço (ou o botão do mouse) para puxar. Quando o peixe der tranco, solte!', sair: 'Recolher',
@@ -210,9 +217,9 @@
         placar(puxa ? 'TRANCO! Solte a linha!' : seg ? 'Puxando...' : 'Segure para puxar');
       },
       pinta(g) {
-        R(g, '#1a2a5a', 0, 0, W, H); for (let y = 0; y < 46; y += 2) R(g, ['#28386e', '#33467e', '#40568e', '#53709e', '#6c8cae'][Math.min(4, (y / 10) | 0)], 0, y, W, 2); circulo(g, 178, 18, 9, '#f4f0d8'); circulo(g, 175, 16, 2, '#d8d2b4');
+        if (o.dia) praia(g, t, W, H); else { R(g, '#1a2a5a', 0, 0, W, H); for (let y = 0; y < 46; y += 2) R(g, ['#28386e', '#33467e', '#40568e', '#53709e', '#6c8cae'][Math.min(4, (y / 10) | 0)], 0, y, W, 2); circulo(g, 178, 18, 9, '#f4f0d8'); circulo(g, 175, 16, 2, '#d8d2b4');
         for (let x = 0; x < W; x++) { const h = 6 + Math.round(Math.sin(x / 13) * 3 + Math.sin(x / 5) * 2); R(g, '#1c3a4a', x, 46 - h, 1, h); } R(g, '#2a6cae', 0, 46, W, H - 46); for (let k = 0; k < 46; k++) { const y = 50 + ((k * 17) % 78), x = (k * 61 + t / (30 + (k % 5) * 8)) % W; R(g, k % 3 ? '#3484c2' : '#9ce0f0', x | 0, y, 5 + (k % 4) * 2, 1); } for (let k = 0; k < 7; k++) R(g, '#e8f4d8', 172 + ((k * 5) % 13) - 3, 50 + k * 5, 8 - (k % 3) * 2, 1);
-        R(g, '#6b4028', 0, 84, 44, 6); R(g, '#8c5a34', 0, 82, 44, 3); R(g, '#d2a262', 0, 82, 44, 1); R(g, '#4a2a1e', 8, 90, 4, 40); R(g, '#4a2a1e', 34, 90, 4, 40);
+        R(g, '#6b4028', 0, 84, 44, 6); R(g, '#8c5a34', 0, 82, 44, 3); R(g, '#d2a262', 0, 82, 44, 1); R(g, '#4a2a1e', 8, 90, 4, 40); R(g, '#4a2a1e', 34, 90, 4, 40); }
         const ch = VA.arte && VA.arte.chars[VA.estado.classe], m = VA.dims(VA.estado.classe); if (ch) g.drawImage(ch, 0, 2 * m.fh, m.fw, m.fh, Math.round(26 - (m.fw * m.esc) / 2), Math.round(84 - m.pes * m.esc), m.fw * m.esc, m.fh * m.esc);
         const env = Math.round(ten / 12); linha(g, 32, 72, 58, 48 + env, '#8c5a34'); linha(g, 32, 73, 58, 49 + env, '#4a2a1e'); linha(g, 58, 48 + env, Math.round(fx), Math.round(fy), ten > 75 ? '#ff8a7a' : '#e8f0f8');
         const X = Math.round(fx), Y = Math.round(fy); if (j.pronto && res) { circulo(g, X, Y, 12, '#9ce0f0'); } elipse(g, X, Y, 9, 5, puxa ? '#c8e8ff' : '#7ab0dc'); elipse(g, X, Y - 1, 7, 3, puxa ? '#ffffff' : '#a8d4f0'); for (let k = 0; k < 5; k++) R(g, '#7ab0dc', X + 8 + k, Y - k, 1, k * 2 + 1); R(g, '#1a2a5a', X - 6, Y - 1, 1, 2); circulo(g, X + 1, Y, 1, '#f4f0d8');

@@ -18,8 +18,8 @@
   // Do Ato II em diante cada ato tem o seu grupo de músicas: a de cada lugar, a da noite, a de batalha, a de chefe e a dos minigames de tela cheia.
   const ATOS = [
     { // Ato II: o mar
-      lugares: { conves: 'navio', porao4: 'navio', mercado4: 'mercado-ilha', naufragos: 'mar-calmo', cemiterio1: 'fundo-do-mar', cemiterio2: 'fundo-do-mar', praia4: 'mar-calmo' },
-      noite: 'mar-noite', temNoite: ['conves', 'mercado4', 'naufragos', 'praia4'], batalha: 'batalha-ato2', chefe: 'chefe-mar', jogo: 'a-toda-vela',
+      lugares: { conves: 'navio', porao4: 'navio', mercado4: 'mercado-ilha', naufragos: 'mar-calmo', cemiterio1: 'fundo-do-mar', cemiterio2: 'fundo-do-mar', praia4: 'mar-calmo', njark5: 'mar-calmo', abadir5: 'mercado-ilha', galeria5: 'navio', quadro5a: 'mar-calmo', quadro5b: 'fundo-do-mar', quadro5c: 'mar-noite', quadro5d: 'fundo-do-mar', bosque5: 'mar-calmo' },
+      noite: 'mar-noite', temNoite: ['conves', 'mercado4', 'naufragos', 'praia4', 'njark5', 'abadir5', 'bosque5'], batalha: 'batalha-ato2', chefe: 'chefe-mar', jogo: 'a-toda-vela',
     },
   ];
   const atoDe = (mapa) => ATOS.find((a) => a.lugares[mapa]);

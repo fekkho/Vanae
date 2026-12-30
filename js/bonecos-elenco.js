@@ -180,6 +180,15 @@
         ladoMais: ['.....ABBBCCD', '.....ABBBCCD', '.....AABBCCD', '....AABBCCD.', '....ABBBCCD.', '...AABBCCD..'],
         costasMais: ['AABBBBBBBCCD', 'AABBBCBBBCCD', 'AABBBCBBBCCD', '.AABBCBBCCD.', '..ABBCBBCD..', '..AABBBCCD..'],
       },
+      capuzSolto: { // capuz com o cabelo aparecendo dos dois lados do rosto (Rubina)
+        dx: -1, esconde: true,
+        frente: ['....AABC....', '..AABBBBCC..', '.AABBBBBBCC.', 'AABBDDDDBCCD', 'AABjHjjjjCCD'],
+        lado: ['....AABBC...', '..AABBBBCC..', '.AABBBBBBCC.', '.ADDBBBBBCCD', '.AjHjBBBBCCD'],
+        costas: ['....AABC....', '..AABBBBCC..', '.AABBBBBBCC.', 'AABBBBBBBCCD', 'AABBBBBBBCCD'],
+        frenteMais: ['ABj......jCD', 'ABj......jCD', 'AAH......JCD', '.AHj....jJD.', '..Hj....jJ..', '..Hj....jJ..', '..jj....JJ..', '...j....J...'],
+        ladoMais: ['.....jBBBCCD', '.....jBBBCCD', '.....HjBBCCD', '....jHjBCCD.', '....jHjBCCD.', '....jjJBCD..', '....jjJ.....', '.....J......'],
+        costasMais: ['AABBBBBBBCCD', 'AABBBCBBBCCD', 'AABBBCBBBCCD', '.AABBCBBCCD.', '..ABBCBBCD..', '..AABBBCCD..'],
+      },
       capacete: { // chapéu de ferro da guarda
         dx: -1,
         ...iguais(['....AABC....', '..AABBBBCC..', '.AABBBBBBCC.', '.yyyyyyyyoo.', 'AABBBBBBCCCD', 'DDCCCCCCCCDD']),
@@ -370,7 +379,7 @@
   const COURO = ['#8a5836', '#643c22', '#442614', '#2c170c'], ESCURO = ['#5a5266', '#403a4e', '#2c2738', '#1c1826'];
   const PELO_URSO = ['#a8805a', '#80583a', '#5c3c26', '#3c2618'], LA = ['#ffffff', '#e4dccc', '#bcb09c', '#8c806e'];
   const GRISALHO = ['#dcdce0', '#b0b0b8', '#84848e', '#5c5c68'], RUIVO2 = ['#e8803c', '#bc5626', '#8c3a18', '#5c240e'];
-  const PELE = { rosada: ['#ffe0c4', '#f4bf9c', '#d08c6c', '#985a48'], dourada: ['#f0bc84', '#d09058', '#a4683c', '#704426'], negra: ['#8a5a3c', '#6c4430', '#4e3022', '#341e16'], cinza: ['#8a7aa0', '#6a5c80', '#4c4060', '#1c1628'] };
+  const PELE = { rosada: ['#ffe0c4', '#f4bf9c', '#d08c6c', '#985a48'], dourada: ['#f0bc84', '#d09058', '#a4683c', '#704426'], negra: ['#8a5a3c', '#6c4430', '#4e3022', '#341e16'], cinza: ['#8a7aa0', '#6a5c80', '#4c4060', '#1c1628'], acinzentada: ['#aaa4a8', '#868087', '#605b66', '#38343f'] };
 
   // ---------- quem é quem ----------
   // ombro e barba, quando não aparecem nas cores, copiam a manga e o cabelo
@@ -486,6 +495,17 @@
     celina: p('mulher', { cabelo: 'coque', corpo: 'vestido', saia: 'longa' }, { pele: 'escura', cabelo: 'branco', enfeite: '#e0b048', roupa: '#c8783c', olhos: olho(MEL) }),
     nilo: p('forte', { elmo: 'palha', cabelo: 'curto', barba: 'cheia', corpo: 'camisa' }, { pele: 'morena', cabelo: 'preto', elmo: ['#f8dc88', '#dcb050', '#a87c30', '#74521c'], enfeite: '#4a8a5a', roupa: '#d8c8a0', calca: '#5a6a4a' }),
     zefa: p('mulher', { cabelo: 'cacheado', corpo: 'avental', saia: 'longaAvental' }, { pele: PELE.dourada, cabelo: 'castanho', enfeite: LA, roupa: '#4a8a9a', detalhe: LA, olhos: olho(VERDE) }),
+    // Ato II, Capítulo 5: gente de Abadir, e quem vem do bosque
+    zared: p('adulto', { elmo: 'boina', cabelo: 'longo', barba: 'curta', corpo: 'casaco', saia: 'casaco' }, { pele: PELE.rosada, cabelo: 'branco', elmo: ['#cc4448', '#96283a', '#6c1c30', '#440f20'], enfeite: '#7848b8', roupa: ['#f4f0ea', '#cfc8d2', '#9a92a6', '#655e74'], detalhe: '#cc4448', calca: '#44444e', olhos: olho(AZUL) }),
+    rubina: p('mulher', { elmo: 'capuzSolto', cabelo: 'longo', corpo: 'manto', saia: 'manto' }, { pele: PELE.acinzentada, cabelo: ['#3c3848', '#25212e', '#17131e', '#0d0a12'], elmo: ['#8c3040', '#68202e', '#481420', '#2c0a14'], roupa: ['#8c3040', '#68202e', '#481420', '#2c0a14'], enfeite: ['#c8b8a0', '#988870', '#6c5e4c', '#443a30'], bota: ESCURO, olhos: olho(MEL, '#7a3038') }),
+    amalia: p('forte', { elmo: 'bandana', cabelo: 'coque', rosto: 'mulher', corpo: 'avental', saia: 'avental' }, { pele: 'morena', cabelo: 'preto', elmo: '#3470c0', enfeite: '#3470c0', roupa: '#dc864c', detalhe: LA, manga: '#dc864c', calca: '#4a4658', olhos: olho(MEL) }),
+    nino: p('crianca', { cabelo: 'baguncado', corpo: 'camisa' }, { pele: 'morena', cabelo: 'preto', roupa: '#ecb434', calca: '#3470c0', olhos: olho(MEL) }),
+    bia: p('crianca', { cabelo: 'rabo', rosto: 'mulher', corpo: 'vestido', saia: 'longa' }, { pele: 'morena', cabelo: 'preto', enfeite: '#ecb434', roupa: '#cc4448', olhos: olho(MEL) }),
+    tadeu: p('adulto', { elmo: 'palha', cabelo: 'curto', barba: 'bigode', corpo: 'colete' }, { pele: PELE.dourada, cabelo: 'castanho', elmo: ['#f8dc88', '#dcb050', '#a87c30', '#74521c'], enfeite: '#40a050', roupa: '#40a050', manga: LA, detalhe: LA, calca: '#5a4638', olhos: olho(VERDE) }),
+    cida: p('mulher', { cabelo: 'cacheado', corpo: 'avental', saia: 'longaAvental' }, { pele: 'escura', cabelo: 'preto', enfeite: '#ec7828', roupa: '#7848b8', detalhe: LA, manga: LA, olhos: olho(MEL) }),
+    olavo: p('forte', { cabelo: 'careca', barba: 'cheia', corpo: 'avental', saia: 'avental' }, { pele: PELE.rosada, cabelo: 'branco', roupa: '#bc6238', detalhe: LA, manga: LA, calca: '#4a4658', olhos: olho(AZUL) }),
+    pepa: p('mulher', { elmo: 'touca', cabelo: 'coque', corpo: 'vestido', saia: 'longa' }, { pele: 'morena', cabelo: 'branco', elmo: '#78c868', roupa: '#3470c0', ombro: LA, olhos: olho(MEL) }),
+    bras: p('adulto', { elmo: 'boina', cabelo: 'curto', barba: 'curta', corpo: 'camisa' }, { pele: 'escura', cabelo: 'preto', elmo: '#ecb434', enfeite: '#cc4448', roupa: '#5ca0e4', calca: '#6a4a3a', olhos: olho(MEL) }),
     halla: p('mulher', { elmo: 'capuz', cabelo: 'longo', corpo: 'manto', saia: 'manto' }, { pele: PELE.rosada, cabelo: 'branco', elmo: '#6a5a78', roupa: '#544864', enfeite: ['#f0e4cc', '#d4c4a4', '#a89878', '#786a50'], olhos: olho(AZUL) }),
     sigrid: p('crianca', { cabelo: 'tranca', corpo: 'colete', capa: 'curta' }, { pele: PELE.rosada, cabelo: 'loiro', enfeite: '#c8445a', roupa: '#a8443c', manga: LA, detalhe: LA, capa: PELO_URSO, calca: '#5a4a40', olhos: olho(AZUL) }),
     orm: p('forte', { elmo: 'peludo', cabelo: 'curto', barba: 'cheia', corpo: 'colete' }, { pele: PELE.rosada, cabelo: 'ruivo', elmo: PELO_URSO, enfeite: PELO_URSO, roupa: '#5a7a6a', manga: '#c8b890', detalhe: '#c8b890', calca: '#4a4450' }),

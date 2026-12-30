@@ -532,7 +532,7 @@
     const l = Math.max(a.raio, (a.img.larguraBase || a.img.displayWidth) * 0.32), pe = a.cy + a.meio + (a.saia || 0), topo = a.cy - a.meio * 0.8;
     return Math.hypot(Math.max(0, Math.abs(a.x - x) - l), Math.max(0, topo - y, y - pe));
   }
-  VA.combate.distCorpo = distCorpo;
+  VA.combate.distCorpo = distCorpo; C.acertar = (cena, a, it) => acertar(cena, a, it);
 
   function golpe(cena, it, x, y) {
     const alcance = ALCANCE[it.estilo] * 0.6, p = cena.player; let pegou = false;

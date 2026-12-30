@@ -34,7 +34,7 @@
     [968, 106], [1012, 120], [1050, 104], [1098, 116], [1142, 104], [1190, 112], [1224, 146], [1236, 196], [1226, 246], [1240, 300], [1226, 348],
     [1186, 376], [1160, 404], [1176, 444], [1150, 482], [1092, 492],
     [1062, 522], [992, 546], [930, 574], [888, 560], [850, 520], [848, 482], [800, 490], [742, 472], [700, 452], [652, 492], [560, 502], [480, 492],
-    [400, 482], [340, 462], [318, 440], [288, 410], [258, 398], [244, 350], [268, 302], [230, 322], [200, 282], [186, 222], [160, 236]].map(([x, y]) => [x * K, y * K]);
+    [400, 482], [340, 462], [318, 440], [310, 408], [330, 372], [338, 336], [322, 306], [294, 301], [266, 300], [248, 284], [238, 258], [214, 238], [190, 222], [168, 226]].map(([x, y]) => [x * K, y * K]);
   const LAGOS = [[575, 250, 32, 13], [602, 276, 22, 9], [546, 284, 13, 7], [930, 440, 46, 13], [1160, 194, 24, 15]]; // o último é o Lago Espelho
   const RIOS = [
     [[985, 112], [992, 150], [972, 186], [978, 222], [996, 262], [984, 320], [1010, 372]], // o rio de Tryburg, de onde a névoa subiu
@@ -42,7 +42,7 @@
     [[1176, 184], [1192, 150], [1196, 112]], // do lago até a praia do norte, onde o barco espera
     [[690, 330], [730, 286], [752, 244], [800, 214]], // o canal de Porto Cinza
     [[640, 320], [600, 350], [562, 420], [522, 484]],
-    [[360, 250], [330, 300], [300, 360], [292, 405]],
+    [[384, 262], [366, 292], [352, 322], [336, 340]], // desagua na baía de Njark
   ];
   // regiões (centro no mapa da campanha e um "peso" para as maiores ocuparem mais espaço)
   const REGIOES = [
@@ -54,10 +54,10 @@
     { id: 'yorland', nome: 'Yorland', x: 990, y: 474, p: 5, cor: '#6fae88', tipo: 'mata', ve: (f) => (f.a3 || 0) >= 9 },
     { id: 'hermin', nome: 'Hermin', x: 765, y: 425, p: 8, cor: '#c78c9c', tipo: 'morro' },
     { id: 'nothingland', nome: 'Império de Nothingland', x: 690, y: 215, p: 17, cor: '#9ea6ba', tipo: 'serra', ve: (f) => !!f.capitulo4, rotulo: 'Império de\nNothingland', rx: 692, ry: 168 },    { id: 'choronas', nome: 'Planícies Choronas', x: 495, y: 392, p: 16, cor: '#c9a67c', tipo: 'campo' },
-    { id: 'carion', nome: 'Carion', x: 315, y: 335, p: 0, cor: '#d5c470', tipo: 'campo' },
-    { id: 'njark', nome: 'Njark', x: 352, y: 232, p: 0, cor: '#79b7ae', tipo: 'mata' },
+    { id: 'carion', nome: 'Carion', x: 368, y: 350, p: 0, cor: '#d5c470', tipo: 'campo' },
+    { id: 'njark', nome: 'Njark', x: 352, y: 232, p: 0, cor: '#79b7ae', tipo: 'mata', ve: (f) => !!f.a4fim, mais: [286, 272], rx: 382, ry: 258 }, // "mais": a beira da baía também é de Njark
     { id: 'grimel', nome: 'Grimel', x: 488, y: 222, p: 0, cor: '#bea8c2', tipo: 'serra' },
-    { id: 'oeste', nome: '??????', x: 228, y: 190, p: 2, cor: '#d8a274', tipo: 'campo' },
+    { id: 'oeste', nome: '??????', x: 218, y: 168, p: 2, cor: '#d8a274', tipo: 'campo' },
   ];
   // lugares onde dá para ir (pinos). aberto(f): a história já passou por lá
   const LUGARES = [
@@ -93,8 +93,14 @@
       desc: 'Uma ilha pequena com uma cabana feita de navio. A Dolores e o Aristeu moram ali há onze anos.' },
     { id: 'cemiterio1', nome: 'Cemitério de Navios', x: 330, y: 530, icone: 'estrada', mapa: 'cemiterio1', spawn: 'sul', mapas: ['cemiterio1', 'cemiterio2'], aberto: (f) => !!f.a4cem,
       desc: 'Onde o mar guarda os navios que ele cobrou. Os cascos mudam de lugar com a maré.' },
-    { id: 'praia4', nome: 'Praia do Naufrágio', x: 196, y: 262, icone: 'estrada', mapa: 'praia4', spawn: 'areia', mapas: ['praia4'], aberto: (f) => !!f.a4fim,
+    { id: 'praia4', nome: 'Praia do Naufrágio', x: 262, y: 280, lado: 'esq', reg: 'njark', icone: 'estrada', mapa: 'praia4', spawn: 'areia', mapas: ['praia4'], aberto: (f) => !!f.a4fim,
       desc: 'O primeiro pedaço de chão do outro lado do mar. O navio do Jack descansa aqui.' },
+    { id: 'njark5', nome: 'Litoral de Njark', x: 312, y: 288, reg: 'njark', icone: 'estrada', mapa: 'njark5', spawn: 'oeste', mapas: ['njark5'], aberto: (f) => !!f.a5nj,
+      desc: 'Uma estrada de terra perto do mar. As placas daqui são pintadas à mão.' },
+    { id: 'abadir5', nome: 'Abadir', x: 336, y: 230, lado: 'esq', reg: 'njark', icone: 'vila', mapa: 'abadir5', spawn: 'sul', mapas: ['abadir5', 'galeria5', 'quadro5a', 'quadro5b', 'quadro5c', 'quadro5d'], aberto: (f) => !!f.a5cheg,
+      desc: 'A vila onde toda parede tem um desenho. A fonte da praça joga três cores.' },
+    { id: 'bosque5', nome: 'Bosque de Njark', x: 412, y: 214, reg: 'njark', icone: 'estrada', mapa: 'bosque5', spawn: 'oeste', mapas: ['bosque5'], aberto: (f) => !!f.a5fim,
+      desc: 'Um bosque quieto, depois de Abadir. Tem um acampamento e uma mesa quebrada.' },
   ];
   // caminhos de terra, com as curvas; o de Riverwood se divide entre a Toca e o lago, como no jogo
   const ESTRADAS = [
@@ -103,6 +109,7 @@
     [[1050, 400], [1010, 412], [966, 396], [925, 398]], [[925, 398], [908, 436], [938, 474], [990, 512]],
     [[1132, 304], [1128, 276], [1120, 252]], [[1120, 252], [1094, 236], [1072, 202]], [[1120, 252], [1134, 240], [1146, 228]],
     [[1146, 228], [1186, 216], [1196, 170], [1200, 124]], [[806, 286], [784, 262], [778, 214]],
+    [[262, 280], [286, 278], [312, 288]], [[312, 288], [334, 262], [336, 230]], [[336, 230], [376, 230], [412, 214]],
   ];
   // rotas de navio: aparecem quando o grupo faz a viagem
   const ROTAS = [
@@ -168,7 +175,7 @@
       terra[i] = 1;
       let melhor = 0, nota = Infinity;
       const jx = ox + (fbm(x / 16 + 90, y / 16) - 0.5) * 60 + (ruido(x / 3, y / 3) - 0.5) * 6, jy = oy + (fbm(x / 16, y / 16 + 90) - 0.5) * 60;
-      REGIOES.forEach((r, k) => { const d = Math.hypot(jx - r.x, jy - r.y) - r.p * 6; if (d < nota) { nota = d; melhor = k; } });
+      REGIOES.forEach((r, k) => { const d = Math.min(Math.hypot(jx - r.x, jy - r.y), r.mais ? Math.hypot(jx - r.mais[0], jy - r.mais[1]) : Infinity) - r.p * 6; if (d < nota) { nota = d; melhor = k; } });
       regiao[i] = melhor;
     }
     // em volta de cada lugar, a terra é da região dele (a fronteira é torta e poderia cobrir um lugar com névoa)
