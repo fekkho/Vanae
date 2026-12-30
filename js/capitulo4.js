@@ -62,7 +62,7 @@
     if (id === 'observatorio') { interiorObs(cena); if (f.c4 === 3 && !f.eloiOk) await observatorio(cena); return true; }
     if (id === 'castelo') return true;
     if (id === 'farol') { VA.estado.min = f.prologo ? VA.estado.min : 22 * 60; cena.desenharNoite(true); if (f.c4 === 6 && !f.farolVisto) { f.farolVisto = true; travar(cena, true); await VA.esperar(500); await fala(['Por dentro, o farol cheira a óleo e sal. A cama do faroleiro ainda está feita. A escada sobe para o escuro.', heroi('anao', 'Escada. Sempre tem escada.', null)]); travar(cena, false); } return true; }
-    if (f.prologo) cena.interativos.push({ x: 472, y: 598, raio: 26, acao: 'zarpar', topo: 588, rotulo: 'Embarcar' });
+    if (f.prologo) cena.interativos.push({ x: 474, y: 612, raio: 20, acao: 'zarpar', topo: 602, rotulo: 'Embarcar' });
     if (f.c4 >= 6 && f.c4 <= 8) { VA.estado.min = 22 * 60; cena.desenharNoite(true); clarear(cena); }
     if (f.c4 === 6 && !f.c4cais) await chegadaCais(cena); else if (f.c4 === 7) await encapuzado(cena); else if (f.c4 === 8) await olho(cena);
     return true;
@@ -80,7 +80,7 @@
     if (id === 'sair_nothing') {
       const v = await VA.ui.falar(['A estrada de neve desce para o sul até a praia, onde o barco espera.', { t: 'Voltar de barco para o Lago Espelho?', op: [{ t: 'Ficar em Porto Cinza', v: 'nao' }, { t: 'Voltar ao lago', v: 'sim' }] }]); if (v === 'sim') { cena.emCena = false; return cena.irPara('lago', 'acampamento'); }
       await cena.andarAte(cena.player, cena.player.x, cena.player.y - 34, 90);
-    } else if (f.prologo) { cena.emCena = false; return cena.irPara('tryburg', 'guilda_porta'); } else { await VA.ui.falar(['A névoa é uma parede. Não dá para passar enquanto os faróis estiverem apagados.']); await cena.andarAte(cena.player, cena.player.x < 400 ? 40 : cena.W - 40, cena.player.y, 90); }
+    } else if (f.prologo) { cena.emCena = false; return cena.irPara('tryburg', 'oeste'); } else { await VA.ui.falar(['A névoa é uma parede. Não dá para passar enquanto os faróis estiverem apagados.']); await cena.andarAte(cena.player, cena.player.x < 400 ? 40 : cena.W - 40, cena.player.y, 90); }
     travar(cena, false);
   }
 
@@ -310,7 +310,7 @@
     let ok = false; while (!ok) { ok = await VA.enigmas.coro({ etapas: [4, 5, 6], olho: true, titulo: 'A canção de ninar', sub: 'Cinco vozes, quatro notas. Repita a melodia e feche o olho.' }); if (!ok) await VA.ui.falar(['O olho começa a abrir de novo. Não dá para parar agora. Respire e cante.']); }
     VA.sfx('sino', { f: 262 }); cena.cameras.main.flash(1400, 200, 180, 255); await VA.esperar(700);
     await fala(['A cidade acorda com a música. Uma janela se abre, depois outra. Um guarda, uma padeira, um menino. Um por um, eles cantam junto, sem saber por quê.', 'O olho fica pesado. Pisca. E fecha.', 'O mar volta devagar, encosta no cais e deixa uma coisa na areia: o rubi, frio e sem brilho.', heroi('templario', 'Ela dormiu. ...Deixa eu ficar com ele. Só pra lembrar.', 'Você guarda o rubi no bolso. Ele voltou a ser só uma pedra.')]);
-    if (sou('templario')) VA.inv.dar('joia_rubi'); f.rubiRoubado = false; f.c4 = 9; curar(); VA.estado.min = 19 * 60 + 30; VA.estado.dia += 7; VA.salvar(); await apagar(cena, 1600);
+    if (sou('templario')) VA.inv.receber('joia_rubi'); f.rubiRoubado = false; f.c4 = 9; curar(); VA.estado.min = 19 * 60 + 30; VA.estado.dia += 7; VA.salvar(); await apagar(cena, 1600);
     await VA.ui.cartao('Epílogo', 'Taverna do Youssef, uma semana depois', async () => { irMapa('guilda', 'porta'); await VA.esperar(700); });
   }
 

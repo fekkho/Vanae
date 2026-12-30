@@ -128,7 +128,7 @@
     const f = est.flags, W = 56, H = 42, m = P.grade(W, H, 'w');
     P.caixa(m, 0, 0, W - 1, 5, 'g'); P.caixa(m, 0, 6, W - 1, 25, 'k'); P.caixa(m, 0, 6, 3, 25, 'g'); P.caixa(m, 52, 6, W - 1, 25, 'g');
     [5, 50].forEach((x) => { P.bola(m, x, 31, 8.4, 6.6, 's'); P.bola(m, x, 31, 6.6, 5, 'g'); P.trilha(m, [[x, 24], [x, 33]], 3, 'd', 'gs'); P.bola(m, x, 33, 3.4, 1.8, 'k'); }); // pontas de terra dos faróis
-    P.bola(m, 28, 12.6, 6.4, 2.6, 'g'); P.trilha(m, [[28, 13], [28, 18]], 2, 'k');
+    P.bola(m, 28, 12.6, 6.4, 2.6, 'g'); P.trilha(m, [[28, 13], [28, 18]], 2, 'k'); P.trilha(m, [[50, 19], [56, 19]], 3, 'd', 'g'); // à direita, a estrada que vem de Tryburg
     P.caixa(m, 17, 26, 19, 34, 'm'); P.caixa(m, 27, 26, 29, 38, 'm'); P.caixa(m, 37, 26, 39, 34, 'm');
     const objetos = [], O = (tex, x, y, ex) => objetos.push(Object.assign({ tex, x, y }, ex)), r = VA.rng(9);
     [[120, 130], [250, 126], [650, 126], [780, 130]].forEach(([x, y]) => O('c4_armazem', x, y, { solido: [92, 40], larg: 70, alto: 90, luzes: [[52, 24, 30]] }));
@@ -139,7 +139,7 @@
     O('c4_navio', 560, 652, { larg: 100, alto: 150, luzes: [[140, 90, 50]] }); O('c3_barco', 232, 490, {}); O('c3_barco', 676, 480, {}); O('c3_barco', 392, 540, {});
     [[30, 540], [140, 470], [752, 470], [864, 544], [40, 440], [850, 440]].forEach(([x, y], i) => O(i % 2 ? 'c3_pedra' : 'c3_moita', x, y, { solido: [16, 4], larg: 20 }));
     espalhar(m, objetos, r, 120, 'g', 0, (x, y, q) => ({ tex: 'c3_arvore' + (q() < 0.5 ? 0 : 1), x, y, solido: [9, 5], larg: 24, alto: 22 }), [0, 1, W - 1, 24]);
-    const spawns = { navio: { x: 456, y: 590, dir: 'up' }, cidade: { x: 456, y: 250, dir: 'down' }, arena: { x: 456, y: 390, dir: 'up' } }; VA.FAROIS.forEach(([x, y], i) => { spawns['farol' + i] = { x, y: y + 16, dir: 'down' }; });
+    const spawns = { navio: { x: 456, y: 590, dir: 'up' }, cidade: { x: 456, y: 250, dir: 'down' }, leste: { x: 868, y: 306, dir: 'left' }, arena: { x: 456, y: 390, dir: 'up' } }; VA.FAROIS.forEach(([x, y], i) => { spawns['farol' + i] = { x, y: y + 16, dir: 'down' }; });
     return fechar('cais', { nome: 'Cais Velho de Tryburg', m, objetos, npcs: grupo(est, spawns.navio), spawns, escuro: 'externo', clima: 'nevoa', gatilhos: [{ tipo: 'evento', id: 'sair_cais', x: 0, y: 200, w: 8, h: 200 }, { tipo: 'evento', id: 'sair_cais', x: W * 16 - 8, y: 200, w: 8, h: 200 }] }, 'cais');
   };
   VA.FAROIS = [[88, 540], [808, 540], [456, 214]];

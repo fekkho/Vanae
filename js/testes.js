@@ -35,6 +35,9 @@
   // Capítulo 3: cada ponto já traz o que foi feito antes dele
   const A3 = (e, a3, extra) => A2(e, 16, { a2bebeu: true, a2fim: true, a3, ...(a3 >= 2 ? { a3cheg: true, a3falou: ['firmina', 'teodoro', 'zeca'] } : {}), ...(a3 >= 4 ? { a3viu1: true, a3troca: true, a3ouviu: true, a3bicho: true, a3luta: [1, 2] } : {}), ...(a3 >= 5 ? { a3vaso: 2, a3agua: true, a3eng: 2, a3peca: true, a3grade: true, a3luta: [1, 2, 3, 4] } : {}), ...(a3 >= 7 ? { a3viu: true } : {}), ...(a3 >= 9 ? { a3manha: true } : {}), ...(a3 >= 10 ? { a3cheg2: true, a3raiz: [] } : {}), ...(a3 >= 11 ? { a3raiz: [0, 1] } : {}), ...(a3 >= 12 ? { a3visto: true } : {}), ...(a3 >= 14 ? { a3navio: 'Quarta Nota', a3batizou: true } : {}), ...extra });
   const LORE_A3 = (e) => { const p = e.flags.a3 || 0; return [...LORE_P(e), 'a1_sono', 'a1_rei', 'a1_carta', 'a2_vila', 'a2_grao', 'a2_oco', 'a2_relogio', ...(p >= 2 ? ['a3_chronos'] : []), ...(p >= 7 ? ['a3_quirino'] : []), ...(p >= 8 ? ['a3_minuto'] : []), ...(p >= 10 ? ['a3_yorland'] : []), ...(p >= 12 ? ['a3_ancia'] : []), ...(p >= 15 ? ['a3_mapa'] : [])]; };
+  // Ato II, Capítulo 4
+  const A4 = (e, a4, extra) => A3(e, 15, { a3fim: true, a4, ...(a4 >= 1 ? { a4zarpou: true } : {}), ...(a4 >= 2 ? { a4sopa: true } : {}), ...(a4 >= 3 ? { a4merc: true, a4troca: 0 } : {}), ...(a4 >= 4 ? { a4troca: 4 } : {}), ...(a4 >= 6 ? { a4mare: 0, a4mani: [], a4corr: [], a4luta: [] } : {}), ...(a4 >= 7 ? { a4cem: true, a4mani: [0, 1], a4corr: [0, 1, 2], a4luta: [1, 2, 3], a4noite: true, a4diario: true } : {}), ...(a4 >= 8 ? { a4visto: true } : {}), ...extra });
+  const LORE_A4 = (e) => { const p = e.flags.a4 || 0; return [...LORE_A3(e), ...(p >= 3 ? ['a4_mercado'] : []), ...(p >= 5 ? ['a4_trovoa'] : []), ...(p >= 6 ? ['a4_segundos', 'a4_ilha'] : []), ...(p >= 7 ? ['a4_cemiterio', 'a4_bartolomeu'] : []), ...(p >= 8 ? ['a4_mao'] : []), ...(p >= 9 ? ['a4_praia'] : [])]; };
   T.PONTOS = [
     { cap: 'Prólogo: Capítulo 1 · A Névoa sobre Tryburg', itens: [
       { id: 'c1_inicio', nome: 'Começo', sub: 'Acordar no quarto (a abertura)', mapa: 'quartos', spawn: (e) => 'quarto_' + e.classe, min: hora(19), dia: 1, nivel: 1, flags: () => ({}) },
@@ -125,6 +128,21 @@
       { id: 'a3_navio', nome: 'Montar o navio', sub: 'Com a Dagmar, no estaleiro', mapa: 'yorland', spawn: 'estaleiro', min: hora(16), dia: 30, nivel: 20, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 12) },
       { id: 'a3_fim', nome: 'O recado', sub: 'Contar tudo na guilda', mapa: 'guilda', spawn: 'inicio', min: hora(18), dia: 32, nivel: 21, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 14) },
       { id: 'a3_depois', nome: 'Depois do Capítulo 3', sub: 'Explorar à vontade', mapa: 'guilda', spawn: 'inicio', min: hora(8), dia: 33, nivel: 21, medalhao: true, lore: LORE_A3, flags: (e) => A3(e, 15, { a3fim: true }) },
+    ] },
+    { cap: 'Ato II: Capítulo 4 · Mar aberto', itens: [
+      { id: 'a4_comeco', nome: 'O vento virou', sub: 'Falar com a Dalila', mapa: 'guilda', spawn: 'inicio', min: hora(9), dia: 34, nivel: 21, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 0) },
+      { id: 'a4_porto', nome: 'O navio no Cais Velho', sub: 'Embarcar com o grupo', mapa: 'cais', spawn: 'leste', min: hora(9), dia: 34, nivel: 21, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 0, { a4porto: true }) },
+    { id: 'a4_conves', nome: 'Fome no mar', sub: 'O convés e a sopa', mapa: 'conves', spawn: 'meio', min: hora(10), dia: 36, nivel: 21, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 1) },
+      { id: 'a4_cozinha', nome: 'A cozinha do navio', sub: 'Embaixo do convés', mapa: 'porao4', spawn: 'escada', min: hora(10), dia: 36, nivel: 21, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 1) },
+      { id: 'a4_leme', nome: 'Mar aberto', sub: 'Navegar até o mercado', mapa: 'conves', spawn: 'leme', min: hora(12), dia: 36, nivel: 21, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 2) },
+      { id: 'a4_mercado', nome: 'A Ilha do Mercado', sub: 'Chegada, com as trocas', mapa: 'mercado4', spawn: 'cais', min: hora(17), dia: 36, nivel: 21, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 3, { a4merc: false }) },
+      { id: 'a4_oeste', nome: 'A marca do mapa', sub: 'Navegar para o oeste', mapa: 'mercado4', spawn: 'cais', min: hora(9), dia: 37, nivel: 22, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 4) },
+      { id: 'a4_para', nome: 'Três segundos', sub: 'O mar para', mapa: 'conves', spawn: 'meio', min: hora(15), dia: 37, nivel: 22, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 5) },
+      { id: 'a4_cemiterio', nome: 'O Cemitério de Navios', sub: 'Os sinos e a maré', mapa: 'cemiterio1', spawn: 'sul', min: hora(17), dia: 37, nivel: 22, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 6, { a4cem: true }) },
+      { id: 'a4_nau', nome: 'Dentro do grande navio', sub: 'As três correntes', mapa: 'cemiterio2', spawn: 'porta', min: hora(18), dia: 37, nivel: 22, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 6, { a4cem: true, a4mani: [0, 1], a4luta: [1, 2, 3] }) },
+      { id: 'a4_mao', nome: 'O chefe: A Mão do Mar', sub: 'De noite, no convés', mapa: 'conves', spawn: 'meio', min: hora(22), dia: 37, nivel: 23, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 7) },
+      { id: 'a4_praia', nome: 'Terra firme', sub: 'Acordar na praia', mapa: 'praia4', spawn: 'areia', min: hora(6), dia: 38, nivel: 23, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 8) },
+      { id: 'a4_depois', nome: 'Depois do Capítulo 4', sub: 'Explorar à vontade', mapa: 'praia4', spawn: 'areia', min: hora(9), dia: 39, nivel: 24, medalhao: true, lore: LORE_A4, flags: (e) => A4(e, 9, { a4fim: true }) },
     ] },
   ];
 

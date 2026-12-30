@@ -5,7 +5,8 @@
 // RELÍQUIA NOVA: uma linha em RELIQUIAS, o desenho em DESENHOS e o poder em P.tem('id') no lugar certo.
 // MISSÃO SECUNDÁRIA NOVA: uma linha em MISSOES, com o mesmo nome usado em PEDIDOS (js/missoes.js).
 //
-// No save: est.reliquias = ['colar_alfa', ...] · est.relUso = ['colar_alfa', null] (os 2 espaços)
+// No save: est.reliquias = ['colar_alfa', ...] (todas que já ganhou) · est.relUso = ['colar_alfa', null] (as 2 em uso)
+//          Relíquia fora de uso é um item: ocupa um espaço da mochila ou do baú.
 //          est.premios = { guardiao: true, ... } (já recebidos) · est.premiosMissao = { 'O menino Pipo': true, ... }
 // Prêmio que não coube na mochila, ou de chefe vencido antes desta versão, espera no quadro da guilda.
 (function () {
@@ -37,7 +38,8 @@
     arpao_fundo: { nome: 'Arpão do Fundo', tipo: 'arma', estilo: 'distancia', dano: 12, crit: [20, 2], icone: 'arpao_fundo', proj: 'arpao', puxa: true, especial: 'Puxa o inimigo comum para perto de você.', desc: 'Estava preso na Velha do Fundo há mais de cem anos. A corda ainda é boa.' },
   });
   VA.ITENS.machado_ancia = { nome: 'Machado da Anciã', tipo: 'arma', estilo: 'corte', dano: 14, crit: [20, 2], icone: 'machado_ancia', raiz: 4, especial: 'A cada 4 golpes certeiros, raízes prendem os inimigos comuns em volta e devolvem um pouco de vida.', desc: 'Um nó da árvore de mil anos, com folha verde na ponta. Ele só corta o que faz mal.' };
-  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia'].forEach((id) => { VA.ITENS[id].id = id; });
+  VA.ITENS.ancora_mare = { nome: 'Âncora da Maré', tipo: 'arma', estilo: 'impacto', dano: 16, crit: [20, 2], icone: 'ancora_mare', mare: 5, especial: 'A cada 5 golpes certeiros, uma onda empurra os inimigos comuns para longe e deixa todos tontos.', desc: 'Um pedaço da Teimosa, que o mar devolveu na praia. É pesada, e continua não querendo soltar.' };
+  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia', 'ancora_mare'].forEach((id) => { VA.ITENS[id].id = id; });
 
   // chefe: [como aparece na luta, já caiu na história?, o prêmio]
   const CHEFES = (P.CHEFES = {
@@ -49,6 +51,7 @@
     oco: { re: /^Cavaleiro Oco/, caiu: (f) => f.a2fim || f.a2 >= 14, de: 'Cavaleiro Oco', arma: 'espada_oca' },
     relojoeiro: { re: /^O Relojoeiro/, caiu: (f) => f.a3fim || f.a3 >= 7, de: 'O Relojoeiro', rel: 'minuto_extra' },
     dama: { re: /^A Dama/, caiu: (f) => f.a3fim || f.a3 >= 12, de: 'A Dama na Árvore', arma: 'machado_ancia' },
+    mao: { re: /^A Mão do Mar/, caiu: (f) => f.a4fim || f.a4 >= 8, de: 'A Mão do Mar', arma: 'ancora_mare' },
     sineiro: { re: /^Sineiro/, hist: 'templario', caiu: feitaH('templario'), de: 'Sineiro de Cinza', rel: 'sino_cinza' },
     fome: { re: /^Fome/, hist: 'paladina', caiu: feitaH('paladina'), de: 'Fome da Névoa', rel: 'luz_guardada' },
     drengr: { re: /^Drengr/, hist: 'barbaro', caiu: feitaH('barbaro'), de: 'Drengr', rel: 'garra_gelo', presente: true },
@@ -69,6 +72,7 @@
     'Um boneco sem nariz': { curto: 'Gorro do Boneco (roupa)', nome: 'Gorro do Boneco', tipo: 'Roupa para todos os heróis', roupa: 'gorro_boneco', texto: 'A Mila fez dois iguais: um para o boneco e um para você. Vista no armário do quarto ou na loja de roupa.' },
   });
   MISSOES['Cartas atrasadas'] = { curto: 'Boina de Carteiro (roupa)', nome: 'Boina de Carteiro', tipo: 'Roupa para todos os heróis', roupa: 'boina_carteiro', texto: 'O Baltazar tinha uma de reserva. Vista no armário do quarto ou na loja de roupa.' };
+  MISSOES['Três garrafas'] = { curto: 'Chapéu da Capitã (roupa)', nome: 'Chapéu da Capitã', tipo: 'Roupa para todos os heróis', roupa: 'chapeu_capita', texto: 'A Dolores usou por vinte anos. Vista no armário do quarto ou numa loja de roupa.' };
   MISSOES['Um campo de verdade'] = { curto: 'relíquia Apito do Mestre', rel: 'apito_mestre' }; // js/campo.js
   const f0 = () => P.dono().flags || {};
   P.preco = (id, p) => (/^pocao/.test(id) && f0().q_ervas >= 2 ? Math.round(p * 0.8) : p);
@@ -95,24 +99,39 @@
   Object.assign(DESENHOS, {
     minuto_extra: (g) => { circulo(g, 8, 9, 6, OURO[1]); circulo(g, 8, 9, 5, OURO[3]); circulo(g, 8, 9, 4, '#f8f0dc'); R(g, OURO[2], 7, 1, 2, 2); R(g, OURO[4], 7, 1); [[8, 6], [8, 12], [5, 9], [11, 9]].forEach(([x, y]) => R(g, '#5a4a3a', x, y)); linha(g, 8, 9, 5, 7, '#2a1c2c'); linha(g, 8, 9, 8, 6, '#2a1c2c'); [[2, 5], [1, 6], [1, 7], [2, 4], [3, 3], [4, 2]].forEach(([x, y]) => R(g, '#8ef0ff', x, y)); [[0, 5], [3, 6], [1, 8]].forEach(([x, y]) => R(g, '#d4ffff', x, y)); },
     machado_ancia: (g) => { for (let k = 0; k < 11; k++) { R(g, '#b0906c', 2 + k, 13 - k); R(g, '#6a4c3e', 3 + k, 13 - k); } [[7, 1, 4], [5, 2, 6], [4, 3, 7], [3, 4, 7], [3, 5, 6], [3, 6, 4], [4, 7, 2]].forEach(([x, y, w]) => { R(g, '#a0704a', x, y, w, 1); R(g, '#e0bc8c', x, y); R(g, '#c09264', x + 1, y); }); R(g, '#7e5236', 7, 4, 2, 2); R(g, '#70ac58', 12, 1, 3, 2); R(g, '#a8d070', 12, 1); R(g, '#448a4c', 13, 3, 2, 1); [[5, 9], [4, 11]].forEach(([x, y]) => R(g, '#84a44c', x, y, 2, 1)); },
+    ancora_mare: (g) => { circulo(g, 8, 3, 2, ACO[1]); g.clearRect(8, 3, 1, 1); R(g, ACO[1], 7, 5, 3, 8); R(g, ACO[3], 7, 5, 1, 8); R(g, ACO[1], 4, 6, 9, 2); R(g, ACO[3], 4, 6, 9, 1); [[2, 10], [2, 11], [3, 12], [4, 13], [5, 14], [6, 14], [7, 14], [8, 14], [9, 14], [10, 14], [11, 14], [12, 13], [13, 12], [14, 11], [14, 10]].forEach(([x, y]) => { R(g, ACO[1], x, y - 1, 1, 2); R(g, ACO[2], x, y - 1); }); [[1, 9], [15, 9]].forEach(([x, y]) => R(g, ACO[4], x === 15 ? 14 : 1, y, 2, 1)); R(g, '#6cf0e0', 7, 9, 2, 2); R(g, '#e8fffc', 7, 9); },
   });
-  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia'].forEach((id) => { VA.iconesArte[id] = DESENHOS[id]; });
+  ['foice_trigal', 'espada_oca', 'arpao_fundo', 'machado_ancia', 'ancora_mare'].forEach((id) => { VA.iconesArte[id] = DESENHOS[id]; });
+  // fora de uso, a relíquia é um item da mochila ou do baú
+  for (const id in RELIQUIAS) { const r = RELIQUIAS[id]; VA.ITENS[id] = { id, nome: r.nome, tipo: 'reliquia', icone: id, desc: r.faz + ' ' + r.desc }; VA.iconesArte[id] = DESENHOS[id]; }
   const figuras = {};
   P.figura = (id) => (figuras[id] = figuras[id] || obj(16, 16, DESENHOS[id])); // relíquias e armas de chefe
   const registrar = VA.registrarItens;
   VA.registrarItens = function (cena) {
     registrar(cena);
-    for (const id in RELIQUIAS) cena.textures.addCanvas('icone_' + id, P.figura(id));
     cena.textures.addCanvas('arpao', obj(14, 7, (g) => { R(g, COURO[2], 1, 3, 8, 1); R(g, ACO[2], 9, 3, 2, 1); R(g, ACO[4], 10, 2, 2, 3); R(g, ACO[2], 9, 1, 2, 1); R(g, ACO[2], 9, 5, 2, 1); R(g, '#e4d8c0', 1, 3); }));
     const o = document.createElement('canvas'); o.width = 18; o.height = 34; const g = o.getContext('2d');
     for (let y = 0; y < 34; y++) { const k = 1 - Math.pow(Math.abs(y - 16.5) / 17, 2), x = Math.round(3 + k * 11), w = Math.max(1, Math.round(k * 5)); R(g, 'rgba(148,120,212,.55)', x - w - 2, y, w + 2, 1); R(g, '#c8a0ff', x - w, y, w, 1); R(g, '#ffffff', x, y, 2, 1); }
     cena.textures.addCanvas('corte_longe', o);
   };
-  const corAntes = VA.fx.corDe, RASTRO = { foice_trigal: 0xffe08a, espada_oca: 0xc8a0ff, machado_ancia: 0xa8d070 };
+  const corAntes = VA.fx.corDe, RASTRO = { foice_trigal: 0xffe08a, espada_oca: 0xc8a0ff, machado_ancia: 0xa8d070, ancora_mare: 0x6cd8f0 };
   VA.fx.corDe = (it) => RASTRO[it.icone] || corAntes(it);
 
   // ==================== guardar e equipar ====================
-  const garantir = (e) => { e.reliquias = e.reliquias || []; e.relUso = e.relUso || [null, null]; e.premios = e.premios || {}; e.premiosMissao = e.premiosMissao || {}; return e; };
+  const garantir = (e) => { e.reliquias = e.reliquias || []; e.relUso = e.relUso || [null, null]; e.premios = e.premios || {}; e.premiosMissao = e.premiosMissao || {}; if (e.relClasse !== e.classe && Array.isArray(e.inv)) virarItem(e); return e; };
+  // onde a relíquia está: { l: lista, i: posição, uso: true/false } ou null
+  P.onde = function (e, id) {
+    const u = (e.relUso || []).indexOf(id); if (u >= 0) return { l: e.relUso, i: u, uso: true };
+    for (const l of [e.inv || [], ...Object.values(e.baus || {})]) { const i = l.findIndex((s) => s && s.id === id); if (i >= 0) return { l, i, uso: false }; }
+    for (const l of [e.chao || [], e.perdidos || []]) { const i = l.findIndex((s) => s.id === id); if (i >= 0) return { l, i, uso: false, fora: true }; } // no chão ou no quadro da guilda (js/chao.js)
+    return null;
+  };
+  // save de quando as relíquias não ocupavam espaço, ou herói trocado: as que não estão com o herói vão para o baú dele
+  function virarItem(e) {
+    const antigo = !e.relClasse; e.relClasse = e.classe; let n = 0; const meu = VA.bau.lista(e.classe, e);
+    e.reliquias.forEach((id) => { const o = P.onde(e, id); if (!RELIQUIAS[id] || (o && (o.uso || o.fora || o.l === e.inv || o.l === meu))) return; if (o) o.l[o.i] = null; VA.bau.por(e, id); n++; });
+    if (n && antigo) e.relAviso = n;
+  }
   P.possuiItem = (e, id) => [...(e.inv || []), ...((e.baus || {})[e.classe] || [])].some((s) => s && s.id === id);
   // o prêmio deste chefe ainda não chegou? (a arma volta a esperar se o herói foi trocado e ela ficou para trás)
   const falta = (id) => { const e = garantir(P.dono()), c = CHEFES[id]; return !e.premios[id] || (!!c.arma && !e.principal && !P.possuiItem(e, c.arma)); };
@@ -122,7 +141,11 @@
     if (!VA.estado || VA.estado.principal) return [];
     const f = f0(); return Object.keys(CHEFES).filter((id) => CHEFES[id].caiu(f) && falta(id));
   };
-  P.ganharReliquia = (id) => { const e = garantir(P.dono()); if (!e.reliquias.includes(id)) e.reliquias.push(id); };
+  P.ganharReliquia = (id) => { const e = garantir(P.dono()); if (!e.reliquias.includes(id)) e.reliquias.push(id);
+    if (P.onde(e, id)) return;
+    const i = (e.inv || []).findIndex((s) => !s); if (i >= 0) { e.inv[i] = { id, q: 1 }; return; }
+    if (e === VA.estado) VA.chao.soltar(id); else VA.chao.guardar(e, id);
+  };
   // entrega de verdade. Devolve false quando a arma não coube
   function receber(id) {
     const e = garantir(P.dono()), c = CHEFES[id];
@@ -132,10 +155,20 @@
   }
   // relíquias só valem para o herói principal: nas lembranças dos outros heróis elas ficam de fora
   P.tem = (id) => { const e = VA.estado; return !!(e && !e.principal && e.relUso && e.relUso.includes(id)); };
-  P.equipar = function (id) { // põe ou tira. Com os 2 espaços cheios, sai a mais antiga
-    const e = garantir(P.dono()), u = e.relUso, i = u.indexOf(id);
-    if (i >= 0) u[i] = null; else if (u.includes(null)) u[u.indexOf(null)] = id; else e.relUso = [u[1], id];
-    VA.sfx(i >= 0 ? 'slot' : 'item'); VA.salvar(); VA.inv.render(); return i < 0;
+  // põe ou tira. Com os 2 espaços cheios, sai a mais antiga, que fica no lugar da que entrou
+  P.equipar = function (id) {
+    if (VA.estado.principal) { VA.sfx('negado'); VA.ui.aviso('Relíquias não funcionam nas lembranças.'); return false; }
+    const e = garantir(P.dono()), o = P.onde(e, id); if (!o) return false;
+    if (o.uso) {
+      const livre = e.inv.findIndex((s) => !s); if (livre < 0) { VA.sfx('negado'); VA.ui.aviso('Mochila cheia. Abra um espaço para tirar a relíquia.'); return false; }
+      e.inv[livre] = { id, q: 1 }; e.relUso[o.i] = null;
+    } else {
+      const vaga = e.relUso.indexOf(null), sai = vaga < 0 ? e.relUso[0] : null;
+      if (vaga >= 0) e.relUso[vaga] = id; else e.relUso = [e.relUso[1], id];
+      if (o.fora) o.l.splice(o.i, 1, ...(sai ? [{ ...o.l[o.i], id: sai }] : [])); else o.l[o.i] = sai ? { id: sai, q: 1 } : null;
+      if (!e.reliquias.includes(id)) e.reliquias.push(id);
+    }
+    VA.sfx(o.uso ? 'slot' : 'item'); VA.salvar(); VA.inv.render(); return !o.uso;
   };
 
   // ==================== o cartão do prêmio ====================
@@ -188,7 +221,7 @@
     const e = VA.estado, i = e.inv.findIndex((s) => s && s.id === id); if (i < 0) return;
     if (i < 8) e.sel = i; else { const a = e.inv[e.sel]; e.inv[e.sel] = e.inv[i]; e.inv[i] = a; }
   }
-  const cartaoReliquia = (id, de, extra) => { const r = RELIQUIAS[id], e = garantir(P.dono()), cabe = e.relUso.includes(null); return { de, nome: r.nome, tipo: 'Relíquia', faz: r.faz, desc: extra || r.desc + (cabe ? '' : ' Seus 2 espaços estão cheios: troque na aba Personagem.'), cv: P.figura(id), ok: 'Guardar', usar: cabe ? { t: 'Usar agora', fn: () => P.equipar(id) } : null }; };
+  const cartaoReliquia = (id, de, extra) => { const r = RELIQUIAS[id], e = garantir(P.dono()), cabe = e.relUso.includes(null), o = P.onde(e, id); if (o && o.fora && !VA.estado.principal) extra = extra || r.desc + ' Sua mochila está cheia: ela ficou no chão por 5 minutos.'; return { de, nome: r.nome, tipo: 'Relíquia', faz: r.faz, desc: extra || r.desc + (cabe ? '' : ' Você já usa 2 relíquias. Para trocar, abra a aba Personagem.'), cv: P.figura(id), ok: 'Guardar', usar: cabe ? { t: 'Usar agora', fn: () => P.equipar(id) } : null }; };
   const cartaoArma = (id, de, extra) => { const it = VA.ITENS[id]; return { de, nome: it.nome, tipo: `Arma ${it.estilo === 'distancia' ? 'de longe' : 'de perto'} · dano ${HB.textoDano(it)}`, faz: it.especial, desc: extra || it.desc, cv: P.figura(id), ok: 'Guardar', usar: { t: 'Pôr na mão', fn: () => porNaMao(id) } }; };
   // entrega o prêmio de um chefe e mostra o cartão
   P.entregar = async function (id) {
@@ -289,6 +322,11 @@
     const g = c.add.graphics().setDepth(2), s = { k: 0 }; c.tweens.add({ targets: s, k: 1, duration: 260, onUpdate: () => { g.clear(); for (let i = 0; i < 9; i++) { const a = i * 0.698, w = i % 2 ? 0x8c6a50 : 0x6a4c3e; let x = p.x, y = p.y; for (let r = 0; r < 62 * s.k; r += 7) { const q = a + Math.sin(r / 9 + i) * 0.22, X = p.x + Math.cos(q) * r, Y = p.y + Math.sin(q) * r * 0.7; g.lineStyle(3 - r / 31, w, 1).lineBetween(x, y, X, Y); x = X; y = Y; } } }, onComplete: () => c.tweens.add({ targets: g, alpha: 0, duration: 700, onComplete: () => g.destroy() }) });
     c.alvos.forEach((a) => { if (!a.inimigo || a.chefe || a.quebrado || Math.hypot(a.x - p.x, a.y - p.y) > 66) return; a.presoAte = c.time.now + 1700; C.flutuar(c, a.x, a.cy - 24, 'Preso!', '#a8d070'); });
   };
+  // Âncora da Maré: a onda que empurra
+  P.mare = function (c, it) {
+    c.mareN = (c.mareN || 0) + 1; if (c.mareN < it.mare) return; c.mareN = 0; const p = c.player; VA.sfx('onda', { vol: 0.7 }); c.cameras.main.shake(140, 0.003); [0, 110, 220].forEach((d, i) => { const o = c.add.ellipse(p.x, p.y, 24, 16).setStrokeStyle(4 - i, [0xeefaff, 0x8cd8f0, 0x3c94d0][i], 0.95).setDepth(2.2); c.tweens.add({ targets: o, scaleX: 6.4, scaleY: 6.4, alpha: 0, delay: d, duration: 520, ease: 'Quad.easeOut', onComplete: () => o.destroy() }); });
+    c.alvos.forEach((a) => { const dx = a.x - p.x, dy = a.y - p.y, d = Math.hypot(dx, dy) || 1; if (!a.inimigo || a.chefe || a.quebrado || d > 84) return; a.presoAte = c.time.now + 1300; C.flutuar(c, a.x, a.cy - 24, 'Tonto!', '#8cd8f0'); const x0 = a.x, y0 = a.y, meio = a.y - a.cy, s = { k: 0 }; c.tweens.add({ targets: s, k: 1, duration: 300, ease: 'Quad.easeOut', onUpdate: () => { if (a.quebrado) return; const X = x0 + (dx / d) * 46 * s.k, Y = y0 + (dy / d) * 46 * s.k; if (VA.lutas34.kit.cabe(c, X, Y)) { a.x = X; a.y = Y; a.cy = Y - meio; if (a.img.active) a.img.setPosition(X, Y); } } }); });
+  };
   // o herói acertou alguém
   P.acertou = function (c, a, it) {
     if (P.tem('colar_alfa') && !it.longe) {
@@ -317,7 +355,7 @@
   };
   // todo quadro (js/habilidades.js)
   P.quadro = function (c, dt) {
-    const e = VA.estado; moverAchados(c, dt); if (e.principal || !e.relUso) return;
+    const e = VA.estado; moverAchados(c, dt); VA.chao.quadro(c, dt); if (e.principal || !e.relUso) return;
     const p = c.player, luta = (c.luta34 && !c.luta34.fim) || c.alvos.some((a) => a.inimigo && !a.quebrado && Math.hypot(a.x - p.x, a.y - p.y) < 230);
     if (!luta) { c.foraDaLuta = (c.foraDaLuta || 0) + dt; if (c.foraDaLuta > 4000) c.eloUsado = c.sinoUsado = c.voltouUsado = false; c.luzT = 0; c.passado = []; return; }
     if (P.tem('minuto_extra')) { c.passT = (c.passT || 0) + dt; if (c.passT > 500) { c.passT = 0; (c.passado = c.passado || []).push({ x: p.x, y: p.y }); if (c.passado.length > 7) c.passado.shift(); } }
@@ -356,7 +394,8 @@
   async function olhar() {
     const c = VA.cena, e = VA.estado;
     if (mostrando || !VA.jogo || !e || e.principal || !c || !c.player || !c.player.active || c.emCena || c.travado || c.saindo || c.lutando || VA.ui.ocupado || (c.def && c.def.teste) || performance.now() - (VA.ui.fechouEm || 0) < 500) return;
-    garantir(e); const f = e.flags || {}, novas = Object.keys(MISSOES).filter((n) => !e.premiosMissao[n] && VA.missoes.PEDIDOS[n][1](f));
+    garantir(e); if (e.relAviso) { VA.ui.aviso(e.relAviso > 1 ? 'Relíquias agora ocupam espaço. As que você não usa foram para o seu baú.' : 'Relíquias agora ocupam espaço. A que você não usa foi para o seu baú.'); delete e.relAviso; VA.salvar(); }
+    const f = e.flags || {}, novas = Object.keys(MISSOES).filter((n) => !e.premiosMissao[n] && VA.missoes.PEDIDOS[n][1](f));
     if (avisada !== c) { avisada = c; if (c.mapaId === 'guilda' && P.pendentes().length) VA.ui.aviso(P.pendentes().length > 1 ? 'Há prêmios seus no quadro da guilda.' : 'Há um prêmio seu no quadro da guilda.'); }
     if (!novas.length) return;
     mostrando = true;
@@ -385,7 +424,7 @@
       return b;
     };
     e.relUso.forEach((id) => cx.append(botao(id, true)));
-    e.reliquias.filter((id) => !e.relUso.includes(id)).forEach((id) => cx.append(botao(id)));
-    $('inv-rel-dica').textContent = !e.reliquias.length ? 'os chefes deixam quando caem' : memoria ? 'não funcionam nas lembranças' : 'até 2 de cada vez';
+    const naMochila = e.inv.filter((s) => s && RELIQUIAS[s.id]).map((s) => s.id), noBau = e.reliquias.filter((id) => { const o = P.onde(e, id); return o && !o.uso && !o.fora && o.l !== e.inv; }).length;
+    $('inv-rel-dica').textContent = !e.reliquias.length ? 'os chefes deixam quando caem' : memoria ? 'não funcionam nas lembranças' : (naMochila.length ? 'até 2 em uso. As outras estão no inventário' : 'até 2 em uso') + (noBau > 0 ? ` · ${noBau} no baú` : '');
   };
 })();

@@ -19,9 +19,28 @@
   };
   inv.selecionado = () => inv.item(VA.estado.sel);
   inv.tem = (id) => VA.estado.inv.some((s) => s && s.id === id);
+  // mochila cheia: um recado na hora em que enche (uma vez, até abrir espaço) e a etiqueta ao lado da barra de itens
+  inv.usados = () => VA.estado.inv.filter(Boolean).length;
+  function conferirCheia() {
+    const est = VA.estado, cheia = inv.usados() >= TAM;
+    $('mochila-cheia').classList.toggle('oculto', !cheia);
+    $('inv-cont').textContent = `${inv.usados()} de ${TAM}`; $('inv-cont').classList.toggle('cheio', cheia);
+    if (!cheia) { est.mochilaAvisada = false; return; }
+    if (est.mochilaAvisada || !VA.jogo || !VA.cena || (VA.bau && VA.bau.aberto)) return;
+    est.mochilaAvisada = true;
+    VA.ui.aviso('Mochila cheia! Guarde itens no baú do seu quarto.');
+  }
+  // para o que não pode se perder (missão, recompensa, presente): não coube na mochila, fica no chão com um cronômetro (js/chao.js)
+  inv.receber = function (id, q = 1) {
+    if (VA.ITENS[id].tipo === 'item') VA.chao.tirar(id); // item de missão que chega de novo não fica repetido
+    if (inv.dar(id, q) !== false) return 'mochila';
+    VA.chao.soltar(id, q);
+    return 'chao';
+  };
   // coloca um item no primeiro espaço livre (ou soma no mesmo item)
   inv.dar = function (id, q = 1) {
     const est = VA.estado;
+    if (VA.ITENS[id].tipo === 'reliquia' && VA.premios.onde(VA.premios.dono(), id)) return true; // relíquia só existe uma
     const igual = est.inv.findIndex((s) => s && s.id === id);
     if (igual >= 0 && VA.ITENS[id].tipo === 'consumivel') est.inv[igual].q += q;
     else {
@@ -75,7 +94,7 @@
     for (let i = 0; i < TAM; i++) {
       const el = criarSlot(i, i < BARRA);
       el.onclick = () => clicarSlot(i);
-      el.ondblclick = () => { if (inv.item(i) && inv.item(i).tipo === 'consumivel') inv.usar(i); };
+      el.ondblclick = () => { if (inv.item(i) && inv.item(i).tipo !== 'arma') inv.usar(i); };
       el.onmouseenter = () => { inv.foco = i; mostrarDetalhe(); };
       grade.appendChild(el);
     }
@@ -83,7 +102,7 @@
 
   inv.render = function () {
     if (!VA.estado || !VA.estado.inv) return;
-    VA.visual.conferir();
+    VA.visual.conferir(); conferirCheia();
     [...$('hotbar').children].forEach((el, i) => pintarSlot(el, i));
     if (inv.aberto) {
       mostrarArmas(); VA.premios.desenharAba();
@@ -182,9 +201,10 @@
       tipo = 'Arma de ' + { corte: 'corte', impacto: 'impacto', perfurar: 'perfuração', distancia: 'longo alcance' }[it.estilo];
       linhas = `<span><b>Dano</b>${VA.hab.textoDano(it)}</span><span><b>Crítico</b>${VA.hab.critico(it).toLocaleString("pt-BR")}% de chance, ×${it.crit[1]}</span>${VA.hab.forja(it.id) ? `<span><b>Forja</b>+${VA.hab.forja(it.id)}</span>` : ""}${it.especial ? `<span>${it.especial}</span>` : ''}`;
     } else if (it.tipo === 'consumivel') { tipo = 'Para usar'; linhas = `<span><b>Recupera</b>${VA.hab.cura(it.cura)} de vida</span>`; }
+    else if (it.tipo === 'reliquia') { tipo = 'Relíquia'; linhas = `<span>${VA.premios.RELIQUIAS[it.id].faz}</span>`; it.desc = VA.premios.RELIQUIAS[it.id].desc + ' Só funciona em uso.'; }
     if (it.q > 1) linhas += `<span><b>Você tem</b>${it.q}</span>`;
     el.innerHTML = `<div class="det"><canvas width="16" height="16"></canvas><div><h5>${it.tipo === "arma" ? VA.hab.nomeArma(it.id) : it.nome}<small>${tipo}</small></h5><div class="det-linhas">${linhas}</div></div>` +
-      (it.tipo === 'consumivel' ? '<button id="inv-usar">Usar</button>' : '<i></i>') + `<p>${it.desc || ''}</p></div>`;
+      (it.tipo === 'consumivel' || it.tipo === 'reliquia' ? '<button id="inv-usar">Usar</button>' : '<i></i>') + `<p>${it.desc || ''}</p></div>`;
     desenharIcone(el.querySelector('canvas'), it.id);
     const b = $('inv-usar');
     if (b) b.onclick = () => inv.usar(i);
@@ -194,6 +214,7 @@
     const est = VA.estado, s = est.inv[i];
     if (!s) return;
     const it = VA.ITENS[s.id];
+    if (it.tipo === 'reliquia') { inv.pegado = null; VA.premios.equipar(s.id); return; }
     if (it.tipo !== 'consumivel') return;
     if (est.pv >= est.pvMax) { VA.sfx('negado'); VA.combate.flutuarNoJogador('Vida cheia', '#9a8fae'); return; }
     const antes = est.pv;

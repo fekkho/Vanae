@@ -4,7 +4,7 @@
 
 <br><br>
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v2.4.0-e0b96a?style=for-the-badge&labelColor=1a1009)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v3.0.0-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Feito com Phaser 3](https://img.shields.io/badge/feito%20com-Phaser%203-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-e0b96a?style=for-the-badge&labelColor=1a1009)
 
@@ -37,6 +37,12 @@ Depois do prólogo, a Guilda Speratum passa a missão principal. O **Ato I** est
 | **2** | Os campos que não acordam | Uma vila que dorme em pé, um moinho velho e um torneio em Evergard |
 | **3** | A cidade da hora parada | Uma cidade onde são sempre três da madrugada, uma torre com dois tempos e um navio para montar |
 
+O **Ato II** começou:
+
+| | Capítulo | O que acontece |
+|:---:|---|---|
+| **4** | Mar aberto | Um navio, uma cidade feita de barcos e um cemitério de navios que muda com a maré |
+
 ## 🖼️ Prints
 
 | | |
@@ -61,7 +67,7 @@ Os outros quatro vão com você na estrada e lutam ao seu lado. O Troy, o cachor
 ## ✨ O que já tem
 
 - ⚔️ **Combate em tempo real:** cada arma tem o seu dano. O herói ganha pontos de habilidade a cada nível, e as armas ficam mais fortes na ferraria.
-- 🐺 **Oito chefes** na história principal, mais os das histórias de personagem. Os golpes fortes avisam no chão antes de acertar.
+- 🐺 **Nove chefes** na história principal, mais os das histórias de personagem. Os golpes fortes avisam no chão antes de acertar.
 - 🧩 **Enigmas e minigames:** espelhos de luz, comportas, coro de sinos, constelações, pescaria, cozinha e uma travessia na tempestade.
 - 🌗 **Dia e noite:** o relógio anda, os postes acendem e a luz das janelas muda.
 - 🌧️ **Sol, chuva e tempestade:** em alguns dias o tempo muda, com respingos, trovões e raios de sol.
@@ -117,6 +123,7 @@ O projeto procura **artista** e **sound designer**. Achou um bug ou quer partici
 - **Criação e desenvolvimento:** Felipe ([@fekkho](https://github.com/fekkho))
 - **Arte:** original do projeto, desenhada em pixel art por código.
 - **Músicas:** [RandomMind](https://opengameart.org/users/randommind), no OpenGameArt, com licença [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br) (domínio público).
+- **Músicas do Ato II:** Dizzy Crow, Bobjt, Tsorthan Grove, Eldritch Grim, Komiku e TAD, também no OpenGameArt e em CC0. A lista com os links está no [LEIA-ME.md](LEIA-ME.md).
 - **Fonte do título:** Cinzel, com [licença OFL](fontes/Cinzel-OFL.txt)
 
 <div align="center">

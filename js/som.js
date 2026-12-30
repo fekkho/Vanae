@@ -1,5 +1,6 @@
 // VANAE — música de cada lugar, da noite e das batalhas, e os volumes (aba "Volume" do menu).
-// As 13 faixas são do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, mude MUSICAS.
+// Prólogo e Ato I: 13 faixas do RandomMind (OpenGameArt), todas CC0. A cada ato novo, músicas novas; só a de vitória é sempre a mesma.
+// Para trocar a de um lugar, mude MUSICAS (ou o ATOS, nos lugares do Ato II em diante). Autores e links de todas estão no LEIA-ME.
 (function () {
   const VA = window.VA;
   const CHAVE = 'vanae_som_v1';
@@ -14,13 +15,25 @@
     chronos: 'noite', torre1: 'lamento', torre2: 'lamento', topo: 'lamento', rio3: 'lamento', yorland: 'riverwood', ancia: 'noite', // Ato I, Capítulo 3
     hp_mosteiro: 'lamento', hp_cripta: 'lamento', hp_verao: 'riverwood', hp_solar: 'riverwood', hp_capelain: 'lamento', hp_brasa: 'estrada', hp_covil: 'noite', hp_enseada: 'estrada', hp_rubra: 'porto-cinza', hp_ilhota: 'noite', hp_morro: 'tryburg', hp_veio: 'lamento', // histórias de personagem
   };
+  // Do Ato II em diante cada ato tem o seu grupo de músicas: a de cada lugar, a da noite, a de batalha, a de chefe e a dos minigames de tela cheia.
+  const ATOS = [
+    { // Ato II: o mar
+      lugares: { conves: 'navio', porao4: 'navio', mercado4: 'mercado-ilha', naufragos: 'mar-calmo', cemiterio1: 'fundo-do-mar', cemiterio2: 'fundo-do-mar', praia4: 'mar-calmo' },
+      noite: 'mar-noite', temNoite: ['conves', 'mercado4', 'naufragos', 'praia4'], batalha: 'batalha-ato2', chefe: 'chefe-mar', jogo: 'a-toda-vela',
+    },
+  ];
+  const atoDe = (mapa) => ATOS.find((a) => a.lugares[mapa]);
+  const DE_LUTA = ['batalha', ...ATOS.flatMap((a) => [a.batalha, a.chefe])]; // recomeçam do zero e entram rápido
+
   // ao ar livre, das 20h às 5h, estes lugares trocam para a música da noite
   const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas', 'hp_mosteiro', 'hp_verao', 'hp_solar', 'hp_brasa', 'hp_enseada', 'hp_morro', 'serpiah', 'evergard', 'yorland']; // as lojas seguem a música da rua
   // acerto de cada faixa, para todas soarem na mesma altura (medido nos arquivos)
-  const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.47, derrota: 0.47 };
+  const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.47, derrota: 0.47,
+    navio: 0.97, 'mercado-ilha': 0.69, 'mar-noite': 0.77, 'fundo-do-mar': 1.15, 'mar-calmo': 0.83, 'a-toda-vela': 0.57, 'batalha-ato2': 1.05, 'chefe-mar': 0.6 };
 
   // a de batalha recomeça antes do silêncio do final; vitória e derrota somem depois destes segundos
-  const FIM = { batalha: 70.5, vitoria: 6.35, derrota: 14 };
+  const FIM = { batalha: 70.5, 'batalha-ato2': 71.5, 'chefe-mar': 100, vitoria: 6.35, derrota: 14 };
+  const INICIO = { 'batalha-ato2': 18 }; // o começo dela é muito calmo: a luta já entra na parte forte
   // o finalzinho some aos poucos, entre estes dois segundos (na de vitória, para não ouvir a plateia gritando)
   const CAUDA = { vitoria: [5.7, 6.3] };
 
@@ -77,12 +90,15 @@
     if (!c.desmaiando) caiu = false;
     if (!c.desmaiando && emLuta(c)) { luta = true; fimLuta = agora + 1800; chefe = chefe || visivel('chefe'); vinheta = null; }
     else if (luta && agora > fimLuta) { luta = false; if (chefe && !c.desmaiando) { vinheta = 'vitoria'; recomecar('vitoria'); } chefe = false; }
-    if (luta) return 'batalha';
+    const ato = atoDe(c.mapaId);
+    if (luta) return ato ? (chefe ? ato.chefe : ato.batalha) : 'batalha';
     if (vinheta) { const v = faixas[vinheta]; if (!v || (!v.ended && v.currentTime < FIM[vinheta])) return vinheta; vinheta = null; }
     const j = VA.enigmas && VA.enigmas.atual && VA.enigmas.atual();
-    if (j && j.cheia) return 'noite'; // luneta e travessia
+    if (j && j.cheia) return j.musica || (ato ? ato.jogo : 'noite'); // luneta e travessia
+    if (c.musica) return c.musica; // uma cena da história pediu outra faixa
     if (c.mapaId === 'guilda' && est.flags && est.flags.prologo) return 'guilda';
     const h = est.min / 60;
+    if (ato) return ato.temNoite.includes(c.mapaId) && (h >= 20 || h < 5) ? ato.noite : ato.lugares[c.mapaId];
     if (TEM_NOITE.includes(c.mapaId) && (h >= 20 || h < 5)) return 'noite';
     return MUSICAS[c.mapaId] || null;
   }
@@ -99,20 +115,20 @@
     return 1;
   }
 
-  const recomecar = (n) => { if (faixas[n]) faixas[n].currentTime = 0; };
+  const recomecar = (n) => { if (faixas[n]) faixas[n].currentTime = INICIO[n] || 0; };
 
   function trocar(nome) {
     if (nome === atual) return;
-    const velho = faixas[atual]; if (velho) fade(velho, 0, nome === 'batalha' ? 500 : 1200, () => velho.pause());
+    const velho = faixas[atual]; if (velho) fade(velho, 0, DE_LUTA.includes(nome) ? 500 : 1200, () => velho.pause());
     atual = nome;
     if (!nome) return;
     let a = faixas[nome];
     if (!a) { a = faixas[nome] = new Audio('assets/musica/' + nome + '.mp3'); volumeDe(a, 0); }
     a.loop = nome !== 'vitoria' && nome !== 'derrota';
-    if (nome === 'batalha') a.currentTime = 0;
+    if (DE_LUTA.includes(nome)) { recomecar(nome); if (INICIO[nome] && !a.readyState) a.addEventListener('loadedmetadata', () => { if (a.currentTime < INICIO[nome]) a.currentTime = INICIO[nome]; }, { once: true }); }
     if (CAUDA[nome]) cauda(a, CAUDA[nome]);
     tocar(a);
-    fade(a, volumeMusica(nome), nome === 'batalha' || !a.loop ? 400 : 2000);
+    fade(a, volumeMusica(nome), DE_LUTA.includes(nome) || !a.loop ? 400 : 2000);
   }
   // o navegador bloqueia o som até o primeiro clique ou tecla: os eventos abaixo tentam de novo
   function tocar(a) {
@@ -128,12 +144,13 @@
   function passo() {
     if (!chegou) return;
     trocar(escolher());
-    if (atual === 'batalha' && faixas.batalha.currentTime > FIM.batalha) recomecar('batalha');
+    if (DE_LUTA.includes(atual) && faixas[atual].currentTime > FIM[atual]) recomecar(atual);
     const n = alturaCerta();
     if (n !== nivel) { const desce = n < nivel; nivel = n; if (faixas[atual]) fade(faixas[atual], volumeMusica(atual), desce ? 350 : 1400); }
   }
   setInterval(passo, 200);
   som.tocarMapa = passo; // troca de mapa (js/cenas.js)
+  som.calar = (v) => { const a = faixas[atual]; if (a) { if (v) a.pause(); else a.play().catch(() => 0); } }; // o mar para, e a música para junto (js/cap4-cenas.js)
   som.abaixar = function (ms) { baixoAte = Math.max(baixoAte, performance.now() + ms); passo(); }; // sinos e notas dos enigmas
   som.agora = () => ({ faixa: atual, nivel, volume: faixas[atual] ? faixas[atual]._vol : 0, corte: faixas[atual] ? faixas[atual]._corte : 1, tempo: faixas[atual] ? faixas[atual].currentTime : 0, tocando: !!faixas[atual] && !faixas[atual].paused }); // usado pelos testes
   // aba do navegador escondida: a música para junto com o jogo

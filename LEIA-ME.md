@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v2.4.0)
+# VANAE — o jogo (Alpha v3.0.0)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v2.4.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v3.0.0", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -16,7 +16,7 @@ RPG 2D em pixel art com câmera de cima no estilo Stardew Valley, baseado na cam
 
 **Combate:** sem dados. Encostou, acertou. O dano de cada arma está em `js/itens.js`, e a conta (habilidades, melhoria da Brida, crítico, defesa) em `js/habilidades.js`. Cada herói começa com uma arma de perto e uma de longe (`VA.INICIAIS`). Os espantalhos ficam no Campo de Treinamento, ao lado da taverna (`treino` em `js/mapas.js`): tutorial com o Mestre Hálvar, livro de invocação (criaturas já enfrentadas na história) e cristal de cura. Os baús dos quartos têm 32 espaços (`js/bau.js`), e a Brida, na ferraria de Tryburg, aumenta o do herói para 64, 128 e 256 (`js/bau-melhoria.js`); o dos amigos só abre forçando o cadeado (3 erros = 3 minutos de espera).
 
-Música: `assets/musica/`, 13 faixas do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, edite `MUSICAS` em `js/som.js`. Volume na aba "Volume" do menu (começa em 5%).
+Música: `assets/musica/`, as do Prólogo e do Ato I são 13 faixas do RandomMind (OpenGameArt), todas CC0. Para trocar a de um lugar, edite `MUSICAS` em `js/som.js`. Volume na aba "Volume" do menu (começa em 5%).
 
 | Arquivo | Nome original | Onde toca |
 |---|---|---|
@@ -36,6 +36,19 @@ Música: `assets/musica/`, 13 faixas do RandomMind (OpenGameArt), todas CC0. Par
 
 O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial).
 
+**Músicas do Ato II** (todas CC0, do OpenGameArt). A cada ato novo, músicas novas; dentro do ato elas se repetem, e a de vitória é sempre a mesma. Para trocar, edite `ATOS` em `js/som.js`.
+
+| Arquivo | Nome original | Onde toca |
+|---|---|---|
+| `navio.mp3` | [Pirate's Orchestra](https://opengameart.org/content/pirates-orchestra-208), de Dizzy Crow | No navio, de dia |
+| `mercado-ilha.mp3` | [Crowded Pub](https://opengameart.org/content/crowded-pub), de Bobjt | Ilha do Mercado |
+| `batalha-ato2.mp3` | [Call to Battle](https://opengameart.org/content/call-to-battle), de Eldritch Grim | Lutas |
+| `mar-noite.mp3` | [7 seas under the moon](https://opengameart.org/content/7-seas-under-the-moon), de Bobjt | Mar e ilhas, de noite |
+| `fundo-do-mar.mp3` | [Eyes of the Ocean](https://opengameart.org/content/eyes-of-the-ocean), de Tsorthan Grove | Cemitério de Navios |
+| `mar-calmo.mp3` | [Barque sur le lac](https://opengameart.org/content/barque-sur-le-lac), de Komiku (Loyalty Freak Music) | Praia do Naufrágio e Ilha dos Náufragos |
+| `a-toda-vela.mp3` | [Treasure Hunter](https://opengameart.org/content/treasure-hunter), de TAD | Minigames de tela cheia |
+| `chefe-mar.mp3` | [Chest of Adventure](https://opengameart.org/content/chest-of-adventure), de Eldritch Grim | Chefe |
+
 ## O que já tem
 - **Prólogo: A Taverna do Youssef**: o grupo original da mesa — Thomas Berard (templário), Celeste (paladina), Ragnar de Valhalla (bárbaro), Jack Pardal (pirata) e Tokinho (anão) — mora no andar de cima da taverna do velho Youssef, em Tryburg, um quarto para cada um (`js/mapas.js`, mapa `quartos`; móveis em `js/moveis.js`). Você começa no quarto do seu herói e desce a escada; os outros estão nas mesas.
 - **Estamina:** correr, pular e golpes corpo a corpo gastam; a barra fica acima dos itens. Depois de conversar com todos, Tryburg fica livre para explorar.
@@ -44,6 +57,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 - **Ato I: Capítulo 1 — O quadro de avisos**: a guilda passa três pedidos, as pessoas dormem sem acordar e a Adega Funda se abre embaixo da guilda. Chefe: o Rei dos Ratos.
 - **Ato I: Capítulo 2 — Os campos que não acordam**: Serpiah, a vila que dorme em pé, o Moinho Velho e o torneio de Evergard. Chefes: o Espantalho e o Cavaleiro Oco. Arquivos: `js/cap2-arte.js` (desenhos), `js/cultura.js` (o que só existe em cada vila), `js/cap2-mapas.js` (mapas), `js/cap2-jogos.js` (minigames), `js/cap2-cenas.js` (cenas) e `js/ato1-cap2.js` (passos e falas curtas).
 - **Ato I: Capítulo 3 — A cidade da hora parada**: Chronos, a Torre do Relógio (dois tempos), Yorland e a árvore anciã. Chefes: o Relojoeiro e a Dama na Árvore. Arquivos: `js/cap3-arte.js` (desenhos e lutas), `js/cap3-mapas.js` (mapas), `js/cap3-jogos.js` (minigames), `js/cap3-cenas.js` (cenas) e `js/ato1-cap3.js` (passos e falas curtas).
+- **Ato II: Capítulo 4 — Mar aberto**: o navio por dentro, com a cozinha embaixo do convés, a Ilha do Mercado, a Ilha dos Náufragos, o Cemitério de Navios e a praia do outro lado. Chefe: a Mão do Mar. Arquivos: `js/cap4-arte.js` (desenhos e lutas), `js/navio-arte.js` (o navio por dentro), `js/cap4-mapas.js` (mapas), `js/cap4-jogos.js` (minigames), `js/cap4-cenas.js` (cenas) e `js/ato2-cap4.js` (passos, falas curtas e Diário).
 - **Histórias de personagem**: uma história solo e opcional para cada herói, em três partes, com minigame, chefe e lugares próprios. Abrem na aba História do menu, em qualquer momento. O herói principal fica guardado e volta igual.
 - O roteiro antigo (capítulos II a V e o final) está em `VANAE GAME\notas\historia-plano.md`.
 - As cenas do futuro (morte do Jack, "O Grito", do `Vanae.docx`) estão guardadas em `js/historia.js` para o final da história.
@@ -74,6 +88,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/campo.js` | Missão do Mestre Hálvar e o campo de treino reformado: mapa, tiro ao alvo, boneco de medir e mesa de comparar armas. |
 | `js/campo-jogos.js` | Os quatro minigames dessa missão: serra, forja, cristais e runas. |
 | `js/premios.js` | Prêmios: relíquias, armas especiais, o que cada chefe e cada missão dá, o cartão e os achados. Chefe novo entra em `CHEFES`; missão secundária nova entra em `MISSOES`. |
+| `js/chao.js` | Itens no chão: recompensa que não coube na mochila espera 5 minutos (`TEMPO`), com cronômetro. Depois, comida some e o resto vai para o quadro da guilda. |
 | `js/habilidades.js` | Pontos de habilidade, dons dos heróis, a conta do dano e a força dos inimigos em cada capítulo. |
 | `js/conquistas.js` | A aba Conquistas e a faixa que aparece na tela. |
 | `js/selka.js` | A mística da guilda, que ensina as habilidades. |
@@ -131,4 +146,4 @@ Os personagens são desenhados por código: corpo, cabelo, chapéu, roupa e core
 - Troy, lobos e inimigos: `js/bichos.js`.
 
 ## Próximos passos
-1. Ato II, Capítulo 4: Mar aberto.
+1. Ato II, Capítulo 5.

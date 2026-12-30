@@ -577,11 +577,11 @@
     grupo.forEach((n) => { n.dir = 'right'; cena.parar(n); });
     const falas = companheiros().slice(0, 3).map((k) => F(k, VA.CLASSES[k].curto, REACAO[k]));
     await VA.ui.falar(falas);
-    VA.inv.dar('medalhao');
+    const guardou = VA.inv.receber('medalhao') === 'mochila';
     await VA.ui.falar([
       'Onde a última sombra se desfez, algo de metal brilha no chão.',
       'Um medalhão de ferro, com uma mão negra gravada. Está gelado, mesmo na sua mão quente.',
-      '(Medalhão da Mão Negra foi para o inventário.)',
+      guardou ? '(Medalhão da Mão Negra foi para o inventário.)' : '(Sua mochila está cheia. O Medalhão da Mão Negra ficou no chão.)',
       F(companheiros()[0], VA.CLASSES[companheiros()[0]].curto, 'O Youssef conhece todo mundo nessa cidade. Se alguém sabe o que é isso, é ele.'),
     ]);
     f.sombras = true;
@@ -686,7 +686,7 @@
       delete f.desmaiou;
       cena.travado = true;
       await VA.esperar(500);
-      VA.inv.dar('pocao_cura');
+      VA.inv.receber('pocao_cura');
       await VA.ui.falar([
         'Você acorda na sua cama, com um pano molhado na testa.',
         'Na mesinha, um bilhete com a letra torta do Youssef:',

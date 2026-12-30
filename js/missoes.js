@@ -22,6 +22,7 @@
     ['Ato I · O Sono', 1, 'O quadro de avisos', (f) => !!f.a1fim],
     ['Ato I · O Sono', 2, 'Os campos que não acordam', (f) => !!f.a2fim],
     ['Ato I · O Sono', 3, 'A cidade da hora parada', (f) => !!f.a3fim],
+    ['Ato II · Do outro lado', 4, 'Mar aberto', (f) => !!f.a4fim],
   ]);
   const TOTAL = { 'Prólogo': 4 }, totalDe = (ato) => TOTAL[ato] || 13; // a história principal tem 13 capítulos
 
@@ -47,6 +48,7 @@
     'O pão da Dona Olga': ['porto', (f) => f.q_pao >= 2],
     'Um boneco sem nariz': ['porto', (f) => !!f.bonecoFeito],
     'Cartas atrasadas': ['chronos', (f) => f.q_cartas >= 2],
+    'Três garrafas': ['naufragos', (f) => f.q_garrafas >= 2],
   });
   M.pedidos = (f = fl()) => (VA.missoesSecundarias || []).flatMap((fn) => fn(f) || []);
 
@@ -65,9 +67,9 @@
   let principal = '';
   VA.ui.objetivo = function (texto) {
     principal = texto || '';
-    const p = seguida();
+    const p = seguida(), luta = VA.cena && VA.cena.luta34; // no meio da luta vale o que a luta pede
     if (!p && fl().seguir) delete fl().seguir; // terminou: volta para a principal
-    mostrarNaTela(p ? `${p.nome}: ${p.passo}` : texto);
+    mostrarNaTela(p && !luta ? `${p.nome}: ${p.passo}` : texto);
   };
   // o passo de um pedido muda no meio do caminho (3 de 5 lanternas): confere de tempos em tempos
   setInterval(() => { if (VA.jogo && fl().seguir && !VA.ui.ocupado) VA.ui.objetivo(principal); }, 1200);

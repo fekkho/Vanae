@@ -1,4 +1,4 @@
-// VANAE — baús dos quartos (32 espaços; o do herói cresce até 256, js/bau-melhoria.js) e o minigame de forçar o cadeado.
+// VANAE — baús dos quartos (32 espaços; o do herói começa com 48 e cresce até 256, js/bau-melhoria.js) e o minigame de forçar o cadeado.
 (function () {
   const VA = window.VA;
   const $ = (id) => document.getElementById(id);
@@ -19,16 +19,18 @@
   const NAO_GUARDA = ['medalhao'];
 
   // a lista só cresce: um baú que já foi grande (de outro herói seu) nunca perde o que está dentro
-  function garantir(dono) {
-    const est = VA.estado, precisa = dono === est.classe ? VA.bauMelhoria.NIVEIS[VA.bauMelhoria.nivel()].espacos : TAM;
+  function garantir(dono, est = VA.estado) {
+    const precisa = dono === est.classe ? VA.bauMelhoria.NIVEIS[VA.bauMelhoria.nivel(est)].espacos : TAM;
     est.baus = est.baus || {};
     if (!Array.isArray(est.baus[dono])) est.baus[dono] = (INICIAL[dono] || []).map(([id, q]) => ({ id, q }));
     while (est.baus[dono].length < precisa) est.baus[dono].push(null);
     return est.baus[dono];
   }
   bau.lista = garantir;
+  // põe direto no baú do herói (js/premios.js, só para saves antigos e troca de herói). Cheio, ele ganha um espaço a mais: nada se perde
+  bau.por = (est, id, q = 1) => { const l = garantir(est.classe, est); if (!guardar(l, { id, q })) l.push({ id, q }); };
   let filtro = '';
-  const ORDEM = { arma: 0, consumivel: 1, item: 2 };
+  const ORDEM = { arma: 0, reliquia: 1, consumivel: 2, item: 3 };
   // junta os iguais e põe em ordem: armas, comida e poções, outros
   bau.organizar = function () {
     if (!bau.aberto) return;
@@ -143,7 +145,7 @@
     if (avisar) { avisar = false; VA.estado.bauAvisado = VA.bauMelhoria.nivel(); VA.ui.aviso('Baú quase cheio. A Brida, na ferraria, pode aumentar.'); }
     VA.ui.ocupado = false;
     VA.ui.fechouEm = performance.now();
-    VA.salvar();
+    VA.inv.render(); VA.salvar();
     const r = aoFechar; aoFechar = null;
     if (r) r();
   };

@@ -133,7 +133,7 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v2.4.0</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v3.0.0</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
         <p class="direitos">Prólogo e Ato I completos · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
@@ -146,9 +146,10 @@
         <!-- versão nova: um botão no grupo Alpha. Cada grupo abre e fecha (main.js) -->
         <div class="notas-abas">
           <section class="notas-grupo aberto">
-            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v2.4.0</small></button>
+            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v3.0.0</small></button>
             <div>
-              <button data-v="v240" class="ativa">v2.4.0</button>
+              <button data-v="v300" class="ativa">v3.0.0</button>
+              <button data-v="v240">v2.4.0</button>
               <button data-v="v231">v2.3.1</button>
               <button data-v="v230">v2.3.0</button>
               <button data-v="v220">v2.2.0</button>
@@ -167,7 +168,41 @@
             </div>
           </section>
         </div>
-        <div class="notas-corpo" data-v="v240">
+        <div class="notas-corpo" data-v="v300">
+          <h3>Alpha v3.0.0</h3>
+          <p class="notas-data">Lançada em 29 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v2.4.0</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Ato II, Capítulo 4:</b> Mar aberto. O vento virou, e a guilda sai pela primeira vez para o outro lado do mar. Começa o Ato II.</li>
+            <li><b>Músicas do Ato II:</b> oito músicas novas: no navio, no mercado, na praia, no cemitério de navios, de noite, nos minigames e nas lutas.</li>
+            <li><b>O caminho até o cais:</b> agora dá para ir a pé de Tryburg até o Cais Velho, pela estrada do oeste. É de lá que o navio sai.</li>
+            <li><b>O navio por dentro:</b> o navio que você montou agora tem dois mastros, convés, leme, gente a bordo e uma cozinha embaixo do convés.</li>
+            <li><b>Mar aberto para navegar:</b> pegue o leme, siga o vento e procure o que está escondido nas ilhotas.</li>
+            <li><b>Ilha do Mercado:</b> uma cidade feita de barcos amarrados, com quatro lojas, casas e moradores.</li>
+            <li><b>Mais três lugares:</b> uma ilha com dois moradores, um cemitério de navios que muda com a maré e uma praia.</li>
+            <li><b>Um chefe:</b> bater nele não basta. É preciso descobrir como segurá-lo.</li>
+            <li><b>Três criaturas:</b> o Marujo Afundado, a Água-viva de Névoa e o Baú Mordedor. Todas têm página no Livro das Criaturas.</li>
+            <li><b>Quatro minigames:</b> cozinhar com o navio balançando, navegar, pescar no fundo do mar e uma batalha de canhões.</li>
+            <li><b>Missão secundária:</b> Três garrafas.</li>
+            <li><b>Prêmios:</b> uma arma e uma roupa novas.</li>
+            <li><b>Conquista:</b> Três segundos.</li>
+            <li><b>Diário:</b> nove páginas novas.</li>
+            <li><b>Telas de capítulo:</b> cinco pinturas novas, com a moldura do Ato II.</li>
+          </ul>
+          <h4>Melhorado</h4>
+          <ul>
+            <li><b>Mapa de Vanae:</b> quatro lugares novos no mar, com viagem rápida.</li>
+            <li><b>Relíquias:</b> você leva 2 em uso. As outras agora são itens e ocupam espaço na mochila ou no baú. As que você já tinha e não usava foram para o seu baú.</li>
+            <li><b>Aviso de mochila cheia:</b> o jogo avisa quando ela enche, e a aba Personagem mostra quantos espaços você já usou.</li>
+            <li><b>Itens no chão:</b> se uma recompensa não couber na mochila, ela fica no chão por 5 minutos, com um cronômetro. Abra espaço no baú e volte para pegar. Acabou o tempo? Comida e poções somem. O resto vai para o quadro da guilda.</li>
+            <li><b>Baú maior:</b> o seu baú agora começa com 48 espaços. O reforçado tem 96, o de ferro tem 160 e o dourado continua com 256. Os preços são os mesmos.</li>
+            <li><b>Guilda, Tryburg e Yorland:</b> dá para ir e voltar do mar durante o capítulo, sem perder nada.</li>
+            <li><b>Píeres:</b> todos os píeres do jogo ganharam vigas, estacas na água e cordas nas beiradas.</li>
+            <li><b>Navio do Jack:</b> o desenho do convés foi refeito.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v240">
           <h3>Alpha v2.4.0</h3>
           <p class="notas-data">Lançada em 29 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v2.3.1</p>
@@ -659,7 +694,7 @@
       <div id="estamina" class="barra" title="Estamina: correr, pular e golpes corpo a corpo gastam">
         <i class="ic i-estamina"></i><canvas class="trilho" width="72" height="7"></canvas>
       </div>
-    </div>    <div id="hotbar"></div>
+    </div>    <div id="hotbar"></div><div id="chao-hud" class="oculto" role="status"></div><div id="mochila-cheia" class="oculto" role="status">Mochila <br>cheia</div>
   </div>
   <div id="cam-aviso" role="status"></div>
   <div id="dica-f"><kbd data-frase="dica">F</kbd><span>Interagir</span></div>
@@ -673,7 +708,7 @@
       <header class="mn-topo">
         <div class="bau-nome"><canvas id="bau-arte" width="26" height="24"></canvas><div><h2 id="bau-titulo">Baú</h2><small id="bau-sub"></small></div></div>
         <div class="bau-ferramentas">
-          <div class="dif-botoes" id="bau-filtros"><button data-f="" class="ativa">Tudo</button><button data-f="arma">Armas</button><button data-f="consumivel">Comida e poções</button><button data-f="item">Outros</button></div>
+          <div class="dif-botoes" id="bau-filtros"><button data-f="" class="ativa">Tudo</button><button data-f="arma">Armas</button><button data-f="reliquia">Relíquias</button><button data-f="consumivel">Comida e poções</button><button data-f="item">Outros</button></div>
           <button class="acao" id="bau-ordenar" title="Junta os itens iguais e põe tudo em ordem">Organizar</button>
         </div>
       </header>
@@ -812,7 +847,7 @@
             <div class="armas" id="inv-armas"></div>
             <h4>Relíquias <small id="inv-rel-dica"></small></h4>
             <div class="reliquias" id="inv-reliquias"></div>
-            <h4>Inventário <small>os 8 primeiros espaços são a barra de itens</small></h4>
+            <h4>Inventário <b id="inv-cont"></b> <small>os 8 primeiros espaços são a barra de itens</small></h4>
             <div class="inv-grade" id="inv-grade"></div>
             <div class="inv-detalhe" id="inv-detalhe"></div>
           </div>
@@ -1022,6 +1057,7 @@
   <script src="js/selka.js"></script>
 <script src="js/ato1-cap2.js"></script>
 <script src="js/ato1-cap3.js"></script>
+<script src="js/ato2-cap4.js"></script>
   <script src="js/testes.js"></script>
   <script src="js/historias-arte.js"></script>
 <script src="js/historias-mosteiro.js"></script>
@@ -1040,7 +1076,13 @@
 <script src="js/cap3-mapas.js"></script>
 <script src="js/cap3-jogos.js"></script>
 <script src="js/cap3-cenas.js"></script>
+<script src="js/cap4-arte.js"></script>
+<script src="js/navio-arte.js"></script>
+<script src="js/cap4-mapas.js"></script>
+<script src="js/cap4-jogos.js"></script>
+<script src="js/cap4-cenas.js"></script>
 <script src="js/premios.js"></script>
+<script src="js/chao.js"></script>
   <script src="js/menu-historia.js"></script>
 <script src="js/chefes-anima.js"></script>
   <script src="js/cenario-teste.js"></script>

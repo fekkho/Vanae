@@ -140,7 +140,7 @@
     await VA.ui.falar(['Na mochila do caçador: uma bolsinha de moedas e uma poção inteira. Ele não vai precisar mais.']);
     if (cena.objs.mochila) cena.tweens.add({ targets: cena.objs.mochila, alpha: 0, duration: 400, onComplete: () => cena.objs.mochila.destroy() });
     VA.estado.ouro += 60;
-    VA.inv.dar('pocao_cura');
+    VA.inv.receber('pocao_cura');
     VA.ui.atualizarHud(VA.estado, cena.def.nome);
     VA.ui.aviso('Encontrou: 60 de ouro e uma Poção de Cura');
     f.c2emboscada = true;

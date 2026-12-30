@@ -52,7 +52,7 @@
       const est = VA.estado;
       VA.cena = this;
       if (VA.som) VA.som.tocarMapa(this.mapaId);
-      this.travado = false;
+      this.travado = false; this.longeCam = null; this.cordas4 = null;
       this.saindo = false;
       this.emCena = false;
       this.jack = null;
@@ -355,12 +355,13 @@
 
     // o que está na frente do jogador e pode receber o F (NPC ou objeto)
     alvoInteracao() {
-      if (this.luta34) return null; // no meio de uma luta dos Capítulos 3 e 4
+      // no meio de uma luta da história só valem os objetos que fazem parte dela: as rodas da Mão do Mar, a corda do Sineiro e os lampiões da Fome
+      const luta = !!this.luta34, vale = (it) => !luta || /(_corda|_lamp\d|^a4_roda\d)$/.test(it.acao || '');
       const p = this.player;
       const v = VETOR[p.dir];
       const fx = p.x + v[0] * 12, fy = p.y - 4 + v[1] * 12;
       let melhor = null, md = 1e9;
-      for (const n of this.npcs) {
+      for (const n of luta ? [] : this.npcs) {
         if (!n.dados.fala || !n.active) continue;
         // companheiro que segue o herói dá a vez a portas, objetos e outras pessoas ao alcance
         const d = Math.hypot(n.x - fx, n.y - 4 - fy) + (n.grupo && n.modo === 'seguir' ? 1000 : 0);
@@ -368,7 +369,7 @@
       }
       for (const it of this.interativos) {
         const d = Math.hypot(it.x - fx, it.y - fy);
-        if (d < it.raio && d < md) { md = d; melhor = { it }; }
+        if (vale(it) && d < it.raio + (luta ? 12 : 0) && d < md) { md = d; melhor = { it }; } // na luta não precisa mirar tão certo
       }
       return melhor;
     }
@@ -383,8 +384,12 @@
         if (m && m.npc) { alvo = { x: m.npc.x, y: m.npc.y - 30 }; texto = 'Falar'; }
         else if (m) { alvo = { x: m.it.x, y: Math.min(m.it.topo, m.it.y - 8) - 2 }; texto = m.it.rotulo || (m.it.cama ? 'Deitar' : 'Interagir'); }
       }
-      if (!alvo) return VA.ui.dicaInteracao(null);
       const cam = this.cameras.main;
+      if (livre && this.dicaLuta) { // a luta mostra onde apertar, mesmo de longe; fora da tela, a dica fica na borda, do lado certo
+        const l = this.dicaLuta, v = cam.worldView, x = Math.max(v.x + 34, Math.min(v.right - 34, l.x)), y = Math.max(v.y + 44, Math.min(v.bottom - 60, l.y));
+        alvo = { x, y }; texto = l.x > v.right ? l.texto + ' →' : l.x < v.x ? '← ' + l.texto : l.texto;
+      }
+      if (!alvo) return VA.ui.dicaInteracao(null);
       const r = this.game.canvas.getBoundingClientRect();
       const sx = r.left + (alvo.x - cam.worldView.x) * cam.zoom * (r.width / this.scale.width);
       const sy = r.top + (alvo.y - cam.worldView.y) * cam.zoom * (r.height / this.scale.height);

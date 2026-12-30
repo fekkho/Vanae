@@ -87,6 +87,14 @@
       get desc() { return 'A cidade dos relógios, na beira do rio. ' + (flags().a3fim || flags().a3 >= 8 ? 'Depois de trinta anos, o sol voltou a nascer aqui.' : 'Aqui são sempre três horas da madrugada.'); } },
     { id: 'yorland', nome: 'Yorland', x: 990, y: 512, icone: 'estrada', mapa: 'yorland', spawn: 'oeste', mapas: ['yorland', 'ancia'], reg: 'yorland', aberto: (f) => (f.a3 || 0) >= 9,
       desc: 'A floresta das árvores gigantes, na beira do mar. O melhor estaleiro do mundo fica aqui.' },
+    { id: 'mercado4', nome: 'Ilha do Mercado', x: 640, y: 560, icone: 'vila', mapa: 'mercado4', spawn: 'cais', mapas: ['mercado4'], aberto: (f) => !!f.a4merc,
+      desc: 'Uma cidade de barcos amarrados uns nos outros, no meio do mar. Tem de tudo, até quem venda mapa.' },
+    { id: 'naufragos', nome: 'Ilha dos Náufragos', x: 470, y: 550, icone: 'estrada', mapa: 'naufragos', spawn: 'cais', mapas: ['naufragos'], aberto: (f) => !!f.a4fim || (f.a4 || 0) >= 6,
+      desc: 'Uma ilha pequena com uma cabana feita de navio. A Dolores e o Aristeu moram ali há onze anos.' },
+    { id: 'cemiterio1', nome: 'Cemitério de Navios', x: 330, y: 530, icone: 'estrada', mapa: 'cemiterio1', spawn: 'sul', mapas: ['cemiterio1', 'cemiterio2'], aberto: (f) => !!f.a4cem,
+      desc: 'Onde o mar guarda os navios que ele cobrou. Os cascos mudam de lugar com a maré.' },
+    { id: 'praia4', nome: 'Praia do Naufrágio', x: 196, y: 262, icone: 'estrada', mapa: 'praia4', spawn: 'areia', mapas: ['praia4'], aberto: (f) => !!f.a4fim,
+      desc: 'O primeiro pedaço de chão do outro lado do mar. O navio do Jack descansa aqui.' },
   ];
   // caminhos de terra, com as curvas; o de Riverwood se divide entre a Toca e o lago, como no jogo
   const ESTRADAS = [

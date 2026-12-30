@@ -529,7 +529,7 @@
   // distância até o corpo do alvo. Chefe é grande: vale a caixa do desenho, dos pés à cabeça, e não só o meio dele
   function distCorpo(a, x, y) {
     if (!a.chefe || !a.img || !a.img.active || !(a.meio > 18)) return Math.hypot(a.x - x, a.cy - y) - (a.raio || 0);
-    const l = Math.max(a.raio, (a.img.larguraBase || a.img.displayWidth) * 0.32), pe = a.cy + a.meio, topo = a.cy - a.meio * 0.8;
+    const l = Math.max(a.raio, (a.img.larguraBase || a.img.displayWidth) * 0.32), pe = a.cy + a.meio + (a.saia || 0), topo = a.cy - a.meio * 0.8;
     return Math.hypot(Math.max(0, Math.abs(a.x - x) - l), Math.max(0, topo - y, y - pe));
   }
   VA.combate.distCorpo = distCorpo;
@@ -541,7 +541,7 @@
       if (a.quebrado) continue;
       if (distCorpo(a, x, y) < alcance || (it.giro && distCorpo(a, p.x, p.y - 10) < it.giro)) { acertar(cena, a, it); pegou = true; }
     }
-    if (pegou && it.onda) VA.premios.onda(cena, it, x, y); if (pegou && it.raiz) VA.premios.raiz(cena, it);
+    if (pegou && it.onda) VA.premios.onda(cena, it, x, y); if (pegou && it.raiz) VA.premios.raiz(cena, it); if (pegou && it.mare) VA.premios.mare(cena, it);
   }
 
   function disparar(cena, it, x, y, vx, vy, eco) {
@@ -570,7 +570,7 @@
     let melhor = null, dMelhor = Infinity;
     for (const a of cena.alvos) {
       if (a.quebrado || !a.img.active || a.img.alpha < 0.3) continue;
-      const b = a.img.getBounds();
+      const b = (a.imgMira || a.img).getBounds();
       Phaser.Geom.Rectangle.Inflate(b, 2, 2);
       if (!b.contains(pt.x, pt.y)) continue;
       const d = Math.hypot(pt.x - a.x, pt.y - a.cy);
@@ -604,7 +604,8 @@
     cena.contornoAlvo = a;
     cena.game.canvas.style.cursor = a ? 'crosshair' : '';
     if (!a) { partes.forEach((p) => p.setVisible(false)); return; }
-    const img = a.img;
+    const img = a.imgMira || a.img; // imgMira: o desenho que está na tela quando o corpo do inimigo muda (a Mão do Mar no convés)
+    if (!img.visible) { partes.forEach((p) => p.setVisible(false)); return; }
     // o contorno pulsa de leve para chamar atenção
     const brilho = 0.88 + Math.sin(cena.time.now / 140) * 0.12;
     partes.forEach((p, i) => {

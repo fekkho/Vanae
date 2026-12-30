@@ -14,9 +14,8 @@
   const heroi = (c, t, nar) => (tem(c) ? F(c, curto(c), t) : nar || null);
   const fala = (l) => VA.ui.falar(l.filter(Boolean));
   const recompensa = (cena, ouro, xp, itens) => {
-    const est = VA.estado; est.ouro += ouro; const cheio = [];
-    (itens || []).forEach(([id, q]) => { if (!VA.inv.dar(id, q || 1)) cheio.push(id); });
-    if (cheio.length) { est.ouro += cheio.length * 25; VA.ui.aviso('Mochila cheia: o que não coube virou ouro'); }
+    const est = VA.estado; est.ouro += ouro;
+    (itens || []).forEach(([id, q]) => VA.inv.receber(id, q || 1));
     VA.ui.atualizarHud(est, cena.def.nome); VA.inv.render(); VA.ui.aviso(`Recompensa: ${ouro} de ouro${itens && itens.length ? ' e itens' : ''}`);
     if (VA.xp && xp) VA.xp.ganhar(xp, cena);
   };
@@ -36,7 +35,7 @@
     o.y0 = o.y;
   });
   const irMapa = (mapa, spawn) => { const cena = VA.cena; VA.estado.mapa = mapa; cena.scene.restart({ mapa, spawn }); };
-  const tirarItem = (id) => { const est = VA.estado; let tirou = false; const lim = (l) => l && l.forEach((s, i) => { if (s && s.id === id) { l[i] = null; tirou = true; } }); lim(est.inv); Object.keys(est.baus || {}).forEach((k) => lim(est.baus[k])); VA.inv.render(); return tirou; };
+  const tirarItem = (id) => { const est = VA.estado; let tirou = false; const lim = (l) => l && l.forEach((s, i) => { if (s && s.id === id) { l[i] = null; tirou = true; } }); lim(est.inv); Object.keys(est.baus || {}).forEach((k) => lim(est.baus[k])); VA.chao.tirar(id); VA.inv.render(); return tirou; };
   const curar = () => { const e = VA.estado; e.pv = e.pvMax; e.estamina = 100; if (VA.cena && VA.cena.def) VA.ui.atualizarHud(e, VA.cena.def.nome); };
   const LAYSA = (t, op) => F('laysa', 'Laysa', t, op), BENTO = (t, op) => F('bento', 'Bento', t, op), LIA = (t, op) => F('lia', 'Lia', t, op), ENC = (t) => F('encapuzado', '???', t), ISA = (t) => ({ n: 'Isadora', t });
   VA.cap34 = { fl, curto, sorteio, tem, sou, travar, objetivo, heroi, fala, recompensa, npc, camera, camVolta, acender, tirarAcao, sumir, irMapa, tirarItem, curar, LAYSA, ISA };
@@ -348,7 +347,7 @@
   async function pescar(cena) {
     const f = fl(); if (!f.q_peixe) return VA.ui.falar(['A ponta do cais. Uma sombra comprida passa embaixo das tábuas, brilhando um pouco. Um pescador saberia o que é isso.']);
     if (!await VA.enigmas.pesca({ dif: 1 + Math.min(2, f.q_peixes || 0) * 0.08 })) return VA.ui.aviso('O peixe escapou. Tente de novo!');
-    if (f.q_peixe === 1 && (f.q_peixes || 0) < 3) { f.q_peixes = (f.q_peixes || 0) + 1; VA.sfx('item'); VA.ui.aviso(f.q_peixes >= 3 ? 'Três peixes-lua! Leve para o Bento' : `Peixe-lua: ${f.q_peixes}/3`); VA.salvar(); } else { VA.inv.dar('peixe_lua'); VA.ui.aviso('Encontrou: Peixe-lua'); } return null;
+    if (f.q_peixe === 1 && (f.q_peixes || 0) < 3) { f.q_peixes = (f.q_peixes || 0) + 1; VA.sfx('item'); VA.ui.aviso(f.q_peixes >= 3 ? 'Três peixes-lua! Leve para o Bento' : `Peixe-lua: ${f.q_peixes}/3`); VA.salvar(); } else { VA.inv.receber('peixe_lua'); VA.ui.aviso('Encontrou: Peixe-lua'); } return null;
   }
   async function laysaLago(cena) {
     const f = fl();

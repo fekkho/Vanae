@@ -259,8 +259,8 @@
       F('aldeao1', 'Bruna', 'Vão pra Riverwood? Procurem a Laysa, na casa da torre. E acampem antes de escurecer. De noite, vem o bando inteiro.'),
       F('aldeao1', 'Bruna', 'Toma. Não é muito, mas é de coração.'),
     ]);
-    VA.inv.dar('pocao_cura');
-    VA.inv.dar('carne', 2);
+    VA.inv.receber('pocao_cura');
+    VA.inv.receber('carne', 2);
     VA.ui.aviso('Recebeu: Poção de Cura e Carne Defumada ×2');
     VA.lore.liberar('lobos');
     f.c2 = 3;

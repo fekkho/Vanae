@@ -17,7 +17,7 @@
     giovanni: 'Giovanni', breno: 'Breno', leo: 'Leo', guarda: 'Guarda', aldeao1: 'Bruna', aldeao2: 'Morador', aldeao3: 'Morador idoso', aldeao4: 'Rosa', laysa: 'Laysa', nana: 'Nana', pipo: 'Pipo',
     encapuzado: 'Encapuzado', pai: 'Pai', bento: 'Bento', lia: 'Lia', vera: 'Capitã Vera', imperial: 'Soldado', ivo: 'Ivo', olga: 'Dona Olga', mila: 'Mila', eloi: 'Elói',
     nortenho1: 'Nortenho 1', nortenho2: 'Nortenho 2', nortenho3: 'Nortenho 3', aldric: 'Rei Aldric', ferreiro: 'Ferreiro', crianca1: 'Criança 1', crianca2: 'Criança 2', crianca3: 'Criança 3',
-    quirino: 'Mestre Quirino', firmina: 'Dona Firmina', teodoro: 'Teodoro', zeca: 'Zeca', padeirok: 'Padeiro de Chronos', baltazar: 'Baltazar', isadora: 'Isadora', youssefj: 'Youssef jovem', menina: 'Menina', dagmar: 'Dagmar', toco: 'Toco',
+    quirino: 'Mestre Quirino', firmina: 'Dona Firmina', teodoro: 'Teodoro', zeca: 'Zeca', padeirok: 'Padeiro de Chronos', baltazar: 'Baltazar', isadora: 'Isadora', youssefj: 'Youssef jovem', menina: 'Menina', dagmar: 'Dagmar', toco: 'Toco', horacio: 'Seu Horácio', nair: 'Nair', caju: 'Caju', filo: 'Dona Filó', dolores: 'Dolores', aristeu: 'Aristeu', trovoa: 'Capitã Trovoa', pirata1: 'Pirata', pirata2: 'Pirata', feirante: 'Benê', rendeira: 'Dona Linha', lume: 'Luzia',
     mercador: 'Mercador', pescadora: 'Pescadora', menestrel: 'Menestrel', dama: 'Dama', recepcionista: 'Recepção', cozinheiro: 'Cozinheiro', garcom: 'Tessa', juca: 'Juca', cota: 'Dona Cota', abel: 'Seu Abel', ceifeira: 'Marta', lavrador: 'Lavrador', arauto: 'Arauto', isolda: 'Dama Isolda', godo: 'Sir Godofredo', calado: 'Cavaleiro Calado',
     arqueira: 'Arqueira', mago: 'Mago', cavaleira: 'Cavaleira', ladino: 'Ladino',
   };
@@ -73,6 +73,10 @@
     { id: 'toco', nome: 'Toco Rabugento', tex: 'hp_toco', quadro: true, pes: 0.92, larg: 46, faz: comum(110, 150) },
     { id: 'relojoeiro', nome: 'O Relojoeiro', tex: 'hp_relojoeiro', quadro: true, pes: 0.95, larg: 124, faz: doChefe('hp_relojoeiro') },
     { id: 'dama', nome: 'A Dama na Árvore', tex: 'hp_dama', quadro: true, pes: 0.96, larg: 150, faz: doChefe('hp_dama') },
+    { id: 'marujo', nome: 'Marujo Afundado', tex: 'hp_marujo', quadro: true, pes: 0.92, larg: 46, faz: comum(110, 150) },
+    { id: 'aguav', nome: 'Água-viva de Névoa', tex: 'hp_aguav', quadro: true, pes: 0.92, larg: 44, faz: comum(110, 150) },
+    { id: 'mordedor', nome: 'Baú Mordedor', tex: 'hp_mordedor', quadro: true, pes: 0.92, larg: 48, faz: comum(110, 150) },
+    { id: 'mao', nome: 'A Mão do Mar', tex: 'hp_mao', quadro: true, pes: 0.97, larg: 170, faz: doChefe('hp_mao') },
     { id: 'cinza', nome: 'Noviço de Cinza', tex: 'hp_cinza', quadro: true, pes: 0.92, larg: 40, faz: comum(110, 150) },
     { id: 'boca', nome: 'Boca da Névoa', tex: 'hp_boca', quadro: true, pes: 0.92, larg: 42, faz: comum(110, 150) },
     { id: 'siri', nome: 'Siri de Casco Duro', tex: 'hp_siri', quadro: true, pes: 0.92, larg: 50, faz: comum(110, 150) },
@@ -91,11 +95,11 @@
 
   // [altura dos pés no gramado, quem fica ali]; quem ficar fora daqui aparece na última fileira
   const FILEIRAS = [
-    [100, ['troy', 'lobo', 'lobo_alfa', 'sombra', 'vigia', 'afogado', 'rato', 'cinza', 'boca']],
-    [215, ['corvo', 'saco', 'siri', 'aranha', 'ponteiro', 'cuco', 'toco', 'carrasco', 'guardiao']],
+    [100, ['troy', 'lobo', 'lobo_alfa', 'sombra', 'vigia', 'afogado', 'rato', 'cinza', 'boca', 'marujo']],
+    [215, ['corvo', 'saco', 'siri', 'aranha', 'ponteiro', 'cuco', 'toco', 'aguav', 'mordedor', 'carrasco', 'guardiao']],
     [350, ['rei_ratos', 'sineiro', 'fome', 'drengr']],
     [495, ['lula', 'eco', 'espantalho', 'oco']],
-    [690, ['relojoeiro', 'dama']],
+    [690, ['relojoeiro', 'dama', 'mao']],
   ];
 
   // gente: usa as mesmas animações do jogo

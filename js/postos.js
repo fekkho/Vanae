@@ -96,14 +96,14 @@
       if (!livre(est)) return d;
       d.grupo = false;
       d.npcs = (d.npcs || []).filter((n) => !VA.CLASSES[n.id]);
-      if (VA.grupoLonge && VA.grupoLonge(est)) return d; // capítulo 2: o grupo está viajando
-      Object.entries(POSTOS[id]).forEach(([c, [x, y, dir]]) => { if (c !== est.classe) d.npcs.push({ id: c, char: c, x, y, dir, fala: 'heroi_' + c }); });
+      const longe = VA.grupoLonge && VA.grupoLonge(est); // o grupo está viajando: só aparece onde a viagem passa (postosViagem, em js/cap4-mapas.js)
+      Object.entries(longe ? (VA.postosViagem && VA.postosViagem(est, id)) || {} : POSTOS[id]).forEach(([c, [x, y, dir]]) => { if (c !== est.classe) d.npcs.push({ id: c, char: c, x, y, dir, fala: 'heroi_' + c }); });
       return d;
     };
   });
 
   // a fala de cada lugar
-  const doLugar = (c) => { const m = VA.cena && VA.cena.mapaId, p = livre(VA.estado) && POSTOS[m] && POSTOS[m][c]; return p ? VA.ui.falar([H.F(c, VA.CLASSES[c].curto, p[3])]) : null; };
+  const doLugar = (c) => { const m = VA.cena && VA.cena.mapaId, p = livre(VA.estado) && !(VA.grupoLonge && VA.grupoLonge(VA.estado)) && POSTOS[m] && POSTOS[m][c]; return p ? VA.ui.falar([H.F(c, VA.CLASSES[c].curto, p[3])]) : null; };
   ['falaCap2', 'falaRiverwood'].forEach((k) => { const antes = H[k]; if (antes) H[k] = function (c) { return doLugar(c) || antes.apply(this, arguments); }; });
 
   // o Troy fica com a Celeste; se você joga com ela, ele continua indo atrás

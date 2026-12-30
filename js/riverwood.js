@@ -34,7 +34,7 @@
   const recompensa = (cena, ouro, xp, itens) => {
     const est = VA.estado;
     est.ouro += ouro;
-    (itens || []).forEach(([id, q]) => VA.inv.dar(id, q || 1));
+    (itens || []).forEach(([id, q]) => VA.inv.receber(id, q || 1));
     VA.ui.atualizarHud(est, cena.def.nome);
     VA.ui.aviso(`Recompensa: ${ouro} de ouro${itens && itens.length ? ' e itens' : ''}`);
     if (VA.xp && xp) VA.xp.ganhar(xp, cena);

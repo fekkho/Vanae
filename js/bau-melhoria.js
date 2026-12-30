@@ -1,4 +1,4 @@
-// VANAE — melhoria do baú do herói: 32, 64, 128 e 256 espaços. Quem faz é a Brida, na ferraria de Tryburg (js/comercio.js).
+// VANAE — melhoria do baú do herói: 48, 96, 160 e 256 espaços. Quem faz é a Brida, na ferraria de Tryburg (js/comercio.js).
 // A mesma janela melhora armas (BM.abrirArma): +12% de dano por melhoria, guardado em VA.estado.forja[id]. Preços: PRECOS.
 // O nível do baú fica em VA.estado.bauNivel. Preços e nomes: NIVEIS. O desenho de cada baú está em js/moveis-casa.js (bau, bau_n1, bau_n2, bau_n3).
 (function () {
@@ -7,9 +7,9 @@
   const BM = (VA.bauMelhoria = { aberto: false });
 
   const NIVEIS = (BM.NIVEIS = [
-    { nome: 'Baú de madeira', espacos: 32, preco: 0, tex: 'bau' },
-    { nome: 'Baú reforçado', espacos: 64, preco: 300, tex: 'bau_n1' },
-    { nome: 'Baú de ferro', espacos: 128, preco: 900, tex: 'bau_n2' },
+    { nome: 'Baú de madeira', espacos: 48, preco: 0, tex: 'bau' },
+    { nome: 'Baú reforçado', espacos: 96, preco: 300, tex: 'bau_n1' },
+    { nome: 'Baú de ferro', espacos: 160, preco: 900, tex: 'bau_n2' },
     { nome: 'Baú dourado', espacos: 256, preco: 2000, tex: 'bau_n3' },
   ]);
   BM.nivel = (est = VA.estado) => Math.max(0, Math.min(NIVEIS.length - 1, (est && est.bauNivel) || 0));

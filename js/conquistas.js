@@ -17,7 +17,7 @@
   const f = () => pr().flags || {};
   const bens = () => { const e = pr(), l = [...(e.inv || [])]; Object.entries(e.baus || {}).forEach(([k, b]) => { if (k === e.classe) l.push(...(b || [])); }); return new Set(l.filter(Boolean).map((s) => s.id)); };
   const armas = () => [...bens()].filter((id) => VA.ITENS[id] && VA.ITENS[id].tipo === 'arma').length;
-  const chefes = () => { const g = f(); return [g.cap2 || g.c2 >= 10, g.cap3 || g.c3 >= 7, g.cap4 || g.c4 >= 5, g.prologo, g.a1fim, g.a2 >= 4, g.a2 >= 14, g.a3 >= 7, g.a3 >= 12, ...HEROIS.map((h) => g['hp_' + h])].filter(Boolean).length; };
+  const chefes = () => { const g = f(); return [g.cap2 || g.c2 >= 10, g.cap3 || g.c3 >= 7, g.cap4 || g.c4 >= 5, g.prologo, g.a1fim, g.a2 >= 4, g.a2 >= 14, g.a3 >= 7, g.a3 >= 12, g.a4 >= 8, ...HEROIS.map((h) => g['hp_' + h])].filter(Boolean).length; };
   const pedidos = () => Object.values(VA.missoes.PEDIDOS).filter((q) => q[1](f())).length;
   const historias = () => HEROIS.filter((h) => f()['hp_' + h]).length;
   const maiorHab = () => (VA.hab.aberto() ? Math.max(...VA.hab.LISTA.map((h) => VA.hab.valor(h.id))) : 0);
@@ -33,6 +33,7 @@
       { id: 'a1', nome: 'Rei sem trono', desc: 'Termine o Capítulo 1 do Ato I.', ic: 'salame', v: () => sim(f().a1fim) },
       { id: 'a2', nome: 'Convidado de honra', desc: 'Termine o Capítulo 2 do Ato I.', ic: 'c2_fita', v: () => sim(f().a2fim) },
       { id: 'a3', nome: 'Três horas e um minuto', desc: 'Termine o Capítulo 3 do Ato I.', ic: 'c2_relogio', v: () => sim(f().a3fim) },
+      { id: 'a4', nome: 'Três segundos', desc: 'Termine o Capítulo 4, no Ato II.', ic: 'k4_carta', v: () => sim(f().a4fim) },
     ]],
     ['Heróis', [
       ...[['templario', 'Pedra sobre pedra', 'maca_pesada'], ['paladina', 'Guarda de verdade', 'tridente'], ['barbaro', 'Profeta de Capelain', 'machado'], ['pirata', 'Capitão Pardal', 'pistola'], ['anao', 'A mina canta de novo', 'martelo']]
@@ -56,7 +57,7 @@
       { id: 'crit50', nome: 'Bem no ponto', desc: 'Acerte 50 golpes críticos.', ic: 'punhal_prata', de: 50, v: () => n('criticos') },
       { id: 'pulos', nome: 'Pés no ar', desc: 'Escape de 10 golpes pulando.', ic: 'gungnir', de: 10, v: () => n('pulos') },
       { id: 'chefes5', nome: 'Caça grande', desc: 'Vença 5 chefes.', ic: 'maca_pesada', de: 5, v: chefes },
-      { id: 'chefes', nome: 'Nenhum de pé', desc: 'Vença todos os chefes.', ic: 'martelo', de: 14, v: chefes },
+      { id: 'chefes', nome: 'Nenhum de pé', desc: 'Vença todos os chefes.', ic: 'martelo', de: 15, v: chefes },
       { id: 'inteiro', nome: 'Sem beijar o chão', desc: 'Vença um chefe sem cair nenhuma vez.', ic: 'escudo', v: () => sim(n('inteiro')) },
       { id: 'sozinho', nome: 'Deixa comigo', desc: 'Vença um chefe com a ajuda do grupo desligada.', ic: 'sabre', v: () => sim(n('sozinho')) },
     ]],

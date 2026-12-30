@@ -180,6 +180,9 @@
     // tom de 0 a 4 com pontilhado
     const nivel = (v, x, y, forca) => { const q = v * 4 + BAYER[(y & 3) << 2 | (x & 3)] * (forca || 0.9); return q < 0 ? 0 : q > 4 ? 4 : Math.round(q); };
 
+    // píeres: tábua sobre a água, ao ar livre. Dentro de casa e de navio nada muda
+    const piers = !pal.casco && m.some((l) => l.includes('m')) && m.some((l) => l.includes('w')), emPe = new Uint8Array(W * H);
+    if (piers) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y][x] === 'm') { let a = 1, b = 1; for (let k = 1; em(x, y - k) === 'm' && k < 30; k++) a++; for (let k = 1; em(x, y + k) === 'm' && k < 30; k++) a++; for (let k = 1; em(x - k, y) === 'm' && k < 60; k++) b++; for (let k = 1; em(x + k, y) === 'm' && k < 60; k++) b++; if (a <= 6 && b >= a * 1.6) emPe[y * W + x] = 1; }
     const viva = new Uint8Array(LW * LH); let temAgua = false; // água que se mexe
     const caiu = new Int16Array(LW); // há quantos pixels esta coluna entrou na água
     for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
@@ -207,7 +210,12 @@
         const fundo = t === cw ? 10 : 4;
         const tb = T(x, y - k);
         const doca = terraAcima && (tb === cm);
-        if (doca && k <= 10) cor = c32.w[0];
+        if (doca && k <= 15) { // a frente do píer: viga grossa em cima, estacas que entram na água e sombra entre elas
+          const u = x % 32, est = u >= 12 && u < 19, m5 = c32.m;
+          if (k <= 5) cor = k === 1 ? m5[3] : k === 5 ? c32.mb : (x % 64 === 40) ? c32.mb : est && k > 1 && k < 5 && (u === 15 || u === 16) && k === 3 ? c32.mb : m5[k < 4 ? 1 : 0];
+          else if (est && k <= 13) cor = u === 12 || u === 18 ? c32.mb : k > 11 ? m5[0] : m5[u === 13 ? 3 : u < 16 ? 2 : 1];
+          else if (k >= 13 && u >= 10 && u < 21) cor = pl[4]; else cor = k < 9 ? c32.margem[0] : k === 15 ? pl[1] : pl[0];
+        }
         else if (terraAcima && k <= fundo - 4 && tb !== cr && tb !== cw) cor = c32.margem[k <= 1 ? 0 : (x + (y >> 1)) % 5 === 0 ? 0 : k < 4 ? 3 : 2 - ((x >> 1) + y) % 2];
         else if (terraAcima && k <= fundo - 3) cor = c32.margem[0];
         else if (terraAcima && k <= fundo - 1) cor = pl[4];
@@ -259,17 +267,27 @@
         const f = T(x - 1, y) !== ct || T(x + 1, y) !== ct || T(x, y - 1) !== ct || T(x, y + 1) !== ct;
         cor = f ? c32.t[0] : l ? c32.t[3] : c32.t[((x >> 2) + (y >> 2)) % 4 === 0 ? 2 : 1];
       } else if (t === cm) {
-        const lin = Math.floor(y / 6), v = y - lin * 6, dx = (N0(lin, 2, 8) * 26) | 0, col = Math.floor((x + dx) / 26), u = (x + dx) - col * 26;
+        const X = emPe[(y >> 4) * W + (x >> 4)] ? y : x, Y = X === y && emPe[(y >> 4) * W + (x >> 4)] ? x : y; // píer deitado: as tábuas ficam em pé
+        const lin = Math.floor(Y / 6), v = Y - lin * 6, dx = (N0(lin, 2, 8) * 26) | 0, col = Math.floor((X + dx) / 26), u = (X + dx) - col * 26;
         const s = N0(col, lin, 9);
         let q = s < 0.3 ? 1 : s < 0.8 ? 2 : 3;
         if (v === 5 || u === 25) cor = c32.mb;
         else { if (v === 0) q++; if (v === 4) q--; if (ruido(x * 0.3, y * 2, 3, 4) > 0.8) q--; cor = c32.m[Math.max(0, Math.min(4, q))]; if ((u === 1 || u === 23) && v === 2) cor = c32.mb; }
-        if (agua(T(x, y + 1))) cor = c32.mb; else if (agua(T(x, y + 2)) || agua(T(x, y + 3))) cor = c32.m[0];
+        if (piers) { // beirada: uma viga em volta, com um fio claro por dentro
+          let b = 0; for (let k = 1; k <= 5 && !b; k++) if (agua(T(x - k, y)) || agua(T(x + k, y)) || agua(T(x, y + k)) || agua(T(x, y - k))) b = k;
+          if (b) { const topo = agua(T(x, y - b)), dir = agua(T(x + b, y)); cor = b === 1 ? c32.mb : b === 5 ? c32.mb : c32.m[b === 2 ? (topo ? 4 : dir ? 1 : 3) : b === 3 ? (dir ? 2 : 3) : dir ? 3 : 2]; if (b > 1 && b < 5 && (x + y) % 46 === 0) cor = c32.mb; }
+        } else if (agua(T(x, y + 1))) cor = c32.mb; else if (agua(T(x, y + 2)) || agua(T(x, y + 3))) cor = c32.m[0];
       } else if (t === cP) {
         const tx = x >> 4, ty = y >> 4;
         const livre = (yy) => yy < H && !'Pv'.includes(m[yy][tx]);
         const alt = livre(ty + 1) ? 15 - (y & 15) : livre(ty + 2) ? 31 - (y & 15) : -1; // altura até o chão
-        if (alt >= 0) {
+        if (alt >= 0 && pal.casco) { // por dentro de um navio: tábuas deitadas e as costelas do casco
+          const pl = c32.parede, u = (x + 8) % 48, v = alt % 8, junta = (x + ((alt / 8) | 0) * 37) % 71;
+          if (alt >= 30) cor = pl[4]; else if (alt === 29) cor = pl[0]; else if (alt < 3) cor = pl[alt === 2 ? 4 : alt ? 2 : 0];
+          else if (u < 7) cor = pl[u === 0 ? 0 : u === 1 ? 4 : u < 5 ? 3 : u === 5 ? 2 : 0]; else if (u === 7) cor = pl[0];
+          else cor = pl[v === 0 || junta === 0 ? 0 : v === 7 ? 3 : ruido(x * 0.4, y * 2, 5, 4) > 0.72 ? 1 : 2];
+          if (alt > 25 && alt < 29) cor = pl[u < 7 ? 1 : 0];
+        } else if (alt >= 0) {
           const pl = c32.parede, lin = Math.floor(alt / 8), v = 7 - (alt - lin * 8), dx = (lin % 2) * 8, col = Math.floor((x + dx) / 16), u = (x + dx) - col * 16;
           const s = N0(col, lin + ty * 3, 7);
           if (alt >= 30) cor = pl[4]; else if (alt === 29) cor = pl[0];
@@ -319,6 +337,12 @@
         VA.desenho.elipse(g, x, y + 1, 5, 3, '#1c4f86'); VA.desenho.elipse(g, x, y, 5, 3, '#2c7a48'); VA.desenho.elipse(g, x, y - 1, 4, 2, '#4a9c52'); R(g, '#3484c2', x + 2, y - 1, 4, 1);
         if (r() < 0.45) { R(g, '#f4a8c4', x - 2, y - 3, 4, 2); R(g, '#fbdbe6', x - 1, y - 4, 2, 2); }
       }
+    }
+    if (piers) { // postes baixos com corda na beirada dos píeres, e um pneu de corda aqui e ali
+      const agT = (x, y) => 'wr'.includes(em(x, y)), poste = (x, y) => { R(g, 'rgba(16,14,44,.3)', x - 3, y + 1, 8, 2); R(g, pal.mb, x - 3, y - 9, 7, 11); R(g, pal.m[2], x - 2, y - 8, 5, 9); R(g, pal.m[4], x - 2, y - 8, 5, 2); R(g, pal.m[1], x + 2, y - 6, 1, 7); R(g, '#c8ac78', x - 3, y - 4, 7, 2); R(g, '#8a7048', x - 3, y - 2, 7, 1); };
+      const corda = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) { const f = i / n, s = Math.round(Math.sin(f * Math.PI) * (x0 === x1 ? 0 : 4)), l = x0 === x1 ? Math.round(Math.sin(f * Math.PI) * 2) : 0; R(g, '#5c4630', Math.round(x0 + (x1 - x0) * f) + l, Math.round(y0 + (y1 - y0) * f) + s + 1, 1, 1); R(g, i % 4 < 2 ? '#e0c890' : '#b89868', Math.round(x0 + (x1 - x0) * f) + l, Math.round(y0 + (y1 - y0) * f) + s, 1, 1); } };
+      const fila = []; for (let x = 0; x < W; x++) [-1, 1].forEach((d) => { let y0 = -1; for (let y = 0; y <= H; y++) { const e = y < H && m[y][x] === 'm' && agT(x + d, y); if (e && y0 < 0) y0 = y; if (!e && y0 >= 0) { fila.push([x * 16 + (d < 0 ? 4 : 12), y0 * 16 + 12, y * 16 - 3]); y0 = -1; } } });
+      fila.forEach(([x, a, b]) => { if (b - a < 20) return; const n = Math.max(1, Math.round((b - a) / 44)); let ant = null; for (let i = 0; i <= n; i++) { const y = Math.round(a + ((b - a) * i) / n); if (ant !== null) corda(x, ant - 5, x, y - 5); ant = y; } for (let i = 0; i <= n; i++) poste(x, Math.round(a + ((b - a) * i) / n)); });
     }
     if (extra) { g.save(); g.translate(MP, MP); extra(g, VA.desenho, r, T); g.restore(); }
     if (temAgua) { // cópia do chão com a água vazada: os brilhos passam por baixo dela

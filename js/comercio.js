@@ -103,6 +103,15 @@
       itens: [['pao', 6], ['carne', 12], ['hidromel', 14], ['rum', 10]], fim: 'Boa estrada. Se vir lobo, corre pro lado contrário.' },
     cha: { quem: 'chazeira', nome: 'Mei', oi: ['Senta um pouco. A pressa também cansa quem espera.', 'Este aqui é de camomila com erva-da-lua. A Nana me ensinou.', 'A Laysa toma três por noite. Por isso ela não dorme.'],
       itens: [['cha_ervas', 18], ['bolo_mel', 15], ['pocao_cura', 55]], fim: 'Sopra antes. O mundo espera.' },
+    // Ilha do Mercado (Ato II)
+    m4_fruta: { quem: 'feirante', nome: 'Benê', oi: ['Manga do sul, coco do norte e banana de onde Deus quiser!', 'Aqui nada estraga. A gente come antes.', 'Aperta não! Fruta também sente cócega.'],
+      itens: [['pao', 6], ['torta_maca', 24], ['bolo_mel', 15], ['rum', 10]], fim: 'Vai pela tábua do meio! A da ponta é traiçoeira.' },
+    m4_peixe: { quem: 'mercador', nome: 'Zé Escama', oi: ['Este peixe estava nadando há dois minutos. Ainda está bravo.', 'Peixe fresco! Fresco e com opinião!', 'O caldo é receita da minha avó. Ela nunca me deu a receita. Eu olhei.'],
+      itens: [['peixe_lua', 26], ['caldo_mar', 36], ['carne', 12]], fim: 'Volte com fome!' },
+    m4_pano: { quem: 'rendeira', nome: 'Dona Linha', oi: ['Pano que já foi vela. Já viu mais mar do que você.', 'Prova atrás da cortina. Se balançar, é o barco.'],
+      itens: [], servicos: [['Ver as roupas', () => VA.visual.abrir(true)]], fim: 'Se molhar, torce. Se encolher, dá para o irmão menor.' },
+    m4_lume: { quem: 'lume', nome: 'Luzia', oi: ['Luz para a noite e remédio para o dia seguinte.', 'O vermelho cura. O roxo é só bonito. Não beba o roxo.'],
+      itens: [['pocao_cura', 52], ['pocao_forte', 86], ['cha_ervas', 18]], fim: 'Que a sua luz não apague.' },
   };
   VA.lojaFechada = (mapa) => { const f = VA.estado.flags; return mapa === 'tryburg' && !!((f.nevoa || f.noiteNaTaverna) && !f.sombras || (f.tremor && !f.grito)); };
   async function loja(id, cena) {

@@ -76,7 +76,7 @@
   }
   function novoEstado(pr, id, p) {
     const c = VA.CLASSES[id], n = Math.max(10, pr.nivel || 1), pv = c.pv + (n - 1) * VA.PV_NIVEL;
-    const est = Object.assign(clone(pr), { nome: c.curto, classe: id, nivel: n, xp: 0, pvMax: pv, pv, ouro: 0, estamina: 100, inv: null, sel: 0, baus: {}, min: 600, dia: 14, forja: {}, flags: { ...FLAGS, troy: id === 'paladina' }, hist: { id, p: 0, xp: 0 }, principal: pr });
+    const est = Object.assign(clone(pr), { nome: c.curto, classe: id, nivel: n, xp: 0, pvMax: pv, pv, ouro: 0, estamina: 100, inv: null, sel: 0, baus: {}, chao: [], perdidos: [], min: 600, dia: 14, forja: {}, flags: { ...FLAGS, troy: id === 'paladina' }, hist: { id, p: 0, xp: 0 }, principal: pr });
     est.pontos = {}; VA.hab.sugerir(est); est.pv = est.pvMax = VA.hab.vidaMax(est); // o herói da história já vem com os pontos no lugar; dá para mexer na aba Habilidades
     delete est.hp; delete est.principal.hist; semPos(est); return por(est, id, p || 0);
   }
