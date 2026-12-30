@@ -121,11 +121,14 @@
     const itens = (!L.abre || L.abre(est.flags) ? L.itens : []).map(([i, p]) => [i, VA.premios.preco(i, p)]), serv = (L.servicos || []).filter((s) => !s[2] || s[2](est.flags)); if (L.antes && !itens.length) texto = L.antes;
     if (id === 'ferraria' && est.flags.prologo && !est.flags.forjaFala) { est.flags.forjaFala = true; await VA.ui.falar([fala('Voltou inteiro! Agora sim: chegou ferro bom, e a forja está quente dia e noite.'), fala('Traga a sua arma e umas moedas. Eu bato, ela fica mais forte. Você vê o dano novo antes de pagar.'), fala('E tenho armas à venda. Mas pense bem: às vezes, melhorar a sua sai mais barato.')]); }
     const rotulo = (i, p) => { const it = VA.ITENS[i]; return it.tipo === 'arma' ? `${it.nome} · dano ${VA.hab.textoDano({ ...it, id: i })} · ${p} ouro` : `${it.nome} · ${p} ouro`; };
+    // quem vende comida ou poção também compra; a Brida compra armas quando a forja abre (js/venda.js)
+    const compra = !VA.venda.pode() ? null : id === 'ferraria' ? (est.flags.prologo ? 'arma' : null) : L.itens.length ? 'consumivel' : null, vende = compra ? [{ t: compra === 'arma' ? 'Vender armas' : 'Vender comida e poções', v: 'vender' }] : [];
     let dentro = !L.vitrine; // com vitrine, as mercadorias ficam em outra lista
     for (;;) {
-      const v = await VA.ui.falar([fala(`${texto} (Você tem ${est.ouro} de ouro.)`, [...(dentro && L.vitrine ? [] : serv.map((s, i) => ({ t: s[0], v: 'serv' + i }))), ...(dentro ? itens.map(([i, p]) => ({ t: rotulo(i, p), v: i })) : itens.length ? [{ t: L.vitrine, v: 'vitrine' }] : []), dentro && L.vitrine ? { t: 'Voltar', v: 'volta' } : { t: 'Só isso', v: 'sair' }])]);
+      const v = await VA.ui.falar([fala(`${texto} (Você tem ${est.ouro} de ouro.)`, [...(dentro && L.vitrine ? [] : serv.map((s, i) => ({ t: s[0], v: 'serv' + i }))), ...(dentro ? itens.map(([i, p]) => ({ t: rotulo(i, p), v: i })) : itens.length ? [{ t: L.vitrine, v: 'vitrine' }] : []), ...(dentro && L.vitrine ? [] : vende), dentro && L.vitrine ? { t: 'Voltar', v: 'volta' } : { t: 'Só isso', v: 'sair' }])]);
       if (!v || v === 'sair') break;
       if (v === 'vitrine' || v === 'volta') { dentro = v === 'vitrine'; texto = dentro ? 'Pode pegar na mão. Com cuidado.' : 'E mais alguma coisa?'; continue; }
+      if (v === 'vender') { texto = (await VA.venda.abrir({ nome: L.nome, tipo: compra })) > 0 ? 'Bom negócio! Mais alguma coisa?' : 'E mais alguma coisa?'; continue; }
       if (v.startsWith('serv')) { await serv[+v.slice(4)][1](); texto = 'E mais alguma coisa?'; continue; }
       const preco = itens.find(([i]) => i === v)[1];
       if (est.ouro < preco) { VA.sfx('negado'); texto = 'Falta ouro aí. Escolhe outra coisa?'; continue; }

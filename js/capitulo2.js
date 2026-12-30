@@ -182,10 +182,12 @@
     let primeira = true;
     for (;;) {
       const op = LOJA.map((l) => ({ t: `${VA.ITENS[l.id].nome} · ${l.preco} ouro`, v: l.id }));
+      if (VA.venda.pode()) op.push({ t: 'Vender comida e poções', v: 'vender' });
       op.push({ t: 'Pronto, é isso', v: 'sair' });
       const v = await VA.ui.falar([F('youssef', 'Youssef', primeira ? `Vê aí. Você tem ${est.ouro} de ouro.` : `Mais alguma coisa? Sobrou ${est.ouro} de ouro.`, op)]);
       primeira = false;
       if (v === 'sair' || !v) break;
+      if (v === 'vender') { await VA.venda.abrir({ nome: 'Youssef', tipo: 'consumivel' }); continue; }
       const item = LOJA.find((l) => l.id === v);
       if (est.ouro < item.preco) { await VA.ui.falar([F('youssef', 'Youssef', 'Fiado eu só faço pro Jack. E olha no que deu: ele nunca pagou.')]); continue; }
       if (VA.inv.dar(item.id) === false) { await VA.ui.falar([F('youssef', 'Youssef', 'Sua mochila tá cheia. Larga alguma coisa antes.')]); continue; }

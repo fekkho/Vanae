@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v3.0.0)
+# VANAE — o jogo (Alpha v3.0.1)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v3.0.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v3.0.1", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -110,6 +110,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 | `js/mapas-reino.js` | Porto Cinza, castelo, observatório, Cais Velho e interior dos faróis. |
 | `js/moradores.js` | Vida dos moradores: rotas, tarefas e objetos na mão. |
 | `js/guilda.js` | Guilda Speratum depois do prólogo: salão, fachada, pátio e falas. |
+| `js/venda.js` | Vender itens nas lojas: preços (`VALOR`), o que não se vende e a janela com "Comprar de volta". |
 | `js/comercio.js` | Lojas e bancas de Tryburg e Riverwood: fachadas, preços, falas dos lojistas e a borda escura dos objetos. |
 | `js/interface.js` | Desenho das telas e menus (com `interface.css`). |
 | `js/lore-cap34.js` | Páginas novas do Diário, com arte, e a linha do tempo do prólogo. |

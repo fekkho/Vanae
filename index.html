@@ -133,7 +133,7 @@
     </div>
       <!-- canto de baixo: a versão fica escrita só aqui (o menu e o jogo copiam de #versao) -->
       <footer class="canto">
-        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v3.0.0</span></button>
+        <button id="btn-notas" title="Notas da versão"><i class="ic i-diario"></i>Notas · <span id="versao">Alpha v3.0.1</span></button>
         <a id="apoio-discord" href="https://discord.com/users/847913524054851665" target="_blank" rel="noopener">Apoiar o VANAE</a>
         <span id="conta" class="conta oculto"><b id="conta-nome"></b> <button id="btn-sair">Sair</button></span>
         <p class="direitos">Prólogo e Ato I completos · <span id="direitos">© 2026 VANAE. Todos os direitos reservados.</span></p>
@@ -146,9 +146,10 @@
         <!-- versão nova: um botão no grupo Alpha. Cada grupo abre e fecha (main.js) -->
         <div class="notas-abas">
           <section class="notas-grupo aberto">
-            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v3.0.0</small></button>
+            <button class="notas-dobra" aria-expanded="true">Alpha <small>v1.0.0 a v3.0.1</small></button>
             <div>
-              <button data-v="v300" class="ativa">v3.0.0</button>
+              <button data-v="v301" class="ativa">v3.0.1</button>
+              <button data-v="v300">v3.0.0</button>
               <button data-v="v240">v2.4.0</button>
               <button data-v="v231">v2.3.1</button>
               <button data-v="v230">v2.3.0</button>
@@ -168,7 +169,19 @@
             </div>
           </section>
         </div>
-        <div class="notas-corpo" data-v="v300">
+        <div class="notas-corpo" data-v="v301">
+          <h3>Alpha v3.0.1</h3>
+          <p class="notas-data">Lançada em 30 de dezembro de 2026</p>
+          <p class="notas-sub">O que mudou desde a v3.0.0</p>
+          <h4>Novo</h4>
+          <ul>
+            <li><b>Vender itens:</b> escolha "Vender" na conversa com quem tem loja. A Brida compra armas depois do Prólogo. Quem vende comida ou poção também compra.</li>
+            <li><b>Um ou todos:</b> escolha quantos quer vender e veja o preço antes de aceitar.</li>
+            <li><b>Comprar de volta:</b> vendeu sem querer? Pegue de volta pelo mesmo preço, antes de sair da loja. As armas que a Brida não costuma vender ficam guardadas com ela, por um preço maior.</li>
+            <li><b>O que não se vende:</b> itens de missão, relíquias, armas únicas e a sua última arma.</li>
+          </ul>
+        </div>
+        <div class="notas-corpo oculto" data-v="v300">
           <h3>Alpha v3.0.0</h3>
           <p class="notas-data">Lançada em 29 de dezembro de 2026</p>
           <p class="notas-sub">O que mudou desde a v2.4.0</p>
@@ -1049,6 +1062,7 @@
   <script src="js/moveis-casa.js"></script>
 <script src="js/itens-arte.js"></script>
   <script src="js/visual.js"></script>
+  <script src="js/venda.js"></script>
   <script src="js/comercio.js"></script>
   <script src="js/adega.js"></script>
   <script src="js/ala-guilda.js"></script>
