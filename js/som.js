@@ -18,8 +18,8 @@
   // Do Ato II em diante cada ato tem o seu grupo de músicas: a de cada lugar, a da noite, a de batalha, a de chefe e a dos minigames de tela cheia.
   const ATOS = [
     { // Ato II: o mar
-      lugares: { conves: 'navio', porao4: 'navio', mercado4: 'mercado-ilha', naufragos: 'mar-calmo', cemiterio1: 'fundo-do-mar', cemiterio2: 'fundo-do-mar', praia4: 'mar-calmo', njark5: 'mar-calmo', abadir5: 'mercado-ilha', galeria5: 'navio', quadro5a: 'mar-calmo', quadro5b: 'fundo-do-mar', quadro5c: 'mar-noite', quadro5d: 'fundo-do-mar', bosque5: 'mar-calmo' },
-      noite: 'mar-noite', temNoite: ['conves', 'mercado4', 'naufragos', 'praia4', 'njark5', 'abadir5', 'bosque5'], batalha: 'batalha-ato2', chefe: 'chefe-mar', jogo: 'a-toda-vela',
+      lugares: { conves: 'navio', porao4: 'navio', mercado4: 'mercado-ilha', naufragos: 'mar-calmo', cemiterio1: 'fundo-do-mar', cemiterio2: 'fundo-do-mar', praia4: 'mar-calmo', njark5: 'mar-calmo', abadir5: 'mercado-ilha', galeria5: 'navio', quadro5a: 'mar-calmo', quadro5b: 'fundo-do-mar', quadro5c: 'mar-noite', quadro5d: 'fundo-do-mar', bosque5: 'mar-calmo', mata6: 'mar-calmo', vila6: 'fundo-do-mar', casinha6: 'fundo-do-mar', clareira6: 'mar-noite' },
+      noite: 'mar-noite', temNoite: ['conves', 'mercado4', 'naufragos', 'praia4', 'njark5', 'abadir5', 'bosque5', 'mata6'], batalha: 'batalha-ato2', chefe: 'chefe-mar', jogo: 'a-toda-vela',
     },
   ];
   const atoDe = (mapa) => ATOS.find((a) => a.lugares[mapa]);
@@ -28,8 +28,9 @@
   // ao ar livre, das 20h às 5h, estes lugares trocam para a música da noite
   const TEM_NOITE = ['tryburg', 'estrada', 'riverwood', 'nothing', 'ferraria', 'padaria', 'emporio', 'peixaria', 'roupas', 'hp_mosteiro', 'hp_verao', 'hp_solar', 'hp_brasa', 'hp_enseada', 'hp_morro', 'serpiah', 'evergard', 'yorland']; // as lojas seguem a música da rua
   // acerto de cada faixa, para todas soarem na mesma altura (medido nos arquivos)
-  const GANHO = { titulo: 1.23, taverna: 1.05, guilda: 0.72, tryburg: 0.4, riverwood: 0.56, estrada: 2.2, treino: 0.71, 'porto-cinza': 0.67, noite: 0.8, lamento: 0.97, batalha: 0.75, vitoria: 0.47, derrota: 0.47,
-    navio: 0.97, 'mercado-ilha': 0.69, 'mar-noite': 0.77, 'fundo-do-mar': 1.15, 'mar-calmo': 0.83, 'a-toda-vela': 0.57, 'batalha-ato2': 1.05, 'chefe-mar': 0.6 };
+  // alvo: -16,5 LUFS nos lugares, -14,5 nas lutas e -15,5 na vitória e na derrota
+  const GANHO = { titulo: 1.16, taverna: 1.12, guilda: 0.67, tryburg: 0.39, riverwood: 0.54, estrada: 1.9, treino: 0.62, 'porto-cinza': 0.76, noite: 0.73, lamento: 1.01, batalha: 0.9, vitoria: 0.46, derrota: 0.45,
+    navio: 1.04, 'mercado-ilha': 0.72, 'mar-noite': 0.76, 'fundo-do-mar': 1.45, 'mar-calmo': 0.87, 'a-toda-vela': 0.6, 'batalha-ato2': 0.91, 'chefe-mar': 0.72 }; // fundo-do-mar é quase só grave: um pouco acima, para parecer igual
 
   // a de batalha recomeça antes do silêncio do final; vitória e derrota somem depois destes segundos
   const FIM = { batalha: 70.5, 'batalha-ato2': 71.5, 'chefe-mar': 100, vitoria: 6.35, derrota: 14 };
@@ -39,7 +40,7 @@
 
   const faixas = {}; // nome → Audio: cada uma só é baixada quando vai tocar, e volta de onde parou
   let atual = null, nivel = 1, luta = false, fimLuta = 0, chefe = false, vinheta = null, caiu = false, baixoAte = 0;
-  const volumeMusica = (n) => (som.mudo ? 0 : Math.min(1, (som.geral / 100) * (som.musica / 100) * (GANHO[n] || 1) * nivel));
+  const volumeMusica = (n) => (som.mudo ? 0 : Math.min(1.5, (som.geral / 100) * (som.musica / 100) * (GANHO[n] || 1) * nivel));
   const salvar = () => localStorage.setItem(CHAVE, JSON.stringify({ geral: som.geral, musica: som.musica, efeitos: som.efeitos, mudo: som.mudo, efx: 1 }));
   // primeira vez com efeitos sonoros: começam em 5% de verdade, mesmo para quem já tinha aumentado o volume geral
   if (!som.efx) { som.efeitos = som.geral > 5 ? Math.max(1, Math.round(500 / som.geral)) : 100; salvar(); }
@@ -55,7 +56,7 @@
       g.gain.value = a._vol || 0; fonte.connect(g); g.connect(ctx.destination); a._ganho = g; a.volume = 1;
     } catch (e) { a._falhou = true; console.warn('[VANAE] música sem controle de volume', e); }
   }
-  function volumeDe(a, v) { a._vol = v; if (a._corte !== undefined) v *= a._corte; if (a._ganho) a._ganho.gain.value = v; else a.volume = v; }
+  function volumeDe(a, v) { a._vol = v; if (a._corte !== undefined) v *= a._corte; if (a._ganho) a._ganho.gain.value = v; else a.volume = Math.min(1, v); }
   function cauda(a, [ini, fim]) { // acompanha a faixa de perto só enquanto ela toca
     clearInterval(a._cauda);
     a._cauda = setInterval(() => { const k = Math.max(0, Math.min(1, (a.currentTime - ini) / (fim - ini))); a._corte = (1 - k) * (1 - k); volumeDe(a, a._vol || 0); if (a.ended || (k >= 1 && a.paused)) clearInterval(a._cauda); }, 30);
@@ -67,7 +68,7 @@
     const ini = audio._vol || 0, t0 = performance.now();
     audio._fade = setInterval(() => {
       const k = Math.min(1, (performance.now() - t0) / ms);
-      volumeDe(audio, Math.max(0, Math.min(1, ini + (alvo - ini) * k)));
+      volumeDe(audio, Math.max(0, Math.min(1.5, ini + (alvo - ini) * k)));
       if (k >= 1) { clearInterval(audio._fade); if (fim) fim(); }
     }, 40);
   }
@@ -94,7 +95,7 @@
     if (luta) return ato ? (chefe ? ato.chefe : ato.batalha) : 'batalha';
     if (vinheta) { const v = faixas[vinheta]; if (!v || (!v.ended && v.currentTime < FIM[vinheta])) return vinheta; vinheta = null; }
     const j = VA.enigmas && VA.enigmas.atual && VA.enigmas.atual();
-    if (j && j.cheia) return j.musica || (ato ? ato.jogo : 'noite'); // luneta e travessia
+    if (j && j.cheia && !j.ambiente) return j.musica || (ato ? ato.jogo : 'noite'); // luneta e travessia. Com ambiente: true, continua a música do lugar
     if (c.musica) return c.musica; // uma cena da história pediu outra faixa
     if (c.mapaId === 'guilda' && est.flags && est.flags.prologo) return 'guilda';
     const h = est.min / 60;

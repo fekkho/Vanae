@@ -10,7 +10,7 @@
   const VERD = ['#14482c', '#24703c', '#40a050', '#78c868', '#c4eca0'], ROXO = ['#2c1850', '#4c2c84', '#7848b8', '#a47ce0', '#dcc4fc'], LARA = ['#7a2c14', '#b4481c', '#ec7828', '#fca050', '#ffd49c'], PAPEL = ['#8c8680', '#b4aea6', '#d6d0c6', '#ebe6dc', '#fbf8f0'], GRAF = ['#24242c', '#44444e', '#6c6c78', '#9898a2', '#c4c4cc'];
   const TINTA = { r: VERM, y: AMAR, b: AZUL, g: VERD, p: ROXO, o: LARA };
   A.k5 = { TINTA, PAPEL, GRAF, OS };
-  ['zared', 'rubina', 'amalia', 'nino', 'bia', 'tadeu', 'cida', 'olavo', 'pepa', 'bras'].forEach((id) => { VA.PERSONAGENS[id] = VA.PERSONAGENS[id] || { pele: '#e0b890', cabelo: '#3a2a1a', estilo: 'curto', roupa: '#6a5a4c', calca: '#3a3648' }; });
+  ['zared', 'rubina', 'rubina_s', 'amalia', 'nino', 'bia', 'tadeu', 'cida', 'olavo', 'pepa', 'bras'].forEach((id) => { VA.PERSONAGENS[id] = VA.PERSONAGENS[id] || { pele: '#e0b890', cabelo: '#3a2a1a', estilo: 'curto', roupa: '#6a5a4c', calca: '#3a3648' }; });
   const pingos = (g, x, y, p, n, s, larg) => { const r = sorteio(s); for (let i = 0; i < n; i++) { const X = Math.round(x + r() * larg), h = 3 + ((r() * 8) | 0); R(g, p[2], X, y, 2, h); R(g, p[3], X, y, 1, h - 1); circulo(g, X, y + h, 1, p[2]); } };
   // ==================== o acampamento na Praia do Naufrágio ====================
   const PANOV = ['#8c7c78', '#b8a89c', '#dccdb8', '#f0e6d2', '#fffaf0'], PENAS = ['#14121e', '#24203a', '#383252', '#5a5480', '#8a84b0'];

@@ -17,7 +17,7 @@
   const f = () => pr().flags || {};
   const bens = () => { const e = pr(), l = [...(e.inv || [])]; Object.entries(e.baus || {}).forEach(([k, b]) => { if (k === e.classe) l.push(...(b || [])); }); return new Set(l.filter(Boolean).map((s) => s.id)); };
   const armas = () => [...bens()].filter((id) => VA.ITENS[id] && VA.ITENS[id].tipo === 'arma').length;
-  const chefes = () => { const g = f(); return [g.cap2 || g.c2 >= 10, g.cap3 || g.c3 >= 7, g.cap4 || g.c4 >= 5, g.prologo, g.a1fim, g.a2 >= 4, g.a2 >= 14, g.a3 >= 7, g.a3 >= 12, g.a4 >= 8, g.a5 >= 7, ...HEROIS.map((h) => g['hp_' + h])].filter(Boolean).length; };
+  const chefes = () => { const g = f(); return [g.cap2 || g.c2 >= 10, g.cap3 || g.c3 >= 7, g.cap4 || g.c4 >= 5, g.prologo, g.a1fim, g.a2 >= 4, g.a2 >= 14, g.a3 >= 7, g.a3 >= 12, g.a4 >= 8, g.a5 >= 7, g.a6 >= 8, ...HEROIS.map((h) => g['hp_' + h])].filter(Boolean).length; };
   const pedidos = () => Object.values(VA.missoes.PEDIDOS).filter((q) => q[1](f())).length;
   const historias = () => HEROIS.filter((h) => f()['hp_' + h]).length;
   const maiorHab = () => (VA.hab.aberto() ? Math.max(...VA.hab.LISTA.map((h) => VA.hab.valor(h.id))) : 0);
@@ -35,6 +35,7 @@
       { id: 'a3', nome: 'Três horas e um minuto', desc: 'Termine o Capítulo 3 do Ato I.', ic: 'c2_relogio', v: () => sim(f().a3fim) },
       { id: 'a4', nome: 'Três segundos', desc: 'Termine o Capítulo 4, no Ato II.', ic: 'k4_carta', v: () => sim(f().a4fim) },
       { id: 'a5', nome: 'Ninguém fica parado', desc: 'Termine o Capítulo 5, no Ato II.', ic: 'k5_broche', v: () => sim(f().a5fim) },
+    { id: 'a6', nome: 'Alguém lembra', desc: 'Termine o Capítulo 6, no Ato II.', ic: 'lamparina_vila', v: () => sim(f().a6fim) },
     ]],
     ['Heróis', [
       ...[['templario', 'Pedra sobre pedra', 'maca_pesada'], ['paladina', 'Guarda de verdade', 'tridente'], ['barbaro', 'Profeta de Capelain', 'machado'], ['pirata', 'Capitão Pardal', 'pistola'], ['anao', 'A mina canta de novo', 'martelo']]

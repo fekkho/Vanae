@@ -19,11 +19,11 @@
   // Capítulo novo: some mais uma linha aqui, em X.nomeLimite e em X.minimo.
   X.limite = function () {
     const f = (VA.estado && VA.estado.flags) || {};
-    return f.a5 ? 27 : f.a4 ? 24 : f.a3 ? 21 : f.a2 || f.a1fim ? 18 : f.a1 ? 15 : f.capitulo4 ? 12 : f.capitulo3 ? 9 : f.capitulo2 ? 6 : 3;
+    return f.a6 ? 30 : f.a5 ? 27 : f.a4 ? 24 : f.a3 ? 21 : f.a2 || f.a1fim ? 18 : f.a1 ? 15 : f.capitulo4 ? 12 : f.capitulo3 ? 9 : f.capitulo2 ? 6 : 3;
   };
   // ninguém chega fraco demais: cada capítulo começa pelo menos neste nível
-  X.minimo = (est) => { const f = est.flags || {}; return f.a5 ? 20 : f.a4 ? 18 : f.a3 ? 16 : f.a2 || f.a1fim ? 14 : f.a1 ? 11 : f.capitulo4 ? 8 : f.capitulo3 ? 5 : f.capitulo2 ? 2 : 1; };
-  X.nomeLimite = () => { const f = (VA.estado && VA.estado.flags) || {}; if (f.a5) return 'Ato II: Capítulo 5'; if (f.a4) return 'Ato II: Capítulo 4'; if (f.a3) return 'Ato I: Capítulo 3'; if (f.a2 || f.a1fim) return 'Ato I: Capítulo 2'; if (f.a1) return 'Ato I: Capítulo 1'; return 'Prólogo: Capítulo ' + (f.capitulo4 ? 4 : f.capitulo3 ? 3 : f.capitulo2 ? 2 : 1); };
+  X.minimo = (est) => { const f = est.flags || {}; return f.a6 ? 22 : f.a5 ? 20 : f.a4 ? 18 : f.a3 ? 16 : f.a2 || f.a1fim ? 14 : f.a1 ? 11 : f.capitulo4 ? 8 : f.capitulo3 ? 5 : f.capitulo2 ? 2 : 1; };
+  X.nomeLimite = () => { const f = (VA.estado && VA.estado.flags) || {}; if (f.a6) return 'Ato II: Capítulo 6'; if (f.a5) return 'Ato II: Capítulo 5'; if (f.a4) return 'Ato II: Capítulo 4'; if (f.a3) return 'Ato I: Capítulo 3'; if (f.a2 || f.a1fim) return 'Ato I: Capítulo 2'; if (f.a1) return 'Ato I: Capítulo 1'; return 'Prólogo: Capítulo ' + (f.capitulo4 ? 4 : f.capitulo3 ? 3 : f.capitulo2 ? 2 : 1); };
   X.travado = function () {
     const est = VA.estado;
     return !!est && est.nivel >= X.limite() && est.nivel < X.MAX;

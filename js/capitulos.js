@@ -360,6 +360,21 @@
       let e = estrelas(W, H * 0.4, 90, 37); const y = Math.round(H * 0.54), cx = W >> 1; faixas(g, 0, y, W, ['#080c26', '#101c44', '#1c3058', '#2c4c68']); const livre = ceuLivre(g, W, H); lua(g, cx - 140, 54, 18); colinas(g, W, H, y - 26, 12, 0.02, '#12243c', '#2c4c60', 4); [-280, -214, -150, 120, 176, 236, 300].forEach((d, i) => por(g, 'k5_arvore' + (i % 2), cx + d, y - 2 + (i % 3) * 4, '#101c3c', 0.62)); R(g, '#1c3434', 0, y, W, H - y); for (let i = 0; i < 110; i++) R(g, i % 3 ? '#284444' : '#142828', (i * 53) % W, y + 3 + ((i * 17) % Math.max(1, H - y - 4)), 6, 1); por(g, 'c3_barraca1', cx - 150, y + 24, '#1c2c4c', 0.4); por(g, 'k5_mesaq', cx - 96, y + 52, '#3c2c40', 0.2); e = livre(e); const nv = nevoa(W, 50, '#8a90c8', 0.1, 34, 14);
       return (q, t) => { brilhar(q, e, t); luz(q, cx - 20, y + 20, 120 + Math.sin(t * 6) * 5, '#ff9a40', 0.42); por(q, 'hp_fogo1', cx - 20, y + 40); chama(q, cx - 20, y + 30, t, 1); nv(q, y - 30, t, 6); gente(q, 'rubina', 1, 0, cx + 76, y + 30, '#141c3c', 0.12); nv(q, y + 14, t, -4); };
     },
+    // ---------- Capítulo 6: a vila queimada, a multidão na névoa e a fogueira do lado de fora ----------
+    semNome(g, W, H) {
+      const y = Math.round(H * 0.5), cx = W >> 1; faixas(g, 0, y, W, ['#3c4454', '#545c68', '#70767c', '#8e9090', '#a8a6a0']); ceuLivre(g, W, H); colinas(g, W, H, y - 22, 14, 0.014, '#5c6668', '#7c8482', 2); [-300, -236, 206, 268, 326].forEach((d, i) => por(g, 'k6_morta' + (i % 3), cx + d, y - 4, '#70767c', 0.35)); colinas(g, W, H, y - 2, 4, 0.02, '#475044', '#727a5e', 5);
+      [['k6_padaria', -200, 8], ['k6_escola', 30, 2], ['k6_florista', 214, 10]].forEach(([k, d, a]) => por(g, k, cx + d, y + a, '#8c9890', 0.12)); por(g, 'k6_balanco', cx - 84, y + 30); for (let q = 0; q < H - y - 12; q++) R(g, q % 9 ? '#574c4a' : '#443b3c', Math.round(cx - 14 - q * 0.9 + Math.sin(q / 12) * 6), y + 12 + q, Math.round(28 + q * 1.8), 1); [-270, -226, -150, -118, 108, 146, 190, 262, 300].forEach((d, i) => por(g, 'k6_flor' + (i % 3), cx + d, y + 34 + (i % 4) * 9)); const n = nevoa(W, 46, '#d8d4dc', 0.09, 26, 7);
+      return (q, t) => { gente(q, 'rubina', 1, 0, cx + 96, y + 46); ['barbaro', 'templario', 'paladina', 'anao', 'pirata'].forEach((c, i) => gente(q, c, 3, 0, cx - 44 + i * 23, y + 52 + (i % 2) * 7)); for (let i = 0; i < 16; i++) { const u = volta(t * 0.05 + i * 0.13, 1.1); R(q, i % 2 ? '#c8c4c4' : '#908c92', Math.round(u * (W + 40) - 20), Math.round(y - 60 + i * 9 + Math.sin(t * 1.4 + i) * 8), 2, 1); } n(q, y - 18, t, 4); n(q, y + 30, t * 1.3, 6); };
+    },
+    osQueFicaram(g, W, H) {
+      let e = estrelas(W, H * 0.4, 80, 41); const y = Math.round(H * 0.52), cx = W >> 1; faixas(g, 0, y, W, ['#070620', '#141038', '#2a2454', '#443c74']); const livre = ceuLivre(g, W, H); lua(g, cx + 170, 52, 16); [['k6_padaria', -190], ['k6_escola', 176]].forEach(([k, d]) => por(g, k, cx + d, y, '#141034', 0.66)); por(g, 'k6_sino', cx + 96, y + 4, '#1c1640', 0.45); R(g, '#1c1a34', 0, y, W, H - y); for (let i = 0; i < 120; i++) R(g, i % 3 ? '#2a2848' : '#121024', (i * 53) % W, y + 4 + ((i * 17) % Math.max(1, H - y - 5)), 7, 1); e = livre(e);
+      const tx = VA.cena && VA.cena.textures, n = tx && tx.exists('hp_ficaram') ? tx.get('hp_ficaram') : null, nv = nevoa(W, 60, '#7c70c0', 0.12, 38, 9), B = [['k6_sineta', -104], ['k6_piao', -62], ['k6_flauta', 62], ['k6_novelo', 104]];
+      return (q, t) => { brilhar(q, e, t); if (n) { const fr = n.get(((t * 1.4) | 0) % 2 ? 5 : 0); q.imageSmoothingEnabled = false; q.drawImage(fr.source.image, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, Math.round(cx - fr.cutWidth / 2), Math.round(y + 14 - fr.cutHeight + Math.sin(t) * 2), fr.cutWidth, fr.cutHeight); } nv(q, y - 14, t, 6); B.forEach(([k, d], i) => { luz(q, cx + d, y + 30, 26 + Math.sin(t * 2 + i) * 3, '#ffd878', 0.5); por(q, k, cx + d, y + 46 + Math.sin(t * 1.5 + i) * 2); }); gente(q, (VA.estado && VA.estado.classe) || 'templario', 3, 0, cx, y + 56); };
+    },
+    foraDaVila(g, W, H) {
+      let e = estrelas(W, H * 0.42, 100, 53); const y = Math.round(H * 0.47), cx = W >> 1; faixas(g, 0, y, W, ['#0a0e2a', '#1a2450', '#343c70', '#5c5484']); const livre = ceuLivre(g, W, H); lua(g, cx + 150, 48, 17); colinas(g, W, H, y - 20, 10, 0.02, '#16203c', '#34406c', 4); [['k6_casinha', -210], ['k6_ferraria', -96]].forEach(([k, d]) => por(g, k, cx + d, y - 2, '#1c2448', 0.6)); [80, 146, 214, 282].forEach((d, i) => por(g, 'k6_arvore' + (i % 2), cx + d, y + (i % 2) * 5, '#101c3c', 0.6)); R(g, '#22343a', 0, y, W, H - y); for (let i = 0; i < 110; i++) R(g, i % 3 ? '#2e444a' : '#18282e', (i * 53) % W, y + 3 + ((i * 17) % Math.max(1, H - y - 4)), 6, 1); por(g, 'c3_barraca1', cx - 120, y + 32, '#1c2c4c', 0.35); por(g, 'c3_barraca3', cx + 128, y + 30, '#1c2c4c', 0.35); [-250, -190, 200, 256].forEach((d, i) => por(g, 'k6_flor' + (i % 3), cx + d, y + 50 + (i % 2) * 12, '#241c44', 0.3)); e = livre(e);
+      return (q, t) => { brilhar(q, e, t); luz(q, cx, y + 26, 126 + Math.sin(t * 6) * 5, '#ff9a40', 0.44); por(q, 'hp_fogo1', cx, y + 46); chama(q, cx, y + 36, t, 1); [['templario', -72, 2], ['anao', -44, 2], ['barbaro', 46, 1], ['rubina_s', 74, 1]].forEach(([c, d, k]) => gente(q, c, k, 0, cx + d, y + 48, '#2c2040', 0.1)); gente(q, 'paladina', 0, 0, cx - 18, y + 26, '#2c2040', 0.15); gente(q, 'pirata', 0, 0, cx + 20, y + 26, '#2c2040', 0.15); };
+    },
     // ---------- Ato II ----------
     marAberto(g, W, H) {
       const y = Math.round(H * 0.5), cx = W >> 1; faixas(g, 0, y, W, ['#2f7cc4', '#5aa4dc', '#90c8ec', '#cce8f0', '#f4f4dc']); ceuLivre(g, W, H); luz(g, cx + 96, 44, 96, '#fffbe0', 0.45); circulo(g, cx + 96, 44, 17, '#fff6cc'); circulo(g, cx + 96, 44, 14, '#fffdf0');
@@ -486,6 +501,9 @@
     [/^A Noite que Pinga/, 0, 'noitePinga', 0, 'lua', A2, SOB],
     [/^O Retrato Final/, 0, 'retratoFinal', 0, 'coracao', A2, SOB],
     [/^Fim do Capítulo 5/, 0, 'bosqueRubina', 0, 'lua', A2, SOBRE],
+    [/^Ato II:/, /Capítulo 6/, 'semNome', 0, 'coracao', A2, (t, s) => { const [c, n] = s.split(': '); return [`${t} · ${c}`, n, '']; }],
+    [/^Os Que Ficaram/, 0, 'osQueFicaram', 0, 'lua', A2, SOB],
+    [/^Fim do Capítulo 6/, 0, 'foraDaVila', 0, 'lua', A2, SOBRE],
     [/^A Ilha do Mercado/, 0, 'mercadoMar', 0, 'onda', A2, SOB],
     [/^Três segundos/, 0, 'tresSegundos', 0, 'coracao', A2, SOB],
     [/^A cobrança/, 0, 'cobranca', 0, 'onda', A2, SOB],
@@ -493,7 +511,7 @@
     [/^Fim do Capítulo 4/, /tinta/, 'terraFirme', 1, 'onda', A2, SOBRE],
   ];
   // quantos pixels de altura cada pintura precisa, no mínimo (cidades e navios pedem mais espaço)
-  const ALTURA = { hpThomas: 250, hpCeleste: 240, hpRagnar: 235, hpJack: 300, hpTokinho: 230, nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260, serpiah: 272, camas: 276, evergard: 300, chronos: 262, horaParada: 356, minuto: 240, manha: 356, yorland: 300, zarpar: 290, marAberto: 320, mercadoMar: 300, tresSegundos: 330, cobranca: 360, terraFirme: 330, abadir: 330, semCor: 300, retratos: 300, noitePinga: 320, retratoFinal: 330, bosqueRubina: 300 };
+  const ALTURA = { hpThomas: 250, hpCeleste: 240, hpRagnar: 235, hpJack: 300, hpTokinho: 230, nevoa: 270, templo: 200, mar: 330, porto: 330, cais: 270, taverna: 270, sono: 300, jantar: 215, colheita: 260, serpiah: 272, camas: 276, evergard: 300, chronos: 262, horaParada: 356, minuto: 240, manha: 356, yorland: 300, zarpar: 290, marAberto: 320, mercadoMar: 300, tresSegundos: 330, cobranca: 360, terraFirme: 330, abadir: 330, semCor: 300, retratos: 300, noitePinga: 320, retratoFinal: 330, bosqueRubina: 300, semNome: 320, osQueFicaram: 330, foraDaVila: 300 };
   C.TELAS = TELAS; C.CENAS = CENAS;
   C.achar = (t, s) => TELAS.find(([a, b]) => a.test(t) && (!b || b.test(s || ''))) || null;
 

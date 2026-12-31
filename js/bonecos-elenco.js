@@ -212,6 +212,12 @@
         lado: ['....jHHj....', '..jHHHHjjJ..', '.jHHHjHjjjJ.', '.YyyyyyyyoJ.', '.jSSjjHjjjJJ'],
         costas: ['....jHHj....', '..jHHHjjjJ..', '.jHHHjjjjjJ.', '.jyyyyyyyoJ.', 'jjHjjjHjjjJJ'],
       },
+      flores: { // coroa de flores: cabelo por cima, folhas e quatro flores em volta
+        dx: -1,
+        frente: ['...jHHHjj...', '.AByHABjyAB.', '.BCoyBCyoBC.', 'jjHSSSSSSjJJ'],
+        lado: ['...jHHHjj...', '.yAByHyAByJ.', '.oBCyyoBCoJ.', '.jSSjjHjjjJJ'],
+        costas: ['...jHHHjj...', '.AByyABjyAB.', '.BCoyBCyoBC.', 'jjHjjjHjjjJJ'],
+      },
       peludo: { // elmo de ferro com barra de pelo de urso
         dx: -1,
         frente: ['.....AC.....', '...AABBCC...', '..AABBBBCC..', '.AABBBBBBCD.', 'yYyyYyyYyyoO', 'oyyoyyoyyooO'],
@@ -495,9 +501,18 @@
     celina: p('mulher', { cabelo: 'coque', corpo: 'vestido', saia: 'longa' }, { pele: 'escura', cabelo: 'branco', enfeite: '#e0b048', roupa: '#c8783c', olhos: olho(MEL) }),
     nilo: p('forte', { elmo: 'palha', cabelo: 'curto', barba: 'cheia', corpo: 'camisa' }, { pele: 'morena', cabelo: 'preto', elmo: ['#f8dc88', '#dcb050', '#a87c30', '#74521c'], enfeite: '#4a8a5a', roupa: '#d8c8a0', calca: '#5a6a4a' }),
     zefa: p('mulher', { cabelo: 'cacheado', corpo: 'avental', saia: 'longaAvental' }, { pele: PELE.dourada, cabelo: 'castanho', enfeite: LA, roupa: '#4a8a9a', detalhe: LA, olhos: olho(VERDE) }),
+    // Ato II, Capítulo 6: quem morava na terra sem nome. Ninguém lembra o nome deles
+    v_padeira: p('forte', { elmo: 'touca', cabelo: 'coque', rosto: 'mulher', corpo: 'avental', saia: 'avental' }, { pele: PELE.rosada, cabelo: 'castanho', elmo: '#f0e4cc', roupa: '#c8783c', detalhe: LA, manga: LA, calca: '#5a4a3c', olhos: olho(MEL) }),
+    v_profa: p('mulher', { cabelo: 'coque', corpo: 'vestido', saia: 'longa' }, { pele: 'escura', cabelo: 'branco', enfeite: '#e0b048', roupa: '#3c6a78', ombro: LA, olhos: olho(MEL) }),
+    v_ferreiro: p('forte', { cabelo: 'careca', barba: 'cheia', corpo: 'avental', saia: 'avental' }, { pele: 'morena', cabelo: 'preto', roupa: '#8a4a3c', manga: '#8a4a3c', detalhe: ['#a06c40', '#784c2a', '#54321c', '#362012'], calca: '#444054' }),
+    v_avo: p('mulher', { cabelo: 'coque', corpo: 'vestido', saia: 'longaAvental' }, { pele: PELE.dourada, cabelo: 'branco', enfeite: '#44989a', roupa: '#8c5ab0', detalhe: LA, ombro: '#44989a', olhos: olho(AZUL) }),
+    v_musico: p('adulto', { elmo: 'boina', cabelo: 'longo', corpo: 'colete' }, { pele: PELE.rosada, cabelo: 'ruivo', elmo: '#4a8a5a', enfeite: '#f0c454', roupa: '#4a8a5a', manga: LA, detalhe: LA, calca: '#6a4a3a', olhos: olho(VERDE) }),
+    v_crianca: p('crianca', { cabelo: 'baguncado', corpo: 'camisa' }, { pele: PELE.dourada, cabelo: 'loiro', roupa: '#d05860', calca: '#3c5c8c', olhos: olho(AZUL) }),
+    v_mae: p('mulher', { cabelo: 'tranca', corpo: 'vestido', saia: 'longa' }, { pele: PELE.rosada, cabelo: 'castanho', enfeite: '#d05860', roupa: '#d8c8a8', ombro: '#d05860', olhos: olho(MEL) }),
     // Ato II, Capítulo 5: gente de Abadir, e quem vem do bosque
     zared: p('adulto', { elmo: 'boina', cabelo: 'longo', barba: 'curta', corpo: 'casaco', saia: 'casaco' }, { pele: PELE.rosada, cabelo: 'branco', elmo: ['#cc4448', '#96283a', '#6c1c30', '#440f20'], enfeite: '#7848b8', roupa: ['#f4f0ea', '#cfc8d2', '#9a92a6', '#655e74'], detalhe: '#cc4448', calca: '#44444e', olhos: olho(AZUL) }),
     rubina: p('mulher', { elmo: 'capuzSolto', cabelo: 'longo', corpo: 'manto', saia: 'manto' }, { pele: PELE.acinzentada, cabelo: ['#3c3848', '#25212e', '#17131e', '#0d0a12'], elmo: ['#8c3040', '#68202e', '#481420', '#2c0a14'], roupa: ['#8c3040', '#68202e', '#481420', '#2c0a14'], enfeite: ['#c8b8a0', '#988870', '#6c5e4c', '#443a30'], bota: ESCURO, olhos: olho(MEL, '#7a3038') }),
+    rubina_s: p('mulher', { cabelo: 'longo', corpo: 'manto', saia: 'manto' }, { pele: PELE.acinzentada, cabelo: ['#3c3848', '#25212e', '#17131e', '#0d0a12'], roupa: ['#8c3040', '#68202e', '#481420', '#2c0a14'], enfeite: ['#c8b8a0', '#988870', '#6c5e4c', '#443a30'], bota: ESCURO, olhos: olho(MEL, '#7a3038') }), // a Rubina sem o capuz (do Capítulo 6 em diante)
     amalia: p('forte', { elmo: 'bandana', cabelo: 'coque', rosto: 'mulher', corpo: 'avental', saia: 'avental' }, { pele: 'morena', cabelo: 'preto', elmo: '#3470c0', enfeite: '#3470c0', roupa: '#dc864c', detalhe: LA, manga: '#dc864c', calca: '#4a4658', olhos: olho(MEL) }),
     nino: p('crianca', { cabelo: 'baguncado', corpo: 'camisa' }, { pele: 'morena', cabelo: 'preto', roupa: '#ecb434', calca: '#3470c0', olhos: olho(MEL) }),
     bia: p('crianca', { cabelo: 'rabo', rosto: 'mulher', corpo: 'vestido', saia: 'longa' }, { pele: 'morena', cabelo: 'preto', enfeite: '#ecb434', roupa: '#cc4448', olhos: olho(MEL) }),

@@ -57,7 +57,7 @@
     { id: 'carion', nome: 'Carion', x: 368, y: 350, p: 0, cor: '#d5c470', tipo: 'campo' },
     { id: 'njark', nome: 'Njark', x: 352, y: 232, p: 0, cor: '#79b7ae', tipo: 'mata', ve: (f) => !!f.a4fim, mais: [286, 272], rx: 382, ry: 258 }, // "mais": a beira da baía também é de Njark
     { id: 'grimel', nome: 'Grimel', x: 488, y: 222, p: 0, cor: '#bea8c2', tipo: 'serra' },
-    { id: 'oeste', nome: '??????', x: 218, y: 168, p: 2, cor: '#d8a274', tipo: 'campo' },
+    { id: 'oeste', nome: '??????', x: 218, y: 168, p: 2, cor: '#d8a274', tipo: 'campo', ve: (f) => (f.a6 || 0) >= 2, rx: 214, ry: 232 },
   ];
   // lugares onde dá para ir (pinos). aberto(f): a história já passou por lá
   const LUGARES = [
@@ -101,6 +101,10 @@
       desc: 'A vila onde toda parede tem um desenho. A fonte da praça joga três cores.' },
     { id: 'bosque5', nome: 'Bosque de Njark', x: 412, y: 214, reg: 'njark', icone: 'estrada', mapa: 'bosque5', spawn: 'oeste', mapas: ['bosque5'], aberto: (f) => !!f.a5fim,
       desc: 'Um bosque quieto, depois de Abadir. Tem um acampamento e uma mesa quebrada.' },
+    { id: 'mata6', nome: 'Estrada Velha', x: 268, y: 172, lado: 'cima', reg: 'oeste', icone: 'estrada', mapa: 'mata6', spawn: 'fogo', mapas: ['mata6'], aberto: (f) => (f.a6 || 0) >= 2,
+      desc: 'Uma estrada que ninguém usa mais. O nome da placa foi raspado. O acampamento fica no fim dela.' },
+    { id: 'vila6', nome: '??????', x: 212, y: 184, lado: 'esq', reg: 'oeste', icone: 'vila', mapa: 'vila6', spawn: 'leste', mapas: ['vila6', 'casinha6', 'clareira6'], aberto: (f) => !!f.a6fim,
+      desc: 'Uma vila que queimou faz muito tempo. Nenhum mapa diz o nome dela.' },
   ];
   // caminhos de terra, com as curvas; o de Riverwood se divide entre a Toca e o lago, como no jogo
   const ESTRADAS = [
@@ -109,7 +113,7 @@
     [[1050, 400], [1010, 412], [966, 396], [925, 398]], [[925, 398], [908, 436], [938, 474], [990, 512]],
     [[1132, 304], [1128, 276], [1120, 252]], [[1120, 252], [1094, 236], [1072, 202]], [[1120, 252], [1134, 240], [1146, 228]],
     [[1146, 228], [1186, 216], [1196, 170], [1200, 124]], [[806, 286], [784, 262], [778, 214]],
-    [[262, 280], [286, 278], [312, 288]], [[312, 288], [334, 262], [336, 230]], [[336, 230], [376, 230], [412, 214]],
+    [[262, 280], [286, 278], [312, 288]], [[312, 288], [334, 262], [336, 230]], [[336, 230], [376, 230], [412, 214]], [[412, 214], [392, 194], [340, 186], [300, 184], [268, 172]], [[268, 172], [240, 172], [212, 184]],
   ];
   // rotas de navio: aparecem quando o grupo faz a viagem
   const ROTAS = [

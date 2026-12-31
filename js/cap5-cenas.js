@@ -260,7 +260,7 @@
     const c = cena.ceu5, p = cena.player; c.cai = true; travar(cena, true); cena.parar(p); VA.sfx('pulo'); const y = p.y; await new Promise((ok) => cena.tweens.add({ targets: p, y: y + 26, alpha: 0, scale: 0.5, duration: 420, ease: 'Quad.easeIn', onComplete: ok })); VA.sfx('agua'); espirra(cena, p.x, y + 16, [0x3c6cc4, 0xa8d0f4], 20); await espera(260); p.setScale(1).setAlpha(1); poe(cena, [110, 470, 868, 1300][c.ilha], 340, 'right'); refaz(cena); machuca(3); travar(cena, false); c.cai = false; c.naIlha = c.ilha;
   }
 
-  C.bau = async function (cena, i) { const f = fl(); if ((f.a5bau || []).includes(i) || cena.luta34) return null; travar(cena, true); const o = cena.objs['bau' + i]; tirarAcao(cena, 'a5_bau' + i); if (o && o.active) o.destroy(); VA.sfx('bau'); (f.a5bau = f.a5bau || []).push(i); recompensa(cena, [140, 160, 160, 180][i], 40, [[['pocao_forte', 1], ['pocao_forte', 1], ['pocao_cura', 2], ['pocao_forte', 1]][i]]); VA.salvar(); return solta(cena); };
+  C.bau = async function (cena, i) { const f = fl(); if ((f.a5bau || []).includes(i) || cena.luta34) return null; travar(cena, true); tirarAcao(cena, 'a5_bau' + i); await VA.baus.abre(cena, i); (f.a5bau = f.a5bau || []).push(i); recompensa(cena, [140, 160, 160, 180][i], 40, [[['pocao_forte', 1], ['pocao_forte', 1], ['pocao_cura', 2], ['pocao_forte', 1]][i]]); VA.salvar(); return solta(cena); };
 
   // ==================== 5. O Retrato Final ====================
   C.telona = async function (cena) {

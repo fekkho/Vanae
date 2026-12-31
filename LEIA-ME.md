@@ -1,6 +1,6 @@
-# VANAE — o jogo (Alpha v3.1.0)
+# VANAE — o jogo (Alpha v3.2.0)
 
-As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v3.1.0", no canto de baixo.
+As notas de cada versão (o que mudou em relação à anterior) ficam na tela inicial: clique em "Notas · Alpha v3.2.0", no canto de baixo.
 
 Fonte do título: Cinzel (`fontes/Cinzel.ttf`, licença livre OFL em `fontes/Cinzel-OFL.txt`).
 
@@ -59,6 +59,7 @@ O jogo salva sozinho no navegador (a opção "Continuar" aparece na tela inicial
 - **Ato I: Capítulo 3 — A cidade da hora parada**: Chronos, a Torre do Relógio (dois tempos), Yorland e a árvore anciã. Chefes: o Relojoeiro e a Dama na Árvore. Arquivos: `js/cap3-arte.js` (desenhos e lutas), `js/cap3-mapas.js` (mapas), `js/cap3-jogos.js` (minigames), `js/cap3-cenas.js` (cenas) e `js/ato1-cap3.js` (passos e falas curtas).
 - **Ato II: Capítulo 4 — Mar aberto**: o navio por dentro, com a cozinha embaixo do convés, a Ilha do Mercado, a Ilha dos Náufragos, o Cemitério de Navios e a praia do outro lado. Chefe: a Mão do Mar. Arquivos: `js/cap4-arte.js` (desenhos e lutas), `js/navio-arte.js` (o navio por dentro), `js/cap4-mapas.js` (mapas), `js/cap4-jogos.js` (minigames), `js/cap4-cenas.js` (cenas) e `js/ato2-cap4.js` (passos, falas curtas e Diário).
 - **Ato II: Capítulo 5 — O pintor de Abadir**: o acampamento na Praia do Naufrágio, a estrada de Njark, a vila de Abadir, o Estúdio, três quadros por dentro e o bosque. Chefe: o Zared. Arquivos: `js/cap5-arte.js` (desenhos), `js/cap5-luta.js` (lutas), `js/cap5-mapas.js` (mapas), `js/cap5-jogos.js` (minigames), `js/cap5-cenas.js` (cenas) e `js/ato2-cap5.js` (passos, falas curtas e Diário).
+- **Ato II: Capítulo 6 — A terra sem nome**: a Estrada Velha, a vila em ruínas, a Casa Pequena e a clareira. Chefe: Os Que Ficaram. Arquivos: `js/cap6-arte.js` (desenhos), `js/cap6-luta.js` (lutas), `js/cap6-mapas.js` (mapas), `js/cap6-jogos.js` (minigames), `js/cap6-cenas.js` (cenas) e `js/ato2-cap6.js` (passos, falas curtas e Diário).
 - **Histórias de personagem**: uma história solo e opcional para cada herói, em três partes, com minigame, chefe e lugares próprios. Abrem na aba História do menu, em qualquer momento. O herói principal fica guardado e volta igual.
 - O roteiro antigo (capítulos II a V e o final) está em `VANAE GAME\notas\historia-plano.md`.
 - As cenas do futuro (morte do Jack, "O Grito", do `Vanae.docx`) estão guardadas em `js/historia.js` para o final da história.
@@ -148,4 +149,4 @@ Os personagens são desenhados por código: corpo, cabelo, chapéu, roupa e core
 - Troy, lobos e inimigos: `js/bichos.js`.
 
 ## Próximos passos
-1. Ato II, Capítulo 5.
+1. Ato III, Capítulo 7.

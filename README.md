@@ -4,7 +4,7 @@
 
 <br><br>
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v3.1.0-e0b96a?style=for-the-badge&labelColor=1a1009)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-alpha%20v3.2.0-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Feito com Phaser 3](https://img.shields.io/badge/feito%20com-Phaser%203-e0b96a?style=for-the-badge&labelColor=1a1009)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-e0b96a?style=for-the-badge&labelColor=1a1009)
 
@@ -37,11 +37,13 @@ Depois do prólogo, a Guilda Speratum passa a missão principal. O **Ato I** est
 | **2** | Os campos que não acordam | Uma vila que dorme em pé, um moinho velho e um torneio em Evergard |
 | **3** | A cidade da hora parada | Uma cidade onde são sempre três da madrugada, uma torre com dois tempos e um navio para montar |
 
-O **Ato II** começou:
+O **Ato II** também está completo:
 
 | | Capítulo | O que acontece |
 |:---:|---|---|
 | **4** | Mar aberto | Um navio, uma cidade feita de barcos e um cemitério de navios que muda com a maré |
+| **5** | O pintor de Abadir | Uma vila onde toda parede tem um desenho e um pintor que quer guardar todo mundo |
+| **6** | A terra sem nome | Uma vila em ruínas que alguém apagou do mapa |
 
 ## 🖼️ Prints
 

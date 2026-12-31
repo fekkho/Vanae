@@ -41,6 +41,9 @@
   // Ato II, Capítulo 5
   const A5 = (e, a5, extra) => A4(e, 9, { a4fim: true, a5, ...(a5 >= 2 ? { a5luta: [1], a5nj: true, a5carro: true, a5sinal: true } : {}), ...(a5 >= 3 ? { a5cheg: true, a5viu: true } : {}), ...(a5 >= 5 ? { a5pose: true, a5q: [], a5ab: [] } : {}), ...(a5 >= 6 ? { a5q: [0, 1, 2], a5ab: [0, 1, 2] } : {}), ...(a5 >= 8 ? { a5vila: 1 } : {}), ...(a5 >= 9 ? { rubina: 1, a5mesa: true } : {}), ...extra });
   const LORE_A5 = (e) => { const p = e.flags.a5 || 0; return [...LORE_A4(e), ...(p >= 3 ? ['a5_abadir'] : []), ...(p >= 5 ? ['a5_estudio'] : []), ...(p >= 7 ? ['a5_zared', 'a5_broche'] : []), ...(p >= 9 ? ['a5_rubina'] : [])]; };
+  const A6 = (e, a6, extra) => A5(e, 9, { a5fim: true, a6, ...(a6 >= 2 ? { a6placa: true } : {}), ...(a6 >= 3 ? { a6cheg: true, a6obj: [] } : {}), ...(a6 >= 4 ? { a6obj: [0, 1, 2, 3, 4, 5], a6pad0: true, a6pad: true } : {}), ...(a6 >= 5 ? { a6bon: true, a6casa: true } : {}), ...extra });
+  const LORE_A6 = (e) => { const p = e.flags.a6 || 0; return [...LORE_A5(e), ...(p >= 3 ? ['a6_vila'] : []), ...(p >= 5 ? ['a6_boneca'] : []), ...(p >= 8 ? ['a6_ficaram'] : []), ...(p >= 9 ? ['a6_pedra'] : [])]; };
+  const p6 = (id, nome, sub, mapa, spawn, h, dia, nivel, a6, extra) => ({ id: 'a6_' + id, nome, sub, mapa, spawn, min: hora(h), dia, nivel, medalhao: true, lore: LORE_A6, flags: (e) => A6(e, a6, extra) });
   const p5 = (id, nome, sub, mapa, spawn, h, dia, nivel, a5, extra) => ({ id: 'a5_' + id, nome, sub, mapa, spawn, min: hora(h), dia, nivel, medalhao: true, lore: LORE_A5, flags: (e) => A5(e, a5, typeof extra === 'function' ? extra(e) : extra) });
   T.PONTOS = [
     { cap: 'Prólogo: Capítulo 1 · A Névoa sobre Tryburg', itens: [
@@ -164,6 +167,19 @@
       p5('escolha', 'O broche', 'A escolha', 'galeria5', 'telona', 16, 42, 26, 7),
       p5('bosque', 'O capuz', 'O acampamento', 'bosque5', 'oeste', 20, 42, 26, 8),
       p5('depois', 'Depois do Capítulo 5', 'Explorar à vontade', 'bosque5', 'fogo', 9, 43, 26, 9, { a5fim: true }),
+    ] },
+    { cap: 'Ato II: Capítulo 6 · A terra sem nome', itens: [
+      p6('comeco', 'A névoa abre', 'O corvo e a estrada', 'bosque5', 'fogo', 8, 44, 26, 0),
+      p6('estrada', 'A Estrada Velha', 'A placa raspada', 'mata6', 'leste', 10, 44, 26, 1),
+      p6('acampamento', 'O acampamento', 'Do lado de fora da vila', 'mata6', 'fogo', 13, 44, 26, 2),
+      p6('vila', 'A terra sem nome', 'Achar as seis coisas e as pistas', 'vila6', 'sul', 15, 44, 27, 3),
+      p6('casa', 'A casa pequena', 'A boneca', 'vila6', 'casinha', 16, 44, 27, 4),
+      p6('piada', 'A piada na hora errada', 'Com a boneca na bolsa', 'casinha6', 'porta', 16, 44, 27, 4, { a6bon: true }),
+      p6('rastro', 'O rastro da Rubina', 'Seguir o Troy pela trilha', 'clareira6', 'sul', 18, 44, 27, 5),
+      p6('clareira', 'A clareira', 'O pedido de desculpa', 'clareira6', 'meio', 19, 44, 28, 6),
+      p6('chefe', 'O chefe: Os Que Ficaram', 'O sino da praça', 'vila6', 'praca', 22, 44, 28, 7),
+      p6('pedra', 'A pedra na praça', 'De manhã', 'vila6', 'praca', 9, 45, 29, 8),
+      p6('depois', 'Depois do Capítulo 6', 'Explorar à vontade', 'mata6', 'fogo', 9, 46, 29, 9, { a6fim: true, a6ped: true }),
     ] },
   ];
 

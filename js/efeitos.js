@@ -183,6 +183,8 @@
     vento: ({ chiado }) => chiado({ f: 420, f2: 900, d: 1.8, v: 0.2, a: 0.8, tipo: 'bandpass', q: 2.4 }),
     sinoNavio: ({ nota }) => { [880, 1320, 2217].forEach((f, i) => nota({ f, d: 1.2 - i * 0.3, v: 0.22 / (i + 1), a: 0.003 })); },
     gazua: ({ nota, chiado }) => { nota({ f: 240, f2: 140, d: 0.11, v: 0.28 }); chiado({ f: 3200, d: 0.04, v: 0.3 }); },
+    // a terra sem nome (Ato II, Capítulo 6): vento comprido entre as ruínas, e uma vinheta grave, de mistério
+    ventania: ({ chiado }) => { chiado({ f: 240, f2: 560, d: 2.4, v: 0.34, a: 1.1, tipo: 'bandpass', q: 3 }); chiado({ f: 700, f2: 320, d: 2.2, v: 0.2, a: 0.9, tipo: 'bandpass', q: 6, t: 1.2 }); },
     cadeado: ({ chiado, arpejo }) => { chiado({ f: 2600, d: 0.04, v: 0.45 }); arpejo([659, 880, 1109], { passo: 0.07, d: 0.25, v: 0.22, tipo: tri, t: 0.07 }); },
   };
 

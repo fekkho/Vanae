@@ -1,0 +1,153 @@
+// VANAE — Ato II, Capítulo 6: as ruínas. Portão, casas caídas, barracas de feira, ossos, mesa da festa, árvores mortas e a neblina cinza com cinzas no ar.
+// O fogo foi há uns trinta anos: por isso tudo aqui tem hera, trepadeira e mato por cima. Nada solta fumaça.
+// Usa as peças de js/cap6-arte.js (A.k6). C6.neblina(cena) liga a névoa, as cinzas, o vento e a vinheta grave.
+(function () {
+  const VA = window.VA, D = VA.desenho, A = VA.arte34, P = VA.pintor, C6 = (VA.c6 = VA.c6 || {});
+  const { R, linha, circulo, elipse, tela } = D, { bola, bloco, sombra, MAD, OURO } = A, { obj, FERRO, tingir } = A.kit;
+  const { FOGO6, HERA, NEV, PEDRA, CARVAO, PANO, PELE, parede, buraco, viga, entulho, ruina, haste } = A.k6;
+  const OS = {}, lim = (v, a, b) => Math.max(a, Math.min(b, v)), OSSO = ['#5c5248', '#8c8070', '#b8ac98', '#dcd2be', '#f4eee0'], TRAPO = ['#3a2c34', '#5a4048', '#7a5658', '#9a746c', '#bc988a'];
+  // moita de hera bem junta: as folhas nunca ficam soltas no ar
+  const cacho = (g, x, y, n, s) => { const r = VA.rng(s * 13 + 5), q = Math.min(6, 2 + n * 0.45), l = Array.from({ length: n }, () => [Math.round(x + (r() - 0.5) * q * 2), Math.round(y + (r() - 0.5) * q * 1.7)]).sort((a, b) => a[1] - b[1]); l.forEach(([X, Y]) => circulo(g, X, Y, 2, HERA[1])); l.forEach(([X, Y], i) => { circulo(g, X, Y - 1, 1, HERA[2]); if (i % 3 === 0) R(g, HERA[3], X, Y - 1, 2, 1); }); };
+  // trepadeira que desce por uma parede
+  const cipo = (g, x, y, h, s) => { for (let k = 0; k < h; k++) { const d = Math.round(Math.sin(k * 0.35 + s) * 2); R(g, HERA[k % 5 ? 1 : 2], x + d, y + k, 1, 1); if (k % 4 === s % 4) { R(g, HERA[2 + (k % 3 ? 0 : 1)], x + d - 2, y + k, 2, 2); R(g, HERA[2], x + d + 1, y + k + 1, 2, 2); } } };
+
+  // ==================== o portão da vila ====================
+  // visto de frente, em cima da rua: dois pilares, um arco quebrado e uma folha de madeira que ainda se segura
+  OS.k6_portal = obj(212, 142, (g) => {
+    const cx = 106, base = 136; [-68, 68].forEach((d) => sombra(g, cx + d, base + 1, 22, 3));
+    for (let a = 180; a >= 0; a -= 0.5) { const w = a * 0.01745, n = Math.floor(a / 11), junta = a % 11 < 1.2; for (let e = a < 52 && a > 26 ? 4 + ((n * 5) % 4) : 0; e < 13; e++) { const x = cx + Math.cos(w) * (56 + e), y = base - 88 - Math.sin(w) * (28 + e); R(g, junta ? PEDRA[0] : (n % 4 === 1 ? CARVAO : PEDRA)[e > 10 ? 4 : e < 2 ? 1 : n & 1 ? 2 : 3], Math.round(x), Math.round(y), 2, 2); } }
+    parede(g, cx - 68, base, 15, [92, 96, 95, 92], 71); parede(g, cx + 68, base, 15, [93, 96, 94, 91], 83); [-68, 68].forEach((d) => bloco(g, cx + d - 18, base - 8, 37, 9, PEDRA));
+    g.save(); g.translate(cx - 50, base - 74); g.rotate(0.09); for (let i = 0; i < 5; i++) bloco(g, i * 8, 0, 8, 68 - ((i * 7) % 5) * 3, i > 2 ? CARVAO : MAD); [10, 46].forEach((y) => { R(g, FERRO[1], 0, y, 40, 4); R(g, FERRO[3], 0, y, 38, 1); }); g.restore();
+    linha(g, cx - 12, 22, cx - 16, 40, FERRO[1]); linha(g, cx + 22, 24, cx + 25, 34, FERRO[1]); g.save(); g.translate(cx - 22, 40); g.rotate(-0.13); bloco(g, 0, 0, 54, 18, MAD); R(g, CARVAO[2], 40, 1, 14, 16); for (let i = 0; i < 13; i++) linha(g, 5 + i * 3, 4 + ((i * 5) % 4), 8 + i * 3, 14 - ((i * 3) % 4), i % 3 ? '#d8b078' : MAD[0]); g.restore(); // a tábua do nome, raspada
+    cacho(g, cx - 78, base - 70, 15, 4); cacho(g, cx - 60, base - 92, 9, 14); cacho(g, cx + 74, base - 48, 14, 7); cipo(g, cx - 72, base - 64, 40, 1); cipo(g, cx + 66, base - 60, 46, 2); cipo(g, cx - 36, base - 122, 26, 3); entulho(g, cx + 40, base + 2, 5, 9); entulho(g, cx - 92, base + 2, 3, 19); haste(g, cx + 92, base + 2, 16, 0); haste(g, cx - 96, base + 2, 13, 1);
+  });
+  OS.k6_folhap = obj(76, 30, (g) => { for (let i = 0; i < 5; i++) for (let x = 0; x < 64; x++) R(g, (x > 44 || (x * 3 + i) % 23 < 3 ? CARVAO : MAD)[x < 2 ? 3 : 1 + ((i + (x >> 4)) % 2)], 6 + x - i * 1, 4 + i * 4, 1, 4); [16, 48].forEach((x) => { R(g, FERRO[1], x, 3, 4, 22); R(g, FERRO[3], x, 3, 1, 22); }); [[10, 22], [56, 6], [34, 24]].forEach(([x, y], i) => { circulo(g, x, y, 2, HERA[1 + i % 2]); circulo(g, x + 3, y, 1, HERA[3]); }); });
+  // muro baixo, quebrado. 2 = tombado
+  OS.k6_muro0 = obj(92, 48, (g) => { sombra(g, 46, 44, 44, 2); parede(g, 46, 44, 42, [34, 36, 30, 33, 26, 34], 5); cacho(g, 14, 22, 10, 3); cipo(g, 66, 14, 26, 1); });
+  OS.k6_muro1 = obj(92, 48, (g) => { sombra(g, 46, 44, 44, 2); parede(g, 46, 44, 42, [36, 30, 16, 6, 12, 28, 34], 9); entulho(g, 46, 45, 4, 7); cacho(g, 80, 24, 9, 8); });
+  OS.k6_muro2 = obj(92, 40, (g) => { sombra(g, 46, 36, 42, 2); parede(g, 46, 36, 42, [22, 14, 8, 4, 6, 4, 9], 13); entulho(g, 60, 38, 7, 4); haste(g, 70, 38, 18, 1); });
+
+  // ==================== casas caídas: cada uma de um jeito ====================
+  OS.k6_ruina0 = ruina({ w: 130, h: 118, tw: 48, s: 67, topo: [18, 10, 14, 22, 30, 20, 12, 8], hera: [[-40, 16, 8], [36, 14, 8]], vigas: [[34, 82, 116, 96]], monte: [[-34, 5], [40, 4]], flor: [[-54, 16]], atras: (g, cx, base) => { parede(g, cx + 6, base, 13, [96, 100, 98, 94], 31); bloco(g, cx - 10, base - 102, 33, 6, PEDRA); buraco(g, cx + 6, base - 14, 9, 20, true); cacho(g, cx + 16, base - 66, 14, 2); cipo(g, cx + 14, base - 56, 34, 2); } }); // só sobrou a chaminé
+  OS.k6_ruina1 = ruina({ w: 136, h: 104, tw: 54, s: 79, topo: [72, 66, 40, 18, 10, 14, 34, 52], por: -34, hera: [[-48, 54, 11], [46, 34, 10]], vigas: [[30, 48, 92, 96], [70, 58, 124, 88]], monte: [[10, 9], [30, 5]], flor: [[60, 18]] });
+  OS.k6_ruina2 = ruina({ w: 140, h: 100, tw: 56, s: 91, topo: [40, 52, 60, 46, 56, 44, 28, 14], jan: [[-34, 22], [-8, 22]], por: 24, hera: [[-14, 46, 11], [-50, 24, 9]], vigas: [[84, 34, 130, 92]], monte: [[52, 7]], flor: [[-62, 20], [-64, 14]] });
+  OS.k6_ruina3 = ruina({ w: 124, h: 70, tw: 48, s: 103, topo: [28, 14, 8, 6, 10, 6, 16, 24], hera: [[-42, 18, 8], [44, 14, 8]], vigas: [[20, 26, 88, 62], [48, 60, 104, 30]], monte: [[-14, 8], [22, 9], [2, 5]], flor: [[34, 20], [-30, 16]] }); // um monte de pedra
+  OS.k6_ruina4 = ruina({ w: 126, h: 124, tw: 46, s: 113, topo: [52, 66, 84, 102, 90, 70, 40, 20], jan: [[-4, 54]], por: -18, hera: [[18, 74, 14], [-36, 40, 12], [30, 34, 10]], vigas: [[90, 60, 118, 116]], monte: [[42, 6]], flor: [[52, 22]] }); // a ponta de um telhado alto
+
+  // ==================== a festa que não acabou ====================
+  // barracas de feira queimadas
+  const tenda = (p, k) => obj(84, 72, (g) => {
+    sombra(g, 42, 68, 36, 2); viga(g, 12, 20, 16, 66); if (k) viga(g, 70, 34, 66, 66); else viga(g, 30, 60, 78, 64); viga(g, 12, 21, 72, k ? 34 : 60);
+    for (let x = 0; x < 58; x++) { const topo = 21 + Math.round(x * (k ? 0.23 : 0.66)), h = Math.round((k ? 17 : 13) + Math.sin(x / 5) * 5 - ((x * 7 + k * 5) % 13 > 8 ? 9 : 0)); for (let y = 0; y < h; y++) { const furo = Math.hypot((x - 26) / 7, (y - 9) / 5) < 1 || Math.hypot((x - 48) / 5, (y - 6) / 4) < 1; if (furo) continue; const borda = y > h - 4; R(g, borda ? CARVAO[(x + y) % 3] : (((x / 9) | 0) & 1 ? OSSO : p)[lim(3 - (y >> 3) - ((x * 3 + y) % 11 === 0 ? 1 : 0), 0, 4)], 13 + x, topo + y, 1, 1); } }
+    bloco(g, 22, 52, 38, 14, MAD); R(g, CARVAO[1], 44, 52, 16, 14); R(g, MAD[4], 22, 52, 20, 1); entulho(g, 66, 69, 3, k + 3); cacho(g, 14, 54, 8, k + 2); cipo(g, 18, 26, 26, k);
+  });
+  OS.k6_tenda0 = tenda(PANO, 1); OS.k6_tenda1 = tenda(['#24485a', '#34647a', '#4c8498', '#74a8b4', '#a8ccd0'], 0); OS.k6_tenda2 = tenda(['#6a5020', '#94722c', '#bc9640', '#d8b868', '#ecd8a0'], 1);
+  // a mesa comprida, ainda posta. Metade queimou
+  OS.k6_mesa = obj(128, 46, (g) => {
+    sombra(g, 64, 42, 56, 2); [10, 58, 84, 112].forEach((x, i) => bloco(g, x, 22, 5, i === 2 ? 12 : 19, i > 1 ? CARVAO : MAD)); for (let x = 0; x < 118; x++) { const q = x > 74, d = x > 84 ? Math.round((x - 84) * 0.22) : 0; for (let y = 0; y < 12; y++) R(g, (q && (x + y) % 9 ? CARVAO : MAD)[y === 0 ? 4 : y > 9 ? 0 : 2 + ((x >> 4) + (y >> 2)) % 2], 5 + x, 12 + y + d); }
+    for (let x = 0; x < 58; x++) for (let y = 0; y < 9; y++) if (y < 7 || (x * 5) % 7 > 2) R(g, y > 5 ? OSSO[1] : OSSO[(x + y) % 13 ? 3 : 2], 12 + x, 13 + y); // toalha
+    [[20, 16], [36, 18], [52, 16], [92, 21]].forEach(([x, y], i) => { elipse(g, x, y, 6, 2, OSSO[1]); elipse(g, x, y - 1, 5, 2, i === 3 ? CARVAO[4] : OSSO[4]); if (i === 1) { R(g, '#8a5a34', x - 2, y - 4, 5, 2); R(g, '#b07a44', x - 1, y - 5, 3, 1); } }); bloco(g, 27, 5, 6, 9, ['#4a2430', '#6e3440', '#8e4850', '#b06c68', '#d49c8c']); R(g, '#d49c8c', 33, 7, 2, 4); bloco(g, 64, 8, 5, 7, FERRO); [[44, 9], [76, 14]].forEach(([x, y]) => { bloco(g, x, y, 4, 6, OSSO); R(g, '#1c161e', x + 1, y - 1, 2, 1); }); cacho(g, 114, 32, 10, 6); cipo(g, 100, 22, 18, 2);
+  });
+  // bandeirinhas rasgadas entre dois postes
+  OS.k6_bandeira = obj(150, 66, (g) => { [6, 142].forEach((x, i) => { sombra(g, x, 63, 7, 1); viga(g, x, i ? 16 : 6, x + (i ? 2 : -1), 62); }); for (let x = 0; x <= 136; x++) { const y = 8 + Math.round(Math.sin((x / 136) * Math.PI) * 22 + (x / 136) * 10); R(g, '#8a7a68', 7 + x, y, 1, 1); if (x % 17 === 8 && x !== 76) { const c = [PANO, ['#24485a', '#34647a', '#4c8498', '#74a8b4', '#a8ccd0'], ['#6a5020', '#94722c', '#bc9640', '#d8b868', '#ecd8a0']][((x / 17) | 0) % 3], q = (x * 3) % 5; for (let k = 0; k < 11 - q; k++) { const w = 5 - (k >> 1); R(g, k > 8 - q ? CARVAO[1] : c[k < 2 ? 3 : 2], 7 + x - w, y + 1 + k, w * 2 + 1, 1); } } } cacho(g, 142, 50, 8, 3); cipo(g, 6, 24, 34, 1); });
+  // a carroça carregada: malas, um colchão e uma gaiola aberta
+  OS.k6_carroca = obj(108, 74, (g) => {
+    sombra(g, 52, 70, 44, 3); viga(g, 62, 50, 104, 66); bloco(g, 12, 34, 58, 12, MAD); R(g, CARVAO[1], 48, 34, 22, 12); [12, 28, 44, 62].forEach((x) => bloco(g, x, 24, 4, 12, x > 40 ? CARVAO : MAD)); R(g, MAD[1], 12, 28, 40, 2);
+    bola(g, 26, 23, 13, 6, OSSO, 2); bloco(g, 40, 14, 15, 14, ['#3a2620', '#5a3c30', '#7a5442', '#9a7058', '#bc947a']); R(g, OURO[2], 46, 19, 3, 3); R(g, '#3a2620', 40, 18, 15, 1); for (let i = 0; i < 6; i++) R(g, FERRO[2], 16 + i * 2, 6, 1, 11); R(g, FERRO[3], 15, 5, 13, 1); R(g, FERRO[1], 15, 17, 13, 1); circulo(g, 21, 4, 1, FERRO[3]);
+    const roda = (x, y, r, q) => { for (let a = q ? 40 : 0; a < 360; a += 3) { const w = a * 0.01745; circulo(g, Math.round(x + Math.cos(w) * r), Math.round(y + Math.sin(w) * r), 1, a > 180 ? MAD[3] : MAD[1]); } for (let a = 0; a < 6; a++) { if (q && a < 2) continue; const w = a * 1.047 + 0.4; linha(g, x, y, Math.round(x + Math.cos(w) * r), Math.round(y + Math.sin(w) * r), MAD[2]); } circulo(g, x, y, 2, FERRO[2]); }; roda(28, 56, 13, 0); roda(66, 62, 10, 1); cacho(g, 16, 54, 9, 5); cacho(g, 72, 40, 9, 9); haste(g, 84, 72, 18, 0); haste(g, 90, 72, 13, 1);
+  });
+  // a marca: uma mão preta pintada num pedaço de parede
+  OS.k6_marca = obj(64, 72, (g) => { sombra(g, 32, 68, 28, 2); parede(g, 32, 68, 26, [48, 58, 60, 54, 40], 21); const M = '#0c080e', x = 32, y = 34; circulo(g, x, y, 7, M); R(g, M, x - 6, y, 13, 9); R(g, M, x - 4, y + 9, 9, 4); [[-7, -11, 3], [-3, -15, 3], [1, -16, 3], [5, -12, 3]].forEach(([a, b, w]) => R(g, M, x + a, y + b, w, 14)); linha(g, x + 7, y + 3, x + 12, y - 3, M); linha(g, x + 7, y + 4, x + 12, y - 2, M); linha(g, x + 7, y + 5, x + 12, y - 1, M); [[-5, 13, 6], [0, 13, 9], [3, 13, 4]].forEach(([a, b, h]) => R(g, M, x + a, y + b, 1, h)); circulo(g, x, y + 2, 3, '#3a2440'); R(g, '#7a5a90', x - 1, y + 1, 2, 2); cacho(g, 10, 48, 10, 3); entulho(g, 50, 69, 3, 5); });
+
+  // ==================== quem ficou ====================
+  const cranio = (g, x, y, s) => { const d = s || 0; circulo(g, x, y, 4, OSSO[2]); circulo(g, x - 1, y - 1, 3, OSSO[4]); R(g, OSSO[3], x - 3, y + 2, 6, 3); [-2, 2].forEach((a) => R(g, '#1c161e', x + a - 1 + d, y, 2, 2)); R(g, '#1c161e', x + d, y + 3); R(g, OSSO[1], x - 2, y + 5, 5, 1); };
+  const costela = (g, x, y, n, w) => { R(g, OSSO[2], x, y - 1, 2, n * 3 + 2); for (let k = 0; k < n; k++) { const q = w - (k === 0 || k === n - 1 ? 1 : 0); R(g, OSSO[k % 2 ? 2 : 3], x - q, y + k * 3, q * 2 + 2, 1); R(g, OSSO[1], x - q, y + k * 3 + 1, 1, 1); R(g, OSSO[1], x + q + 1, y + k * 3 + 1, 1, 1); } };
+  const osso = (g, x0, y0, x1, y1) => { linha(g, x0, y0, x1, y1, OSSO[3]); linha(g, x0, y0 + 1, x1, y1 + 1, OSSO[1]); circulo(g, x0, y0, 1, OSSO[4]); circulo(g, x1, y1, 1, OSSO[4]); };
+  // sentado contra um barril, com um balde
+  OS.k6_esq0 = obj(56, 46, (g) => { sombra(g, 28, 43, 25, 2); bloco(g, 18, 8, 20, 34, CARVAO); [14, 32].forEach((y) => R(g, FERRO[1], 18, y, 20, 2)); costela(g, 27, 18, 4, 5); R(g, TRAPO[2], 21, 24, 13, 7); R(g, TRAPO[1], 21, 30, 13, 2); R(g, TRAPO[3], 22, 24, 5, 2); osso(g, 22, 19, 15, 29); osso(g, 34, 19, 40, 28); osso(g, 24, 33, 14, 37); osso(g, 33, 33, 42, 38); osso(g, 14, 37, 12, 42); osso(g, 42, 38, 45, 42); cranio(g, 28, 11, 1); bloco(g, 6, 28, 10, 10, FERRO); R(g, '#14101a', 7, 28, 8, 2); cacho(g, 46, 26, 7, 4); cacho(g, 18, 40, 4, 9); });
+  // dois, abraçados, embaixo da mesma manta
+  OS.k6_esq1 = obj(58, 42, (g) => { sombra(g, 29, 39, 25, 2); costela(g, 20, 16, 3, 5); costela(g, 36, 18, 3, 4); osso(g, 24, 16, 40, 24); osso(g, 16, 17, 11, 27); for (let y = 0; y < 14; y++) for (let x = -20 - (y >> 2); x <= 20 + (y >> 2); x++) if (y < 11 || (x * 5 + 90) % 7 > 2) R(g, ((x + 60) >> 3) & 1 ? TRAPO[y < 1 ? 4 : 2] : TRAPO[y < 1 ? 4 : 3], 29 + x, 25 + y); osso(g, 16, 38, 8, 39); osso(g, 42, 38, 50, 39); cranio(g, 22, 10, 1); cranio(g, 34, 13, -1); cacho(g, 50, 26, 8, 3); haste(g, 6, 39, 13, 0); });
+  // caído de bruços, com o braço esticado
+  OS.k6_esq2 = obj(66, 26, (g) => { elipse(g, 32, 21, 29, 3, 'rgba(16,14,44,.3)'); osso(g, 34, 17, 50, 14); osso(g, 34, 20, 52, 21); for (let k = 0; k < 5; k++) { R(g, OSSO[k % 2 ? 2 : 3], 19 + k * 3, 12, 1, 9); } R(g, OSSO[2], 18, 16, 18, 2); for (let y = 0; y < 8; y++) for (let x = 0; x < 13; x++) if ((x * 3 + y * 5) % 8) R(g, TRAPO[1 + ((x + y) % 3 ? 1 : 0)], 27 + x, 13 + y); osso(g, 20, 12, 8, 8); osso(g, 8, 8, 2, 9); cranio(g, 13, 16, -1); cacho(g, 54, 14, 6, 8); cacho(g, 34, 9, 4, 2); });
+  // o cachorro, na frente da casinha dele
+  OS.k6_cao = obj(56, 40, (g) => { sombra(g, 28, 37, 24, 2); for (let j = 0; j < 12; j++) R(g, j % 4 === 3 ? CARVAO[0] : CARVAO[2 + (j < 2 ? 1 : 0)], 16 - j - 1, 4 + j, 4 + j * 2, 1); bloco(g, 6, 16, 24, 20, MAD); R(g, CARVAO[2], 22, 16, 8, 20); circulo(g, 17, 25, 6, '#120e16'); R(g, '#120e16', 11, 25, 13, 11); for (let k = 0; k < 5; k++) R(g, OSSO[k % 2 ? 2 : 3], 28 + k * 3, 27 + (k === 0 || k === 4 ? 1 : 0), 1, 7); R(g, OSSO[3], 26, 27, 18, 1); osso(g, 42, 28, 48, 34); osso(g, 30, 33, 26, 37); osso(g, 40, 33, 38, 37); circulo(g, 24, 32, 3, OSSO[3]); R(g, OSSO[3], 17, 32, 6, 3); R(g, OSSO[4], 18, 32, 5, 1); R(g, '#1c161e', 23, 31, 2, 2); R(g, PANO[2], 27, 30, 2, 5); R(g, OURO[3], 27, 35, 2, 2); elipse(g, 48, 37, 5, 2, FERRO[1]); elipse(g, 48, 36, 4, 1, FERRO[3]); cacho(g, 8, 18, 7, 2); });
+  // ossos soltos
+  OS.k6_osso0 = obj(34, 18, (g) => { osso(g, 5, 12, 15, 8); osso(g, 14, 14, 26, 12); cranio(g, 25, 6, -1); R(g, HERA[2], 6, 14, 3, 2); R(g, HERA[3], 28, 13, 3, 2); });
+  OS.k6_osso1 = obj(30, 14, (g) => { osso(g, 4, 5, 14, 10); osso(g, 10, 4, 22, 5); osso(g, 18, 11, 26, 8); R(g, HERA[2], 15, 11, 3, 2); });
+  // depois da luta: cada um tem o seu lugar para descansar
+  OS.k6_tumulo = obj(44, 34, (g) => { elipse(g, 22, 27, 19, 5, '#3c3030'); elipse(g, 22, 25, 18, 5, '#5e4c46'); elipse(g, 20, 23, 13, 3, '#7a645a'); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.28; circulo(g, Math.round(22 + Math.cos(a) * 18), Math.round(26 + Math.sin(a) * 5), 2, PEDRA[2 + (i & 1)]); } haste(g, 16, 25, 16, 0); haste(g, 22, 24, 20, 1); haste(g, 27, 25, 14, 0); });
+  // o cemitério antigo: pedras de antes do fogo
+  const cruz = (k) => obj(26, 36, (g) => { sombra(g, 13, 33, 10, 1); if (k === 2) { g.translate(4, 4); g.rotate(0.12); } if (k === 1) { bloco(g, 11, 4, 5, 29, PEDRA); bloco(g, 5, 11, 17, 5, PEDRA); } else for (let y = 0; y < 25; y++) { const w = Math.round(8 - Math.max(0, 6 - y) ** 2 * 0.2); for (let x = -w; x <= w; x++) R(g, PEDRA[lim(Math.round(2.6 - (x / w) * 1.1 - y / 40), 0, 4)], 13 + x, 8 + y); } if (k !== 1) [15, 19, 23].forEach((y, i) => R(g, PEDRA[0], 8 + i, y, 10 - i * 2, 1)); cacho(g, 7, 28, 4, k); R(g, HERA[2], 17, 30, 4, 2); });
+  OS.k6_cruz0 = cruz(0); OS.k6_cruz1 = cruz(1); OS.k6_cruz2 = cruz(2);
+  // trepadeira e raízes por cima da rua (deitadas no chão)
+  const trepa = (s, w) => obj(w, 40, (g) => { const r = VA.rng(s); for (let i = 0; i < 4; i++) { let x = r() * w * 0.3, y = 6 + r() * 28, a = (r() - 0.5) * 0.8; while (x < w - 6 && y > 3 && y < 36) { R(g, HERA[0], x | 0, (y | 0) + 1, 2, 1); R(g, HERA[1], x | 0, y | 0, 2, 1); if (r() < 0.3) { const d = r() < 0.5 ? -2 : 2; R(g, HERA[2 + ((r() * 2) | 0)], (x | 0) - 1, (y | 0) + d, 3, 2); } a += (r() - 0.5) * 0.5; a *= 0.94; x += Math.cos(a) * 1.6; y += Math.sin(a) * 1.6; } } }, false);
+  OS.k6_trepa0 = trepa(4, 90); OS.k6_trepa1 = trepa(17, 70); OS.k6_trepa2 = trepa(29, 110);
+  // árvores que o fogo matou: só galho
+  const morta = (s, corvo) => obj(84, 112, (g) => {
+    const x = 42, base = 107, T = ['#141018', '#241e26', '#362e36', '#4c424a', '#6a5e64']; sombra(g, x, base, 15, 3); for (let y = 34; y < base; y++) { const k = (y - 34) / 73, w = Math.round(3 + k ** 3 * 6), d = Math.round(Math.sin(y / 15 + s) * 3); for (let i = -w; i <= w; i++) R(g, T[lim(Math.round(2.3 - (i / w) * 1.6 + ((y * 3 + i * 7) % 13 === 0 ? -1 : 0)), 0, 4)], x + i + d, y); }
+    const r = VA.rng(s), galho = (X, Y, a, l, w) => { let px = X, py = Y; for (let k = 0; k < l; k++) { const q = Math.max(0, Math.round(w * (1 - k / l))); circulo(g, Math.round(px), Math.round(py), q, T[1]); R(g, T[3], Math.round(px) - q, Math.round(py) - q); a += (r() - 0.5) * 0.24; px += Math.cos(a) * 1.4; py += Math.sin(a) * 1.4; if (px < 5 || px > 78 || py < 6) break; if (w > 1 && k > 5 && r() < 0.13) galho(px, py, a + (r() < 0.5 ? -0.8 : 0.8), Math.round((l - k) * 0.75), w - 1); } };
+    galho(x, 46, -2.6, 24, 3); galho(x + 1, 42, -0.6, 25, 3); galho(x, 38, -1.75, 19, 3); galho(x - 1, 60, -2.9, 13, 2); galho(x + 1, 56, -0.3, 12, 2); cacho(g, x - 4, 94, 9, s); cipo(g, x + 2, 62, 40, s); if (corvo) { bola(g, 22, 20, 5, 4, ['#0c0a14', '#181424', '#262036', '#383050', '#504870'], 0); circulo(g, 26, 16, 3, '#181424'); R(g, '#c89048', 29, 16, 3, 1); R(g, '#f4e8b0', 27, 15); linha(g, 17, 22, 12, 25, '#181424'); }
+  });
+  OS.k6_morta0 = morta(3, false); OS.k6_morta1 = morta(8, true); OS.k6_morta2 = morta(15, false);
+
+  // ==================== dentro da casa pequena ====================
+  OS.k6_cama1 = obj(52, 62, (g) => { sombra(g, 26, 58, 22, 2); bloco(g, 5, 8, 42, 13, MAD); R(g, CARVAO[1], 34, 6, 13, 15); viga(g, 40, 2, 44, 20); bloco(g, 6, 21, 40, 32, OSSO); bloco(g, 11, 20, 28, 10, ['#8a8088', '#aaa0a4', '#c8beba', '#e0d8cc', '#f4eee0']); for (let y = 32; y < 54; y++) for (let x = 6; x < 46; x++) if (y < 51 || (x * 5) % 7 > 2) R(g, ((x >> 2) + (y >> 2)) & 1 ? TRAPO[2] : PANO[2], x, y); R(g, PANO[3], 6, 32, 40, 1); [[14, 44], [32, 38]].forEach(([x, y]) => { R(g, '#4c8498', x, y, 7, 6); for (let k = 0; k < 7; k += 2) { R(g, OSSO[4], x + k, y - 1); R(g, OSSO[4], x + k, y + 6); } }); bloco(g, 5, 52, 42, 5, MAD); }); // a colcha foi remendada
+  OS.k6_cadeirac = obj(40, 44, (g) => { sombra(g, 20, 40, 16, 2); [8, 26].forEach((x) => bloco(g, x, 4, 3, 36, MAD)); [9, 15].forEach((y) => bloco(g, 9, y, 19, 3, MAD)); bloco(g, 7, 22, 23, 5, MAD); for (let y = 0; y < 17; y++) for (let x = 0; x < 9; x++) if (y < 14 || x % 3) R(g, ['#3a4a5c', '#50647a', '#6c8298'][(x + y) % 5 ? 1 : 2], 25 + x, 5 + y); elipse(g, 17, 21, 6, 3, '#7a5a34'); elipse(g, 17, 19, 5, 2, '#a88050'); circulo(g, 15, 18, 2, PANO[2]); circulo(g, 19, 18, 2, '#44989a'); linha(g, 21, 18, 26, 13, FERRO[4]); }); // o xale e a cesta de costura
+  OS.k6_brinquedos = obj(40, 32, (g) => { sombra(g, 20, 29, 17, 1); bloco(g, 4, 14, 26, 14, CARVAO); R(g, MAD[2], 5, 15, 12, 6); R(g, '#120e16', 6, 13, 22, 3); viga(g, 26, 2, 33, 26); R(g, OSSO[3], 9, 9, 3, 6); circulo(g, 14, 10, 3, PANO[2]); circulo(g, 13, 9, 1, PANO[4]); linha(g, 20, 14, 23, 5, MAD[3]); circulo(g, 23, 5, 2, MAD[4]); entulho(g, 34, 30, 3, 2); });
+  OS.k6_riscos = obj(30, 34, (g) => { bloco(g, 12, 1, 7, 32, MAD); [[8, 0], [14, 1], [21, 2]].forEach(([y]) => { R(g, OSSO[4], 10, y, 11, 1); R(g, OSSO[4], 23, y - 1, 2, 3); }); R(g, PANO[2], 8, 7, 2, 3); }); // o batente com três riscos
+  OS.k6_vigac = obj(96, 58, (g) => { viga(g, 4, 6, 88, 50); viga(g, 20, 48, 80, 10); entulho(g, 50, 56, 9, 6); entulho(g, 20, 55, 4, 8); cacho(g, 76, 22, 10, 4); cipo(g, 40, 24, 24, 1); cipo(g, 66, 34, 18, 3); });
+  OS.k6_fogao = obj(44, 50, (g) => { sombra(g, 22, 47, 19, 1); parede(g, 22, 47, 17, [38, 42, 34, 20], 6); buraco(g, 20, 46, 9, 18, true); bloco(g, 12, 24, 14, 6, FERRO); R(g, '#120e16', 13, 24, 12, 2); cacho(g, 36, 20, 8, 2); });
+  OS.k6_entulho = obj(64, 34, (g) => { sombra(g, 32, 31, 27, 1); entulho(g, 32, 32, 8, 14); viga(g, 8, 28, 48, 12); cacho(g, 50, 22, 7, 2); haste(g, 12, 31, 14, 0); });
+
+  // ==================== coisas pequenas, do tamanho certo perto de uma pessoa ====================
+  const peq = (fn) => obj(22, 22, fn), MINI = {
+    estrela: (g) => { [['#5e6a86', 0], ['#b8c6d8', -1]].forEach(([c, d]) => { for (let a = 0; a < 5; a++) { const w = a * 1.2566 - 1.5708; for (let k = 0; k < 9; k++) circulo(g, Math.round(11 + Math.cos(w) * k), Math.round(12 + d + Math.sin(w) * k), Math.max(0, Math.round(3 - k / 3)), c); } }); for (let a = 0; a < 5; a++) { const w = a * 1.2566 - 1.5708; for (let k = 0; k < 6; k++) circulo(g, Math.round(11 + Math.cos(w) * k), Math.round(12 + Math.sin(w) * k), Math.max(0, Math.round(2 - k / 2.6)), '#4a2c20'); } R(g, '#ffffff', 10, 3, 1, 2); },
+    sineta: (g) => { bloco(g, 9, 2, 4, 7, MAD); for (let j = 0; j < 9; j++) { const w = 3 + (j >> 1); for (let x = -w; x <= w; x++) R(g, OURO[lim(Math.round(2.6 - (x / w) * 1.6), 0, 4)], 11 + x, 9 + j); } R(g, OURO[1], 4, 18, 15, 1); circulo(g, 11, 19, 1, OURO[0]); },
+    ferradura: (g) => { for (let a = -45; a <= 225; a += 5) { const w = a * 0.01745; circulo(g, Math.round(11 + Math.cos(w) * 7), Math.round(11 - Math.sin(w) * 7), 2, FERRO[a > 90 ? 3 : 2]); } for (let a = 60; a <= 200; a += 6) { const w = a * 0.01745; R(g, FERRO[4], Math.round(10.4 + Math.cos(w) * 8), Math.round(10.4 - Math.sin(w) * 8)); } [0, 45, 90, 135, 180].forEach((a) => { const w = a * 0.01745; R(g, FERRO[0], Math.round(11 + Math.cos(w) * 7), Math.round(11 - Math.sin(w) * 7), 1, 1); }); },
+    piao: (g) => { bloco(g, 10, 1, 2, 5, MAD); for (let j = 0; j < 13; j++) { const w = j < 3 ? 4 + j : Math.round(7 * (1 - (j - 3) / 11)), c = j < 4 ? PANO : j < 7 ? OURO : ['#1c3c6c', '#2c5c9c', '#4484c4', '#74b0e0', '#c0e0f8']; for (let x = -w; x <= w; x++) R(g, c[lim(Math.round(2.6 - (x / (w + 1)) * 1.7), 0, 4)], 11 + x, 5 + j); } R(g, FERRO[3], 11, 18, 1, 3); },
+    flauta: (g) => { for (let i = 0; i < 16; i++) { circulo(g, 3 + i, 18 - i, 1, MAD[1]); R(g, MAD[4], 3 + i, 17 - i); } [5, 8, 11].forEach((i) => R(g, '#1c1016', 4 + i, 17 - i)); [[4, 17], [18, 3]].forEach(([x, y]) => { circulo(g, x, y, 2, OURO[1]); R(g, OURO[4], x - 1, y - 1); }); },
+    novelo: (g) => { const p = ['#1c4c54', '#2c7074', '#44989a', '#78c4bc', '#c0ece0']; linha(g, 3, 2, 15, 17, FERRO[4]); linha(g, 19, 2, 7, 17, FERRO[3]); bola(g, 11, 13, 7, 6, p, 1); [-4, 0, 4].forEach((i) => { for (let k = 0; k < 8; k++) R(g, p[k & 1 ? 4 : 1], 7 + k, Math.round(13 + i * 0.8 - Math.sin(k / 2.6) * 2)); }); circulo(g, 3, 2, 1, PANO[2]); circulo(g, 19, 2, 1, PANO[2]); linha(g, 15, 18, 20, 20, p[3]); },
+    boneca: (g) => { R(g, '#5a3420', 7, 1, 8, 6); circulo(g, 11, 5, 3, PELE[3]); R(g, '#7a4a2c', 8, 1, 6, 2); [6, 15].forEach((x) => { R(g, '#7a4a2c', x, 5, 2, 5); R(g, PANO[2], x, 9, 2, 1); }); R(g, '#241820', 9, 5); R(g, '#241820', 12, 5); R(g, PANO[1], 10, 7, 3, 1); for (let j = 0; j < 7; j++) { const w = 2 + (j >> 1); R(g, PANO[2], 11 - w, 9 + j, w * 2 + 1, 1); R(g, PANO[3], 11 - w, 9 + j, 2, 1); } R(g, OSSO[4], 6, 16, 11, 1); R(g, PELE[2], 5, 11, 2, 2); R(g, CARVAO[2], 15, 11, 2, 2); R(g, OSSO[4], 15, 10, 2, 1); R(g, PELE[2], 9, 17, 1, 2); R(g, PELE[2], 13, 17, 1, 2); R(g, '#3a2430', 8, 19, 2, 1); R(g, '#3a2430', 13, 19, 2, 1); },
+  };
+  for (const k in MINI) OS['k6_' + k + 'c'] = peq(MINI[k]);
+  // a coisa que o Troy acha na trilha: um pedaço do manto num galho, e a marca de uma mão queimada numa árvore
+  OS.k6_retalho = obj(34, 40, (g) => { sombra(g, 17, 37, 13, 1); viga(g, 6, 8, 12, 36); viga(g, 10, 18, 28, 8); for (let y = 0; y < 14; y++) for (let x = 0; x < 9 - (y >> 2); x++) if (y < 11 || x % 3) R(g, ['#68202e', '#8c3040', '#a84856'][(x + y) % 6 ? 1 : 2], 19 + x, 11 + y); cacho(g, 8, 32, 5, 3); });
+  OS.k6_maoq = obj(84, 112, (g) => { g.drawImage(OS.k6_morta2, 0, 0); const x = 41, y = 76; R(g, FOGO6[1], x - 3, y - 2, 7, 7); [[-3, -7], [-1, -8], [1, -8], [3, -6]].forEach(([a, b]) => R(g, FOGO6[2], x + a, y + b, 1, 6)); R(g, FOGO6[2], x + 4, y - 1, 3, 1); R(g, FOGO6[3], x - 1, y, 3, 3); }, false);
+  const acre = VA.construirArte;
+  VA.construirArte = function () {
+    if (VA.arte) return VA.arte; const a = acre(), o = a.objetos; Object.assign(o, OS);
+    [0, 1].forEach((i) => { o['k6_cinza' + i] = tingir(o['c3_arvore' + i], i ? ['#2e3834', '#424e44', '#586454', '#748068', '#98a288'] : ['#2a302c', '#3c4238', '#525844', '#6e7258', '#949678']); }); o.k6_moitac = tingir(o.c3_moita, ['#2a322c', '#3e483c', '#545e4a', '#707a5e', '#949a7a']); return a;
+  };
+
+  // ---------- chão da vila: calçada quebrada, terra queimada (d), cinza (s) e capim sem cor (g) ----------
+  P.PAL.vila6 = Object.assign({}, P.PAL.velha6, { g: ['#363e36', '#475044', '#5a634e', '#727a5e', '#949a78'], gb: '#282e2a', d: ['#332c2e', '#443b3c', '#574c4a', '#6e605a', '#8c7c72'], s: ['#45434a', '#5a585e', '#706e72', '#8a888a', '#a8a6a4'], k: ['#403d48', '#555260', '#6c6874', '#868290', '#a8a4ae'], kb: '#2a2632', flores: ['#8a7c74', '#6e6460', FOGO6[2], '#8a7c74'] });
+  P.PAL.casinha6 = Object.assign({}, P.PAL.casinha6, { m: ['#2e2428', '#40343a', '#54464a', '#6c5c5c', '#8a7874'], mb: '#1c161c', d: P.PAL.vila6.d, s: P.PAL.vila6.s, g: P.PAL.vila6.g, gb: P.PAL.vila6.gb, flores: P.PAL.vila6.flores });
+
+  // ==================== a neblina: duas camadas cinzas que andam, cinza caindo, frio nas cores e a borda escura ====================
+  const LARG = 192, ALT = 128;
+  function textura(cena) {
+    if (cena.textures.exists('k6_neblina')) return; const { c, g } = tela(LARG, ALT);
+    const v = (x, y) => { let s = 0; [[1, 2, 0.4], [2, 3, 1.7], [3, 5, 4.1], [5, 7, 2.6]].forEach(([a, b, f], i) => { s += Math.sin((x / LARG) * 6.2832 * a + f + Math.sin((y / ALT) * 6.2832 * ((i % 2) + 1) + f) * 1.3) * Math.cos((y / ALT) * 6.2832 * b * 0.5 * 2 + f * 2) / (i + 1.4); }); return s; }; // fecha nas quatro bordas
+    for (let y = 0; y < ALT; y += 2) for (let x = 0; x < LARG; x += 2) { const q = v(x, y) + (((x >> 1) + (y >> 1)) & 1 ? 0.1 : -0.1), a = q > 0.75 ? 0.62 : q > 0.35 ? 0.44 : q > -0.05 ? 0.28 : q > -0.4 ? 0.14 : 0; if (a) { g.fillStyle = `rgba(206,208,216,${a})`; g.fillRect(x, y, 2, 2); } } cena.textures.addCanvas('k6_neblina', c);
+    const n = tela(120, 56); for (let y = 0; y < 56; y += 2) for (let x = 0; x < 120; x += 2) { const d = 1 - Math.hypot((x - 60) / 58, (y - 28) / 26), q = d + (P.ruido(x, y * 1.6, 15, 5) - 0.5) * 0.7, a = q > 0.62 ? 0.8 : q > 0.42 ? 0.58 : q > 0.22 ? 0.34 : q > 0.08 ? 0.15 : 0; if (a) { n.g.fillStyle = `rgba(196,192,216,${a})`; n.g.fillRect(x, y, 2, 2); } } cena.textures.addCanvas('k6_nuvem', n.c);
+  }
+  let borda = null;
+  C6.neblina = function (cena, forca) {
+    textura(cena); const W = cena.W, H = cena.H, k = forca || 1, f = 16 * P.MARGEM, l = [[0.5, 1.7, 7, 1.5, 899996], [0.36, 2.4, -4.5, 2.4, 899997]].map(([al, esc, vx, vy, z]) => ({ s: cena.add.tileSprite(-f, -f, W + f * 2, H + f * 2, 'k6_neblina').setOrigin(0, 0).setTileScale(esc, esc).setDepth(z).setAlpha(al * k), al, vx, vy }));
+    const frio = cena.add.rectangle(W / 2, H / 2, W + 800, H + 800, 0x545c70).setDepth(899994).setAlpha(0.2 * k), cam = cena.cameras.main;
+    const cinza = cena.add.particles(0, 0, 'particula', { x: { onEmit: () => cam.worldView.x - 40 + Math.random() * (cam.worldView.width + 80) }, y: { onEmit: () => cam.worldView.y - 20 + Math.random() * cam.worldView.height }, lifespan: 5200, frequency: 95, speedX: { min: -16, max: -4 }, speedY: { min: 6, max: 17 }, scale: { min: 0.35, max: 0.9 }, alpha: { onEmit: () => 0, onUpdate: (p, q, t) => Math.sin(t * Math.PI) * 0.75 }, tint: [0xb8b4b4, 0x8a868c, 0xd8d4d0] }).setDepth(899999);
+    const nb = (cena.neb6 = { l, frio, cinza, forca: k, alvo: k });
+    const passo = (t, dt) => { nb.forca += (nb.alvo - nb.forca) * Math.min(1, dt / 1600); l.forEach((q) => { q.s.tilePositionX += (q.vx * dt) / 1000; q.s.tilePositionY += (q.vy * dt) / 1000; q.s.setAlpha(Math.min(0.92, q.al * nb.forca)); }); frio.setAlpha(Math.min(0.34, 0.2 * nb.forca)); };
+    cena.events.on('update', passo); if (!borda) { borda = document.createElement('div'); borda.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;transition:opacity 1.2s;background:radial-gradient(ellipse at 50% 46%,rgba(10,10,20,0) 42%,rgba(10,10,20,.34) 74%,rgba(8,8,16,.72) 100%)'; const j = document.getElementById('jogo'); if (j && j.parentNode) j.parentNode.insertBefore(borda, j.nextSibling); else document.body.appendChild(borda); }
+    borda.style.opacity = String(Math.min(1, k)); cena.events.once('shutdown', () => { cena.events.off('update', passo); cena.neb6 = null; if (borda) borda.style.opacity = '0'; }); return nb;
+  };
+  // nuvens de névoa em volta de um ponto (o chefe). nivel(0 a 1) vai abrindo; fim() dissolve
+  C6.nuvens = function (cena, X, Y, n, rx, ry) {
+    textura(cena); const l = Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832; return { a, r: 0.55 + ((i * 7) % 10) / 18, v: (i % 2 ? 1 : -1) * (0.00012 + (i % 5) * 0.00003), im: cena.add.image(X, Y, 'k6_nuvem').setAlpha(0).setScale(1.2 + ((i * 3) % 5) * 0.2) }; }); let nivel = 0, alvo = 1;
+    const passo = (t, dt) => { nivel += (alvo - nivel) * Math.min(1, dt / 900); l.forEach((q, i) => { q.a += q.v * dt; const x = X + Math.cos(q.a) * rx * q.r, y = Y + Math.sin(q.a) * ry * q.r; q.im.setPosition(Math.round(x), Math.round(y)).setDepth(y + 26).setAlpha(nivel * (0.62 + Math.sin(t / 900 + i) * 0.16)); }); };
+    cena.events.on('update', passo); const fora = () => { cena.events.off('update', passo); l.forEach((q) => q.im.active && q.im.destroy()); }; cena.events.once('shutdown', fora);
+    return { nivel: (v) => { alvo = v; }, fim: (ms) => { alvo = 0; cena.time.delayedCall(ms || 2600, fora); } };
+  };
+  const climaAntes = VA.clima34;
+  VA.clima34 = function (cena) { if (cena.def.clima !== 'cinzas') return climaAntes(cena); C6.neblina(cena, cena.def.neblina || 1); };
+})();

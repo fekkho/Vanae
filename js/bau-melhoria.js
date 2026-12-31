@@ -23,7 +23,7 @@
 
   // ---------- armas ----------
   const PRECOS = (BM.PRECOS = [120, 220, 350, 500, 700]); // de +1 a +5
-  BM.limite = () => { const f = VA.estado.flags; return Math.min(PRECOS.length, f.a5 ? 4 : f.a2 || f.a1fim ? 3 : 2); }; // CAPÍTULO NOVO: mais um aqui
+  BM.limite = () => { const f = VA.estado.flags; return Math.min(PRECOS.length, f.a6 ? 5 : f.a5 ? 4 : f.a2 || f.a1fim ? 3 : 2); }; // CAPÍTULO NOVO: mais um aqui
   let modo = 'bau', arma = null; // 'bau' ou 'arma'
   const armas = () => { const l = []; VA.estado.inv.forEach((s) => { const it = s && VA.ITENS[s.id]; if (it && it.tipo === 'arma' && !it.soco && !l.includes(s.id)) l.push(s.id); }); return l; };
   const icone = (id) => VA.construirItens().icones[VA.ITENS[id].icone];

@@ -29,6 +29,7 @@
     lanterna_azul: { nome: 'Lanterna Azul', faz: 'Seus golpes doem mais nas criaturas de névoa.', desc: 'Era do pai da Lia. A chama não apaga, nem com vento.' },
   });
   RELIQUIAS.apito_mestre = { nome: 'Apito do Mestre', faz: 'O fôlego volta mais rápido.', desc: 'O Hálvar apitou nele por trinta anos. Os recrutas ainda sonham com o som.' };
+  RELIQUIAS.lamparina_vila = { nome: 'Lamparina da Vila', faz: 'A cada 12 segundos de luta, a luz dela segura metade de um golpe.', desc: 'Ficava acesa na porta de uma casa pequena, para ninguém se perder de noite.' };
   RELIQUIAS.minuto_extra = { nome: 'Um Minuto a Mais', faz: 'Uma vez por luta, quando você ia cair, o tempo volta alguns segundos e devolve parte da vida.', desc: 'Um ponteiro da torre de Chronos. Ele só anda para trás quando você precisa.' };
   for (const k in RELIQUIAS) RELIQUIAS[k].id = k;
 
@@ -54,6 +55,7 @@
     dama: { re: /^A Dama/, caiu: (f) => f.a3fim || f.a3 >= 12, de: 'A Dama na Árvore', arma: 'machado_ancia' },
     mao: { re: /^A Mão do Mar/, caiu: (f) => f.a4fim || f.a4 >= 8, de: 'A Mão do Mar', arma: 'ancora_mare' },
     zared: { re: /^Zared, o Pintor/, caiu: (f) => f.a5fim || f.a5 >= 7, de: 'Zared, o Pintor', arma: 'pincel_zared' },
+    ficaram: { re: /^Os Que Ficaram/, caiu: (f) => f.a6fim || f.a6 >= 8, de: 'Os Que Ficaram', rel: 'lamparina_vila' },
     sineiro: { re: /^Sineiro/, hist: 'templario', caiu: feitaH('templario'), de: 'Sineiro de Cinza', rel: 'sino_cinza' },
     fome: { re: /^Fome/, hist: 'paladina', caiu: feitaH('paladina'), de: 'Fome da Névoa', rel: 'luz_guardada' },
     drengr: { re: /^Drengr/, hist: 'barbaro', caiu: feitaH('barbaro'), de: 'Drengr', rel: 'garra_gelo', presente: true },
@@ -76,6 +78,7 @@
   MISSOES['Cartas atrasadas'] = { curto: 'Boina de Carteiro (roupa)', nome: 'Boina de Carteiro', tipo: 'Roupa para todos os heróis', roupa: 'boina_carteiro', texto: 'O Baltazar tinha uma de reserva. Vista no armário do quarto ou na loja de roupa.' };
   MISSOES['Três garrafas'] = { curto: 'Chapéu da Capitã (roupa)', nome: 'Chapéu da Capitã', tipo: 'Roupa para todos os heróis', roupa: 'chapeu_capita', texto: 'A Dolores usou por vinte anos. Vista no armário do quarto ou numa loja de roupa.' };
   MISSOES['O gato da parede'] = { curto: 'Boina de Pintor (roupa)', nome: 'Boina de Pintor', tipo: 'Roupa para todos os heróis', roupa: 'boina_pintor', texto: 'A Amália achou no varal. Ninguém sabe de quem era. Vista no armário do quarto ou numa loja de roupa.' };
+  MISSOES['Flores sem nome'] = { curto: 'Coroa de Flores (roupa)', nome: 'Coroa de Flores', tipo: 'Roupa para todos os heróis', roupa: 'coroa_flores6', texto: 'A Rubina trançou para você. Vista no armário do quarto ou numa loja de roupa.' };
   MISSOES['Um campo de verdade'] = { curto: 'relíquia Apito do Mestre', rel: 'apito_mestre' }; // js/campo.js
   const f0 = () => P.dono().flags || {};
   P.preco = (id, p) => (/^pocao/.test(id) && f0().q_ervas >= 2 ? Math.round(p * 0.8) : p);
@@ -100,6 +103,7 @@
     arpao_fundo: (g) => { R(g, COURO[2], 1, 8, 9, 2); R(g, COURO[3], 1, 8, 9, 1); R(g, '#e4d8c0', 3, 8, 1, 2); R(g, '#e4d8c0', 6, 8, 1, 2); R(g, '#1c6a74', 1, 10, 3, 3); R(g, '#3ca8a8', 1, 10, 2, 1); R(g, ACO[2], 10, 8, 3, 2); R(g, ACO[4], 10, 8, 3, 1); R(g, ACO[3], 13, 7, 1, 4); R(g, ACO[4], 14, 8, 1, 2); R(g, ACO[1], 11, 6, 2, 1); R(g, ACO[1], 11, 11, 2, 1); [[4, 11], [5, 12], [7, 12], [8, 11], [9, 10]].forEach(([x, y]) => R(g, '#d8c090', x, y)); },
   };
   Object.assign(DESENHOS, {
+    lamparina_vila: (g) => { linha(g, 5, 2, 11, 2, '#3a3444'); R(g, '#76727a', 7, 1, 3, 1); R(g, '#54505a', 4, 3, 9, 2); R(g, '#9a969a', 4, 3, 6, 1); R(g, '#7a4218', 4, 5, 9, 7); R(g, '#e0a04c', 5, 5, 7, 7); R(g, '#f4cc80', 6, 6, 5, 6); R(g, '#fff0c0', 7, 7, 3, 4); R(g, '#ffffff', 8, 8, 1, 2); R(g, '#54505a', 4, 5, 1, 7); R(g, '#54505a', 12, 5, 1, 7); R(g, '#3a3444', 3, 12, 11, 2); R(g, '#9a969a', 3, 12, 7, 1); R(g, '#f884b4', 12, 10, 2, 2); R(g, '#448c50', 13, 12, 1, 2); },
     minuto_extra: (g) => { circulo(g, 8, 9, 6, OURO[1]); circulo(g, 8, 9, 5, OURO[3]); circulo(g, 8, 9, 4, '#f8f0dc'); R(g, OURO[2], 7, 1, 2, 2); R(g, OURO[4], 7, 1); [[8, 6], [8, 12], [5, 9], [11, 9]].forEach(([x, y]) => R(g, '#5a4a3a', x, y)); linha(g, 8, 9, 5, 7, '#2a1c2c'); linha(g, 8, 9, 8, 6, '#2a1c2c'); [[2, 5], [1, 6], [1, 7], [2, 4], [3, 3], [4, 2]].forEach(([x, y]) => R(g, '#8ef0ff', x, y)); [[0, 5], [3, 6], [1, 8]].forEach(([x, y]) => R(g, '#d4ffff', x, y)); },
     machado_ancia: (g) => { for (let k = 0; k < 11; k++) { R(g, '#b0906c', 2 + k, 13 - k); R(g, '#6a4c3e', 3 + k, 13 - k); } [[7, 1, 4], [5, 2, 6], [4, 3, 7], [3, 4, 7], [3, 5, 6], [3, 6, 4], [4, 7, 2]].forEach(([x, y, w]) => { R(g, '#a0704a', x, y, w, 1); R(g, '#e0bc8c', x, y); R(g, '#c09264', x + 1, y); }); R(g, '#7e5236', 7, 4, 2, 2); R(g, '#70ac58', 12, 1, 3, 2); R(g, '#a8d070', 12, 1); R(g, '#448a4c', 13, 3, 2, 1); [[5, 9], [4, 11]].forEach(([x, y]) => R(g, '#84a44c', x, y, 2, 1)); },
     ancora_mare: (g) => { circulo(g, 8, 3, 2, ACO[1]); g.clearRect(8, 3, 1, 1); R(g, ACO[1], 7, 5, 3, 8); R(g, ACO[3], 7, 5, 1, 8); R(g, ACO[1], 4, 6, 9, 2); R(g, ACO[3], 4, 6, 9, 1); [[2, 10], [2, 11], [3, 12], [4, 13], [5, 14], [6, 14], [7, 14], [8, 14], [9, 14], [10, 14], [11, 14], [12, 13], [13, 12], [14, 11], [14, 10]].forEach(([x, y]) => { R(g, ACO[1], x, y - 1, 1, 2); R(g, ACO[2], x, y - 1); }); [[1, 9], [15, 9]].forEach(([x, y]) => R(g, ACO[4], x === 15 ? 14 : 1, y, 2, 1)); R(g, '#6cf0e0', 7, 9, 2, 2); R(g, '#e8fffc', 7, 9); },
@@ -311,7 +315,8 @@
   P.ecoa = () => P.tem('pedra_eco') && Math.random() < 0.22;
   // Elo da Corrente: devolve o dano que sobra
   P.segurar = function (c, dano) {
-    const e = VA.estado; if (dano < e.pv || e.pv <= 1 || c.eloUsado || !P.tem('elo_corrente')) return dano;
+    const e = VA.estado; if (P.tem('lamparina_vila') && dano > 1 && c.time.now > (c.lampada6 || 0)) { c.lampada6 = c.time.now + 12000; dano = Math.max(1, Math.round(dano / 2)); VA.sfx('brilho', { vol: 0.4 }); const l = c.add.image(c.player.x, c.player.y - 12, 'luz').setTint(0xffd878).setBlendMode('ADD').setAlpha(0.9).setScale(0.4).setDepth(900002); c.tweens.add({ targets: l, scale: 1.1, alpha: 0, duration: 520, onComplete: () => l.destroy() }); }
+    if (dano < e.pv || e.pv <= 1 || c.eloUsado || !P.tem('elo_corrente')) return dano;
     c.eloUsado = true; c.protegido34 = c.time.now + 1300; VA.sfx('escudo'); setTimeout(() => C.flutuarNoJogador('O elo segurou!', '#ffd968'), 160); return e.pv - 1;
   };
   // Um Minuto a Mais: volta para onde você estava, com parte da vida

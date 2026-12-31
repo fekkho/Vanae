@@ -38,8 +38,8 @@
 
   // ---------- natureza ----------
   function arvore(pal, borda, s) {
-    return obj(52, 62, (g) => {
-      const { c, g: q } = tela(52, 62);
+    return obj(60, 62, (g) => { // a folha sobra dos lados: a copa nunca fica cortada
+      const { c, g: q } = tela(60, 62); q.translate(4, 0);
       for (let y = 34; y < 58; y++) { // tronco com raízes
         const ab = y > 52 ? (y - 52) >> 1 : y < 38 ? 1 : 0;
         for (let x = 22 - ab; x < 30 + ab; x++) R(q, MAD[x < 24 ? 3 : x < 27 ? 2 : 1], x, y);
@@ -48,7 +48,7 @@
       R(q, MAD[0], 22, 38, 8, 3);
       const B = [[26, 33, 17, 11], [12, 27, 11, 10], [40, 27, 11, 10], [18, 18, 13, 11], [34, 17, 13, 11], [26, 11, 12, 10], [27, 24, 13, 10]];
       for (const [x, y, a, b] of B) { elipse(q, x + (s % 3) - 1, y + 1, a, b, pal[0]); bola(q, x + (s % 3) - 1, y, a, b, pal, 4); }
-      contorno(c, 0, 0, 52, 62, borda);
+      contorno(c, 0, 0, 60, 62, borda);
       g.drawImage(c, 0, 0);
     }, false);
   }
